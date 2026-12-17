@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Quit button v0.0.3
+## Main menu v0.0.4
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** to show the **Game Started** placeholder. Choose **Back** to return to the main menu, then **Quit** to close the window. Card gameplay is still pending.
+
+In `Main.cs`, a `CenterContainer` centers a `VBoxContainer` that stacks the title and buttons. The `ShowMenu()` and `ShowGame()` methods reuse the same controls by updating their text, visibility, and keyboard focus.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. Simulated clicks verified Play and Back at 960 × 540 and 1280 × 720. Both layouts stayed centered. Quit closed the test instance with exit code 0.
+
+The user confirmed that repeated Play and Back transitions worked and that Quit closed the game.
+
+## Quit button v0.0.3
 
 Click **Quit** below the title to close the game. In `Main.cs`, the button's `Pressed` signal calls `OnQuitPressed()`, which requests a clean exit through `GetTree().Quit()`.
 
