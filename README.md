@@ -1,8 +1,18 @@
 # Deckfinity
 
-## First card v0.0.6
+## Standard deck v0.0.7
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** to open **Deck Information**. Expect 52 cards in total and 13 each for Spades, Hearts, Diamonds, and Clubs. Choose **Back** and then **Play** again to verify the counts stay the same.
+
+[Deck.cs](Scripts/Deck.cs) builds a list of cards by iterating over every suit and rank. [Game.cs](Scripts/Game.cs) creates a fresh deck when the scene opens and displays the counts from that deck. Shuffling and drawing are outside this version.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. A temporary C# test verified that every rank and suit pair appeared exactly once. Simulated clicks in Godot verified totals, centering, keyboard focus, and navigation at 960 × 540 and 1280 × 720.
+
+The user confirmed that reopening Deck Information still showed 52 cards, with 13 cards per suit.
+
+## First card v0.0.6
 
 Choose **Play** to display the Ace of Spades. Verify that the rank is Ace, the suit is Spades, and the base value is 11. Choose **Back** to return to the menu and **Quit** to exit.
 

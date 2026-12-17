@@ -4,12 +4,14 @@ public partial class Game : CenterContainer
 {
     public override void _Ready()
     {
-        var card = new Card(Rank.Ace, Suit.Spades);
-        var title = GetNode<Label>("Layout/Title");
+        var deck = new Deck();
         var details = GetNode<Label>("Layout/Details");
 
-        title.Text = $"{card.Rank} of {card.Suit}";
-        details.Text = $"Rank: {card.Rank}\nSuit: {card.Suit}\nBase Points: {card.BasePoints}";
+        details.Text = $"Total Cards: {deck.Cards.Count}";
+        foreach (Suit suit in System.Enum.GetValues<Suit>())
+        {
+            details.Text += $"\n{suit}: {deck.CountBySuit(suit)}";
+        }
 
         var backButton = GetNode<Button>("Layout/BackButton");
         backButton.Pressed += OnBackPressed;
