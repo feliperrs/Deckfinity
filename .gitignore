@@ -1,0 +1,17 @@
+# Godot 4 — cache and translations generated from CSV
+.godot/
+*.translation
+
+# .NET — build output
+[Bb]in/
+[Oo]bj/
+
+# Local Visual Studio preferences
+.vs/
+*.csproj.user
+*.suo
+
+# Operating system metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
