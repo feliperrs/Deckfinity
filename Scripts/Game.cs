@@ -5,12 +5,17 @@ public partial class Game : CenterContainer
 {
     private const int StartingHandSize = 8;
     private const int SelectionLimit = 5;
+    private const int StartingDiscards = 4;
+    private int _discardsRemaining;
+    private Button _discardButton;
     private readonly List<Card> _selectedCards = new();
     private Deck _deck;
     private List<Card> _hand;
 
     public override void _Ready()
     {
+        _discardButton = GetNode<Button>("Layout/DiscardButton");
+        _discardButton.Pressed += OnDiscardPressed;
         var resetButton = GetNode<Button>("Layout/ResetButton");
         var backButton = GetNode<Button>("Layout/BackButton");
         resetButton.Pressed += ResetDeck;
@@ -24,7 +29,26 @@ public partial class Game : CenterContainer
         _deck = new Deck();
         _deck.Shuffle();
         _hand = _deck.Deal(StartingHandSize);
+        _discardsRemaining = StartingDiscards;
         _selectedCards.Clear();
+        ShowHand();
+    }
+
+    private bool CanDiscard()
+    {
+        return _discardsRemaining > 0 && _selectedCards.Count > 0
+            && _selectedCards.Count <= SelectionLimit;
+    }
+
+    private void OnDiscardPressed()
+    {
+        if (!CanDiscard())
+            return;
+
+        _hand.RemoveAll(card => _selectedCards.Contains(card));
+        _discardsRemaining--;
+        _selectedCards.Clear();
+        _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
         ShowHand();
     }
 
@@ -32,6 +56,7 @@ public partial class Game : CenterContainer
     {
         GetNode<Label>("Layout/Total").Text = $"Cards Remaining: {_deck.Cards.Count}";
         GetNode<Label>("Layout/HandSize").Text = $"Hand Size: {_hand.Count}";
+        GetNode<Label>("Layout/Discards").Text = $"Discards Remaining: {_discardsRemaining}";
         var row = GetNode<HBoxContainer>("Layout/Hand");
         foreach (Node child in row.GetChildren())
         {
@@ -66,6 +91,7 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
+        _discardButton.Disabled = !CanDiscard();
         GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";
         bool atLimit = _selectedCards.Count >= SelectionLimit;
         foreach (Button button in GetNode<HBoxContainer>("Layout/Hand").GetChildren())

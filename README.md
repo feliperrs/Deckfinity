@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Card selection v0.0.10
+## Discard and automatic refill v0.0.11
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play**, select one to five cards, then click **Discard**. Changing the selection is free. Each discard spends one of four actions, keeps the other cards in order, clears the selection, and adds replacements on the right. The button is disabled without a selection or when no actions remain. **Reset Deck** restores all four actions and deals a new hand.
+
+[Game.cs](Scripts/Game.cs) checks the selection and action count before removing cards. [Deck.cs](Scripts/Deck.cs) deals only as many replacements as remain in the deck.
+
+Tests on 2026-12-17 — the build passed without errors or warnings. At 960 × 540 and 1280 × 720, simulated clicks discarded 3, 1, 5, and 2 cards in sequence, leaving 41, 40, 35, and 33 cards in the deck. The hand stayed at eight cards. Tests also checked disabled actions, retained card order, reset, and navigation. A separate C# test verified 30 refill cases with zero to five cards remaining.
+
+The user confirmed that discarding, automatic refill, the four-action limit, and Reset Deck worked as expected.
+
+## Card selection v0.0.10
 
 Choose **Play** and click a card to select it. Selected cards turn gold. Click again to deselect. At **Selected: 5/5**, the three remaining cards turn gray until you deselect one. Selection leaves all eight cards in hand and 44 in the deck. **Reset Deck** clears the selection and deals a fresh hand. Discarding is pending.
 

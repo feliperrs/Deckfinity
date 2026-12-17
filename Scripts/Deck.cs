@@ -30,6 +30,7 @@ public class Deck
 
     public List<Card> Deal(int count)
     {
+        count = Math.Min(count, _cards.Count);
         var dealt = _cards.GetRange(0, count);
         _cards.RemoveRange(0, count);
         return dealt;
