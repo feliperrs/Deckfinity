@@ -1,17 +1,28 @@
 public enum ChallengeState
 {
-    Playing, Victory, GameOver
+    Playing, ChallengeCleared, Victory, GameOver
 }
 
-public static class ScoreChallenge
+public class ScoreChallenge
 {
-    public const int TargetScore = 300;
+    private static readonly int[] Targets = { 300, 500, 800 };
+    private int _index;
 
-    public static ChallengeState Evaluate(int score, int playsRemaining, int handSize, int deckSize)
+    public int Number => _index + 1;
+    public int Count => Targets.Length;
+    public int TargetScore => Targets[_index];
+
+    public void Advance()
+    {
+        if (Number < Count)
+            _index++;
+    }
+
+    public ChallengeState Evaluate(int score, int playsRemaining, int handSize, int deckSize)
     {
         // A winning final play takes priority over both loss conditions.
         if (score >= TargetScore)
-            return ChallengeState.Victory;
+            return Number == Count ? ChallengeState.Victory : ChallengeState.ChallengeCleared;
 
         if (playsRemaining == 0 || (handSize == 0 && deckSize == 0))
             return ChallengeState.GameOver;

@@ -1,8 +1,20 @@
 # Deckfinity
 
-## First score challenge v0.0.15
+## Three score challenges v0.0.16
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Reach 300, 500, and 800 points in three consecutive challenges. These targets are provisional. After each of the first two wins, choose **Next Challenge**. Each challenge begins at zero points with four plays, four discards, and eight cards from a freshly shuffled deck.
+
+**Try Again** after defeat and **Play Again** after the final victory restart at challenge 1. The temporary **Reset Deck** control restarts only the current challenge. Returning to the main menu ends the run.
+
+[ScoreChallenge.cs](Scripts/ScoreChallenge.cs) stores the current index and checks the target before defeat. [Game.cs](Scripts/Game.cs) keeps that instance between challenges and creates a new one for each new run.
+
+Tests on 2026-12-17 — the build passed without errors or warnings. At 960 × 540 and 1280 × 720, a temporary copy with fixed card order verified all three wins, a second-challenge loss, both restart paths, and fresh counters. The regular shuffled build passed first-challenge defeat, retry, and advancement checks.
+
+Playtest feedback, 2026-12-17 — the player confirmed that progression worked and found the 300, 500, and 800 point targets easy. Keep these targets for this version and revisit difficulty during balancing.
+
+## First score challenge v0.0.15
 
 Choose **Play** and reach the provisional target of 300 points within four plays. Four discards are available separately. **Remaining** shows how many more points you need. **Reset Deck** restarts the test challenge.
 

@@ -11,6 +11,7 @@ public partial class Game : CenterContainer
     private int _playsRemaining;
     private int _totalScore;
     private ChallengeState _state;
+    private ScoreChallenge _challenge = new();
     private Button _resetButton;
     private Button _playHandButton;
     private int _discardsRemaining;
@@ -27,8 +28,18 @@ public partial class Game : CenterContainer
         _discardButton.Pressed += OnDiscardPressed;
         _resetButton = GetNode<Button>("Layout/Actions/ResetButton");
         var backButton = GetNode<Button>("Layout/Actions/BackButton");
-        _resetButton.Pressed += ResetDeck;
+        _resetButton.Pressed += OnResetPressed;
         backButton.Pressed += OnBackPressed;
+        ResetDeck();
+    }
+
+    private void OnResetPressed()
+    {
+        if (_state == ChallengeState.ChallengeCleared)
+            _challenge.Advance();
+        else if (_state == ChallengeState.GameOver || _state == ChallengeState.Victory)
+            _challenge = new ScoreChallenge();
+
         ResetDeck();
     }
 
@@ -73,7 +84,7 @@ public partial class Game : CenterContainer
     {
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
-        _state = ScoreChallenge.Evaluate(_totalScore, _playsRemaining, _hand.Count, _deck.Cards.Count);
+        _state = _challenge.Evaluate(_totalScore, _playsRemaining, _hand.Count, _deck.Cards.Count);
         if (_state == ChallengeState.Playing)
             _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
         ShowHand();
@@ -84,19 +95,21 @@ public partial class Game : CenterContainer
         bool playing = _state == ChallengeState.Playing;
         GetNode<Label>("Layout/Title").Text = _state switch
         {
+            ChallengeState.ChallengeCleared => "Challenge Cleared!",
             ChallengeState.Victory => "Victory!",
             ChallengeState.GameOver => "Game Over",
             _ => "Deckfinity"
         };
         _resetButton.Text = _state switch
         {
+            ChallengeState.ChallengeCleared => "Next Challenge",
             ChallengeState.Victory => "Play Again",
             ChallengeState.GameOver => "Try Again",
             _ => "Reset Deck"
         };
-        int remaining = System.Math.Max(0, ScoreChallenge.TargetScore - _totalScore);
+        int remaining = System.Math.Max(0, _challenge.TargetScore - _totalScore);
         GetNode<Label>("Layout/Target").Text =
-            $"Target Score: {ScoreChallenge.TargetScore}     Remaining: {remaining}";
+            $"Challenge {_challenge.Number}/{_challenge.Count}     Target Score: {_challenge.TargetScore}     Remaining: {remaining}";
         _playHandButton.Visible = playing;
         _discardButton.Visible = playing;
         foreach (string name in new[] { "DeckInfo", "Hand", "Selection", "Combination", "Breakdown", "Score" })
