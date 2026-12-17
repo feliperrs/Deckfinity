@@ -1,8 +1,16 @@
 # Deckfinity
 
-## Centered title v0.0.2
+## Quit button v0.0.3
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Click **Quit** below the title to close the game. In `Main.cs`, the button's `Pressed` signal calls `OnQuitPressed()`, which requests a clean exit through `GetTree().Quit()`.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. At 960 × 540 and 1280 × 720 the button stayed horizontally centered with a 20 px gap below the title. A simulated left click in Godot closed the test instance with exit code 0.
+
+The user confirmed that clicking **Quit** closed the game after maximizing the window.
+
+## Centered title v0.0.2
 
 The root node in `Main.tscn` runs `Main.cs`. Godot calls `_Ready()` when the node is ready. The method creates a 48 px label, adds it to the scene, and anchors it to the center of the window.
 
