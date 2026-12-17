@@ -5,4 +5,10 @@ if not exist "%godot%" (
     pause
     exit /b 1
 )
+cd /d "%~dp0"
+dotnet build Deckfinity.csproj --nologo
+if errorlevel 1 (
+    pause
+    exit /b 1
+)
 start "" "%godot%" --path "%~dp0."
