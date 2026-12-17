@@ -3,6 +3,21 @@ using System.Linq;
 
 public static class HandEvaluator
 {
+    public static IEnumerable<Card> GetScoringCards(IReadOnlyList<Card> cards, string combination)
+    {
+        if (combination == "High Card")
+            return cards.OrderByDescending(card => card.Rank).Take(1);
+
+        if (combination is "Pair" or "Two Pair" or "Three of a Kind" or "Four of a Kind")
+        {
+            return cards.GroupBy(card => card.Rank)
+                .Where(group => group.Count() > 1)
+                .SelectMany(group => group);
+        }
+
+        return cards;
+    }
+
     public static string Evaluate(IReadOnlyList<Card> cards)
     {
         if (cards.Count == 0)

@@ -15,10 +15,10 @@ public partial class Game : CenterContainer
 
     public override void _Ready()
     {
-        _discardButton = GetNode<Button>("Layout/DiscardButton");
+        _discardButton = GetNode<Button>("Layout/Actions/DiscardButton");
         _discardButton.Pressed += OnDiscardPressed;
-        var resetButton = GetNode<Button>("Layout/ResetButton");
-        var backButton = GetNode<Button>("Layout/BackButton");
+        var resetButton = GetNode<Button>("Layout/Actions/ResetButton");
+        var backButton = GetNode<Button>("Layout/Actions/BackButton");
         resetButton.Pressed += ResetDeck;
         backButton.Pressed += OnBackPressed;
         resetButton.GrabFocus();
@@ -93,7 +93,11 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
-        GetNode<Label>("Layout/Combination").Text = HandEvaluator.Evaluate(_selectedCards);
+        var preview = ScoreCalculator.Calculate(_selectedCards);
+        GetNode<Label>("Layout/Combination").Text = preview.Combination;
+        GetNode<Label>("Layout/Breakdown").Text =
+            $"Card Points: {preview.CardPoints}     Hand Bonus: {preview.HandBonus}     Multiplier: ×{preview.Multiplier}";
+        GetNode<Label>("Layout/Score").Text = $"Preview Score: {preview.Total}";
         _discardButton.Disabled = !CanDiscard();
         GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";
         bool atLimit = _selectedCards.Count >= SelectionLimit;

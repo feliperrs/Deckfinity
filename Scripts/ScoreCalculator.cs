@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using System.Linq;
+
+public record ScorePreview(string Combination, int CardPoints, int HandBonus, int Multiplier)
+{
+    public int Total => (CardPoints + HandBonus) * Multiplier;
+}
+
+public static class ScoreCalculator
+{
+    public static ScorePreview Calculate(IReadOnlyList<Card> cards)
+    {
+        string combination = HandEvaluator.Evaluate(cards);
+        if (cards.Count == 0)
+            return new ScorePreview(combination, 0, 0, 0);
+
+        var (bonus, multiplier) = combination switch
+        {
+            "High Card" => (5, 1),
+            "Pair" => (10, 2),
+            "Two Pair" => (20, 2),
+            "Three of a Kind" => (30, 3),
+            "Straight" => (35, 4),
+            "Flush" => (40, 4),
+            "Full House" => (50, 5),
+            "Four of a Kind" => (70, 7),
+            "Straight Flush" => (100, 10),
+            "Royal Flush" => (150, 15),
+            _ => throw new System.InvalidOperationException($"Unknown combination: {combination}")
+        };
+
+        var scoringCards = HandEvaluator.GetScoringCards(cards, combination);
+        int points = scoringCards.Sum(card => card.BasePoints);
+        return new ScorePreview(combination, points, bonus, multiplier);
+    }
+}

@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Hand preview and rank order v0.0.12
+## Live score preview v0.0.13
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** and select up to five cards. [HandEvaluator.cs](Scripts/HandEvaluator.cs) identifies the best combination and its scoring cards. [ScoreCalculator.cs](Scripts/ScoreCalculator.cs) computes (Card Points + Hand Bonus) × Multiplier. For example, two aces and three unrelated cards score (22 + 10) × 2 = 64. Deselecting all cards clears the preview.
+
+The preview spends no actions and awards no points. **Discard** still spends one discard action and refills the hand.
+
+Tests on 2026-12-17 — the build passed without errors or warnings. Temporary C# tests verified 13 examples in both orders, covering all ten categories, extra cards, the low ace straight, and an empty selection. Simulated Godot clicks checked preview updates, counts, discards, sorting, reset, and navigation at 960 × 540 and 1280 × 720.
+
+The user confirmed that the live score preview, discard, and automatic refill worked as expected.
+
+## Hand preview and rank order v0.0.12
 
 Choose **Play**. The hand stays in descending rank order after each deal, discard, and reset. Equal ranks keep their relative order. Select up to five cards to preview the highest matching combination. Deselect all cards to restore **Select cards**. No score or play action is applied.
 
