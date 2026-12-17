@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Automatic opening hand v0.0.9
+## Card selection v0.0.10
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** and click a card to select it. Selected cards turn gold. Click again to deselect. At **Selected: 5/5**, the three remaining cards turn gray until you deselect one. Selection leaves all eight cards in hand and 44 in the deck. **Reset Deck** clears the selection and deals a fresh hand. Discarding is pending.
+
+In [Game.cs](Scripts/Game.cs), each toggle button sends its card and selection state to `OnCardToggled`. The selected list drives the counter and determines which buttons remain available.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. Simulated clicks in Godot at 960 × 540 and 1280 × 720 verified the counter, sixth-card rejection, deselection, replacement, unchanged hand and deck counts, reset, and navigation.
+
+The user confirmed that card selection, the five-card limit, deselection, and reset worked as expected.
+
+## Automatic opening hand v0.0.9
 
 Choose **Play** to start with eight cards in hand and 44 remaining in the shuffled deck. **Reset Deck** is a temporary test button that creates a fresh deck and deals again. **Back** returns to the menu.
 

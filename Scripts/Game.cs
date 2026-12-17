@@ -4,6 +4,8 @@ using System.Collections.Generic;
 public partial class Game : CenterContainer
 {
     private const int StartingHandSize = 8;
+    private const int SelectionLimit = 5;
+    private readonly List<Card> _selectedCards = new();
     private Deck _deck;
     private List<Card> _hand;
 
@@ -22,6 +24,7 @@ public partial class Game : CenterContainer
         _deck = new Deck();
         _deck.Shuffle();
         _hand = _deck.Deal(StartingHandSize);
+        _selectedCards.Clear();
         ShowHand();
     }
 
@@ -31,26 +34,70 @@ public partial class Game : CenterContainer
         GetNode<Label>("Layout/HandSize").Text = $"Hand Size: {_hand.Count}";
         var row = GetNode<HBoxContainer>("Layout/Hand");
         foreach (Node child in row.GetChildren())
+        {
+            row.RemoveChild(child);
             child.QueueFree();
+        }
 
         foreach (Card card in _hand)
         {
-            var label = new Label();
-            label.Text = GetCardText(card);
-            label.CustomMinimumSize = new Vector2(72, 94);
-            label.HorizontalAlignment = HorizontalAlignment.Center;
-            label.VerticalAlignment = VerticalAlignment.Center;
-            label.AddThemeFontSizeOverride("font_size", 27);
-            bool red = card.Suit is Suit.Hearts or Suit.Diamonds;
-            label.AddThemeColorOverride("font_color", red ? new Color("b42138") : new Color("192231"));
-            label.AddThemeStyleboxOverride("normal", new StyleBoxFlat
+            var button = new Button
             {
-                BgColor = new Color("faf7ed"),
-                CornerRadiusTopLeft = 7, CornerRadiusTopRight = 7,
-                CornerRadiusBottomLeft = 7, CornerRadiusBottomRight = 7
-            });
-            row.AddChild(label);
+                Text = GetCardText(card),
+                ToggleMode = true,
+                CustomMinimumSize = new Vector2(72, 94)
+            };
+            StyleCard(button, card);
+            button.Toggled += selected => OnCardToggled(card, selected);
+            row.AddChild(button);
         }
+        UpdateSelection();
+    }
+
+    private void OnCardToggled(Card card, bool selected)
+    {
+        if (selected)
+            _selectedCards.Add(card);
+        else
+            _selectedCards.Remove(card);
+
+        UpdateSelection();
+    }
+
+    private void UpdateSelection()
+    {
+        GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";
+        bool atLimit = _selectedCards.Count >= SelectionLimit;
+        foreach (Button button in GetNode<HBoxContainer>("Layout/Hand").GetChildren())
+            button.Disabled = atLimit && !button.ButtonPressed;
+    }
+
+    private static void StyleCard(Button button, Card card)
+    {
+        button.AddThemeFontSizeOverride("font_size", 27);
+        bool red = card.Suit is Suit.Hearts or Suit.Diamonds;
+        Color ink = red ? new Color("b42138") : new Color("192231");
+        foreach (string state in new[] { "color", "hover_color", "focus_color", "pressed_color", "hover_pressed_color", "disabled_color" })
+            button.AddThemeColorOverride("font_" + state, ink);
+
+        button.AddThemeStyleboxOverride("normal", CardStyle("faf7ed"));
+        button.AddThemeStyleboxOverride("hover", CardStyle("ffffff"));
+        button.AddThemeStyleboxOverride("disabled", CardStyle("acaeb3"));
+        var selected = CardStyle("ffe39a");
+        selected.BorderColor = new Color("f6b640");
+        selected.BorderWidthBottom = 6;
+        button.AddThemeStyleboxOverride("pressed", selected);
+        button.AddThemeStyleboxOverride("hover_pressed", selected);
+    }
+
+    private static StyleBoxFlat CardStyle(string color)
+    {
+        return new StyleBoxFlat
+        {
+            BgColor = new Color(color),
+            CornerRadiusTopLeft = 7, CornerRadiusTopRight = 7,
+            CornerRadiusBottomLeft = 7, CornerRadiusBottomRight = 7
+        };
     }
 
     private static string GetCardText(Card card)

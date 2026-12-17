@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.35 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.36 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -79,6 +79,8 @@ The starting deck contains 52 standard playing cards, with 13 cards each in spad
 **Play limit and cost.** The minimum is always 1 card per play. No upgrade or effect can change this minimum. The maximum defaults to 5 cards and can change through upgrades. Each play costs exactly one play action regardless of the number of cards selected.
 
 **Discard limit and cost.** The player can discard 1 to 5 cards at once by default. Upgrades can change the maximum. The minimum stays at 1. Each discard costs exactly one discard action regardless of how many cards the player selects, even after upgrades.
+
+**Discard sequence.** First, the player selects the cards to discard. They can change the selection without removing cards or spending an action. Clicking **Discard** with a valid selection and an available discard action removes all selected cards together, spends one discard action, and triggers the automatic refill.
 
 **Hand selection.** By default, the game scores only the highest-ranking poker hand in a play, even if a lower-ranking hand would earn more points. From lowest to highest, the ranks are High Card, Pair, Two Pair, Three of a Kind, Straight, Flush, Full House, Four of a Kind, Straight Flush, and Royal Flush.
 
@@ -360,3 +362,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.33 | 2026-12-17 | Defined the six components of the hybrid luck system. |
 | 0.1.34 | 2026-12-17 | Approved unlimited luck with adjustable soft caps and diminishing returns. |
 | 0.1.35 | 2026-12-17 | Clarified that dealing is automatic and players have no manual draw action. |
+| 0.1.36 | 2026-12-17 | Defined card selection followed by a single click on Discard. |
