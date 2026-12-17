@@ -1,10 +1,20 @@
 # Deckfinity
 
-## Separate menu and game scenes v0.0.5
+## First card v0.0.6
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
 
-Choose **Play** to show the **Game Started** placeholder. Choose **Back** to return to the main menu, then **Quit** to close the window. Card gameplay is still pending.
+Choose **Play** to display the Ace of Spades. Verify that the rank is Ace, the suit is Spades, and the base value is 11. Choose **Back** to return to the menu and **Quit** to exit.
+
+[Card.cs](Scripts/Card.cs) defines the ranks, suits, and base points independently of Godot. [Game.cs](Scripts/Game.cs) creates one fixed card and displays its properties as text. This version has no deck or draw logic.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. A temporary C# test checked all 52 rank and suit combinations. Simulated clicks in Godot verified the displayed values, centering, focus, and navigation at 960 × 540 and 1280 × 720.
+
+The user approved the first card display and menu navigation.
+
+## Separate menu and game scenes v0.0.5
+
+In this version, Play displayed the Game Started placeholder.
 
 The project starts in [MainMenu.tscn](Scenes/MainMenu.tscn). [MainMenu.cs](Scripts/MainMenu.cs) handles Play and Quit. Play loads [Game.tscn](Scenes/Game.tscn), where [Game.cs](Scripts/Game.cs) handles Back. Each scene defines its own layout. Its script finds the buttons with `GetNode<Button>()` and connects their signals in `_Ready()`. Calling `ChangeSceneToFile()` replaces the current scene.
 
