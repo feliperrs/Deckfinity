@@ -10,6 +10,8 @@ public partial class Game : CenterContainer
     private const int StartingPlays = 4;
     private int _playsRemaining;
     private int _totalScore;
+    private ChallengeState _state;
+    private Button _resetButton;
     private Button _playHandButton;
     private int _discardsRemaining;
     private Button _discardButton;
@@ -23,16 +25,16 @@ public partial class Game : CenterContainer
         _playHandButton.Pressed += OnPlayHandPressed;
         _discardButton = GetNode<Button>("Layout/Actions/DiscardButton");
         _discardButton.Pressed += OnDiscardPressed;
-        var resetButton = GetNode<Button>("Layout/Actions/ResetButton");
+        _resetButton = GetNode<Button>("Layout/Actions/ResetButton");
         var backButton = GetNode<Button>("Layout/Actions/BackButton");
-        resetButton.Pressed += ResetDeck;
+        _resetButton.Pressed += ResetDeck;
         backButton.Pressed += OnBackPressed;
-        resetButton.GrabFocus();
         ResetDeck();
     }
 
     private void ResetDeck()
     {
+        _state = ChallengeState.Playing;
         _deck = new Deck();
         _deck.Shuffle();
         _hand = _deck.Deal(StartingHandSize);
@@ -50,7 +52,7 @@ public partial class Game : CenterContainer
 
     private void OnPlayHandPressed()
     {
-        if (_playsRemaining == 0 || !HasValidSelection())
+        if (_state != ChallengeState.Playing || _playsRemaining == 0 || !HasValidSelection())
             return;
 
         _totalScore += ScoreCalculator.Calculate(_selectedCards).Total;
@@ -60,7 +62,7 @@ public partial class Game : CenterContainer
 
     private void OnDiscardPressed()
     {
-        if (_discardsRemaining == 0 || !HasValidSelection())
+        if (_state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
             return;
 
         _discardsRemaining--;
@@ -71,16 +73,39 @@ public partial class Game : CenterContainer
     {
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
-        _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
+        _state = ScoreChallenge.Evaluate(_totalScore, _playsRemaining, _hand.Count, _deck.Cards.Count);
+        if (_state == ChallengeState.Playing)
+            _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
         ShowHand();
     }
 
     private void ShowHand()
     {
+        bool playing = _state == ChallengeState.Playing;
+        GetNode<Label>("Layout/Title").Text = _state switch
+        {
+            ChallengeState.Victory => "Victory!",
+            ChallengeState.GameOver => "Game Over",
+            _ => "Deckfinity"
+        };
+        _resetButton.Text = _state switch
+        {
+            ChallengeState.Victory => "Play Again",
+            ChallengeState.GameOver => "Try Again",
+            _ => "Reset Deck"
+        };
+        int remaining = System.Math.Max(0, ScoreChallenge.TargetScore - _totalScore);
+        GetNode<Label>("Layout/Target").Text =
+            $"Target Score: {ScoreChallenge.TargetScore}     Remaining: {remaining}";
+        _playHandButton.Visible = playing;
+        _discardButton.Visible = playing;
+        foreach (string name in new[] { "DeckInfo", "Hand", "Selection", "Combination", "Breakdown", "Score" })
+            GetNode<Control>($"Layout/{name}").Visible = playing;
+
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         GetNode<Label>("Layout/TotalScore").Text = $"Total Score: {_totalScore}";
         GetNode<Label>("Layout/Stats").Text =
-            $"Plays Remaining: {_playsRemaining}     Discards Remaining: {_discardsRemaining}";
+            $"Plays: {_playsRemaining}/{StartingPlays}     Discards: {_discardsRemaining}/{StartingDiscards}";
         GetNode<Label>("Layout/DeckInfo").Text =
             $"Cards Remaining: {_deck.Cards.Count}     Hand Size: {_hand.Count}";
         var row = GetNode<HBoxContainer>("Layout/Hand");
@@ -88,6 +113,13 @@ public partial class Game : CenterContainer
         {
             row.RemoveChild(child);
             child.QueueFree();
+        }
+
+        if (!playing)
+        {
+            UpdateSelection();
+            _resetButton.GrabFocus();
+            return;
         }
 
         foreach (Card card in _hand)
@@ -103,6 +135,8 @@ public partial class Game : CenterContainer
             row.AddChild(button);
         }
         UpdateSelection();
+        if (row.GetChildCount() > 0)
+            row.GetChild<Button>(0).GrabFocus();
     }
 
     private void OnCardToggled(Card card, bool selected)

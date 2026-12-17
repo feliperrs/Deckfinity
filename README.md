@@ -1,8 +1,20 @@
 # Deckfinity
 
-## Play Hand v0.0.14
+## First score challenge v0.0.15
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** and reach the provisional target of 300 points within four plays. Four discards are available separately. **Remaining** shows how many more points you need. **Reset Deck** restarts the test challenge.
+
+[ScoreChallenge.cs](Scripts/ScoreChallenge.cs) checks the updated score first. Reaching or exceeding the target wins, even on the final play. Below target, the challenge ends when plays run out or both hand and deck are empty. Cards in hand remain playable when the deck runs out.
+
+The result screen locks card actions. **Play Again** after victory and **Try Again** after defeat both start a fresh challenge. **Back** returns to the menu.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. Eight isolated C# checks covered score boundaries and exhaustion. Simulated clicks at 960 × 540 and 1280 × 720 verified victory, defeat, both restarts, and menu navigation.
+
+The user tested and approved the first playable score challenge on Windows.
+
+## Play Hand v0.0.14
 
 Choose **Play**, select one to five cards, and compare **Preview Score** with the increase in **Total Score** after clicking **Play Hand**. Each play spends one of four plays and replaces every selected card, including extra cards that scored no points. **Discard** uses a separate four-action allowance and awards no points. Both actions clear the selection, refill the hand, and sort it by descending rank.
 
