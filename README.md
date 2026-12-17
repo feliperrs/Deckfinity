@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Live score preview v0.0.13
+## Play Hand v0.0.14
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play**, select one to five cards, and compare **Preview Score** with the increase in **Total Score** after clicking **Play Hand**. Each play spends one of four plays and replaces every selected card, including extra cards that scored no points. **Discard** uses a separate four-action allowance and awards no points. Both actions clear the selection, refill the hand, and sort it by descending rank.
+
+After the fourth play, **Play Hand** stays disabled. **Reset Deck** restores both counters to four, clears the score, and deals a fresh hand. Score targets and win or loss conditions are pending.
+
+Tests on 2026-12-17 — the build passed without errors or warnings. At 960 × 540 and 1280 × 720, simulated clicks verified four plays with an intervening discard, preview and total consistency, retained cards, sorted refills, action limits, reset, and navigation.
+
+The user confirmed that playing hands, accumulating points, tracking plays and discards, and resetting the deck worked as expected.
+
+## Live score preview v0.0.13
 
 Choose **Play** and select up to five cards. [HandEvaluator.cs](Scripts/HandEvaluator.cs) identifies the best combination and its scoring cards. [ScoreCalculator.cs](Scripts/ScoreCalculator.cs) computes (Card Points + Hand Bonus) × Multiplier. For example, two aces and three unrelated cards score (22 + 10) × 2 = 64. Deselecting all cards clears the preview.
 

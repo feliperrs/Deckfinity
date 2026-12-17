@@ -7,6 +7,10 @@ public partial class Game : CenterContainer
     private const int StartingHandSize = 8;
     private const int SelectionLimit = 5;
     private const int StartingDiscards = 4;
+    private const int StartingPlays = 4;
+    private int _playsRemaining;
+    private int _totalScore;
+    private Button _playHandButton;
     private int _discardsRemaining;
     private Button _discardButton;
     private readonly List<Card> _selectedCards = new();
@@ -15,6 +19,8 @@ public partial class Game : CenterContainer
 
     public override void _Ready()
     {
+        _playHandButton = GetNode<Button>("Layout/Actions/PlayHandButton");
+        _playHandButton.Pressed += OnPlayHandPressed;
         _discardButton = GetNode<Button>("Layout/Actions/DiscardButton");
         _discardButton.Pressed += OnDiscardPressed;
         var resetButton = GetNode<Button>("Layout/Actions/ResetButton");
@@ -30,24 +36,40 @@ public partial class Game : CenterContainer
         _deck = new Deck();
         _deck.Shuffle();
         _hand = _deck.Deal(StartingHandSize);
+        _totalScore = 0;
+        _playsRemaining = StartingPlays;
         _discardsRemaining = StartingDiscards;
         _selectedCards.Clear();
         ShowHand();
     }
 
-    private bool CanDiscard()
+    private bool HasValidSelection()
     {
-        return _discardsRemaining > 0 && _selectedCards.Count > 0
-            && _selectedCards.Count <= SelectionLimit;
+        return _selectedCards.Count > 0 && _selectedCards.Count <= SelectionLimit;
+    }
+
+    private void OnPlayHandPressed()
+    {
+        if (_playsRemaining == 0 || !HasValidSelection())
+            return;
+
+        _totalScore += ScoreCalculator.Calculate(_selectedCards).Total;
+        _playsRemaining--;
+        ReplaceSelectedCards();
     }
 
     private void OnDiscardPressed()
     {
-        if (!CanDiscard())
+        if (_discardsRemaining == 0 || !HasValidSelection())
             return;
 
-        _hand.RemoveAll(card => _selectedCards.Contains(card));
         _discardsRemaining--;
+        ReplaceSelectedCards();
+    }
+
+    private void ReplaceSelectedCards()
+    {
+        _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
         _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
         ShowHand();
@@ -56,9 +78,11 @@ public partial class Game : CenterContainer
     private void ShowHand()
     {
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
-        GetNode<Label>("Layout/Total").Text = $"Cards Remaining: {_deck.Cards.Count}";
-        GetNode<Label>("Layout/HandSize").Text = $"Hand Size: {_hand.Count}";
-        GetNode<Label>("Layout/Discards").Text = $"Discards Remaining: {_discardsRemaining}";
+        GetNode<Label>("Layout/TotalScore").Text = $"Total Score: {_totalScore}";
+        GetNode<Label>("Layout/Stats").Text =
+            $"Plays Remaining: {_playsRemaining}     Discards Remaining: {_discardsRemaining}";
+        GetNode<Label>("Layout/DeckInfo").Text =
+            $"Cards Remaining: {_deck.Cards.Count}     Hand Size: {_hand.Count}";
         var row = GetNode<HBoxContainer>("Layout/Hand");
         foreach (Node child in row.GetChildren())
         {
@@ -98,7 +122,8 @@ public partial class Game : CenterContainer
         GetNode<Label>("Layout/Breakdown").Text =
             $"Card Points: {preview.CardPoints}     Hand Bonus: {preview.HandBonus}     Multiplier: ×{preview.Multiplier}";
         GetNode<Label>("Layout/Score").Text = $"Preview Score: {preview.Total}";
-        _discardButton.Disabled = !CanDiscard();
+        _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
+        _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
         GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";
         bool atLimit = _selectedCards.Count >= SelectionLimit;
         foreach (Button button in GetNode<HBoxContainer>("Layout/Hand").GetChildren())
