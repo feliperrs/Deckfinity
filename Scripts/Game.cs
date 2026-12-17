@@ -2,20 +2,34 @@ using Godot;
 
 public partial class Game : CenterContainer
 {
+    private readonly Deck _deck = new();
+
     public override void _Ready()
     {
-        var deck = new Deck();
-        var details = GetNode<Label>("Layout/Details");
-
-        details.Text = $"Total Cards: {deck.Cards.Count}";
-        foreach (Suit suit in System.Enum.GetValues<Suit>())
-        {
-            details.Text += $"\n{suit}: {deck.CountBySuit(suit)}";
-        }
-
+        var shuffleButton = GetNode<Button>("Layout/ShuffleButton");
         var backButton = GetNode<Button>("Layout/BackButton");
+        shuffleButton.Pressed += OnShufflePressed;
         backButton.Pressed += OnBackPressed;
-        backButton.GrabFocus();
+        shuffleButton.GrabFocus();
+        UpdatePreview();
+    }
+
+    private void OnShufflePressed()
+    {
+        _deck.Shuffle();
+        UpdatePreview();
+    }
+
+    private void UpdatePreview()
+    {
+        GetNode<Label>("Layout/Total").Text = $"Total Cards: {_deck.Cards.Count}";
+        var names = new string[5];
+        for (int i = 0; i < names.Length; i++)
+        {
+            Card card = _deck.Cards[i];
+            names[i] = $"{card.Rank} of {card.Suit}";
+        }
+        GetNode<Label>("Layout/Details").Text = string.Join("\n", names);
     }
 
     private void OnBackPressed()

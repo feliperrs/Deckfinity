@@ -18,6 +18,16 @@ public class Deck
         }
     }
 
+    public void Shuffle()
+    {
+        // Fisher-Yates: choose a card for each position, starting at the end.
+        for (int i = _cards.Count - 1; i > 0; i--)
+        {
+            int j = Random.Shared.Next(i + 1);
+            (_cards[i], _cards[j]) = (_cards[j], _cards[i]);
+        }
+    }
+
     public int CountBySuit(Suit suit)
     {
         int count = 0;

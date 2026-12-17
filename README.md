@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Standard deck v0.0.7
+## Deck shuffle v0.0.8
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** to preview the first five cards of a fresh, ordered deck. **Shuffle** rearranges all 52 cards and refreshes the preview without drawing any cards. Returning to the menu and choosing **Play** again starts with a new ordered deck.
+
+In [Deck.cs](Scripts/Deck.cs), Fisher-Yates fills positions from last to first. For each index i, it picks a random index from 0 through i and swaps those two cards. [Game.cs](Scripts/Game.cs) reads indices 0 through 4 for the preview.
+
+Tests on 2026-12-17 — the build passed with zero errors and warnings. A temporary C# test verified the same 52 unique cards and 13 cards per suit after each of 1,000 shuffles. Simulated clicks verified the preview, total, and navigation at 960 × 540 and 1280 × 720.
+
+The user confirmed that Shuffle updated the preview while keeping all 52 cards and that reopening the game scene restored the initial order.
+
+## Standard deck v0.0.7
 
 Choose **Play** to open **Deck Information**. Expect 52 cards in total and 13 each for Spades, Hearts, Diamonds, and Clubs. Choose **Back** and then **Play** again to verify the counts stay the same.
 
