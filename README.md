@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Deck shuffle v0.0.8
+## Automatic opening hand v0.0.9
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play** to start with eight cards in hand and 44 remaining in the shuffled deck. **Reset Deck** is a temporary test button that creates a fresh deck and deals again. **Back** returns to the menu.
+
+[Game.cs](Scripts/Game.cs) shuffles the deck and calls `Deal(8)` automatically. [Deck.cs](Scripts/Deck.cs) copies the first eight card references into a list and removes them from the deck. There is no manual draw action. Selection and discarding are pending.
+
+Tests on 2026-12-17 — the build passed without errors or warnings. A temporary C# test checked 1,000 deals for correct order, counts, and 52 distinct cards across both lists. Godot tests verified five resets per resolution at 960 × 540 and 1280 × 720, plus menu navigation and exit.
+
+The user approved the automatic opening hand and the temporary Reset Deck control.
+
+## Deck shuffle v0.0.8
 
 Choose **Play** to preview the first five cards of a fresh, ordered deck. **Shuffle** rearranges all 52 cards and refreshes the preview without drawing any cards. Returning to the menu and choosing **Play** again starts with a new ordered deck.
 

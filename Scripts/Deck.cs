@@ -28,6 +28,13 @@ public class Deck
         }
     }
 
+    public List<Card> Deal(int count)
+    {
+        var dealt = _cards.GetRange(0, count);
+        _cards.RemoveRange(0, count);
+        return dealt;
+    }
+
     public int CountBySuit(Suit suit)
     {
         int count = 0;
