@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.36 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.37 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -71,6 +71,8 @@ The starting deck contains 52 standard playing cards, with 13 cards each in spad
 **Deck reset.** Before each score challenge, gather and shuffle all cards in the player's current deck, including cards played, discarded, or left in hand during the previous challenge. Preserve all acquired deck modifications. Draw the opening hand from this shuffled deck.
 
 **Opening hand.** The game automatically deals 8 cards at the start of each score challenge by default. Players have no manual draw action. Upgrades can change the starting hand size. The maximum hand size remains open.
+
+**Hand display.** After each deal or refill, sort the hand from left to right by rank (A, K, Q, J, 10 through 2). Preview the highest matching combination whenever the selection changes.
 
 **Automatic refill.** After each play or discard, the player keeps all unselected cards and automatically draws until the hand reaches its current target size (8 by default) or the draw pile runs out. For example, playing 4 cards from a hand of 8 with only 2 cards left to draw leaves the player with 6 cards after the refill. The refill itself costs no plays or discard actions.
 
@@ -363,3 +365,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.34 | 2026-12-17 | Approved unlimited luck with adjustable soft caps and diminishing returns. |
 | 0.1.35 | 2026-12-17 | Clarified that dealing is automatic and players have no manual draw action. |
 | 0.1.36 | 2026-12-17 | Defined card selection followed by a single click on Discard. |
+| 0.1.37 | 2026-12-17 | Added descending hand order and a live combination preview. |

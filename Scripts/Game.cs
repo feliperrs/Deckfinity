@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class Game : CenterContainer
 {
@@ -54,6 +55,7 @@ public partial class Game : CenterContainer
 
     private void ShowHand()
     {
+        _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         GetNode<Label>("Layout/Total").Text = $"Cards Remaining: {_deck.Cards.Count}";
         GetNode<Label>("Layout/HandSize").Text = $"Hand Size: {_hand.Count}";
         GetNode<Label>("Layout/Discards").Text = $"Discards Remaining: {_discardsRemaining}";
@@ -91,6 +93,7 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
+        GetNode<Label>("Layout/Combination").Text = HandEvaluator.Evaluate(_selectedCards);
         _discardButton.Disabled = !CanDiscard();
         GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";
         bool atLimit = _selectedCards.Count >= SelectionLimit;

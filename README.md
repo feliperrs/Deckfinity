@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Discard and automatic refill v0.0.11
+## Hand preview and rank order v0.0.12
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Choose **Play**. The hand stays in descending rank order after each deal, discard, and reset. Equal ranks keep their relative order. Select up to five cards to preview the highest matching combination. Deselect all cards to restore **Select cards**. No score or play action is applied.
+
+[HandEvaluator.cs](Scripts/HandEvaluator.cs) groups the selected cards by rank and checks the strongest categories first. The ace appears first on screen but can also complete A-2-3-4-5.
+
+Tests on 2026-12-17 — a temporary C# test matched the expected category totals across all 2,598,960 five-card hands and passed 26 ordered examples. Simulated Godot clicks checked preview updates, sorted deals, discards, reset, and navigation at 960 × 540 and 1280 × 720.
+
+The user confirmed that the live hand preview and automatic rank ordering worked as expected.
+
+## Discard and automatic refill v0.0.11
 
 Choose **Play**, select one to five cards, then click **Discard**. Changing the selection is free. Each discard spends one of four actions, keeps the other cards in order, clears the selection, and adds replacements on the right. The button is disabled without a selection or when no actions remain. **Reset Deck** restores all four actions and deals a new hand.
 

@@ -1,0 +1,37 @@
+using System.Collections.Generic;
+using System.Linq;
+
+public static class HandEvaluator
+{
+    public static string Evaluate(IReadOnlyList<Card> cards)
+    {
+        if (cards.Count == 0)
+            return "Select cards";
+
+        var groups = cards.GroupBy(card => card.Rank).ToList();
+        int largestGroup = groups.Max(group => group.Count());
+        int pairs = groups.Count(group => group.Count() == 2);
+
+        bool flush = cards.Count == 5 && cards.All(card => card.Suit == cards[0].Suit);
+        bool straight = false;
+        bool royal = false;
+        if (groups.Count == 5)
+        {
+            var ranks = groups.Select(group => (int)group.Key).Order().ToArray();
+            // An ace can also be low in A-2-3-4-5.
+            straight = ranks[4] - ranks[0] == 4 || ranks.SequenceEqual(new[] { 2, 3, 4, 5, 14 });
+            royal = straight && flush && ranks[0] == 10;
+        }
+
+        if (royal) return "Royal Flush";
+        if (straight && flush) return "Straight Flush";
+        if (largestGroup == 4) return "Four of a Kind";
+        if (largestGroup == 3 && pairs == 1) return "Full House";
+        if (flush) return "Flush";
+        if (straight) return "Straight";
+        if (largestGroup == 3) return "Three of a Kind";
+        if (pairs == 2) return "Two Pair";
+        if (pairs == 1) return "Pair";
+        return "High Card";
+    }
+}
