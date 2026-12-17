@@ -1,10 +1,18 @@
 # Deckfinity
 
-## Main menu v0.0.4
+## Separate menu and game scenes v0.0.5
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
 
 Choose **Play** to show the **Game Started** placeholder. Choose **Back** to return to the main menu, then **Quit** to close the window. Card gameplay is still pending.
+
+The project starts in [MainMenu.tscn](Scenes/MainMenu.tscn). [MainMenu.cs](Scripts/MainMenu.cs) handles Play and Quit. Play loads [Game.tscn](Scenes/Game.tscn), where [Game.cs](Scripts/Game.cs) handles Back. Each scene defines its own layout. Its script finds the buttons with `GetNode<Button>()` and connects their signals in `_Ready()`. Calling `ChangeSceneToFile()` replaces the current scene.
+
+Tests on 2026-12-17 — the C# build passed without errors or warnings. Simulated clicks verified both scene transitions, layout centering, and initial keyboard focus at 960 × 540 and 1280 × 720. Quit closed the test instance with exit code 0.
+
+The user confirmed that repeated transitions between the two scenes worked and that Quit closed the game.
+
+## Main menu v0.0.4
 
 In `Main.cs`, a `CenterContainer` centers a `VBoxContainer` that stacks the title and buttons. The `ShowMenu()` and `ShowGame()` methods reuse the same controls by updating their text, visibility, and keyboard focus.
 
