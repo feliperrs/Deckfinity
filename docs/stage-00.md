@@ -96,7 +96,26 @@ git commit -m "Document the development environment and add Godot and .NET ignor
 
 Use `git log -1 --oneline` to see the latest commit and `git status --short --branch` to check for pending changes. A clean working tree shows only the branch line.
 
-## Remaining checks
+## 00.07 — Publish and verify the first commit
 
-- Push the commit and verify the remote branch.
+On 2026-12-17, the remote had no visible branches. We published the first commit from the repository root.
+
+```powershell
+git push -u origin main
+```
+
+The push created the remote branch and set `origin/main` as the upstream for local `main`. Future pushes from this branch can use `git push`.
+
+To verify synchronization, compare the full local commit ID with the ID returned directly by GitHub.
+
+```powershell
+git rev-parse HEAD
+git ls-remote --symref origin HEAD refs/heads/main
+git status --short --branch
+```
+
+Immediately after the first push, local and remote IDs matched at `70e8f9c`. GitHub's default branch was `main`. The working tree was clean. Later commits will change the IDs, which should still match after each successful push.
+
+## Deferred editor check
+
 - Once a Godot project exists, test opening C# scripts in VS Code from the editor.
