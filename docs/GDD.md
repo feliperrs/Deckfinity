@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.90 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.91 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,6 +340,17 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
+**Creation Spells.** These four Spells appear in Spell Packs and as individual shop offers at a provisional price of 4 coins each. A stored Spell frees its slot before generating rewards. Buy & Use requires enough space before payment. A blocked action preserves the stored Spell or leaves the offer unsold and the balance unchanged.
+
+| Spell | Reward and space requirements |
+| --- | --- |
+| Conjure | Create one or two random Spells, depending on free consumable slots. |
+| Stargaze | Create one or two random Constellations, depending on free consumable slots. |
+| Summon | Fill one free Artifact slot with a random Artifact the player neither owns nor has available for purchase in the current shop. |
+| Alchemy | Require two free consumable slots and create one random Spell and one random Constellation. |
+
+Conjure and Stargaze draw distinct cards within each use. Orbit still creates one Twins Constellation.
+
 **Economy Spells.** All four appear in Spell Packs and as individual shop offers at a provisional price of 3 coins. Use is disabled when the gain is zero. Players can still store the Spell if they have a free slot.
 
 | Spell | Coin gain |
@@ -596,3 +607,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.88 | 2026-12-18 | Defined 18 card-targeting Spells and persistent deck changes. |
 | 0.1.89 | 2026-12-18 | Added Duplicate to individual offers and Spell Packs. |
 | 0.1.90 | 2026-12-18 | Added four Economy Spells, payout previews and zero-gain checks. |
+| 0.1.91 | 2026-12-18 | Added four Creation Spells and defined inventory requirements for stored use and Buy & Use. |

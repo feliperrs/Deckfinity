@@ -88,6 +88,8 @@ public partial class Game
             use.Disabled = !_challenge.CanUse(i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";
+            if (item.IsCreation() && use.Disabled)
+                use.TooltipText = $"{_challenge.CreationBlock(item, stored: true)}\n{slot.TooltipText}";
             if (item.IsEconomy())
             {
                 if (!use.Disabled)

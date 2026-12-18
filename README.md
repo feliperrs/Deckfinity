@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Creation Spells v0.0.44
+
+Find Conjure, Stargaze, Summon and Alchemy in Spell Packs or the shop. Using a stored Spell frees its slot before the new cards arrive. **Buy & Use** counts only slots that are already free.
+
+To test Alchemy, fill both consumable slots with Alchemy and another card. **Use** should stay disabled until you free the other slot. Then use Alchemy and check that you receive one Spell and one Constellation. Save and continue to verify that both cards stay the same.
+
 ## Economy Spells v0.0.43
 
 Find Fortune, Treasure, Prosperity and Sacrifice in the shop or in Spell Packs. The **Use** button previews the coin gain. Hover over **Buy & Use** to check the resulting balance. You can store a Spell for later if it would currently grant zero coins.
