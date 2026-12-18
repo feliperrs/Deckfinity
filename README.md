@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Constellation levels v0.0.40
+
+Each hand starts at level 1. Use Hearth from inventory or via **Buy & Use**, then open **Poker Hands**. Full House should show level 2, +55 base bonus and ×6 before other modifiers. All other hands should stay at level 1. Save and continue to verify that the level persists. A new run resets all levels.
+
+![Full House at level 2](docs/levels-0.0.40.png)
+
 ## Playing Card Packs v0.0.39
 
 Open a Basic, Standard, Premium or Ultimate Playing Card Pack and confirm **Add to deck**. Each pick adds a standard card for the rest of this run, even with full inventory slots. Open Market unlocks individual cards on subsequent shop rolls. The provisional prices are 10 coins for the Blessing and 3 per card, with a 25% chance per slot after unlocking.

@@ -30,7 +30,7 @@ public partial class Game
             grid.RemoveChild(cell);
             cell.QueueFree();
         }
-        foreach (string heading in new[] { "Combination", "Example", "Card points", "Base bonus", "Multiplier", "Total" })
+        foreach (string heading in new[] { "Combination", "Example", "Level", "Card points", "Base bonus", "Multiplier", "Total" })
             AddGuideCell(grid, heading, "8bcaff");
 
         // Use the same evaluator and scoring rules as a real play.
@@ -39,6 +39,7 @@ public partial class Game
             var score = _challenge.BaseHandScore(cards);
             AddGuideCell(grid, score.Combination);
             AddGuideCell(grid, string.Join("  ", cards.Select(GetCardText)));
+            AddGuideCell(grid, _challenge.HandLevel(score.Combination).ToString(), "81ffcf");
             AddGuideCell(grid, score.CardPoints.ToString());
             AddGuideCell(grid, $"+{score.HandBonus}", "ffda83");
             AddGuideCell(grid, $"×{score.Multiplier}", "ffda83");

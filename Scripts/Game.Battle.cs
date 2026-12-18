@@ -148,7 +148,8 @@ public partial class Game
 
     private void RenderPreview(ScorePreview preview, (int Multiplier, int Damage) hit)
     {
-        SetCaption("Combination", preview.Combination);
+        SetCaption("Combination", preview.Multiplier == 0 ? preview.Combination
+            : $"{preview.Combination}  Lv.{_challenge.HandLevel(preview.Combination)}");
         SetCaption("Breakdown", $"({preview.CardPoints} + {preview.HandBonus}) × {hit.Multiplier}");
         SetCaption("Score", $"Base Score   {preview.Total}");
         SetCaption("Damage", $"Damage   {hit.Damage}");

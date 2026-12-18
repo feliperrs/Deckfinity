@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow }
+public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -23,45 +23,74 @@ public static class ConsumableCatalog
 
     public static bool IsSpell(this Consumable item) => item == Consumable.Orbit || item.TargetSuit() != null;
 
+    public static string Combination(this Consumable item) => item switch
+    {
+        Consumable.Beacon => "High Card",
+        Consumable.Twins => "Pair",
+        Consumable.Scales => "Two Pair",
+        Consumable.Trinity => "Three of a Kind",
+        Consumable.Arrow => "Straight",
+        Consumable.River => "Flush",
+        Consumable.Hearth => "Full House",
+        Consumable.Fortress => "Four of a Kind",
+        Consumable.Comet => "Straight Flush",
+        Consumable.Sovereign => "Royal Flush",
+        _ => throw new System.ArgumentOutOfRangeException(nameof(item))
+    };
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
         Consumable.Rose => new(3, "Turn one selected card into\na Heart for this battle."),
         Consumable.Clover => new(3, "Turn one selected card into\na Club for this battle."),
         Consumable.Ruby => new(3, "Turn one selected card into\na Diamond for this battle."),
         Consumable.Shade => new(3, "Turn one selected card into\na Spade for this battle."),
-        Consumable.Scales => new(4, "Two Pair gains +5 hand bonus\nfor this run."),
-        Consumable.River => new(4, "Flush gains +5 hand bonus\nfor this run."),
-        Consumable.Arrow => new(4, "Straight gains +5 hand bonus\nfor this run."),
         Consumable.Orbit => new(4, "Create and store one\nTwins Constellation."),
-        Consumable.Twins => new(4, "Pair gains +5 hand bonus\nfor this run."),
-        Consumable.Beacon => new(3, "High Card gains +5 hand bonus\nfor this run."),
-        _ => throw new System.ArgumentOutOfRangeException(nameof(item))
+        _ => new(item == Consumable.Beacon ? 3 : 4,
+            $"{item.Combination()} +1 level\n+{ScoreChallenge.BonusPerLevel} bonus, +{ScoreChallenge.MultiplierPerLevel} multiplier")
     };
 }
 
-public partial class ScoreChallenge
+public partial class ScoreChallenge : IJsonOnDeserialized
 {
+    public const int BonusPerLevel = 5;
+    public const int MultiplierPerLevel = 1;
+    private const int StartingLevel = 1;
+
     [JsonInclude] internal List<Consumable> Consumables { get; private set; } = new();
-    [JsonInclude] public int PairUpgrades { get; private set; }
-    [JsonInclude] public int HighCardUpgrades { get; private set; }
-    [JsonInclude] public int TwoPairUpgrades { get; private set; }
-    [JsonInclude] public int FlushUpgrades { get; private set; }
-    [JsonInclude] public int StraightUpgrades { get; private set; }
+    [JsonInclude] internal Dictionary<string, int> HandUpgrades { get; private set; } = new();
+
+    // Import the five counters from saves through v0.0.39 once.
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] internal int PairUpgrades { get; set; }
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] internal int HighCardUpgrades { get; set; }
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] internal int TwoPairUpgrades { get; set; }
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] internal int FlushUpgrades { get; set; }
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] internal int StraightUpgrades { get; set; }
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        HandUpgrades ??= new();
+        void Import(string hand, int count)
+        {
+            if (count > 0) HandUpgrades.TryAdd(hand, count);
+        }
+        Import("Pair", PairUpgrades);
+        Import("High Card", HighCardUpgrades);
+        Import("Two Pair", TwoPairUpgrades);
+        Import("Flush", FlushUpgrades);
+        Import("Straight", StraightUpgrades);
+        PairUpgrades = HighCardUpgrades = TwoPairUpgrades = FlushUpgrades = StraightUpgrades = 0;
+    }
+
+    public int HandLevel(string hand) => StartingLevel + HandUpgrades.GetValueOrDefault(hand);
 
     public ScorePreview WithConstellations(ScorePreview score)
     {
-        int upgrades = score.Combination switch
+        int increases = HandLevel(score.Combination) - 1;
+        return score with
         {
-            "Pair" => PairUpgrades,
-            "High Card" => HighCardUpgrades,
-            "Two Pair" => TwoPairUpgrades,
-            "Flush" => FlushUpgrades,
-            "Straight" => StraightUpgrades,
-            _ => 0
+            HandBonus = score.HandBonus + BonusPerLevel * increases,
+            Multiplier = score.Multiplier + MultiplierPerLevel * increases
         };
-        return score with { HandBonus = score.HandBonus + 5 * upgrades };
     }
-
     // A stored Orbit frees its own slot. Buy & Use must find an empty slot first.
     public string PurchaseBlock(Consumable item, bool immediate)
     {
@@ -109,18 +138,15 @@ public partial class ScoreChallenge
 
     private void ApplyConsumable(Consumable item)
     {
-        switch (item)
+        if (item == Consumable.Orbit)
         {
-            case Consumable.Orbit: Consumables.Add(Consumable.Twins); break;
-            case Consumable.Twins: PairUpgrades++; break;
-            case Consumable.Beacon: HighCardUpgrades++; break;
-            case Consumable.Scales: TwoPairUpgrades++; break;
-            case Consumable.River: FlushUpgrades++; break;
-            case Consumable.Arrow: StraightUpgrades++; break;
-            default: throw new System.ArgumentOutOfRangeException(nameof(item));
+            Consumables.Add(Consumable.Twins);
+            return;
         }
-    }
 
+        string hand = item.Combination();
+        HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + 1;
+    }
     public bool TrySellConsumable(int slot)
     {
         if (slot < 0 || slot >= Consumables.Count) return false;

@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.86 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.87 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,7 +340,20 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
-How Constellations interact with temporary and permanent hand XP remains open.
+Each combination starts at Run Level 1 by default. Future modifiers may raise its starting level. A Constellation only raises its matching combination by one level for the current run. Each level above 1 increases both base bonus and multiplier. The prototype uses +5 bonus and +1 multiplier per level for all hands pending balancing. This grants no permanent XP.
+
+| Constellation | Combination |
+| --- | --- |
+| Beacon | High Card |
+| Twins | Pair |
+| Scales | Two Pair |
+| Trinity | Three of a Kind |
+| Arrow | Straight |
+| River | Flush |
+| Hearth | Full House |
+| Fortress | Four of a Kind |
+| Comet | Straight Flush |
+| Sovereign | Royal Flush |
 
 #### Planned shop layout
 
@@ -553,3 +566,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.84 | 2026-12-18 | Defined Forbidden Magic activation on individual purchase or pack confirmation and added Dark Pact. |
 | 0.1.85 | 2026-12-18 | Made Ultimate picks sequential and preserved confirmed rewards when skipping. |
 | 0.1.86 | 2026-12-18 | Added Playing Card Packs, Open Market and run deck growth. |
+| 0.1.87 | 2026-12-18 | Defined independent hand levels and one Constellation per combination. |
