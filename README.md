@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Playing cards v0.0.24
+
+White cards show the rank and suit at opposite corners. Each ace has one large suit symbol. Jacks, queens and kings have twelve distinct double-ended illustrations, one per rank and suit. The infinity back still opens the deck viewer.
+
+[Game.CardFace.cs](Scripts/Game.CardFace.cs) renders smooth suit outlines and uses the built-in font for indices. Three AI-generated sheets provide the court art. Each sheet has hearts and diamonds above clubs and spades.
+
+Isolated Godot tests checked pip counts and portrait presence across 52 cards, deck button sizing, hands of eight through ten cards, selection, saves, upgrades and all three battles. A separate gallery render verified the twelve court designs. The revised deck was approved after manual testing on 2026-12-18.
+
 ## Battle screen v0.0.23
 
 The battle screen uses a 960 × 540 canvas. Select cards in the fan to raise them and preview damage in the sidebar. Click the infinity deck to inspect remaining cards. Poker Hands and Menu are in the sidebar. Reset Deck still restarts the current battle.

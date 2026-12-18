@@ -1,0 +1,122 @@
+using Godot;
+using System.Collections.Generic;
+
+public partial class Game
+{
+    private readonly Dictionary<Suit, Texture2D> _suitArt = new();
+    private readonly Dictionary<Rank, Texture2D> _courtArt = new();
+    private FontVariation _indexFont;
+
+    private void LoadCardArt()
+    {
+        _indexFont = new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.65f };
+        _courtArt[Rank.Jack] = BattleTexture("Jacks", true);
+        _courtArt[Rank.Queen] = BattleTexture("Queens", true);
+        _courtArt[Rank.King] = BattleTexture("Kings", true);
+
+        // Render smooth suit outlines once, then share them across the whole deck.
+        foreach (Suit suit in System.Enum.GetValues<Suit>())
+        {
+            string path = suit switch
+            {
+                Suit.Hearts => "M50 94 C43 82 3 56 3 30 C3 3 33 -2 50 20 C67 -2 97 3 97 30 C97 56 57 82 50 94Z",
+                Suit.Diamonds => "M50 1 Q68 30 91 50 Q68 70 50 99 Q32 70 9 50 Q32 30 50 1Z",
+                Suit.Spades => "M50 2 C39 21 4 39 4 60 C4 85 33 88 46 70 Q45 86 31 97 H69 Q55 86 54 70 C67 88 96 85 96 60 C96 39 61 21 50 2Z",
+                _ => "M40 45 C12 -2 88 -2 60 45 C104 19 113 98 55 73 Q55 85 69 97 H31 Q45 85 45 73 C-13 98 -4 19 40 45Z"
+            };
+            using var image = new Image();
+            image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 100 100'><path fill='white' d='{path}'/></svg>");
+            image.GenerateMipmaps();
+            _suitArt[suit] = ImageTexture.CreateFromImage(image);
+        }
+    }
+
+    private static TextureRect CardImage(Control parent, Texture2D texture, Vector2 center, float size, bool flip)
+    {
+        var art = new TextureRect
+        {
+            Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Size = Vector2.One * size, Position = center - Vector2.One * size / 2,
+            FlipH = flip, FlipV = flip, TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        parent.AddChild(art);
+        return art;
+    }
+
+    private void AddCardFace(Button button, Card card)
+    {
+        var face = new Control { Name = "Face", Size = button.Size, MouseFilter = MouseFilterEnum.Ignore,
+            TextureFilter = TextureFilterEnum.Linear };
+        button.AddChild(face);
+        var ink = new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "d21433" : "10162a");
+        foreach (bool flip in new[] { false, true })
+        {
+            var index = new Control { Size = button.Size, PivotOffset = button.Size / 2,
+                RotationDegrees = flip ? 180 : 0, MouseFilter = MouseFilterEnum.Ignore };
+            face.AddChild(index);
+            var rank = new Label { Text = RankLabel(card.Rank), Position = new Vector2(2, 2),
+                Size = new Vector2(23, 22), HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+            rank.AddThemeFontOverride("font", _indexFont);
+            rank.AddThemeFontSizeOverride("font_size", card.Rank == Rank.Ten ? 15 : 17);
+            rank.AddThemeColorOverride("font_color", ink);
+            index.AddChild(rank);
+            CardImage(index, _suitArt[card.Suit], new Vector2(13.5f, 31), 15, false).Modulate = ink;
+        }
+
+        if (_courtArt.TryGetValue(card.Rank, out var sheet))
+        {
+            AddCourt(face, sheet, card.Suit);
+            return;
+        }
+
+        void Pip(int x, int y, int size = 14) =>
+            CardImage(face, _suitArt[card.Suit], new Vector2(x, y), size, y > 63).Modulate = ink;
+
+        if (card.Rank == Rank.Ace)
+        {
+            Pip(46, 63, 48);
+            return;
+        }
+        int count = (int)card.Rank;
+        if (count <= 3)
+        {
+            Pip(46, 17, 18);
+            if (count == 3) Pip(46, 63, 18);
+            Pip(46, 109, 18);
+            return;
+        }
+
+        int[] rows = count switch
+        {
+            <= 5 => [17, 109],
+            <= 8 => [17, 63, 109],
+            _ => [17, 48, 78, 109]
+        };
+        foreach (int y in rows)
+        {
+            Pip(31, y);
+            Pip(61, y);
+        }
+        if (count is 5 or 9) Pip(46, 63);
+        if (count is 7 or 8 or 10) Pip(46, count == 10 ? 32 : 40);
+        if (count is 8 or 10) Pip(46, count == 10 ? 94 : 86);
+    }
+
+    private static void AddCourt(Control face, Texture2D sheet, Suit suit)
+    {
+        var cell = suit switch
+        {
+            Suit.Hearts => new Vector2(0, 0), Suit.Diamonds => new Vector2(1, 0),
+            Suit.Clubs => new Vector2(0, 1), _ => new Vector2(1, 1)
+        };
+        var half = sheet.GetSize() / 2;
+        var portrait = new AtlasTexture { Atlas = sheet, Region = new Rect2(cell * half, half), FilterClip = true };
+        var frame = new ColorRect { Name = "Portrait", Color = new Color("263047"),
+            Position = new Vector2(21, 14), Size = new Vector2(50, 98), MouseFilter = MouseFilterEnum.Ignore };
+        face.AddChild(frame);
+        CardImage(frame, portrait, new Vector2(25, 25), 48, false);
+        CardImage(frame, portrait, new Vector2(25, 73), 48, true);
+    }
+}

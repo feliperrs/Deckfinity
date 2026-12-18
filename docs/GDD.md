@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.44 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.45 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -57,6 +57,8 @@ flowchart TD
 **Open questions.** How is the first world selected? How many worlds exist? How long should a run last?
 
 ### Encounter candidates
+
+**Playing cards.** White faces have opposite corner indices and smooth suit symbols. Aces have one large central pip. Each court rank has a distinct double-ended illustration for each suit. The deck uses a navy and gold infinity back.
 
 **Battle presentation.** Pixel art ruins and enemy sprites frame the HP bar and passive description. The left sidebar shows resources and damage. Raised gold-bordered cards indicate selection. The infinity deck opens the deck viewer. No CRT filter is applied.
 
@@ -398,3 +400,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.42 | 2026-12-17 | Added the Poker Hands reference table with scoring examples. |
 | 0.1.43 | 2026-12-17 | Defined three prototype battles, fixed passives and future random passives. |
 | 0.1.44 | 2026-12-17 | Added the first visual battle prototype with a sidebar, enemy portraits and a fanned hand. |
+| 0.1.45 | 2026-12-18 | Added classic faces, twelve double-ended court designs and the infinity card back. |

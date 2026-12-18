@@ -9,13 +9,14 @@ public partial class Game
     private ColorRect _health;
 
     // Embedded textures also work on a fresh checkout before the editor imports assets.
-    private static Texture2D BattleTexture(string name)
+    private static Texture2D BattleTexture(string name, bool mipmaps = false)
     {
         using var stream = typeof(Game).Assembly.GetManifestResourceStream($"Deckfinity.Assets.Battle.{name}.png");
         var bytes = new byte[stream.Length];
         stream.ReadExactly(bytes);
         using var image = new Image();
         image.LoadPngFromBuffer(bytes);
+        if (mipmaps) image.GenerateMipmaps();
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -103,15 +104,15 @@ public partial class Game
         Box("Trait", 370, 241, 436, 34, "091832ec", "c29a5d");
         Caption("Passive", 370, 246, 436, 16);
         _cards = Place(new Control(), "Hand", 228, 295, 614, 143);
-        var deck = ActionButton("ViewDeck", "∞", 858, 318, 82, 112, "142c58");
-        deck.AddThemeFontSizeOverride("font_size", 44);
-        deck.AddThemeColorOverride("font_color", new Color("ffc656"));
+        LoadCardArt();
+        var deck = ActionButton("ViewDeck", "", 858, 318, 82, 112, "142c58");
         deck.TooltipText = "View Deck";
-        foreach (int y in new[] { 326, 397 })
+        deck.AddChild(new TextureRect
         {
-            Caption($"DeckStar{y}", 858, y, 82, 16, "✦", "70efda");
-            _battle.GetNode<Label>($"DeckStar{y}").MouseFilter = MouseFilterEnum.Ignore;
-        }
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Position = new Vector2(3, 3),
+            Texture = BattleTexture("CardBack"), Size = new Vector2(76, 106), MouseFilter = MouseFilterEnum.Ignore,
+            TextureFilter = TextureFilterEnum.Linear
+        });
         Caption("DeckInfo", 849, 437, 100, 16);
         Caption("Selection", 228, 438, 614, 15);
         _playHandButton = ActionButton("PlayHandButton", "Play Hand", 336, 469, 190, 54, "087759");
