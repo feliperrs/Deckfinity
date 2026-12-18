@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign }
+public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign,
+    RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
+    Rise, Leap, Ascend, Void, VoidII, VoidIII }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -12,17 +14,32 @@ public static class ConsumableCatalog
 {
     public const int Capacity = 2;
 
-    public static Suit? TargetSuit(this Consumable item) => item switch
+    public static CardSpell? Spell(this Consumable item) => item switch
     {
-        Consumable.Rose => Suit.Hearts,
-        Consumable.Clover => Suit.Clubs,
-        Consumable.Ruby => Suit.Diamonds,
-        Consumable.Shade => Suit.Spades,
+        Consumable.Rose => new(1, Suit.Hearts),
+        Consumable.RoseII => new(2, Suit.Hearts),
+        Consumable.RoseIII => new(3, Suit.Hearts),
+        Consumable.Clover => new(1, Suit.Clubs),
+        Consumable.CloverII => new(2, Suit.Clubs),
+        Consumable.CloverIII => new(3, Suit.Clubs),
+        Consumable.Ruby => new(1, Suit.Diamonds),
+        Consumable.RubyII => new(2, Suit.Diamonds),
+        Consumable.RubyIII => new(3, Suit.Diamonds),
+        Consumable.Shade => new(1, Suit.Spades),
+        Consumable.ShadeII => new(2, Suit.Spades),
+        Consumable.ShadeIII => new(3, Suit.Spades),
+        Consumable.Rise => new(2, Steps: 1),
+        Consumable.Leap => new(2, Steps: 2),
+        Consumable.Ascend => new(1, Steps: 3),
+        Consumable.Void => new(1),
+        Consumable.VoidII => new(2),
+        Consumable.VoidIII => new(3),
         _ => null
     };
 
-    public static bool IsSpell(this Consumable item) => item == Consumable.Orbit || item.TargetSuit() != null;
+    public static bool IsSpell(this Consumable item) => item == Consumable.Orbit || item.Spell() != null;
 
+    public static string DisplayName(this Consumable item) => item.ToString().Replace("II", " II");
     public static string Combination(this Consumable item) => item switch
     {
         Consumable.Beacon => "High Card",
@@ -39,10 +56,7 @@ public static class ConsumableCatalog
     };
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
-        Consumable.Rose => new(3, "Turn one selected card into\na Heart for this battle."),
-        Consumable.Clover => new(3, "Turn one selected card into\na Club for this battle."),
-        Consumable.Ruby => new(3, "Turn one selected card into\na Diamond for this battle."),
-        Consumable.Shade => new(3, "Turn one selected card into\na Spade for this battle."),
+        _ when item.Spell() is CardSpell spell => new(3, spell.Description),
         Consumable.Orbit => new(4, "Create and store one\nTwins Constellation."),
         _ => new(item == Consumable.Beacon ? 3 : 4,
             $"{item.Combination()} +1 level\n+{ScoreChallenge.BonusPerLevel} bonus, +{ScoreChallenge.MultiplierPerLevel} multiplier")
@@ -67,6 +81,11 @@ public partial class ScoreChallenge : IJsonOnDeserialized
 
     void IJsonOnDeserialized.OnDeserialized()
     {
+        if (ExtraCards != null)
+        {
+            RunCards.AddRange(ExtraCards);
+            ExtraCards = null;
+        }
         HandUpgrades ??= new();
         void Import(string hand, int count)
         {
@@ -97,7 +116,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (CurrentShop == null || CurrentShop.Opening != null ||
             CurrentShop.Find(new ShopOffer(Consumable: item)) < 0) return "Unavailable";
         if (Coins < item.Info().Price) return "Not enough coins";
-        if (immediate && item.TargetSuit() != null) return "Requires a selected card in battle";
+        if (immediate && item.Spell() != null) return "Requires a selected card in battle";
         if ((!immediate || item == Consumable.Orbit) && Consumables.Count >= ConsumableSlots)
             return "No free consumable slot";
         return null;
@@ -113,29 +132,47 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         return true;
     }
 
-    public bool CanUse(int slot, Card target)
+    public bool CanUse(int slot, IReadOnlyList<Card> selected)
     {
         if (slot < 0 || slot >= Consumables.Count) return false;
-        return Consumables[slot].TargetSuit() is not Suit suit ||
-            (CurrentShop == null && target != null && target.Suit != suit);
+        if (Consumables[slot].Spell() is not CardSpell spell) return true;
+        if (CurrentShop != null || selected.Count < 1 || selected.Count > spell.Limit) return false;
+        var seen = new HashSet<Card>();
+        foreach (var card in selected)
+            if (!seen.Add(card) || card.Suit == spell.Target) return false;
+        return true;
     }
 
     public bool TryUse(int slot, List<Card> hand, List<Card> selected)
     {
-        var target = selected.Count == 1 ? selected[0] : null;
-        if (!CanUse(slot, target)) return false;
+        if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
-        if (item.TargetSuit() is Suit suit)
+        if (item.Spell() is CardSpell spell)
         {
-            int index = hand.IndexOf(target);
-            if (index < 0) return false;
-            hand[index] = selected[0] = target.WithSuit(suit);
+            // Remove all original copies before adding results, even when ranks overlap.
+            var next = new List<PlayingCard>(RunCards);
+            foreach (var card in selected)
+                if (!hand.Contains(card) || !next.Remove(new(card.Rank, card.OriginalSuit ?? card.Suit)))
+                    return false;
+
+            for (int i = 0; i < selected.Count; i++)
+            {
+                var card = selected[i];
+                if (spell.Destroys) hand.Remove(card);
+                else
+                {
+                    var result = spell.Transform(card);
+                    next.Add(result);
+                    hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
+                }
+            }
+            if (spell.Destroys) selected.Clear();
+            RunCards = next;
         }
         Consumables.RemoveAt(slot);
-        if (item.TargetSuit() == null) ApplyConsumable(item);
+        if (item.Spell() == null) ApplyConsumable(item);
         return true;
     }
-
     private void ApplyConsumable(Consumable item)
     {
         if (item == Consumable.Orbit)

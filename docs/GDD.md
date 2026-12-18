@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.87 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.88 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,7 +340,20 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
-Each combination starts at Run Level 1 by default. Future modifiers may raise its starting level. A Constellation only raises its matching combination by one level for the current run. Each level above 1 increases both base bonus and multiplier. The prototype uses +5 bonus and +1 multiplier per level for all hands pending balancing. This grants no permanent XP.
+**Card-targeting Spells.** Duration depends on the Spell. All 18 variants below affect the selected copies for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+
+| Spell | Maximum targets | Effect |
+| --- | ---: | --- |
+| Rose, Ruby, Clover, Shade | 1 each | Change to Hearts, Diamonds, Clubs or Spades respectively. |
+| Each suit family, II or III | 2 or 3 | Apply the same suit change to more cards. |
+| Rise | 2 | Advance one rank. |
+| Leap | 2 | Advance two ranks. |
+| Ascend | 1 | Advance three ranks. |
+| Void, Void II, Void III | 1, 2 or 3 | Destroy the selected cards. |
+
+Suit changes require every selected card to have a different suit from the target. Ranks wrap from Ace to 2. Destruction refills the hand from the remaining pile as far as possible without spending a play or discard.
+
+**Constellations.** Each combination starts at Run Level 1 by default. Future modifiers may raise its starting level. A Constellation only raises its matching combination by one level for the current run. Each level above 1 increases both base bonus and multiplier. The prototype uses +5 bonus and +1 multiplier per level for all hands pending balancing. This grants no permanent XP.
 
 | Constellation | Combination |
 | --- | --- |
@@ -567,3 +580,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.85 | 2026-12-18 | Made Ultimate picks sequential and preserved confirmed rewards when skipping. |
 | 0.1.86 | 2026-12-18 | Added Playing Card Packs, Open Market and run deck growth. |
 | 0.1.87 | 2026-12-18 | Defined independent hand levels and one Constellation per combination. |
+| 0.1.88 | 2026-12-18 | Defined 18 card-targeting Spells and persistent deck changes. |

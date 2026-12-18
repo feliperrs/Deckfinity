@@ -178,7 +178,7 @@ public partial class Game
             var artifact = card.Artifact?.Info();
             var magic = card.Magic?.Info();
             button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
-            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.ToString() ?? card.Consumable.ToString();
+            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.ToString() ?? card.Consumable?.DisplayName();
             button.GetNode<Label>("Effect").Text = artifact?.Effect ?? magic?.Effect ??
                 card.Consumable.Value.Info().Description.Replace("\n", " ");
         }

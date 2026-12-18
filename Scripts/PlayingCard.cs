@@ -19,11 +19,13 @@ public readonly record struct PlayingCard(Rank Rank, Suit Suit)
 
 public partial class ScoreChallenge
 {
-    [JsonInclude] internal List<PlayingCard> ExtraCards { get; private set; } = new();
-    [JsonIgnore] public int DeckSize => PlayingCard.Standard.Count + ExtraCards.Count;
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    internal List<PlayingCard> ExtraCards { get; private set; }
+    [JsonInclude] internal List<PlayingCard> RunCards { get; private set; } = new(PlayingCard.Standard);
+    [JsonIgnore] public int DeckSize => RunCards.Count;
     [JsonIgnore] public bool PlayingCardsUnlocked => BlessingPurchased && WorldBlessing == Blessing.OpenMarket;
 
-    public Deck CreateDeck() => new(PlayingCard.Standard.Concat(ExtraCards).Select(card => card.CreateCopy()));
+    public Deck CreateDeck() => new(RunCards.Select(card => card.CreateCopy()));
 
     public bool TryBuyCard(PlayingCard card)
     {
@@ -32,7 +34,7 @@ public partial class ScoreChallenge
         int index = CurrentShop.Find(new ShopOffer(Playing: card));
         if (index < 0) return false;
         Coins -= PlayingCard.Price;
-        ExtraCards.Add(card);
+        RunCards.Add(card);
         CurrentShop.MarkSold(index);
         return true;
     }

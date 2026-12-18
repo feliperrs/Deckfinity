@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Card Spells v0.0.41
+
+Store a Spell from the shop or a pack. In battle, select one or more eligible cards and press **Use**. The 18 card-targeting Spells change suits, raise ranks or destroy cards for the rest of the run. Each costs 3 coins when sold individually.
+
+To check persistence, use Leap on a King and verify it becomes a 2 of the same suit. Use Void II on one or two cards and check that the deck total drops by that amount. Save and continue, then check **Full Deck** again after entering the next battle.
+
 ## Constellation levels v0.0.40
 
 Each hand starts at level 1. Use Hearth from inventory or via **Buy & Use**, then open **Poker Hands**. Full House should show level 2, +55 base bonus and ×6 before other modifiers. All other hands should stay at level 1. Save and continue to verify that the level persists. A new run resets all levels.

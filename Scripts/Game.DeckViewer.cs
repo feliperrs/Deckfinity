@@ -230,7 +230,9 @@ public partial class Game
         _unavailableTiles.Clear();
         foreach (var (key, tile) in _deckTiles)
         {
-            int total = totals[key];
+            int total = totals.GetValueOrDefault(key);
+            tile.Visible = total > 0;
+            if (!tile.Visible) continue;
             if (!states.TryGetValue(key, out var copies)) states[key] = copies = new List<string>();
             while (copies.Count < total) copies.Add("Used");
             int remaining = copies.Count(s => s == "In deck");

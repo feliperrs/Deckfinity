@@ -35,9 +35,10 @@ public partial class Game
                 use.Pressed += () =>
                 {
                     if (!CanManageInventory()) return;
-                    bool changesHand = _challenge.Consumables[slot].TargetSuit() != null;
+                    var spell = _challenge.Consumables[slot].Spell();
                     if (!_challenge.TryUse(slot, _hand, _selectedCards)) return;
-                    if (changesHand) ShowHand();
+                    if (spell?.Destroys == true) RefillAfterRemoval();
+                    else if (spell != null) ShowHand();
                     else RefreshInventoryScreen();
                 };
                 sell.Pressed += () =>
@@ -45,7 +46,7 @@ public partial class Game
                     if (!CanManageInventory()) return;
                     var item = _challenge.Consumables[slot];
                     _saleSlot = slot;
-                    _sellConsumable.DialogText = $"Sell {item} for {item.Info().Resale} coins?";
+                    _sellConsumable.DialogText = $"Sell {item.DisplayName()} for {item.Info().Resale} coins?";
                     _sellConsumable.PopupCentered();
                 };
             }
@@ -59,7 +60,6 @@ public partial class Game
         var items = _challenge.Consumables;
         int capacity = _challenge.ConsumableSlots;
         bag.GetNode<Label>("Count").Text = $"Consumables   {items.Count} / {capacity}";
-        var target = !shopping && _selectedCards.Count == 1 ? _selectedCards[0] : null;
         for (int i = 0; i < ConsumableCatalog.Capacity + 1; i++)
         {
             var slot = bag.GetNode<Panel>($"Slot{i}");
@@ -82,10 +82,11 @@ public partial class Game
                 continue;
             }
             var item = items[i];
-            title.Text = item.ToString();
+            title.Text = item.DisplayName();
+            if (capacity == 3 && title.Text.Length > 8) title.AddThemeFontSizeOverride("font_size", 11);
             slot.TooltipText = item.Info().Description;
-            use.Disabled = !_challenge.CanUse(i, target);
-            use.TooltipText = use.Disabled ? $"Select one card outside {item.TargetSuit()} in battle." : slot.TooltipText;
+            use.Disabled = !_challenge.CanUse(i, _selectedCards);
+            use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             sell.Text = $"Sell · {item.Info().Resale}";
         }
     }

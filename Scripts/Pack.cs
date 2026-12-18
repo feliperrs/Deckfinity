@@ -108,7 +108,7 @@ public partial class ScoreChallenge
                 if (matching >= 0) CurrentShop.MarkSold(matching);
             }
             else if (card.Magic is ForbiddenMagic magic) ApplyMagic(magic);
-                else if (card.Playing is PlayingCard playing) ExtraCards.Add(playing);
+            else if (card.Playing is PlayingCard playing) RunCards.Add(playing);
             else Consumables.Add(card.Consumable.Value);
 
             // Save only the remaining options so a confirmed effect cannot run twice.

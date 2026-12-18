@@ -200,7 +200,7 @@ public partial class Game
             bool spell = item.IsSpell();
             kind = spell ? "SPELL" : "CONSTELLATION";
             color = spell ? "155461" : "493676";
-            name = item.ToString();
+            name = item.DisplayName();
             effect = item.Info().Description;
             price = item.Info().Price;
             apply.Show();

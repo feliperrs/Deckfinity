@@ -90,6 +90,11 @@ public partial class Game : CenterContainer
     {
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
+        RefillAfterRemoval();
+    }
+
+    private void RefillAfterRemoval()
+    {
         _state = _challenge.Evaluate(_damageDealt, _playsRemaining, _hand.Count, _deck.Cards.Count);
         if (_state is ChallengeState.Victory or ChallengeState.GameOver)
             ClearSavedRun();
