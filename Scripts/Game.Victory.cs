@@ -56,6 +56,7 @@ public partial class Game
         Text("TotalLabel", "Coins earned", 298, 23, "98f4d3", HorizontalAlignment.Left);
         Text("Earned", "", 294, 28, "ffda80", HorizontalAlignment.Right);
         Text("Balance", "", 363, 21, "fff2d2");
+        Text("Wisdom", "", 395, 15, "89d6ff");
         _victoryMenu = ActionButton("Menu", "Main Menu", 263, 423, 182, 54, "194764", _victory);
         _next = ActionButton("Next", "Shop", 459, 423, 238, 54, "087759", _victory);
         _victoryMenu.Pressed += OnBackPressed;
@@ -84,6 +85,10 @@ public partial class Game
         Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
         _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
         _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
+        Set("Wisdom", reward.WisdomCard is Consumable card
+            ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
+                (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")
+            : "");
 
         // AwardVictory already credited the wallet. Only animate the displayed numbers.
         int previous = _challenge.Coins - reward.Total;

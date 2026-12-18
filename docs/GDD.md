@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.109 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.110 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,9 +340,11 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
-**Rune sources.** In v0.0.49, Mint and Scribe appear in the shop and Spell Packs. Future sources include Forbidden Magic and pre-marked cards in Playing Card Packs. The same one-Rune limit applies to all three sources.
+**Rune sources.** Mint, Scribe, Enlighten and Resonate appear in the shop and Spell Packs. Future sources include Forbidden Magic and pre-marked cards in Playing Card Packs. The same one-Rune limit applies to all three sources.
 
-**Wealth and Mystic.** Wealth uses a gold stamp and grants 3 coins each time the marked card scores. A played card that does not score earns nothing. Mystic uses a purple stamp and generates one random Spell when the player discards the card. Playing or destroying the card does not trigger Mystic. Duplicate copies the Rune, and rank, suit and Enhancement changes preserve it. Echo and Wisdom are planned for later releases.
+**Wealth and Mystic.** Wealth uses a gold stamp and grants 3 coins each time the marked card scores. A played card that does not score earns nothing. Mystic uses a purple stamp and generates one random Spell when the player discards the card. Playing or destroying the card does not trigger Mystic. Duplicate copies the Rune, and rank, suit and Enhancement changes preserve it.
+
+**Wisdom and Echo visuals.** Wisdom uses a blue book stamp. The victory screen shows the matching Constellation, the number granted and any excess lost. Echo uses red chevrons. The attack animation highlights the second activation separately.
 
 **Rune replacement.** When a player applies a different Rune to a marked card, show the current and incoming Runes side by side with their effects. Wait for confirmation before replacing the current Rune. Cancel keeps the card unchanged and preserves the Spell if one was used. Replacing a Rune leaves Enhancements and Essences intact.
 
@@ -406,7 +408,7 @@ Conjure and Stargaze draw distinct cards within each use. Orbit still creates on
 
 Fortune, Treasure and Prosperity support Buy & Use even with full consumable slots. Sacrifice requires a card in battle.
 
-**Card-targeting Spells.** Duration depends on the Spell. All 29 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+**Card-targeting Spells.** Duration depends on the Spell. All 31 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
 
 | Spell | Maximum targets | Effect |
 | --- | ---: | --- |
@@ -425,6 +427,8 @@ Fortune, Treasure and Prosperity support Buy & Use even with full consumable slo
 | Prismatic | 1 | Apply Wild so the card can match any suit while retaining its rank. |
 | Mint | 1 | Apply Wealth to gain 3 coins when the card scores. |
 | Scribe | 1 | Apply Mystic to create a random Spell when the card is discarded. |
+| Enlighten | 1 | Apply Wisdom to earn the winning hand's Constellation if held at victory. |
+| Resonate | 1 | Apply Echo to trigger the card's scoring effects twice. |
 | Sacrifice | 1 | Destroy one selected card and grant coins as described under Economy Spells. |
 | Duplicate | 1 | Insert an independent copy of the selected card's current rank and suit into the draw pile at a random position. Keep the original in hand and preserve the order of the other cards. |
 
@@ -679,3 +683,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.107 | 2026-12-18 | Linked Wisdom rewards to the winning play's poker hand. |
 | 0.1.108 | 2026-12-18 | Defined how Wisdom and Mystic handle rewards that exceed consumable capacity. |
 | 0.1.109 | 2026-12-18 | Implemented Wealth, Mystic, Rune stamps and replacement previews. |
+| 0.1.110 | 2026-12-18 | Implemented Wisdom rewards and Echo reactivation, completing the four initial Runes. |

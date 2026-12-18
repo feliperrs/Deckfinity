@@ -35,8 +35,19 @@ public partial class Game
             timeline.TweenProperty(button, "rotation_degrees", 0f, 0.23);
             timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.23);
 
-            if (_scoring.Contains(card))
+            if (!_scoring.Contains(card))
             {
+                timeline.TweenProperty(button, "modulate:a", 0.55f, 0.2);
+                continue;
+            }
+            for (int activation = 0; activation < card.ScoringActivations; activation++)
+            {
+                if (activation > 0)
+                {
+                    beat += 0.3f;
+                    FloatText(timeline, "Echo", x, 222, 19, "ff9ba6", beat, 0.46);
+                    beat += 0.23f;
+                }
                 points += card.ScoringPoints;
                 int subtotal = points;
                 timeline.TweenCallback(Callable.From(() => SetCaption("Breakdown", $"Card points   {subtotal}"))).SetDelay(beat);
@@ -45,7 +56,7 @@ public partial class Game
                 FloatText(timeline, $"+{card.ScoringPoints}", x, 180, 20, "ffdc69", beat, 0.43);
                 if (card.BonusMultiplier > 0)
                     FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 158, 15, "e5baff", beat, 0.43);
-                var outcome = effects[card];
+                var outcome = effects.Activation(card, activation);
                 if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
                 {
                     FloatText(timeline, "×2 mult", x, 256, 16, "8defff", beat, 0.58);
@@ -62,8 +73,6 @@ public partial class Game
                 }
                 beat += 0.18f;
             }
-            else
-                timeline.TweenProperty(button, "modulate:a", 0.55f, 0.2);
         }
 
         timeline.TweenCallback(Callable.From(() =>

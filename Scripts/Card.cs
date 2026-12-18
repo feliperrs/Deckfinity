@@ -18,6 +18,8 @@ public class Card
 
     public EnhancementSlots Enhancements { get; }
     public Rune Rune { get; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int ScoringActivations => Rune == Rune.Echo ? 2 : 1;
     public PlayingCard RunCopy() => new(Rank, OriginalSuit ?? Suit, Enhancements, Rune);
     // Use the printed Suit for deck counts and MatchesSuit for gameplay effects.
     public bool MatchesSuit(Suit suit) => Suit == suit || Enhancements.Copies(Enhancement.Wild) > 0;

@@ -12,6 +12,8 @@ public readonly record struct CardSpell(int Limit, Suit? Target = null, int Step
         {
             if (Mark == Rune.Wealth) return "Wealth Rune · 1 card\n+3 coins when scored.";
             if (Mark == Rune.Mystic) return "Mystic Rune · Discard to\ncreate a random Spell.";
+            if (Mark == Rune.Wisdom) return "Wisdom · Hold to gain the\nwinning Constellation.";
+            if (Mark == Rune.Echo) return "Echo · Trigger this card\ntwice when it scores.";
             if (Effect == Enhancement.Wild) return "Wild · 1 card\nCounts as any suit.";
             if (Effect == Enhancement.Crystal) return "Crystal · ×2 mult\n25% break after scoring";
             if (Effect == Enhancement.Lucky) return "Lucky · 20%: +20 mult\n5%: +20 coins";

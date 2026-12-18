@@ -4,10 +4,12 @@ using System.Linq;
 
 public readonly record struct CardOutcome(int Multiplier, int Coins, bool Breaks);
 
-// One set of rolls per committed play. The preview never creates this object.
+// Roll once per scoring activation. The preview never creates this object.
 public sealed class PlayEffects
 {
     private readonly Dictionary<Card, CardOutcome> _outcomes = new();
+    private readonly Dictionary<Card, CardOutcome[]> _activations = new();
+    public CardOutcome Activation(Card card, int index) => _activations[card][index];
     public CardOutcome this[Card card] => _outcomes.GetValueOrDefault(card);
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
     public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
@@ -16,16 +18,27 @@ public sealed class PlayEffects
     {
         foreach (var card in scoringCards)
         {
-            int multiplier = 0, coins = card.Rune == Rune.Wealth ? RuneCatalog.WealthCoins : 0;
-            var slots = card.Enhancements;
-            for (int i = 0; i < slots.Copies(Enhancement.Lucky); i++)
-            {
-                if (roll(100) < 20) multiplier += 20;
-                if (roll(100) < 5) coins += 20;
-            }
-            bool breaks = slots.Copies(Enhancement.Crystal) > 0 && roll(100) < 25;
-            _outcomes.Add(card, new(multiplier, coins, breaks));
+            var results = new CardOutcome[card.ScoringActivations];
+            for (int i = 0; i < results.Length; i++)
+                results[i] = RollActivation(card, roll);
+            _activations.Add(card, results);
+            // Breakage is resolved only after both activations have scored.
+            _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
+                results.Any(r => r.Breaks)));
         }
+    }
+
+    private static CardOutcome RollActivation(Card card, Func<int, int> roll)
+    {
+        int multiplier = 0, coins = card.Rune == Rune.Wealth ? RuneCatalog.WealthCoins : 0;
+        var slots = card.Enhancements;
+        for (int i = 0; i < slots.Copies(Enhancement.Lucky); i++)
+        {
+            if (roll(100) < 20) multiplier += 20;
+            if (roll(100) < 5) coins += 20;
+        }
+        bool breaks = slots.Copies(Enhancement.Crystal) > 0 && roll(100) < 25;
+        return new(multiplier, coins, breaks);
     }
 }
 

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Wisdom and Echo Runes v0.0.50
+
+Find Enlighten and Resonate in the shop or Spell Packs. Enlighten applies Wisdom. Keep the marked card in hand when you win to receive the Constellation matching the winning combination. The victory screen shows how many rewards fit in your consumable slots and how many were lost.
+
+Resonate applies Echo. Play a marked 9 as High Card to see it contribute 18 card points while the hand bonus applies once. Crystal doubles the multiplier twice and rolls twice for breakage. Lucky rolls for both bonuses on each activation.
+
 ## Wealth and Mystic Runes v0.0.49
 
 Find Mint and Scribe in the shop or in Spell Packs. Select one card in battle and use Mint to apply Wealth (+3 coins when the card scores) or Scribe to apply Mystic (one random Spell when discarded, if space is available).

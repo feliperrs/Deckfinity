@@ -99,7 +99,7 @@ public partial class Game : CenterContainer
         if (_state is ChallengeState.Victory or ChallengeState.GameOver)
             ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
-            _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand);
+            _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand, _battleHands.LastOrDefault()?.Combination);
 
         if (_state == ChallengeState.Playing)
             _hand.AddRange(_deck.Deal(_challenge.HandSize - _hand.Count));

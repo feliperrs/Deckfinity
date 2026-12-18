@@ -76,7 +76,8 @@ public partial class ScoreChallenge
             score = item.Apply(score);
         decimal multiplier = score.Multiplier;
         foreach (var card in HandEvaluator.GetScoringCards(cards, score.Combination))
-            if (card.Enhancements.Copies(Enhancement.Crystal) > 0) multiplier *= 2;
+            if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
+                multiplier *= card.ScoringActivations == 2 ? 4 : 2;
         foreach (var card in hand ?? cards)
         {
             // Even a non-scoring card leaves the hand when played.
@@ -87,13 +88,15 @@ public partial class ScoreChallenge
         return score with { Multiplier = multiplier };
     }
 
-    public void AwardVictory(int playsRemaining, int discardsRemaining, IReadOnlyList<Card> held = null)
+    public void AwardVictory(int playsRemaining, int discardsRemaining, IReadOnlyList<Card> held = null,
+        string winningHand = null)
     {
         if (Reward != null)
             return;
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
-        Reward = RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden);
+        Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
+            held, winningHand);
         Coins += Reward.Total;
         if (Number < Count)
         {

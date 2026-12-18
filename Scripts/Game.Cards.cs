@@ -79,15 +79,21 @@ public partial class Game
         if (card.Rune != Rune.None)
         {
             if (lines > 0) _tipEffects.Text += "\n";
-            _tipEffects.Text += card.Rune == Rune.Wealth ? "Wealth · +3 on score" : "Mystic · On discard\n+1 random Spell";
-            lines += card.Rune == Rune.Wealth ? 1 : 2;
+            _tipEffects.Text += card.Rune switch
+            {
+                Rune.Wealth => "Wealth · +3 on score",
+                Rune.Wisdom => "Wisdom · Hold to win\n+1 Constellation",
+                Rune.Echo => "Echo · Score twice",
+                _ => "Mystic · On discard\n+1 random Spell"
+            };
+            lines += card.Rune is Rune.Wealth or Rune.Echo ? 1 : 2;
         }
         _tipEffects.Size = new Vector2(146, lines * 21);
         int extra = slots.Count == 0 ? 0 : lines * 21 + 3;
         _tipStatus.Position = new Vector2(5, 62 + extra);
         _tipStatus.Visible = _selectedCards.Contains(card);
         _tipStatus.Text = _scoring.Contains(card) ? "Scores" : "Does not score";
-        if (slots.Copies(Enhancement.Golden) + slots.Copies(Enhancement.Steel) > 0)
+        if (card.Rune == Rune.Wisdom || slots.Copies(Enhancement.Golden) + slots.Copies(Enhancement.Steel) > 0)
         {
             _tipStatus.Visible = true;
             _tipStatus.Text = _selectedCards.Contains(card) ? "Hold bonus inactive" : "Hold bonus active";

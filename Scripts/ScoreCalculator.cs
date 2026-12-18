@@ -33,8 +33,8 @@ public static class ScoreCalculator
         int points = 0;
         foreach (var card in scoringCards)
         {
-            points += card.ScoringPoints;
-            multiplier += card.BonusMultiplier;
+            points += card.ScoringPoints * card.ScoringActivations;
+            multiplier += card.BonusMultiplier * card.ScoringActivations;
         }
         return new ScorePreview(combination, points, bonus, multiplier);
     }

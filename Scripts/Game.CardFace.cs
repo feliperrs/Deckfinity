@@ -144,15 +144,31 @@ public partial class Game
         face.AddChild(stamp);
         stamp.Draw += () =>
         {
-            bool gold = rune == Rune.Wealth;
             var center = new Vector2(11, 11);
-            var dark = new Color(gold ? "8e4608" : "481484");
-            var wax = new Color(gold ? "ef9f1b" : "8337cf");
-            var light = new Color(gold ? "fff4a7" : "f3d5ff");
+            var (edge, fill, mark) = rune switch
+            {
+                Rune.Wealth => ("8e4608", "ef9f1b", "fff4a7"),
+                Rune.Wisdom => ("08378a", "146eda", "dbf7ff"),
+                Rune.Echo => ("871431", "d72c41", "fff2dc"),
+                _ => ("481484", "8337cf", "f3d5ff")
+            };
+            var dark = new Color(edge);
+            var wax = new Color(fill);
+            var light = new Color(mark);
             stamp.DrawCircle(center + Vector2.Down, 11, dark, true, -1, true);
             stamp.DrawCircle(center, 10.5f, wax, true, -1, true);
             stamp.DrawCircle(center, 8.5f, light, false, 1.2f, true);
-            if (gold)
+            if (rune == Rune.Wisdom)
+            {
+                stamp.DrawColoredPolygon([new(5,6), new(10,8), new(10,17), new(5,15)], light);
+                stamp.DrawColoredPolygon([new(12,8), new(17,6), new(17,15), new(12,17)], light);
+            }
+            else if (rune == Rune.Echo)
+            {
+                for (int x = 6; x <= 11; x += 5)
+                    stamp.DrawPolyline([new(x,6), new(x+5,11), new(x,16)], light, 2.3f, true);
+            }
+            else if (rune == Rune.Wealth)
             {
                 stamp.DrawColoredPolygon([new(11,4), new(16,11), new(11,18), new(6,11)], light);
                 stamp.DrawColoredPolygon([new(11,8), new(13,11), new(11,14), new(9,11)], dark);
