@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
+
+public enum PackKind { Artifact, Spell, Constellation }
+public enum PackTier { Basic, Standard, Premium, Ultimate }
+
+public record Pack(PackKind Kind, PackTier Tier, int Artwork, bool Sold = false)
+{
+    [JsonIgnore] public int Size => Tier switch { PackTier.Basic => 2, PackTier.Standard => 3, _ => 5 };
+    [JsonIgnore] public int Picks => Tier == PackTier.Ultimate ? 2 : 1;
+    [JsonIgnore] public int Price => Tier switch
+    {
+        PackTier.Basic => 4, PackTier.Standard => 5, PackTier.Premium => 6, _ => 8
+    };
+
+    public static Pack[] RandomPair()
+    {
+        var pool = (from kind in Enum.GetValues<PackKind>()
+                    from tier in Enum.GetValues<PackTier>()
+                    select new Pack(kind, tier, Random.Shared.Next(3))).ToArray();
+        Random.Shared.Shuffle(pool);
+        return pool[..2];
+    }
+
+    public ShopOffer[] Pool(IReadOnlyCollection<Artifact> owned)
+    {
+        if (Kind == PackKind.Artifact)
+            return Enum.GetValues<Artifact>().Where(a => !owned.Contains(a))
+                .Select(a => new ShopOffer(Artifact: a)).ToArray();
+        return Enum.GetValues<Consumable>().Where(c => c.IsSpell() == (Kind == PackKind.Spell))
+            .Select(c => new ShopOffer(Consumable: c)).ToArray();
+    }
+}
+
+public record PackOpening(int Slot, ShopOffer[] Cards, List<int> Selected);
+
+public partial class ScoreChallenge
+{
+    public string PackBlock(int slot)
+    {
+        if (CurrentShop == null || CurrentShop.Opening != null ||
+            slot < 0 || slot >= CurrentShop.Packs.Length) return "Unavailable";
+        var pack = CurrentShop.Packs[slot];
+        if (pack.Sold) return "Purchased";
+        if (Coins < pack.Price) return "Not enough coins";
+        int free = pack.Kind == PackKind.Artifact
+            ? ArtifactCatalog.Capacity - Artifacts.Count
+            : ConsumableCatalog.Capacity - Consumables.Count;
+        if (free < pack.Picks) return $"Free up {pack.Picks} {(pack.Kind == PackKind.Artifact ? "Artifact" : "consumable")} slot(s)";
+        return null;
+    }
+
+    public bool TryOpenPack(int slot)
+    {
+        if (PackBlock(slot) != null) return false;
+        var pack = CurrentShop.Packs[slot];
+        var pool = pack.Pool(Artifacts);
+        if (pool.Length < pack.Size) return false;
+        Random.Shared.Shuffle(pool);
+        Coins -= pack.Price;
+        CurrentShop.Packs[slot] = pack with { Sold = true };
+        CurrentShop.Opening = new PackOpening(slot, pool[..pack.Size], new List<int>());
+        return true;
+    }
+
+    public void TogglePick(int index)
+    {
+        var opening = CurrentShop?.Opening;
+        if (opening == null || index < 0 || index >= opening.Cards.Length) return;
+        if (opening.Selected.Remove(index)) return;
+        if (opening.Selected.Count < CurrentShop.Packs[opening.Slot].Picks)
+            opening.Selected.Add(index);
+    }
+
+    public bool TryFinishPack(bool skip)
+    {
+        var opening = CurrentShop?.Opening;
+        if (opening == null) return false;
+        if (!skip)
+        {
+            var pack = CurrentShop.Packs[opening.Slot];
+            if (opening.Selected.Count != pack.Picks || !ValidPacks()) return false;
+            foreach (int index in opening.Selected)
+            {
+                var card = opening.Cards[index];
+                if (card.Artifact is Artifact item)
+                {
+                    Artifacts.Add(item);
+                    // Claiming an Artifact also retires its matching individual offer.
+                    int matching = CurrentShop.Find(card);
+                    if (matching >= 0) CurrentShop.MarkSold(matching);
+                }
+                else Consumables.Add(card.Consumable.Value);
+            }
+        }
+        CurrentShop.Opening = null;
+        return true;
+    }
+
+    public bool ValidPacks()
+    {
+        var packs = CurrentShop.Packs;
+        if (packs == null || packs.Length != 2 || packs.Any(p => p == null ||
+            !Enum.IsDefined(p.Kind) || !Enum.IsDefined(p.Tier) || p.Artwork is < 0 or > 2)) return false;
+        var opening = CurrentShop.Opening;
+        if (opening == null) return true;
+        if (opening.Slot < 0 || opening.Slot >= packs.Length) return false;
+        var pack = packs[opening.Slot];
+        var pool = pack.Pool(Artifacts);
+        int free = pack.Kind == PackKind.Artifact ? ArtifactCatalog.Capacity - Artifacts.Count
+            : ConsumableCatalog.Capacity - Consumables.Count;
+        return pack.Sold && free >= pack.Picks && opening.Cards?.Length == pack.Size &&
+            opening.Cards.Distinct().Count() == pack.Size && opening.Cards.All(pool.Contains) &&
+            opening.Selected != null && opening.Selected.Count <= pack.Picks &&
+            opening.Selected.Distinct().Count() == opening.Selected.Count &&
+            opening.Selected.All(i => i >= 0 && i < pack.Size);
+    }
+}

@@ -26,6 +26,8 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             throw new InvalidDataException("Invalid reroll price.");
         if (run.Challenge.CurrentShop is Shop shop)
         {
+            if (!run.Challenge.ValidPacks() || (shop.Opening != null && run.State != ChallengeState.Shopping))
+                throw new InvalidDataException("Invalid pack data.");
             // The tabbed shop in v0.0.33 had no saved individual offers.
             if (shop.Offers is { Length: 0 })
                 shop.Roll(run.Challenge.Artifacts);

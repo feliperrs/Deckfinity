@@ -11,6 +11,7 @@ public partial class Game
         _battle.Visible = playing;
         _victory.Visible = won;
         _shopScreen.Visible = _state == ChallengeState.Shopping;
+        _packScreen.Hide();
     }
 
     private void SetupVictory()

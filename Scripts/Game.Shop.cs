@@ -73,9 +73,7 @@ public partial class Game
         ShopText(seal, "Label", "One per world", 0, 70, 219, 17);
 
         var packs = ShopPanel("Packs", 510, 340, 431, 185, "0b192cf5", "416782");
-        ShopText(packs, "Title", "PACKS   ·   PREVIEW", 0, 8, 431, 14, "93e9dc");
-        AddPackPreview(packs, 28, "Artifact", "624197", "✧");
-        AddPackPreview(packs, 230, "Spell", "126061", "☽");
+        SetupPacks(packs);
     }
 
     private Control CreateOffer(Control parent, int index)
@@ -125,7 +123,7 @@ public partial class Game
         else
         {
             var item = offer.Consumable.Value;
-            bool spell = item is Consumable.Rose or Consumable.Orbit;
+            bool spell = item.IsSpell();
             kind = spell ? "SPELL" : "CONSTELLATION";
             color = spell ? "155461" : "493676";
             name = item.ToString();
@@ -140,7 +138,7 @@ public partial class Game
             apply.Disabled = block != null;
             apply.TooltipText = block ?? effect;
         }
-        slot.GetNode<Label>("Price").Text = offer.Sold ? "Purchased" : $"{price} coins";
+        slot.GetNode<Label>("Price").Text = offer.Sold ? "Acquired" : $"{price} coins";
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
         face.GetNode<Label>("Name").Text = name;
@@ -149,27 +147,16 @@ public partial class Game
         if (offer.Sold) apply.Hide();
     }
 
-    private void AddPackPreview(Control parent, int x, string title, string color, string symbol)
-    {
-        ShopText(parent, title + "Price", "4 coins", x, 30, 173, 16, "ffda85");
-        var wrapper = Place(new Panel(), title, x, 57, 173, 112, parent);
-        wrapper.AddThemeStyleboxOverride("panel", CardStyle(color));
-        wrapper.Draw += () =>
-        {
-            var foil = new Color("ffe6af");
-            foreach (int y in new[] { 3, 101 })
-                for (int i = 5; i < 170; i += 4)
-                    wrapper.DrawRect(new Rect2(i, y, 2, 8), foil);
-            wrapper.DrawRect(new Rect2(6, 14, 161, 84), foil, false);
-        };
-        ShopText(wrapper, "Symbol", symbol, 0, 14, 173, 32, "ffda85");
-        ShopText(wrapper, "Title", $"Basic {title} Pack", 0, 63, 173, 16);
-    }
-
     private void ShowShop()
     {
         _state = ChallengeState.Shopping;
         SetScreen(false, false);
+        if (_challenge.CurrentShop.Opening != null)
+        {
+            ShowPack();
+            return;
+        }
+        RefreshPacks();
         RefreshArtifacts();
         RefreshConsumables();
         _balance.Text = $"{_challenge.Coins} coins";

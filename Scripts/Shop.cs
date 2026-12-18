@@ -16,6 +16,8 @@ public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null
 public class Shop
 {
     public const int SlotCount = 2;
+    [JsonInclude] public Pack[] Packs { get; private set; } = Pack.RandomPair();
+    [JsonInclude] public PackOpening Opening { get; internal set; }
     [JsonInclude] public ShopOffer[] Offers { get; private set; } = Array.Empty<ShopOffer>();
 
     public void Roll(IReadOnlyCollection<Artifact> owned)
@@ -27,7 +29,7 @@ public class Shop
         foreach (var item in Enum.GetValues<Consumable>())
             pool.Add(new ShopOffer(Consumable: item));
 
-        // Even with every Artifact owned, four consumables guarantee two fresh offers.
+        // Keep the last pair out of the next roll.
         foreach (var old in Offers)
             pool.Remove(old with { Sold = false });
         var next = new ShopOffer[SlotCount];

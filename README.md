@@ -1,5 +1,27 @@
 # Deckfinity
 
+## Card packs v0.0.35
+
+Each shop rolls two distinct pack offers. Click a wrapper to pay and open the pack. Select the required number of cards, then confirm. Click a selected card again to deselect it. **Skip** discards the entire pack without a refund, including any unconfirmed picks.
+
+| Tier | Cards shown | Picks | Prototype price |
+| --- | ---: | ---: | ---: |
+| Basic | 2 | 1 | 4 |
+| Standard | 3 | 1 | 5 |
+| Premium | 5 | 1 | 6 |
+| Ultimate | 5 | 2 | 8 |
+
+The prototype requires enough free slots for all picks before charging. Artifact packs exclude owned Artifacts. Spell and Constellation packs store their rewards in the shared consumable slots. Picking an Artifact also closes its matching individual offer, if present. Reroll never changes either pack. The three foil patterns per pack are cosmetic.
+
+![Two pack offers](docs/shop-0.0.35.png)
+![Choosing two Artifacts](docs/packs-0.0.35.png)
+
+[Pack.cs](Scripts/Pack.cs) handles the purchase, selection and claim. [Game.Packs.cs](Scripts/Game.Packs.cs) renders the wrappers and choices. The opening, selected indices and purchase status persist in the run save. Earlier shops receive two packs when loaded.
+
+The provisional catalog adds Crest, Tide, Crown, Echo, Bolt, Clover, Ruby, Shade, Scales, River and Arrow so every pack can show distinct choices. Cards currently have equal odds within their category. Rarity weighting, Playing Card Packs and Forbidden Magic Packs are pending.
+
+Isolated Godot tests covered all 12 category and tier combinations, inventory capacity, insufficient funds, incomplete selections, repeat claims, skipping, reroll independence, save restoration and the next battle. To repeat the save check, open an Ultimate pack, select one card, press Esc and save. Continue the run and verify the same five cards, selection and balance before taking both cards.
+
 ## Random shop offers v0.0.34
 
 The shop now shows two distinct individual cards. [Shop.Roll](Scripts/Shop.cs) draws from the current Artifacts, Spells and Constellations, excluding owned Artifacts. All eligible cards have equal weight for this prototype. Purchased slots stay marked until the next reroll or shop. A reroll replaces both slots and excludes the previous pair. It leaves the Blessing and pack previews alone.

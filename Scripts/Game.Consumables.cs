@@ -35,7 +35,7 @@ public partial class Game
                 use.Pressed += () =>
                 {
                     if (!CanManageInventory()) return;
-                    bool changesHand = _challenge.Consumables[slot] == Consumable.Rose;
+                    bool changesHand = _challenge.Consumables[slot].TargetSuit() != null;
                     if (!_challenge.TryUse(slot, _hand, _selectedCards)) return;
                     if (changesHand) ShowHand();
                     else RefreshInventoryScreen();
@@ -76,7 +76,7 @@ public partial class Game
             title.Text = item.ToString();
             slot.TooltipText = item.Info().Description;
             use.Disabled = !_challenge.CanUse(i, target);
-            use.TooltipText = use.Disabled ? "Select one non-Heart card in battle." : slot.TooltipText;
+            use.TooltipText = use.Disabled ? $"Select one card outside {item.TargetSuit()} in battle." : slot.TooltipText;
             sell.Text = $"Sell · {item.Info().Resale}";
         }
     }
