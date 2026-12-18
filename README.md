@@ -1,8 +1,14 @@
 # Deckfinity
 
+## Rank Artifacts v0.0.57
+
+The catalog now includes 64 Artifacts. The 30 new ones reward scoring Aces, face cards, even numbers, odd numbers or primes. A card can trigger several groups and a suit bonus on the same play.
+
+For example, a scoring 7 activates both Chaos II (+3 Mult for odd numbers) and Flint III (+50 points for primes). At High Card level 1, that 7 alone scores (7 + 50 + 5) × (1 + 3) = 248 before enemy defenses.
+
 ## Suit Artifacts v0.0.56
 
-The catalog now includes 34 Artifacts. The 24 new ones grant points or multiplier for each scoring card of the matching suit. Different Artifacts stack. Wild matches every suit and Echo repeats the card's bonus.
+The 24 suit Artifacts grant points or multiplier for each scoring card of the matching suit. Different Artifacts stack. Wild matches every suit and Echo repeats the card's bonus.
 
 For example, Pulse I and Ruby II grant +2 Mult and +35 points per scoring Heart. A lone Ace of Hearts at High Card level 1 scores (11 + 35 + 5) × (1 + 2) = 153 before enemy defenses.
 

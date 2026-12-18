@@ -14,7 +14,7 @@ public partial class ArtifactSlot : Button
         Item = item;
         _essence = essence;
         var info = item?.Info();
-        var bonus = item?.SuitEffect();
+        var bonus = item?.ScoringEffect();
         Text = info == null ? "·" : stacked ? info.Symbol : bonus == null
             ? $"{info.Symbol}\n{info.Name}" : $"{info.Symbol}\n{info.Name}\n{bonus.Amount}";
         string detail = essence == ArtifactEssence.None ? "" : essence.Description() + "\n";

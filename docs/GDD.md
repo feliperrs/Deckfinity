@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.125 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.126 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -343,6 +343,18 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 | III | +4 | +50 | 9 |
 
 Each Artifact grants the bonus from its own family. Different variants can stack. Only scoring cards trigger bonuses. Wild matches every suit and Echo counts the card twice. Resolve each Artifact's bonus before its attached Essence in the player's chosen order. The numerals indicate effect strength and are independent of future equipment rarity.
+
+**Rank Artifacts (v0.0.57).** Each group has two families with the same three bonus values and provisional prices as suit Artifacts. These 30 additions bring the catalog to 64 Artifacts.
+
+| Group | Eligible ranks | Multiplier family | Points family |
+|---|---|---|---|
+| Aces | A | Halo | Opal |
+| Face Cards | J, Q, K | Reign | Ivory |
+| Even | 2, 4, 6, 8, 10 | Sync | Pearl |
+| Odd | 3, 5, 7, 9 | Chaos | Amber |
+| Prime | 2, 3, 5, 7 | Nova | Flint |
+
+Only scoring cards trigger these bonuses. Each qualifying group applies independently alongside suit bonuses. A 2 triggers Even and Prime, while 3, 5 and 7 trigger Odd and Prime. Wild preserves rank eligibility. Echo repeats each matching bonus.
 
 The English names are approved. The roles below describe the design direction. Specific effects and prices remain open.
 
@@ -772,3 +784,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.123 | 2026-12-18 | Documented four Forbidden Magic cards, random target selection and penalties in v0.0.55. |
 | 0.1.124 | 2026-12-18 | Reserved the ten rarity tiers for future equipment and clarified the scope of pack tiers and temporary upgrades. |
 | 0.1.125 | 2026-12-18 | Documented 24 suit Artifacts, stacking, scoring interactions and provisional prices in v0.0.56. |
+| 0.1.126 | 2026-12-18 | Documented 30 rank Artifacts and overlapping rank groups in v0.0.57. |

@@ -8,19 +8,31 @@ public enum Artifact
     FlareI, FlareII, FlareIII, TopazI, TopazII, TopazIII,
     BloomI, BloomII, BloomIII, JadeI, JadeII, JadeIII,
     ShadeI, ShadeII, ShadeIII, OnyxI, OnyxII, OnyxIII,
+    HaloI, HaloII, HaloIII, OpalI, OpalII, OpalIII,
+    ReignI, ReignII, ReignIII, IvoryI, IvoryII, IvoryIII,
+    SyncI, SyncII, SyncIII, PearlI, PearlII, PearlIII,
+    ChaosI, ChaosII, ChaosIII, AmberI, AmberII, AmberIII,
+    NovaI, NovaII, NovaIII, FlintI, FlintII, FlintIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
-    int Points = 0, int Mult = 0)
+    int Points = 0, int Mult = 0) : ScoringBonus(Name, Symbol, Color, Price, Points, Mult)
 {
+    protected override bool Matches(Card card) => card.MatchesSuit(Suit);
+}
+
+public abstract record ScoringBonus(string Name, string Symbol, string Color, int Price, int Points, int Mult)
+{
+    protected abstract bool Matches(Card card);
+    protected virtual string Target => Symbol;
     public string Amount => Points > 0 ? $"+{Points} pts" : $"+{Mult} Mult";
-    public ArtifactInfo Info => new(Name, Price, $"{Amount} per scoring {Symbol}", Symbol, Color);
+    public ArtifactInfo Info => new(Name, Price, $"{Amount} per scoring {Target}", Symbol, Color);
 
     public ScorePreview Apply(ScorePreview score, IEnumerable<Card> scoringCards)
     {
         int triggers = 0;
         foreach (var card in scoringCards)
-            if (card.MatchesSuit(Suit)) triggers += card.ScoringActivations;
+            if (Matches(card)) triggers += card.ScoringActivations;
         return score with
         {
             CardPoints = score.CardPoints + Points * triggers,
@@ -68,6 +80,9 @@ public static class ArtifactCatalog
 
     public static SuitBonus SuitEffect(this Artifact item) => SuitBonuses.GetValueOrDefault(item);
 
+    public static ScoringBonus ScoringEffect(this Artifact item) =>
+        (ScoringBonus)item.SuitEffect() ?? RankArtifacts.Bonuses.GetValueOrDefault(item);
+
     public static ArtifactInfo Info(this Artifact item) => item switch
     {
         Artifact.Ember => new("Ember", 5, "+5 hand bonus", "✦", "923d3b"),
@@ -80,7 +95,7 @@ public static class ArtifactCatalog
         Artifact.Echo => new("Echo", 5, "Two Pair: +20 bonus", "◈", "793c68"),
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
-        _ => item.SuitEffect()?.Info ?? throw new System.ArgumentOutOfRangeException(nameof(item))
+        _ => item.ScoringEffect()?.Info ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
     public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards) => item switch
@@ -95,6 +110,6 @@ public static class ArtifactCatalog
         Artifact.Echo when score.Combination == "Two Pair" => score with { HandBonus = score.HandBonus + 20 },
         Artifact.Bolt when score.Combination == "Straight" => score with { Multiplier = score.Multiplier + 2 },
         Artifact.Lens when score.Combination == "Three of a Kind" => score with { HandBonus = score.HandBonus + 20 },
-        _ => item.SuitEffect()?.Apply(score, scoringCards) ?? score
+        _ => item.ScoringEffect()?.Apply(score, scoringCards) ?? score
     };
 }
