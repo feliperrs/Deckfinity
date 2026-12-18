@@ -30,7 +30,12 @@ public static class ScoreCalculator
         };
 
         var scoringCards = HandEvaluator.GetScoringCards(cards, combination);
-        int points = scoringCards.Sum(card => card.BasePoints);
+        int points = 0;
+        foreach (var card in scoringCards)
+        {
+            points += card.ScoringPoints;
+            multiplier += card.BonusMultiplier;
+        }
         return new ScorePreview(combination, points, bonus, multiplier);
     }
 }

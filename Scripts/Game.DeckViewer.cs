@@ -242,6 +242,20 @@ public partial class Game
             badge.Text = total == 1 ? state : full ? $"×{total}" : $"{remaining}/{total}";
             _copyDetails[key] = full ? (total == 1 ? "1 copy" : $"{total} copies") :
                 string.Join("   ·   ", copies.GroupBy(s => s).Select(group => $"{group.Key} {group.Count()}"));
+            var matches = cards.Where(c => (c.Rank, c.Suit) == key && c.Enhancements.Count > 0).ToArray();
+            var art = tile.GetNode<Control>("Art");
+            if (matches.Length > 0 || art.HasNode("Face/Finish"))
+            {
+                var old = art.GetNode<Control>("Face");
+                art.RemoveChild(old);
+                old.QueueFree();
+                AddCardFace(art, matches.FirstOrDefault() ?? new Card(key.Item1, key.Item2));
+            }
+            foreach (var effect in new[] { Enhancement.Empowered, Enhancement.Arcane })
+            {
+                int count = matches.Sum(c => c.Enhancements.Copies(effect));
+                if (count > 0) _copyDetails[key] += $"   ·   {effect} ×{count}";
+            }
             badge.AddThemeColorOverride("font_color", StatusColor(state));
             if (!full && remaining == 0) _unavailableTiles.Add(tile);
             SetDeckBrightness(tile, _unavailableTiles.Contains(tile));

@@ -16,11 +16,17 @@ public class Card
     [System.Text.Json.Serialization.JsonInclude]
     public Suit? OriginalSuit { get; private set; }
 
-    public Card WithSuit(Suit suit) => new Card(Rank, suit) { OriginalSuit = OriginalSuit ?? Suit };
+    public EnhancementSlots Enhancements { get; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int ScoringPoints => BasePoints + 30 * Enhancements.Copies(Enhancement.Empowered);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int BonusMultiplier => 4 * Enhancements.Copies(Enhancement.Arcane);
+    public Card WithSuit(Suit suit) => new Card(Rank, suit, Enhancements) { OriginalSuit = OriginalSuit ?? Suit };
     public int BasePoints { get; }
 
-    public Card(Rank rank, Suit suit)
+    public Card(Rank rank, Suit suit, EnhancementSlots enhancements = default)
     {
+        Enhancements = enhancements;
         Rank = rank;
         Suit = suit;
         BasePoints = rank switch

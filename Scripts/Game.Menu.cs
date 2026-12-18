@@ -35,7 +35,9 @@ public partial class Game
             return;
 
         GetViewport().SetInputAsHandled();
-        if (_pokerHands.Visible)
+        if (_replacementPanel != null)
+            CloseReplacement();
+        else if (_pokerHands.Visible)
             ClosePokerHands();
         else if (_viewer.Visible)
             CloseDeckViewer();

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Enhancements v0.0.45
+
+Store Empower or Infuse from the shop or a Spell Pack. In battle, select one card and press **Use**. Empower applies Empowered (+30 points), while Infuse applies Arcane (+4 multiplier). Only cards that score contribute these bonuses.
+
+To test replacement, select the improved card and use the other Spell. Press **Swap** to preview the change. Cancel with Esc and verify that you keep the Spell and the original effect. Repeat and press **Replace**, then save and continue to check the new effect.
+
 ## Creation Spells v0.0.44
 
 Find Conjure, Stargaze, Summon and Alchemy in Spell Packs or the shop. Using a stored Spell frees its slot before the new cards arrive. **Buy & Use** counts only slots that are already free.

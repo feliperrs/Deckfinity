@@ -30,7 +30,7 @@ public partial class Game
         }
     }
 
-    private bool CanManageInventory() => !_animatingHand && _layout.Visible &&
+    private bool CanManageInventory() => !_animatingHand && _layout.Visible && _replacementPanel == null &&
         _state is ChallengeState.Shopping or ChallengeState.Playing;
 
     private void AddSlot(Control row, int index, bool compact)

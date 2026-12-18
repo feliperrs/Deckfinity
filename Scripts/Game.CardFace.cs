@@ -60,11 +60,46 @@ public partial class Game
         AddCardFace(paper, card.Value.CreateCopy());
     }
 
+    private static void AddFinish(Control face, EnhancementSlots slots)
+    {
+        if (slots.Count == 0) return;
+        bool blue = slots.First == Enhancement.Empowered;
+        var tint = new Color(blue ? "90e6ff" : "dfb6ff");
+        var layer = new Control { Name = "Finish", Size = face.Size, MouseFilter = MouseFilterEnum.Ignore };
+        face.AddChild(layer);
+        layer.Draw += () =>
+        {
+            var fill = CardStyle(blue ? "e2f8ff" : "f6edff");
+            var rim = slots.Second == Enhancement.None ? slots.First : slots.Second;
+            fill.BorderColor = new Color(rim == Enhancement.Empowered ? "0784c9" : "9743cc");
+            fill.SetBorderWidthAll(2);
+            layer.DrawStyleBox(fill, new Rect2(3, 3, 86, 120));
+            for (int side = 0; side < 2; side++)
+            {
+                var center = side == 0 ? new Vector2(14, 107) : new Vector2(78, 19);
+                var effect = side == 1 && slots.Third != Enhancement.None ? slots.Third : slots.First;
+                bool bolt = effect == Enhancement.Empowered;
+                var ink = new Color(bolt ? "006aaa" : "7627af");
+                layer.DrawCircle(center, 9, tint, true, -1, true);
+                Vector2[] glyph = bolt
+                    ? [new(2,-8), new(-5,1), new(-1,1), new(-2,8), new(5,-1), new(1,-1)]
+                    : [new(0,-8), new(2,-2), new(7,0), new(2,2), new(0,8), new(-2,2), new(-7,0), new(-2,-2)];
+                for (int i = 0; i < glyph.Length; i++) glyph[i] += center;
+                layer.DrawColoredPolygon(glyph, ink);
+                if (!bolt) layer.DrawCircle(center, 1.5f, Colors.White);
+                float direction = side == 0 ? -1 : 1;
+                for (int i = 0; i < 4; i++)
+                    layer.DrawCircle(center + new Vector2(0, direction * (14 + i * 6)), 1.8f - i * 0.3f, ink);
+            }
+        };
+    }
+
     private void AddCardFace(Control button, Card card)
     {
         var face = new Control { Name = "Face", Size = button.Size, MouseFilter = MouseFilterEnum.Ignore,
             TextureFilter = TextureFilterEnum.Linear };
         button.AddChild(face);
+        AddFinish(face, card.Enhancements);
         var ink = new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "d21433" : "10162a");
         foreach (bool flip in new[] { false, true })
         {

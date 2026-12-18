@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.91 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.98 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,6 +340,30 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
+**Enhancement slots and visuals.** Each playing card starts with one unlocked Enhancement slot. Future mechanics can unlock a second and third slot, up to three per card. The term Enhancement refers here to the playing card Enchantments listed above. Runes and Essences remain separate.
+
+Godot combines reusable layers with the existing card art. The first Enhancement sets the main finish, the second adds a border or accent, and the third adds a small identifying symbol. Keep the rank, suit and Rune stamp readable. The hover tooltip lists every active effect. Two copies of the same rank and suit can carry different upgrades.
+
+The v0.0.45 prototype implements Empowered with blue lightning and Arcane with purple stars. More elaborate visual effects are planned for a later release. Both bonuses apply only when the card scores. Rank and suit changes preserve Enhancements. Duplicate copies them onto an independent card. The other five Enhancements below remain planned.
+
+**Enhancement stacking.** Each copy occupies one unlocked slot on a playing card. The three-copy examples assume all three slots are unlocked.
+
+| Enhancement | Stacks on one card | Effect per copy | Combined effect with three copies |
+| --- | --- | --- | --- |
+| Empowered | Yes | Add 30 points | +90 points |
+| Arcane | Yes | Add 4 to the multiplier | +12 to the multiplier |
+| Wild | No | Count as any suit | One copy maximum |
+| Crystal | No | Double the multiplier, then roll a 25% chance to break after the card scores | One copy maximum |
+| Golden | Yes | Grant 3 coins if the card remains in hand when the player wins the battle | 9 coins |
+| Steel | Yes | Multiply the multiplier by 1.5 while held in hand | ×3.375 |
+| Lucky | Yes | Roll a 20% chance to add 20 to the multiplier and a separate 5% chance to gain 20 coins | Three independent rolls for each bonus |
+
+If Crystal breaks, the play keeps its full score. Remove that specific card and all its modifiers from the deck for the rest of the run. Other copies of the same rank and suit are unaffected. The removal persists across battles and saves.
+
+Each Lucky copy can trigger both bonuses on the same play. With three copies, the game makes six independent rolls in total.
+
+**Enhancement replacement.** When all unlocked slots are occupied, the player chooses which Enhancement to replace. Show the incoming effect alongside the current effects. Even with only one unlocked slot, wait for the player to confirm. Replace only the chosen slot and preserve the other effects and their positions. Cancel leaves the card unchanged and keeps the Spell in inventory.
+
 **Creation Spells.** These four Spells appear in Spell Packs and as individual shop offers at a provisional price of 4 coins each. A stored Spell frees its slot before generating rewards. Buy & Use requires enough space before payment. A blocked action preserves the stored Spell or leaves the offer unsold and the balance unchanged.
 
 | Spell | Reward and space requirements |
@@ -362,7 +386,7 @@ Conjure and Stargaze draw distinct cards within each use. Orbit still creates on
 
 Fortune, Treasure and Prosperity support Buy & Use even with full consumable slots. Sacrifice requires a card in battle.
 
-**Card-targeting Spells.** Duration depends on the Spell. All 20 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+**Card-targeting Spells.** Duration depends on the Spell. All 22 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
 
 | Spell | Maximum targets | Effect |
 | --- | ---: | --- |
@@ -372,6 +396,8 @@ Fortune, Treasure and Prosperity support Buy & Use even with full consumable slo
 | Leap | 2 | Advance two ranks. |
 | Ascend | 1 | Advance three ranks. |
 | Void, Void II, Void III | 1, 2 or 3 | Destroy the selected cards. |
+| Empower | 1 | Apply Empowered to add 30 points when the card scores. |
+| Infuse | 1 | Apply Arcane to add 4 to the multiplier when the card scores. |
 | Sacrifice | 1 | Destroy one selected card and grant coins as described under Economy Spells. |
 | Duplicate | 1 | Insert an independent copy of the selected card's current rank and suit into the draw pile at a random position. Keep the original in hand and preserve the order of the other cards. |
 
@@ -608,3 +634,10 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.89 | 2026-12-18 | Added Duplicate to individual offers and Spell Packs. |
 | 0.1.90 | 2026-12-18 | Added four Economy Spells, payout previews and zero-gain checks. |
 | 0.1.91 | 2026-12-18 | Added four Creation Spells and defined inventory requirements for stored use and Buy & Use. |
+| 0.1.92 | 2026-12-18 | Planned three Enhancement slots per playing card, one unlocked by default, with reusable visual layers. |
+| 0.1.93 | 2026-12-18 | Let players choose which Enhancement to replace when all unlocked slots are full. |
+| 0.1.94 | 2026-12-18 | Defined stacking eligibility separately for each Enhancement. |
+| 0.1.95 | 2026-12-18 | Confirmed stacking rules for all seven planned Enhancements. |
+| 0.1.96 | 2026-12-18 | Set initial Crystal, Golden and Lucky values and clarified independent Lucky rolls. |
+| 0.1.97 | 2026-12-18 | Confirmed that Crystal breakage destroys the scoring card for the rest of the run. |
+| 0.1.98 | 2026-12-18 | Implemented Empowered and Arcane with layered card art and a replacement preview. |

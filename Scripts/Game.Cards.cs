@@ -8,7 +8,7 @@ public partial class Game
 
     private HandCardButton _hoveredButton;
     private Panel _cardTip;
-    private Label _tipTitle, _tipPoints, _tipStatus;
+    private Label _tipTitle, _tipPoints, _tipStatus, _tipEffects;
 
     private void SetupCardTip()
     {
@@ -36,6 +36,7 @@ public partial class Game
         _tipTitle = Line("Title", 5, 24, 14, "122039");
         _tipPoints = Line("Points", 32, 29, 17, "006baf");
         _tipStatus = Line("Status", 62, 21, 13, "fff1cd");
+        _tipEffects = Line("Effects", 63, 20, 13, "14467b");
     }
 
     private void ShowCardInfo()
@@ -54,10 +55,19 @@ public partial class Game
         _tipTitle.Text = $"{rank} of {card.Suit}";
         _tipTitle.AddThemeColorOverride("font_color",
             new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "bb1636" : "122039"));
-        _tipPoints.Text = $"+{card.BasePoints} points";
+        _tipPoints.Text = $"+{card.BasePoints} base points";
+        var slots = card.Enhancements;
+        _tipEffects.Visible = slots.Count > 0;
+        _tipEffects.Text = string.Join("\n", Enumerable.Range(0, slots.Count)
+            .Select(i => EnhancementSlots.Describe(slots[i])));
+        _tipEffects.AddThemeColorOverride("font_color",
+            new Color(slots.First == Enhancement.Arcane ? "7326a6" : "00679f"));
+        _tipEffects.Size = new Vector2(146, slots.Count * 21);
+        int extra = slots.Count == 0 ? 0 : slots.Count * 21 + 3;
+        _tipStatus.Position = new Vector2(5, 62 + extra);
         _tipStatus.Visible = _selectedCards.Contains(card);
         _tipStatus.Text = _scoring.Contains(card) ? "Scores" : "Does not score";
-        _cardTip.Size = new Vector2(156, _tipStatus.Visible ? 86 : 66);
+        _cardTip.Size = new Vector2(156, (_tipStatus.Visible ? 86 : 66) + extra);
         PositionCardTip();
     }
 

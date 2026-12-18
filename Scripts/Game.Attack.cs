@@ -35,12 +35,14 @@ public partial class Game
 
             if (_scoring.Contains(card))
             {
-                points += card.BasePoints;
+                points += card.ScoringPoints;
                 int subtotal = points;
                 timeline.TweenCallback(Callable.From(() => SetCaption("Breakdown", $"Card points   {subtotal}"))).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.78f, 0.09).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.1).SetDelay(beat + 0.09);
-                FloatText(timeline, $"+{card.BasePoints}", x, 180, 20, "ffdc69", beat, 0.43);
+                FloatText(timeline, $"+{card.ScoringPoints}", x, 180, 20, "ffdc69", beat, 0.43);
+                if (card.BonusMultiplier > 0)
+                    FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 158, 15, "e5baff", beat, 0.43);
                 beat += 0.18f;
             }
             else

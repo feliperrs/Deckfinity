@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign,
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
     Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
-    Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy }
+    Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -37,6 +37,8 @@ public static class ConsumableCatalog
         Consumable.VoidIII => new(3),
         Consumable.Duplicate => new(1, Duplicates: true),
         Consumable.Sacrifice => new(1),
+        Consumable.Empower => new(1, Effect: Enhancement.Empowered),
+        Consumable.Infuse => new(1, Effect: Enhancement.Arcane),
         _ => null
     };
 
@@ -167,13 +169,15 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (item.IsCreation()) return CreationBlock(item, stored: true) == null;
         if (item.Spell() is not CardSpell spell) return !item.IsEconomy() || CoinGain(item) > 0;
         if (CurrentShop != null || selected.Count < 1 || selected.Count > spell.Limit) return false;
+        if (spell.Effect != Enhancement.None && !selected[0].Enhancements.CanReceive(spell.Effect))
+            return false;
         var seen = new HashSet<Card>();
         foreach (var card in selected)
             if (!seen.Add(card) || card.Suit == spell.Target) return false;
         return true;
     }
 
-    public bool TryUse(int slot, List<Card> hand, List<Card> selected, Deck drawPile)
+    public bool TryUse(int slot, List<Card> hand, List<Card> selected, Deck drawPile, int? replacement = null)
     {
         if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
@@ -181,16 +185,23 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         {
             var source = selected[0];
             if (drawPile == null || !hand.Contains(source)) return false;
-            var copy = new PlayingCard(source.Rank, source.Suit);
+            var copy = new PlayingCard(source.Rank, source.Suit, source.Enhancements);
             RunCards.Add(copy);
             drawPile.InsertRandomly(copy.CreateCopy());
         }
         else if (item.Spell() is CardSpell spell)
         {
+            if (spell.Effect != Enhancement.None)
+            {
+                var slots = selected[0].Enhancements;
+                if (slots.Full != replacement.HasValue || replacement < 0 || replacement >= slots.Count)
+                    return false;
+                if (replacement is int index && slots[index] == spell.Effect) return false;
+            }
             // Remove all original copies before adding results, even when ranks overlap.
             var next = new List<PlayingCard>(RunCards);
             foreach (var card in selected)
-                if (!hand.Contains(card) || !next.Remove(new(card.Rank, card.OriginalSuit ?? card.Suit)))
+                if (!hand.Contains(card) || !next.Remove(new(card.Rank, card.OriginalSuit ?? card.Suit, card.Enhancements)))
                     return false;
 
             for (int i = 0; i < selected.Count; i++)
@@ -199,7 +210,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                 if (spell.Destroys) hand.Remove(card);
                 else
                 {
-                    var result = spell.Transform(card);
+                    var result = spell.Transform(card, replacement);
                     next.Add(result);
                     hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
                 }
