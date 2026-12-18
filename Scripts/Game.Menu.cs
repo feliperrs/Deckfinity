@@ -30,7 +30,9 @@ public partial class Game
             return;
 
         GetViewport().SetInputAsHandled();
-        if (_viewer.Visible)
+        if (_pokerHands.Visible)
+            ClosePokerHands();
+        else if (_viewer.Visible)
             CloseDeckViewer();
         else if (!_menu.Visible)
             OpenMenu();

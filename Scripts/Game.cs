@@ -33,6 +33,7 @@ public partial class Game : CenterContainer
         backButton.Pressed += OnBackPressed;
         SetupMenu();
         SetupDeckViewer();
+        SetupPokerHands();
         if (RunSave.Exists)
             RestoreRun();
         else
@@ -170,6 +171,7 @@ public partial class Game : CenterContainer
         GetNode<Label>("Layout/Target").Text =
             $"Challenge {_challenge.Number}/{_challenge.Count}     Target Score: {_challenge.TargetScore}     Remaining: {remaining}";
         _viewDeckButton.Visible = playing;
+        _pokerHandsButton.Visible = playing;
         _playHandButton.Visible = playing;
         _discardButton.Visible = playing;
         foreach (string name in new[] { "DeckInfo", "Hand", "Selection", "Combination", "Breakdown", "Score" })

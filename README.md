@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Poker hands v0.0.21
+
+Choose **Poker Hands** during a challenge to see the ten combinations, example cards, scoring card points, base bonuses, multipliers and example totals. Choose **Back (Esc)** or press Esc to return with the same selection.
+
+[Game.PokerHands.cs](Scripts/Game.PokerHands.cs) passes each example to the same ScoreCalculator used for live plays. For example, a pair of sevens scores (14 + 10) × 2 = 48 points.
+
+Godot tests on 2026-12-17 verified the ten combinations and totals, layout at 960 × 540 and 1280 × 720, both return controls, selection and score preservation, and navigation between the guide, deck viewer and game menu. The Poker Hands guide was approved after manual testing.
+
 ## Deck viewer v0.0.20
 
 During a challenge, choose **View Deck**. Each row represents a suit and each column a rank from Ace to Two. **Left** counts cards still in the deck. Hover over any card for details. **Back (Esc)** returns without changing your selection or spending an action.

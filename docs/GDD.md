@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.41 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.42 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -319,6 +319,8 @@ The project uses Godot 4 with C# and Git on [GitHub](https://github.com/feliperr
 
 Modular architecture is proposed. BigInteger is under consideration for very large values. Automated tests are planned. Long-term save format, database needs, resolution, frame rate, and additional languages remain open.
 
+**Poker Hands.** During play, a reference table shows all ten combinations with example cards, card points, base bonuses, multipliers and totals calculated using the current scoring rules. Opening and closing the guide preserves the selection and costs no actions.
+
 **Deck viewer.** During play, players can inspect remaining cards and totals by suit and rank without revealing deal order or spending an action. The table distinguishes cards in hand, played cards and discards for the current challenge. Returning preserves the selection. The table is approved for the prototype. A more graphical card display is planned for a future version.
 
 **Main menu.** Play and Quit are always available on the home screen. A saved run adds Continue between them as the default selection. Starting over requires explicit confirmation. Cancel and Esc preserve the save.
@@ -389,3 +391,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.39 | 2026-12-17 | Added three temporary shop upgrades and a per-visit purchase limit. |
 | 0.1.40 | 2026-12-17 | Documented the Esc menu and single local run save prototype. |
 | 0.1.41 | 2026-12-17 | Added remaining deck visibility and per-challenge card history. |
+| 0.1.42 | 2026-12-17 | Added the Poker Hands reference table with scoring examples. |
