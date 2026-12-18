@@ -1,5 +1,19 @@
 # Deckfinity
 
+## Enemy battles v0.0.22
+
+Select cards to compare **Base Score** with **Damage**. The multiplier in the breakdown includes the enemy effect. **Poker Hands** shows base rules. Play the hand to reduce HP. Defeat the enemy before running out of plays, including on the last play.
+
+| Enemy | HP | Fixed passive |
+| --- | ---: | --- |
+| Slime | 300 | Take 90% of base damage, rounded down per play. |
+| Goblin | 500 | Remove one discard for this battle after upgrades. |
+| Skeleton King | 800 | Reduce the multiplier by one, with a minimum of ×1. |
+
+[Enemy.cs](Scripts/Enemy.cs) resolves both preview and actual damage. Older saves carry earned points forward as damage. Remaining discards are capped at the current battle limit. Reset Deck restarts the current battle.
+
+Isolated Godot tests on 2026-12-17 covered all three opponents, HP restoration, rounding, defeat, rewards, shop upgrades, discard limits after reloading, the multiplier floor and final-play victory at 960 × 540. The battle prototype was approved after manual testing.
+
 ## Poker hands v0.0.21
 
 Choose **Poker Hands** during a challenge to see the ten combinations, example cards, scoring card points, base bonuses, multipliers and example totals. Choose **Back (Esc)** or press Esc to return with the same selection.

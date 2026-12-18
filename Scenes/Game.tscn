@@ -215,7 +215,7 @@ theme_override_constants/v_separation = 6
 
 [node name="Formula" type="Label" parent="PokerHands"]
 layout_mode = 2
-text = "Total = (scoring card points + base bonus) × multiplier\nOnly scoring cards count. A = 11, K / Q / J = 10, number cards = face value."
+text = "Base score before passives = (scoring card points + base bonus) × multiplier\nOnly scoring cards count. A = 11, K / Q / J = 10, number cards = face value."
 horizontal_alignment = 1
 
 [node name="Close" type="Button" parent="PokerHands"]

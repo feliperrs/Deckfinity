@@ -7,7 +7,7 @@ public partial class Game : CenterContainer
     private const int SelectionLimit = 5;
     private readonly Dictionary<Upgrade, (Button Button, string Description)> _offers = new();
     private int _playsRemaining;
-    private int _totalScore;
+    private int _damageDealt;
     private ChallengeState _state;
     private ScoreChallenge _challenge = new();
     private Button _resetButton;
@@ -63,8 +63,9 @@ public partial class Game : CenterContainer
         GetNode<Label>("Layout/Title").Text = "Shop";
         GetNode<Label>("Layout/Target").Text = "Upgrades last for this run. Buy each once per visit.";
         GetNode<Label>("Layout/TotalScore").Text = $"Coins: {_challenge.Coins}";
+        var next = _challenge.NextOpponent;
         GetNode<Label>("Layout/Stats").Text =
-            $"Next challenge: {_challenge.MaxPlays} plays  ·  {_challenge.MaxDiscards} discards  ·  {_challenge.HandSize} cards";
+            $"Next: {next.Name}  ·  {_challenge.MaxPlays} plays  ·  {next.DiscardLimit(_challenge.MaxDiscards)} discards  ·  {_challenge.HandSize} cards";
         GetNode<Label>("Layout/Reward").Hide();
         GetNode<VBoxContainer>("Layout/Shop").Show();
         foreach (var (item, offer) in _offers)
@@ -73,7 +74,7 @@ public partial class Game : CenterContainer
             offer.Button.Disabled = sold || _challenge.Coins < Shop.Price(item);
             offer.Button.Text = sold ? offer.Description + "  (Purchased)" : offer.Description;
         }
-        _resetButton.Text = "Next Challenge";
+        _resetButton.Text = "Next Battle";
         _resetButton.GrabFocus();
     }
 
@@ -101,9 +102,9 @@ public partial class Game : CenterContainer
         _deck = new Deck();
         _deck.Shuffle();
         _hand = _deck.Deal(_challenge.HandSize);
-        _totalScore = 0;
+        _damageDealt = 0;
         _playsRemaining = _challenge.MaxPlays;
-        _discardsRemaining = _challenge.MaxDiscards;
+        _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.MaxDiscards);
         _selectedCards.Clear();
         ShowHand();
     }
@@ -118,7 +119,7 @@ public partial class Game : CenterContainer
         if (_state != ChallengeState.Playing || _playsRemaining == 0 || !HasValidSelection())
             return;
 
-        _totalScore += ScoreCalculator.Calculate(_selectedCards).Total;
+        _damageDealt += _challenge.Opponent.Resolve(ScoreCalculator.Calculate(_selectedCards)).Damage;
         _playedCards.AddRange(_selectedCards);
         _playsRemaining--;
         ReplaceSelectedCards();
@@ -138,7 +139,7 @@ public partial class Game : CenterContainer
     {
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
-        _state = _challenge.Evaluate(_totalScore, _playsRemaining, _hand.Count, _deck.Cards.Count);
+        _state = _challenge.Evaluate(_damageDealt, _playsRemaining, _hand.Count, _deck.Cards.Count);
         if (_state is ChallengeState.Victory or ChallengeState.GameOver)
             ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
@@ -154,10 +155,10 @@ public partial class Game : CenterContainer
         bool playing = _state == ChallengeState.Playing;
         GetNode<Label>("Layout/Title").Text = _state switch
         {
-            ChallengeState.ChallengeCleared => "Challenge Cleared!",
+            ChallengeState.ChallengeCleared => "Battle Won!",
             ChallengeState.Victory => "Victory!",
             ChallengeState.GameOver => "Game Over",
-            _ => "Deckfinity"
+            _ => $"Battle {_challenge.Number}/{_challenge.Count}"
         };
         _resetButton.Text = _state switch
         {
@@ -167,9 +168,10 @@ public partial class Game : CenterContainer
             _ => "Reset Deck"
         };
         GetNode<Button>("Layout/Actions/BackButton").Text = RunEnded ? "Back" : "Menu (Esc)";
-        int remaining = System.Math.Max(0, _challenge.TargetScore - _totalScore);
+        var enemy = _challenge.Opponent;
+        int remaining = System.Math.Max(0, enemy.MaxHp - _damageDealt);
         GetNode<Label>("Layout/Target").Text =
-            $"Challenge {_challenge.Number}/{_challenge.Count}     Target Score: {_challenge.TargetScore}     Remaining: {remaining}";
+            $"Passive: {enemy.Description}";
         _viewDeckButton.Visible = playing;
         _pokerHandsButton.Visible = playing;
         _playHandButton.Visible = playing;
@@ -178,9 +180,9 @@ public partial class Game : CenterContainer
             GetNode<Control>($"Layout/{name}").Visible = playing;
 
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
-        GetNode<Label>("Layout/TotalScore").Text = $"Total Score: {_totalScore}";
+        GetNode<Label>("Layout/TotalScore").Text = $"{enemy.Name} — {enemy.Category}     HP: {remaining}/{enemy.MaxHp}";
         GetNode<Label>("Layout/Stats").Text =
-            $"Plays: {_playsRemaining}/{_challenge.MaxPlays}     Discards: {_discardsRemaining}/{_challenge.MaxDiscards}     Coins: {_challenge.Coins}";
+            $"Plays: {_playsRemaining}/{_challenge.MaxPlays}     Discards: {_discardsRemaining}/{enemy.DiscardLimit(_challenge.MaxDiscards)}     Coins: {_challenge.Coins}";
         var rewardLabel = GetNode<Label>("Layout/Reward");
         var reward = _challenge.Reward;
         rewardLabel.Visible = reward != null;
@@ -236,10 +238,11 @@ public partial class Game : CenterContainer
     private void UpdateSelection()
     {
         var preview = ScoreCalculator.Calculate(_selectedCards);
+        var hit = _challenge.Opponent.Resolve(preview);
         GetNode<Label>("Layout/Combination").Text = preview.Combination;
         GetNode<Label>("Layout/Breakdown").Text =
-            $"Card Points: {preview.CardPoints}     Hand Bonus: {preview.HandBonus}     Multiplier: ×{preview.Multiplier}";
-        GetNode<Label>("Layout/Score").Text = $"Preview Score: {preview.Total}";
+            $"Card Points: {preview.CardPoints}     Hand Bonus: {preview.HandBonus}     Multiplier: ×{hit.Multiplier}";
+        GetNode<Label>("Layout/Score").Text = $"Base Score: {preview.Total}     Damage: {hit.Damage}";
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
         _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
         GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";

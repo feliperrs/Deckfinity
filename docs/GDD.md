@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.42 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.43 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -50,15 +50,17 @@ flowchart TD
     I --> J[Victory]
 ```
 
-**Running out of plays.** Count the points from the last available play before checking the score. If the total meets or exceeds the target, the player clears the challenge. If the total falls short, the entire run ends immediately, even if discard actions remain. This rule applies to every score challenge, including standard, elite, and boss encounters.
+**Running out of plays.** Apply damage from the last play before checking for defeat. If the enemy reaches zero HP, the player wins the battle. If the enemy survives, the entire run ends immediately, even if discard actions remain. This rule applies to every score challenge, including standard, elite, and boss encounters.
 
-**Deck exhaustion.** When the draw pile is empty, the player can still use the cards in hand while plays remain. No further refills occur. Score the final card before checking for defeat. If the score is still below the target when both the draw pile and the hand are empty, the player loses the run even if plays remain.
+**Deck exhaustion.** When the draw pile is empty, the player can still use the cards in hand while plays remain. No further refills occur. Score the final card before checking for defeat. If the enemy survives when both the draw pile and the hand are empty, the player loses the run even if plays remain.
 
 **Open questions.** How is the first world selected? How many worlds exist? How long should a run last?
 
 ### Encounter candidates
 
-Only the mandatory end-of-world boss is confirmed. Its mechanics remain open. Each additional encounter type needs individual review.
+**Battle prototype.** Each play damages the enemy after applying its fixed passive. The player has no HP. Defeat the enemy by reducing its HP to zero. The prototype uses two normal enemies followed by one boss. Slime (300 HP) takes 90% damage rounded down per play. Goblin (500 HP) removes one discard after upgrades for this battle only. Skeleton King (800 HP) reduces the multiplier by one, with a floor of ×1. Defeating this boss completes the prototype run.
+
+**Planned passives.** Each enemy has one fixed passive. Later, elites will gain one random passive and bosses two. Normal enemies keep only their fixed passive. World routes and additional encounter types remain open.
 
 - Challenges — standard, elite, timed, legendary.
 - Services — shop, blacksmith, alchemist, casino, library, mysterious merchant, forge.
@@ -392,3 +394,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.40 | 2026-12-17 | Documented the Esc menu and single local run save prototype. |
 | 0.1.41 | 2026-12-17 | Added remaining deck visibility and per-challenge card history. |
 | 0.1.42 | 2026-12-17 | Added the Poker Hands reference table with scoring examples. |
+| 0.1.43 | 2026-12-17 | Defined three prototype battles, fixed passives and future random passives. |

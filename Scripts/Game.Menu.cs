@@ -86,7 +86,7 @@ public partial class Game
         try
         {
             var selected = _selectedCards.Select(card => _hand.IndexOf(card)).ToArray();
-            new RunSave(_challenge, _state, _totalScore, _playsRemaining, _discardsRemaining,
+            new RunSave(_challenge, _state, _damageDealt, _playsRemaining, _discardsRemaining,
                 _deck.Cards.ToArray(), _hand.ToArray(), selected,
                 _playedCards.ToArray(), _discardedCards.ToArray()).Write();
             GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
@@ -105,9 +105,10 @@ public partial class Game
             var run = RunSave.Load();
             _challenge = run.Challenge;
             _state = run.State;
-            _totalScore = run.Score;
+            // Previous saves stored accumulated points in the same field.
+            _damageDealt = run.Score;
             _playsRemaining = run.Plays;
-            _discardsRemaining = run.Discards;
+            _discardsRemaining = Math.Min(run.Discards, _challenge.Opponent.DiscardLimit(_challenge.MaxDiscards));
             _deck = new Deck(run.Deck);
             _hand = run.Hand.ToList();
             _playedCards.AddRange(run.Played ?? Array.Empty<Card>());
