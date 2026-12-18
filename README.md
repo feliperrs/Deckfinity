@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Suit Artifacts v0.0.56
+
+The catalog now includes 34 Artifacts. The 24 new ones grant points or multiplier for each scoring card of the matching suit. Different Artifacts stack. Wild matches every suit and Echo repeats the card's bonus.
+
+For example, Pulse I and Ruby II grant +2 Mult and +35 points per scoring Heart. A lone Ace of Hearts at High Card level 1 scores (11 + 35 + 5) × (1 + 2) = 153 before enemy defenses.
+
 ## Forbidden Magic and Essences v0.0.55
 
 Radiance, Phantom and Mirage apply Essences to random playing cards in your deck. Abyssal Pact applies Abyssal to a random owned Artifact. Each cast carries a penalty for the rest of the run. Only targets without an Essence are eligible.

@@ -85,13 +85,13 @@ public partial class ScoreChallenge
         var score = BaseHandScore(cards);
         if (cards.Count == 0) return score;
         score = score with { Multiplier = score.Multiplier + luckyMultiplier };
-        var scoringCards = HandEvaluator.GetScoringCards(cards, score.Combination);
+        var scoringCards = HandEvaluator.GetScoringCards(cards, score.Combination).ToArray();
         foreach (var card in scoringCards)
             if (card.Essence == Essence.Iridescent)
                 for (int i = 0; i < card.ScoringActivations; i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         foreach (var item in Artifacts)
-            score = EssenceOf(item).Apply(item.Apply(score));
+            score = EssenceOf(item).Apply(item.Apply(score, scoringCards));
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)
             if (card.Enhancements.Copies(Enhancement.Crystal) > 0)

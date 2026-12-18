@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.123 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.125 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -198,9 +198,9 @@ Limit the score's contribution so that high-scoring combinations do not gain XP 
 
 **Permanent upgrade choices.** At selected Permanent Level milestones, players earn points to allocate freely in that hand category's upgrade tree. Each tree has branches and specializations and also accepts points earned through that category's prestige rewards. Players can pay to redistribute allocated points.
 
-**Temporary upgrade choices.** At selected Run Level milestones, players choose one of three random upgrades by default. Upgrades come in different rarities. Players can pay to reroll the options. Skills can increase the number of choices and improve their quality. Selected upgrades last until the run ends.
+**Temporary upgrade choices.** At selected Run Level milestones, players choose one of three random upgrades by default. Players can pay to reroll the options. Skills can increase the number of choices and improve their quality. Selected upgrades last until the run ends.
 
-**Temporary upgrade rarity.** Temporary upgrades have 10 rarity tiers. The following names, order, and color treatments are provisional.
+**Equipment rarity (planned).** The 10 rarity tiers apply exclusively to future equipment. Temporary upgrades and cards, including Artifacts, do not use these tiers. The following names, order, and color treatments are provisional.
 
 | Tier | Name | Color treatment |
 | ---: | --- | --- |
@@ -215,7 +215,7 @@ Limit the score's contribution so that high-scoring combinations do not gain XP 
 | 09 | Cosmic | Animated galaxy |
 | 10 | Infinite | Animated rainbow |
 
-**Rarity acquisition.** All ten temporary upgrade tiers can appear from the first run, although the highest tiers may be extremely rare. Higher difficulty increases the odds of higher tiers, and later worlds offer better rewards. Skills, artifacts, and prestige can improve luck.
+**Proposed equipment acquisition.** All ten equipment tiers can appear from the first run, although the highest tiers may be extremely rare. Higher difficulty increases the odds of higher tiers, and later worlds offer better rewards. Skills, artifacts, and prestige can improve luck.
 
 Special events can guarantee a minimum rarity. Specific challenges can grant exclusive rewards of a designated rarity. The reward itself can be exclusive while its rarity tier remains available through regular offers.
 
@@ -326,6 +326,23 @@ Refreshing world choices costs resources. Later hand category prestiges require 
 ### Progression systems
 
 Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five distinct card types. Equipment is a separate system planned for a later stage.
+
+**Suit Artifacts (v0.0.56).** Each suit has two families with three variants each, bringing the catalog to 34 Artifacts. Family names and prices are provisional.
+
+| Suit | Multiplier family | Points family |
+|---|---|---|
+| Hearts | Pulse | Ruby |
+| Diamonds | Flare | Topaz |
+| Clubs | Bloom | Jade |
+| Spades | Shade | Onyx |
+
+| Variant | Multiplier per matching scoring card | Points per matching scoring card | Price in coins |
+|---|---:|---:|---:|
+| I | +2 | +20 | 5 |
+| II | +3 | +35 | 7 |
+| III | +4 | +50 | 9 |
+
+Each Artifact grants the bonus from its own family. Different variants can stack. Only scoring cards trigger bonuses. Wild matches every suit and Echo counts the card twice. Resolve each Artifact's bonus before its attached Essence in the player's chosen order. The numerals indicate effect strength and are independent of future equipment rarity.
 
 The English names are approved. The roles below describe the design direction. Specific effects and prices remain open.
 
@@ -537,7 +554,7 @@ Players can sell cards at any time during a run, including during battles. Only 
 
 Each pack contains cards from a single category. All five categories share the four formats below.
 
-Across all five categories, each successive pack tier increases the chance of offering higher-rarity cards. Basic has the lowest odds, followed by Standard, Premium, and Ultimate. Exact rarity probabilities remain open for balancing.
+Basic, Standard, Premium and Ultimate describe pack formats. Any future differences in card appearance rates are independent of equipment rarity.
 
 Playing Card Packs offer cards of any suit and rank from Ace down to 2, including Kings, Queens, and Jacks. Cards may be unmodified or carry Runes, Enchantments, and Essences in any combination. A single card can have all three modifier types at once. Only Radiant, Ethereal and Iridescent are eligible Essences for playing cards.
 
@@ -753,3 +770,5 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.121 | 2026-12-18 | Documented the five Essence Spells, eligible targets and provisional balance in v0.0.53. |
 | 0.1.122 | 2026-12-18 | Documented shop and pack Essence probabilities, persistence and capacity rules in v0.0.54. |
 | 0.1.123 | 2026-12-18 | Documented four Forbidden Magic cards, random target selection and penalties in v0.0.55. |
+| 0.1.124 | 2026-12-18 | Reserved the ten rarity tiers for future equipment and clarified the scope of pack tiers and temporary upgrades. |
+| 0.1.125 | 2026-12-18 | Documented 24 suit Artifacts, stacking, scoring interactions and provisional prices in v0.0.56. |

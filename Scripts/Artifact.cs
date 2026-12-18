@@ -1,4 +1,33 @@
-public enum Artifact { Ember, Mirror, Prism, Thorn, Crest, Tide, Crown, Echo, Bolt, Lens }
+using System.Collections.Generic;
+
+public enum Artifact
+{
+    // Append new IDs to keep existing saves compatible.
+    Ember, Mirror, Prism, Thorn, Crest, Tide, Crown, Echo, Bolt, Lens,
+    PulseI, PulseII, PulseIII, RubyI, RubyII, RubyIII,
+    FlareI, FlareII, FlareIII, TopazI, TopazII, TopazIII,
+    BloomI, BloomII, BloomIII, JadeI, JadeII, JadeIII,
+    ShadeI, ShadeII, ShadeIII, OnyxI, OnyxII, OnyxIII,
+}
+
+public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
+    int Points = 0, int Mult = 0)
+{
+    public string Amount => Points > 0 ? $"+{Points} pts" : $"+{Mult} Mult";
+    public ArtifactInfo Info => new(Name, Price, $"{Amount} per scoring {Symbol}", Symbol, Color);
+
+    public ScorePreview Apply(ScorePreview score, IEnumerable<Card> scoringCards)
+    {
+        int triggers = 0;
+        foreach (var card in scoringCards)
+            if (card.MatchesSuit(Suit)) triggers += card.ScoringActivations;
+        return score with
+        {
+            CardPoints = score.CardPoints + Points * triggers,
+            Multiplier = score.Multiplier + Mult * triggers
+        };
+    }
+}
 
 public record ArtifactInfo(string Name, int Price, string Effect, string Symbol, string Color)
 {
@@ -8,6 +37,36 @@ public record ArtifactInfo(string Name, int Price, string Effect, string Symbol,
 public static class ArtifactCatalog
 {
     public const int Capacity = 5;
+
+    private static readonly Dictionary<Artifact, SuitBonus> SuitBonuses = new()
+    {
+        [Artifact.PulseI] = new("Pulse I", Suit.Hearts, "♥", "95354e", 5, Mult: 2),
+        [Artifact.PulseII] = new("Pulse II", Suit.Hearts, "♥", "95354e", 7, Mult: 3),
+        [Artifact.PulseIII] = new("Pulse III", Suit.Hearts, "♥", "95354e", 9, Mult: 4),
+        [Artifact.RubyI] = new("Ruby I", Suit.Hearts, "♥", "70283e", 5, Points: 20),
+        [Artifact.RubyII] = new("Ruby II", Suit.Hearts, "♥", "70283e", 7, Points: 35),
+        [Artifact.RubyIII] = new("Ruby III", Suit.Hearts, "♥", "70283e", 9, Points: 50),
+        [Artifact.FlareI] = new("Flare I", Suit.Diamonds, "♦", "a44e19", 5, Mult: 2),
+        [Artifact.FlareII] = new("Flare II", Suit.Diamonds, "♦", "a44e19", 7, Mult: 3),
+        [Artifact.FlareIII] = new("Flare III", Suit.Diamonds, "♦", "a44e19", 9, Mult: 4),
+        [Artifact.TopazI] = new("Topaz I", Suit.Diamonds, "♦", "793912", 5, Points: 20),
+        [Artifact.TopazII] = new("Topaz II", Suit.Diamonds, "♦", "793912", 7, Points: 35),
+        [Artifact.TopazIII] = new("Topaz III", Suit.Diamonds, "♦", "793912", 9, Points: 50),
+        [Artifact.BloomI] = new("Bloom I", Suit.Clubs, "♣", "147254", 5, Mult: 2),
+        [Artifact.BloomII] = new("Bloom II", Suit.Clubs, "♣", "147254", 7, Mult: 3),
+        [Artifact.BloomIII] = new("Bloom III", Suit.Clubs, "♣", "147254", 9, Mult: 4),
+        [Artifact.JadeI] = new("Jade I", Suit.Clubs, "♣", "11513f", 5, Points: 20),
+        [Artifact.JadeII] = new("Jade II", Suit.Clubs, "♣", "11513f", 7, Points: 35),
+        [Artifact.JadeIII] = new("Jade III", Suit.Clubs, "♣", "11513f", 9, Points: 50),
+        [Artifact.ShadeI] = new("Shade I", Suit.Spades, "♠", "515394", 5, Mult: 2),
+        [Artifact.ShadeII] = new("Shade II", Suit.Spades, "♠", "515394", 7, Mult: 3),
+        [Artifact.ShadeIII] = new("Shade III", Suit.Spades, "♠", "515394", 9, Mult: 4),
+        [Artifact.OnyxI] = new("Onyx I", Suit.Spades, "♠", "343760", 5, Points: 20),
+        [Artifact.OnyxII] = new("Onyx II", Suit.Spades, "♠", "343760", 7, Points: 35),
+        [Artifact.OnyxIII] = new("Onyx III", Suit.Spades, "♠", "343760", 9, Points: 50),
+    };
+
+    public static SuitBonus SuitEffect(this Artifact item) => SuitBonuses.GetValueOrDefault(item);
 
     public static ArtifactInfo Info(this Artifact item) => item switch
     {
@@ -21,10 +80,10 @@ public static class ArtifactCatalog
         Artifact.Echo => new("Echo", 5, "Two Pair: +20 bonus", "◈", "793c68"),
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
-        _ => throw new System.ArgumentOutOfRangeException(nameof(item))
+        _ => item.SuitEffect()?.Info ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
-    public static ScorePreview Apply(this Artifact item, ScorePreview score) => item switch
+    public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards) => item switch
     {
         Artifact.Ember => score with { HandBonus = score.HandBonus + 5 },
         Artifact.Mirror => score with { HandBonus = score.HandBonus * 2 },
@@ -36,6 +95,6 @@ public static class ArtifactCatalog
         Artifact.Echo when score.Combination == "Two Pair" => score with { HandBonus = score.HandBonus + 20 },
         Artifact.Bolt when score.Combination == "Straight" => score with { Multiplier = score.Multiplier + 2 },
         Artifact.Lens when score.Combination == "Three of a Kind" => score with { HandBonus = score.HandBonus + 20 },
-        _ => score
+        _ => item.SuitEffect()?.Apply(score, scoringCards) ?? score
     };
 }

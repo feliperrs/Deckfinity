@@ -14,12 +14,14 @@ public partial class ArtifactSlot : Button
         Item = item;
         _essence = essence;
         var info = item?.Info();
-        Text = info == null ? "·" : stacked ? info.Symbol : $"{info.Symbol}\n{info.Name}";
+        var bonus = item?.SuitEffect();
+        Text = info == null ? "·" : stacked ? info.Symbol : bonus == null
+            ? $"{info.Symbol}\n{info.Name}" : $"{info.Symbol}\n{info.Name}\n{bonus.Amount}";
         string detail = essence == ArtifactEssence.None ? "" : essence.Description() + "\n";
         TooltipText = info == null ? "" :
             $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {info.Resale} coins.";
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
-        AddThemeFontSizeOverride("font_size", stacked ? 14 : 15);
+        AddThemeFontSizeOverride("font_size", stacked ? 14 : bonus == null ? 15 : 12);
         var rim = essence switch
         {
             ArtifactEssence.Radiant => "e2f2ff",
