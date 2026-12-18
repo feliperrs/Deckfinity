@@ -34,6 +34,6 @@ public readonly record struct CardSpell(int Limit, Suit? Target = null, int Step
         int offset = card.Rank - Rank.Two;
         var rank = Rank.Two + ((offset + Steps) % 13);
         var slots = Effect == Enhancement.None ? card.Enhancements : card.Enhancements.Apply(Effect, replacement);
-        return new(rank, Target ?? card.Suit, slots, Mark == Rune.None ? card.Rune : Mark);
+        return new(rank, Target ?? card.Suit, slots, Mark == Rune.None ? card.Rune : Mark, card.Essence);
     }
 }

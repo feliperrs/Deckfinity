@@ -5,12 +5,13 @@ using System.Text.Json.Serialization;
 
 // Shop offers compare by rank and suit. Each physical copy in a battle needs its own identity.
 public readonly record struct PlayingCard(Rank Rank, Suit Suit, EnhancementSlots Enhancements = default,
-    Rune Rune = Rune.None)
+    Rune Rune = Rune.None, Essence Essence = Essence.None)
 {
     public const int Price = 3;
     public const int OfferPercent = 25;
-    public bool IsValid() => Enum.IsDefined(Rank) && Enum.IsDefined(Suit) && Enhancements.IsValid() && Enum.IsDefined(Rune);
-    public Card CreateCopy() => new(Rank, Suit, Enhancements, Rune);
+    public bool IsValid() => Enum.IsDefined(Rank) && Enum.IsDefined(Suit) && Enhancements.IsValid() && Enum.IsDefined(Rune)
+        && Enum.IsDefined(Essence);
+    public Card CreateCopy() => new(Rank, Suit, Enhancements, Rune, Essence);
 
     public static readonly IReadOnlyList<PlayingCard> Standard =
         (from suit in Enum.GetValues<Suit>()

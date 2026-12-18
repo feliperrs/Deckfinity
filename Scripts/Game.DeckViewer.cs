@@ -242,9 +242,9 @@ public partial class Game
             badge.Text = total == 1 ? state : full ? $"×{total}" : $"{remaining}/{total}";
             _copyDetails[key] = full ? (total == 1 ? "1 copy" : $"{total} copies") :
                 string.Join("   ·   ", copies.GroupBy(s => s).Select(group => $"{group.Key} {group.Count()}"));
-            var matches = cards.Where(c => (c.Rank, c.Suit) == key && (c.Enhancements.Count > 0 || c.Rune != Rune.None)).ToArray();
+            var matches = cards.Where(c => (c.Rank, c.Suit) == key && (c.Enhancements.Count > 0 || c.Rune != Rune.None || c.Essence != Essence.None)).ToArray();
             var art = tile.GetNode<Control>("Art");
-            if (matches.Length > 0 || art.HasNode("Face/Finish") || art.HasNode("Face/Rune"))
+            if (matches.Length > 0 || art.HasNode("Face/Finish") || art.HasNode("Face/Rune") || art.HasNode("Face/Essence"))
             {
                 var old = art.GetNode<Control>("Face");
                 art.RemoveChild(old);
@@ -256,6 +256,8 @@ public partial class Game
                 int count = matches.Sum(c => c.Enhancements.Copies(effect));
                 if (count > 0) _copyDetails[key] += $"   ·   {effect} ×{count}";
             }
+            foreach (var group in matches.Where(c => c.Essence != Essence.None).GroupBy(c => c.Essence))
+                _copyDetails[key] += $"   ·   {group.Key} ×{group.Count()}";
             foreach (var group in matches.Where(c => c.Rune != Rune.None).GroupBy(c => c.Rune))
                 _copyDetails[key] += $"   ·   {group.Key} ×{group.Count()}";
             badge.AddThemeColorOverride("font_color", StatusColor(state));

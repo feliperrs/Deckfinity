@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Playing card Essences v0.0.51
+
+A scoring card can carry one Essence alongside its Enhancements and Rune. Radiant adds 50 card points, Ethereal adds 10 to the multiplier, and Iridescent multiplies it by 1.5. Echo repeats the effect. Hover over a marked card to read its bonus or inspect the deck to see the counts.
+
+This version supports cards with preassigned Essences. The starting deck remains unmarked. Acquisition through Spells, shops and packs is planned for later versions.
+
 ## Wisdom and Echo Runes v0.0.50
 
 Find Enlighten and Resonate in the shop or Spell Packs. Enlighten applies Wisdom. Keep the marked card in hand when you win to receive the Constellation matching the winning combination. The victory screen shows how many rewards fit in your consumable slots and how many were lost.

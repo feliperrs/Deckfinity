@@ -72,10 +72,15 @@ public partial class ScoreChallenge
         var score = BaseHandScore(cards);
         if (cards.Count == 0) return score;
         score = score with { Multiplier = score.Multiplier + luckyMultiplier };
+        var scoringCards = HandEvaluator.GetScoringCards(cards, score.Combination);
+        foreach (var card in scoringCards)
+            if (card.Essence == Essence.Iridescent)
+                for (int i = 0; i < card.ScoringActivations; i++)
+                    score = score with { Multiplier = score.Multiplier * 1.5m };
         foreach (var item in Artifacts)
             score = item.Apply(score);
         decimal multiplier = score.Multiplier;
-        foreach (var card in HandEvaluator.GetScoringCards(cards, score.Combination))
+        foreach (var card in scoringCards)
             if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
                 multiplier *= card.ScoringActivations == 2 ? 4 : 2;
         foreach (var card in hand ?? cards)

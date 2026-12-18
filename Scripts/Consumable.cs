@@ -196,7 +196,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         {
             var source = selected[0];
             if (drawPile == null || !hand.Contains(source)) return false;
-            var copy = new PlayingCard(source.Rank, source.Suit, source.Enhancements, source.Rune);
+            var copy = new PlayingCard(source.Rank, source.Suit, source.Enhancements, source.Rune, source.Essence);
             RunCards.Add(copy);
             drawPile.InsertRandomly(copy.CreateCopy());
         }

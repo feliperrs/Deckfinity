@@ -21,7 +21,8 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             || run.Selected.Any(i => i < 0 || i >= run.Hand.Length)
             || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
                 .Concat(run.Discarded ?? Array.Empty<Card>()).Any(c => c == null || !Enum.IsDefined(c.Rank) ||
-                    !Enum.IsDefined(c.Suit) || !c.Enhancements.IsValid() || !Enum.IsDefined(c.Rune)))
+                    !Enum.IsDefined(c.Suit) || !c.Enhancements.IsValid() || !Enum.IsDefined(c.Rune)
+                    || !Enum.IsDefined(c.Essence)))
             throw new InvalidDataException("Invalid run data.");
         if (run.Challenge.RunCards == null || run.Challenge.RunCards.Any(card => !card.IsValid()))
             throw new InvalidDataException("Invalid playing card.");

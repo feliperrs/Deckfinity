@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.110 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.119 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,6 +340,25 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
+**Essences.** Each playing card or Artifact can carry at most one Essence. On a playing card, the Essence occupies its own slot and can coexist with Enhancements and a Rune. Iridescent and Abyssal are working names because Prismatic and Void already identify Spells.
+
+**Implemented in v0.0.51.** Playing cards support Radiant, Ethereal and Iridescent, including visual finishes, tooltips, deck counts and save data. Additive card bonuses resolve before Iridescent, which applies before Artifacts. The starting deck has no Essences. Artifact Essences and acquisition methods are planned.
+
+| Essence | Effect | Appearance |
+| --- | --- | --- |
+| Radiant | Add 50 points. | Silver sheen |
+| Ethereal | Add 10 to the multiplier. | Holographic reflections |
+| Iridescent | Multiply the multiplier by 1.5. | Multicolored reflections |
+| Abyssal | Exclusive to Artifacts. Grants one extra Artifact slot. | Dark, inverted colors |
+
+**Essence sources.** Players can acquire playing cards and Artifacts that already carry an Essence. They can also apply Essences through Spells or Forbidden Magic. All three sources respect the one-Essence limit and the restriction of Abyssal to Artifacts.
+
+**Essence Spells.** The player selects the target in both cases. One Spell draws a random Essence from those eligible for the selected target. Each Essence also has a dedicated Spell that guarantees that effect on an eligible target. Dedicated Spells cost more and appear less often than the random Spell. Exact prices and appearance rates remain open.
+
+**Essence replacement.** Replacing an existing Essence on a playing card or Artifact requires player confirmation. Canceling preserves the current Essence and the Spell. Block replacement of Abyssal if losing its extra slot would leave the player with more Artifacts than the resulting capacity. Explain that the player must free an Artifact slot first. A blocked attempt consumes nothing.
+
+**Essence activation.** Radiant adds 50 points, Ethereal adds 10 to the multiplier, and Iridescent multiplies the multiplier by 1.5. On playing cards, these effects trigger only when the card scores. Echo triggers the Essence again when it reactivates the card. On Artifacts, these effects trigger once per hand played. Resolve Artifacts from left to right in the player's chosen order. Apply each Artifact's own effect first, then its scoring Essence, before moving to the next Artifact. Abyssal passively grants one extra Artifact slot while attached.
+
 **Rune sources.** Mint, Scribe, Enlighten and Resonate appear in the shop and Spell Packs. Future sources include Forbidden Magic and pre-marked cards in Playing Card Packs. The same one-Rune limit applies to all three sources.
 
 **Wealth and Mystic.** Wealth uses a gold stamp and grants 3 coins each time the marked card scores. A played card that does not score earns nothing. Mystic uses a purple stamp and generates one random Spell when the player discards the card. Playing or destroying the card does not trigger Mystic. Duplicate copies the Rune, and rank, suit and Enhancement changes preserve it.
@@ -483,7 +502,7 @@ Each pack contains cards from a single category. All five categories share the f
 
 Across all five categories, each successive pack tier increases the chance of offering higher-rarity cards. Basic has the lowest odds, followed by Standard, Premium, and Ultimate. Exact rarity probabilities remain open for balancing.
 
-Playing Card Packs offer cards of any suit and rank from Ace down to 2, including Kings, Queens, and Jacks. Cards may be unmodified or carry Runes, Enchantments, and Essences in any combination. A single card can have all three modifier types at once.
+Playing Card Packs offer cards of any suit and rank from Ace down to 2, including Kings, Queens, and Jacks. Cards may be unmodified or carry Runes, Enchantments, and Essences in any combination. A single card can have all three modifier types at once. Only Radiant, Ethereal and Iridescent are eligible Essences for playing cards.
 
 In Playing Card Packs, the chance of rolling a modified card increases with each tier from Basic through Ultimate. Premium and Ultimate packs always show at least one modified card among the five choices. Exact probabilities remain open for balancing.
 
@@ -684,3 +703,12 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.108 | 2026-12-18 | Defined how Wisdom and Mystic handle rewards that exceed consumable capacity. |
 | 0.1.109 | 2026-12-18 | Implemented Wealth, Mystic, Rune stamps and replacement previews. |
 | 0.1.110 | 2026-12-18 | Implemented Wisdom rewards and Echo reactivation, completing the four initial Runes. |
+| 0.1.111 | 2026-12-18 | Outlined four planned Essences for playing cards and Artifacts. |
+| 0.1.112 | 2026-12-18 | Limited each playing card and Artifact to one Essence. |
+| 0.1.113 | 2026-12-18 | Restricted Abyssal to Artifacts and excluded it from Playing Card Packs. |
+| 0.1.114 | 2026-12-18 | Confirmed that Essences can come with cards and Artifacts or be applied through Spells and Forbidden Magic. |
+| 0.1.115 | 2026-12-18 | Defined random and dedicated Essence Spells, including relative prices and rarity. |
+| 0.1.116 | 2026-12-18 | Required confirmation for Essence replacement and protected Artifact capacity when replacing Abyssal. |
+| 0.1.117 | 2026-12-18 | Defined Essence activation on scoring cards, Echo retriggers, and player-ordered Artifact resolution. |
+| 0.1.118 | 2026-12-18 | Specified that each Artifact applies its own effect before its scoring Essence. |
+| 0.1.119 | 2026-12-18 | Documented playing card Essences and their scoring order in v0.0.51. |

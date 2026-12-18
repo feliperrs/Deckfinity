@@ -183,12 +183,54 @@ public partial class Game
         };
     }
 
+    private readonly Dictionary<Essence, GradientTexture2D> _sheens = new();
+
+    private void AddEssence(Control face, Essence essence)
+    {
+        if (!_sheens.TryGetValue(essence, out var sheen))
+        {
+            string[] colors = essence switch
+            {
+                Essence.Radiant => ["70869f", "e9f6ff", "ffffff", "92a9bd", "fcfeff", "ffffff", "71849b"],
+                Essence.Ethereal => ["855ae8", "7eeaff", "fffaff", "b99cff", "5bdbea", "ffffff", "9672f2"],
+                _ => ["ef5aaa", "ffb745", "fffbb3", "59e9ac", "5ecaff", "a371ff", "ff75bd"]
+            };
+            sheen = new GradientTexture2D
+            {
+                Width = 128, Height = 180, FillFrom = Vector2.Zero, FillTo = Vector2.One,
+                Gradient = new Gradient
+                {
+                    Offsets = [0f, 0.22f, 0.29f, 0.46f, 0.68f, 0.76f, 1f],
+                    Colors = System.Array.ConvertAll(colors, hex => new Color(hex))
+                }
+            };
+            _sheens[essence] = sheen;
+        }
+        var layer = new Control { Name = "Essence", Size = face.Size, MouseFilter = MouseFilterEnum.Ignore };
+        face.AddChild(layer);
+        layer.Draw += () =>
+        {
+            float opacity = face.HasNode("Finish") ? 0.38f : 0.68f;
+            layer.DrawTextureRect(sheen, new Rect2(6, 6, 80, 114), false, new Color(1, 1, 1, opacity));
+            var center = new Vector2(14, 51);
+            var tint = sheen.Gradient.GetColor(0);
+            foreach (float radius in new[] { 8f, 5f })
+            {
+                Vector2[] star = new Vector2[8];
+                for (int i = 0; i < star.Length; i++)
+                    star[i] = center + Vector2.Up.Rotated(i * Mathf.Pi / 4) * radius * (i % 2 == 0 ? 1 : 0.36f);
+                layer.DrawColoredPolygon(star, radius == 8 ? tint.Darkened(0.25f) : Colors.White);
+            }
+        };
+    }
+
     private void AddCardFace(Control button, Card card)
     {
         var face = new Control { Name = "Face", Size = button.Size, MouseFilter = MouseFilterEnum.Ignore,
             TextureFilter = TextureFilterEnum.Linear };
         button.AddChild(face);
         AddFinish(face, card.Enhancements);
+        if (card.Essence != Essence.None) AddEssence(face, card.Essence);
         AddPrintedFace(button, face, card);
         if (card.Rune != Rune.None) AddRuneStamp(face, card.Rune);
     }

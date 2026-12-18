@@ -56,6 +56,8 @@ public partial class Game
                 FloatText(timeline, $"+{card.ScoringPoints}", x, 180, 20, "ffdc69", beat, 0.43);
                 if (card.BonusMultiplier > 0)
                     FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 158, 15, "e5baff", beat, 0.43);
+                if (card.Essence == Essence.Iridescent)
+                    FloatText(timeline, "×1.5 mult", x, 136, 16, "ffc0ef", beat, 0.43);
                 var outcome = effects.Activation(card, activation);
                 if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
                 {
