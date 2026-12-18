@@ -1,0 +1,112 @@
+using Godot;
+
+public partial class Game
+{
+    private Control _victory;
+    private Button _next, _victoryMenu;
+    private Tween _payout;
+
+    private void SetScreen(bool playing, bool won)
+    {
+        _battle.Visible = playing;
+        _victory.Visible = won;
+        foreach (string name in new[] { "Title", "Target", "Stats", "TotalScore", "Actions" })
+            GetNode<Control>($"Layout/{name}").Visible = !playing && !won;
+    }
+
+    private void SetupVictory()
+    {
+        _victory = GetNode<Control>("Layout/Victory");
+        Place(new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Texture = _battle.GetNode<TextureRect>("Arena").Texture,
+            TextureFilter = TextureFilterEnum.Nearest,
+            Modulate = new Color("8793a9")
+        }, "Arena", 0, 0, 960, 540, _victory);
+
+        var panel = Place(new Panel(), "Panel", 238, 31, 484, 478, _victory);
+        var frame = CardStyle("0a1629f8");
+        frame.SetBorderWidthAll(3);
+        frame.BorderColor = new Color("efbf68");
+        frame.ShadowSize = 10;
+        panel.AddThemeStyleboxOverride("panel", frame);
+
+        void Text(string name, string text, int y, int size, string color,
+            HorizontalAlignment alignment = HorizontalAlignment.Center)
+        {
+            var label = Place(new Label { Text = text, HorizontalAlignment = alignment },
+                name, 280, y, 400, 0, _victory);
+            label.AddThemeFontSizeOverride("font_size", size);
+            label.AddThemeColorOverride("font_color", new Color(color));
+        }
+
+        Text("Heading", "", 49, 36, "ffdc87");
+        Text("Opponent", "", 105, 17, "93e9dc");
+        Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
+        string[] keys = { "Base", "Plays", "Discards" };
+        for (int i = 0; i < keys.Length; i++)
+        {
+            int y = 160 + i * 40;
+            Text(keys[i], "", y, 18, "e2edff", HorizontalAlignment.Left);
+            Text(keys[i] + "Value", "", y, 19, "ffda80", HorizontalAlignment.Right);
+        }
+        var strip = Place(new Panel(), "TotalStrip", 262, 287, 436, 58, _victory);
+        strip.AddThemeStyleboxOverride("panel", CardStyle("15394a"));
+        Text("TotalLabel", "Coins earned", 298, 23, "98f4d3", HorizontalAlignment.Left);
+        Text("Earned", "", 294, 28, "ffda80", HorizontalAlignment.Right);
+        Text("Balance", "", 363, 21, "fff2d2");
+        _victoryMenu = ActionButton("Menu", "Main Menu", 263, 423, 182, 54, "194764", _victory);
+        _next = ActionButton("Next", "Shop", 459, 423, 238, 54, "087759", _victory);
+        _victoryMenu.Pressed += OnBackPressed;
+        _next.Pressed += () =>
+        {
+            _payout?.Kill();
+            OnResetPressed();
+        };
+    }
+
+    private void ShowVictory(bool animate)
+    {
+        var reward = _challenge.Reward;
+        bool final = _state == ChallengeState.Victory;
+        _next.Text = final ? "Play Again" : "Shop";
+        _victoryMenu.Visible = final;
+        _next.Position = new Vector2(final ? 459 : (_victory.Size.X - _next.Size.X) / 2, 423);
+        _next.GrabFocus(hideFocus: true);
+
+        void Set(string name, string text) => _victory.GetNode<Label>(name).Text = text;
+        Set("Heading", final ? "Victory!" : "Battle Won!");
+        Set("Opponent", $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");
+        Set("Base", "Base reward");
+        Set("Plays", $"Unused plays   ({_playsRemaining} × 3)");
+        Set("Discards", $"Unused discards   ({_discardsRemaining} × 1)");
+
+        // AwardVictory already credited the wallet. Only animate the displayed numbers.
+        int previous = _challenge.Coins - reward.Total;
+        void Count(float value)
+        {
+            int earned = Mathf.RoundToInt(value);
+            Set("Earned", $"+{earned}");
+            Set("Balance", $"Coin balance    {previous + earned}");
+        }
+
+        _payout?.Kill();
+        Count(animate ? 0 : reward.Total);
+        if (animate) _payout = CreateTween();
+        int subtotal = 0;
+        void Reveal(string name, int amount)
+        {
+            var label = _victory.GetNode<Label>(name + "Value");
+            label.Text = $"+{amount}";
+            label.Modulate = animate ? Colors.Transparent : Colors.White;
+            if (!animate) return;
+            _payout.TweenProperty(label, "modulate", Colors.White, 0.12);
+            _payout.TweenMethod(Callable.From<float>(Count), (float)subtotal, (float)(subtotal + amount), 0.28);
+            subtotal += amount;
+        }
+        Reveal("Base", reward.BaseReward);
+        Reveal("Plays", reward.PlaysBonus);
+        Reveal("Discards", reward.DiscardBonus);
+    }
+}

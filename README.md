@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Victory rewards v0.0.29
+
+The victory panel shows the defeated enemy, base reward, unused play and discard bonuses, coins earned and updated balance over the arena. Choose **Shop** immediately or wait for the tally. After an intermediate victory, **Shop** is the only button. Press **Esc** to access Save and Exit. The final victory offers **Play Again** and **Main Menu**.
+
+[Game.Victory.cs](Scripts/Game.Victory.cs) animates the displayed totals only. ScoreChallenge credits the reward once. Continuing a saved victory displays the final balance immediately.
+
+Isolated Godot tests covered the animated tally, saving and continuing before the shop, early shop entry, purchases, final victory on the last play and starting a new run. Manual testing confirmed the revised panel with a single centered Shop button on 2026-12-18.
+
 ## Graphical deck viewer v0.0.28
 
 Click the infinity deck during battle. Each row shows one suit, ordered from Ace to Two. Bright cards remain in the deck. Dimmed cards show Hand, Played, Discarded or Used (unknown action in older saves). Remaining shows the current draw pile. Full Deck shows all 52 cards at full brightness. The sidebar counts cards in the active view by suit, rank and type (A for aces, crown for J/Q/K and # for 2–10). Hover to enlarge a card and check its points and status. Back or Esc preserves the current selection.

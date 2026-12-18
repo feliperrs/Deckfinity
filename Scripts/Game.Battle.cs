@@ -20,12 +20,12 @@ public partial class Game
         return ImageTexture.CreateFromImage(image);
     }
 
-    private T Place<T>(T node, string name, float x, float y, float w, float h) where T : Control
+    private T Place<T>(T node, string name, float x, float y, float w, float h, Control parent = null) where T : Control
     {
         node.Name = name;
         node.Position = new Vector2(x, y);
         node.Size = new Vector2(w, h);
-        _battle.AddChild(node);
+        (parent ?? _battle).AddChild(node);
         return node;
     }
 
@@ -48,9 +48,9 @@ public partial class Game
         label.AddThemeConstantOverride("outline_size", 4);
     }
 
-    private Button ActionButton(string name, string text, int x, int y, int w, int h, string color = "115367")
+    private Button ActionButton(string name, string text, int x, int y, int w, int h, string color = "115367", Control parent = null)
     {
-        var button = Place(new Button { Text = text }, name, x, y, w, h);
+        var button = Place(new Button { Text = text }, name, x, y, w, h, parent);
         button.AddThemeFontSizeOverride("font_size", h >= 50 ? 21 : 16);
         foreach (string state in new[] { "normal", "hover", "pressed", "disabled" })
         {

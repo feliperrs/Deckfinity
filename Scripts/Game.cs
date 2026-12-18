@@ -24,6 +24,7 @@ public partial class Game : CenterContainer
         AddOffer(Upgrade.ExtraDiscard, "Extra Discard", "+1 discard");
         AddOffer(Upgrade.BiggerHand, "Bigger Hand", "+1 card in hand");
         SetupBattle();
+        SetupVictory();
         _playHandButton.Pressed += OnPlayHandPressed;
 
         _discardButton.Pressed += OnDiscardPressed;
@@ -60,13 +61,15 @@ public partial class Game : CenterContainer
     private void ShowShop()
     {
         _state = ChallengeState.Shopping;
+        SetScreen(false, false);
+        GetNode<Button>("Layout/Actions/BackButton").Text = "Menu (Esc)";
         GetNode<Label>("Layout/Title").Text = "Shop";
         GetNode<Label>("Layout/Target").Text = "Upgrades last for this run. Buy each once per visit.";
         GetNode<Label>("Layout/TotalScore").Text = $"Coins: {_challenge.Coins}";
         var next = _challenge.NextOpponent;
         GetNode<Label>("Layout/Stats").Text =
             $"Next: {next.Name}  ·  {_challenge.MaxPlays} plays  ·  {next.DiscardLimit(_challenge.MaxDiscards)} discards  ·  {_challenge.HandSize} cards";
-        GetNode<Label>("Layout/Reward").Hide();
+
         GetNode<VBoxContainer>("Layout/Shop").Show();
         foreach (var (item, offer) in _offers)
         {
@@ -142,48 +145,30 @@ public partial class Game : CenterContainer
 
         if (_state == ChallengeState.Playing)
             _hand.AddRange(_deck.Deal(_challenge.HandSize - _hand.Count));
-        ShowHand();
+        ShowHand(true);
     }
 
-    private void ShowHand()
+    private void ShowHand(bool animateReward = false)
     {
         bool playing = _state == ChallengeState.Playing;
-        GetNode<Label>("Layout/Title").Text = _state switch
+        bool won = _state is ChallengeState.ChallengeCleared or ChallengeState.Victory;
+        SetScreen(playing, won);
+        if (won)
         {
-            ChallengeState.ChallengeCleared => "Battle Won!",
-            ChallengeState.Victory => "Victory!",
-            ChallengeState.GameOver => "Game Over",
-            _ => $"Battle {_challenge.Number}/{_challenge.Count}"
-        };
-        _resetButton.Text = _state switch
-        {
-            ChallengeState.ChallengeCleared => "Shop",
-            ChallengeState.Victory => "Play Again",
-            ChallengeState.GameOver => "Try Again",
-            _ => "Reset Deck"
-        };
+            ShowVictory(animateReward);
+            return;
+        }
+        GetNode<Label>("Layout/Title").Text = "Game Over";
+        _resetButton.Text = "Try Again";
         GetNode<Button>("Layout/Actions/BackButton").Text = RunEnded ? "Back" : "Menu (Esc)";
         var enemy = _challenge.Opponent;
         int remaining = System.Math.Max(0, enemy.MaxHp - _damageDealt);
         GetNode<Label>("Layout/Target").Text =
             $"Passive: {enemy.Description}";
-        _battle.Visible = playing;
-        foreach (string name in new[] { "Title", "Target", "Stats", "TotalScore", "Actions" })
-            GetNode<Control>($"Layout/{name}").Visible = !playing;
-
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         GetNode<Label>("Layout/TotalScore").Text = $"{enemy.Name} — {enemy.Category}     HP: {remaining}/{enemy.MaxHp}";
         GetNode<Label>("Layout/Stats").Text =
             $"Plays: {_playsRemaining}/{_challenge.MaxPlays}     Discards: {_discardsRemaining}/{enemy.DiscardLimit(_challenge.MaxDiscards)}     Coins: {_challenge.Coins}";
-        var rewardLabel = GetNode<Label>("Layout/Reward");
-        var reward = _challenge.Reward;
-        rewardLabel.Visible = reward != null;
-        if (reward != null)
-        {
-            rewardLabel.Text =
-                $"Base Reward: {reward.BaseReward}\nPlays Bonus: {reward.PlaysBonus}\n" +
-                $"Discard Bonus: {reward.DiscardBonus}\nTotal Reward: +{reward.Total}";
-        }
         if (playing)
             RenderBattle(enemy, remaining);
         else
