@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Playing Card Packs v0.0.39
+
+Open a Basic, Standard, Premium or Ultimate Playing Card Pack and confirm **Add to deck**. Each pick adds a standard card for the rest of this run, even with full inventory slots. Open Market unlocks individual cards on subsequent shop rolls. The provisional prices are 10 coins for the Blessing and 3 per card, with a 25% chance per slot after unlocking.
+
+To test, take two cards one at a time from an Ultimate pack. Check that the starting total grows from 52 to 53 to 54. Save and continue, then check **Full Deck** for duplicate counts and **Remaining** for copies still in the pile. A new run starts at 52.
+
+![Choosing the first of two cards](docs/playing-cards-0.0.39.png)
+
 ## Sequential pack choices v0.0.38
 
 Ultimate packs now resolve one card per confirmation. Choose one of five cards and press **Take card** or **Cast magic**. The first reward applies immediately. Choose again from the four remaining cards, or press **Skip** to keep the first reward and forfeit the second without a refund.

@@ -8,7 +8,10 @@ public static class HandEvaluator
         if (combination == "High Card")
             return cards.OrderByDescending(card => card.Rank).Take(1);
 
-        if (combination is "Pair" or "Two Pair" or "Three of a Kind" or "Four of a Kind")
+        if (combination == "Four of a Kind")
+            return cards.GroupBy(card => card.Rank).First(group => group.Count() >= 4).Take(4);
+
+        if (combination is "Pair" or "Two Pair" or "Three of a Kind")
         {
             return cards.GroupBy(card => card.Rank)
                 .Where(group => group.Count() > 1)
@@ -40,7 +43,7 @@ public static class HandEvaluator
 
         if (royal) return "Royal Flush";
         if (straight && flush) return "Straight Flush";
-        if (largestGroup == 4) return "Four of a Kind";
+        if (largestGroup >= 4) return "Four of a Kind";
         if (largestGroup == 3 && pairs == 1) return "Full House";
         if (flush) return "Flush";
         if (straight) return "Straight";

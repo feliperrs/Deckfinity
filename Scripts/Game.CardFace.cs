@@ -44,6 +44,22 @@ public partial class Game
         return art;
     }
 
+    private void SetPlayingCardPreview(Control parent, PlayingCard? card, Vector2 position, float scale)
+    {
+        var previous = parent.GetNodeOrNull<Panel>("PlayingCard");
+        if (previous != null)
+        {
+            parent.RemoveChild(previous);
+            previous.QueueFree();
+        }
+        if (card == null) return;
+        var paper = Place(new Panel { MouseFilter = MouseFilterEnum.Ignore },
+            "PlayingCard", position.X, position.Y, 92, 126, parent);
+        paper.AddThemeStyleboxOverride("panel", CardStyle("ffffff"));
+        paper.Scale = Vector2.One * scale;
+        AddCardFace(paper, card.Value.CreateCopy());
+    }
+
     private void AddCardFace(Control button, Card card)
     {
         var face = new Control { Name = "Face", Size = button.Size, MouseFilter = MouseFilterEnum.Ignore,

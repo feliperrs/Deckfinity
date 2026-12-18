@@ -13,6 +13,7 @@ public partial class Game
         PackKind.Artifact => "813b47",
         PackKind.Spell => "136166",
         PackKind.ForbiddenMagic => "702342",
+        PackKind.PlayingCard => "205179",
         _ => "503887"
     };
 
@@ -21,6 +22,7 @@ public partial class Game
         PackKind.Artifact => "♛",
         PackKind.Spell => "☽",
         PackKind.ForbiddenMagic => "✷",
+        PackKind.PlayingCard => "A",
         _ => "✦"
     };
 
@@ -157,15 +159,22 @@ public partial class Game
         var opening = _challenge.CurrentShop.Opening;
         var pack = _challenge.CurrentShop.Packs[opening.Slot];
         _packHeading.Text = $"{pack.Tier} {pack.Category} Pack";
-        _packHint.Text = pack.Kind == PackKind.ForbiddenMagic
-            ? "Choose one card   ·   Confirm to cast it immediately"
-            : "Choose one card   ·   Confirm to add it to your inventory";
+        _packHint.Text = pack.Kind switch
+        {
+            PackKind.ForbiddenMagic => "Choose one card   ·   Confirm to cast it immediately",
+            PackKind.PlayingCard => $"Choose one card to add to your deck   ·   {_challenge.DeckSize} cards in this run",
+            _ => "Choose one card   ·   Confirm to add it to your inventory"
+        };
         for (int i = 0; i < _choices.Length; i++)
         {
             var button = _choices[i];
             button.Visible = i < opening.Cards.Length;
             if (!button.Visible) continue;
             var card = opening.Cards[i];
+            SetPlayingCardPreview(button, card.Playing, new Vector2(14, 15), 1.5f);
+            foreach (var label in new[] { "Symbol", "Name", "Effect" })
+                button.GetNode<Label>(label).Visible = card.Playing == null;
+            if (card.Playing != null) continue;
             var artifact = card.Artifact?.Info();
             var magic = card.Magic?.Info();
             button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
@@ -190,8 +199,14 @@ public partial class Game
             TintCard(button, opening.Cards[i].Artifact?.Info().Color ?? PackColor(pack.Kind), picked);
         }
         _claim.Disabled = opening.Selected.Count != 1;
-        _claim.Text = pack.Kind == PackKind.ForbiddenMagic ? "Cast magic" : "Take card";
-        _packStatus.Text = $"Pick {opening.Claimed + 1} of {pack.Picks}     ·     {_challenge.Coins} coins left";
+        _claim.Text = pack.Kind switch
+        {
+            PackKind.ForbiddenMagic => "Cast magic",
+            PackKind.PlayingCard => "Add to deck",
+            _ => "Take card"
+        };
+        var currency = _challenge.Coins == 1 ? "coin" : "coins";
+        _packStatus.Text = $"Pick {opening.Claimed + 1} of {pack.Picks}     ·     {_challenge.Coins} {currency} left";
     }
 
     private void FinishPack(bool skip)

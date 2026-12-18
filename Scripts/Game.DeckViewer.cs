@@ -14,6 +14,8 @@ public partial class Game
     private bool _fullDeck;
     private Button _remainingTab, _fullTab;
     private readonly Dictionary<(Rank, Suit), Panel> _deckTiles = new();
+    private readonly Dictionary<(Rank, Suit), string> _copyDetails = new();
+    private readonly HashSet<Panel> _unavailableTiles = new();
     private readonly Dictionary<Suit, Label> _suitCounts = new();
     private readonly Dictionary<Rank, Label> _rankCounts = new();
     private Label _aces, _faces, _numbers;
@@ -111,14 +113,14 @@ public partial class Game
                     tile.ZIndex = 2;
                     tile.PivotOffset = tile.Size / 2;
                     tile.Scale = Vector2.One * 1.2f;
-                    string status = _fullDeck ? "Full deck" : badge.Visible ? badge.Text : "In deck";
+                    string status = _copyDetails[(rank, suit)];
                     _deckDetails.Text = $"{rank} of {suit}    ·    {card.BasePoints} points    ·    {status}";
                 };
                 tile.MouseExited += () =>
                 {
                     tile.Scale = Vector2.One;
                     tile.ZIndex = 0;
-                    SetDeckBrightness(tile, badge.Visible);
+                    SetDeckBrightness(tile, _unavailableTiles.Contains(tile));
                     _deckDetails.Text = DeckHint;
                 };
                 _deckTiles[(rank, suit)] = tile;
@@ -207,25 +209,40 @@ public partial class Game
         _fullDeck = full;
         _remainingTab.SetPressedNoSignal(!full);
         _fullTab.SetPressedNoSignal(full);
-        var cards = full ? new Deck().Cards : _deck.Cards;
-        var states = new Dictionary<(Rank, Suit), string>();
+        var complete = _challenge.CreateDeck().Cards;
+        var cards = full ? complete : _deck.Cards;
+        var totals = complete.GroupBy(c => (c.Rank, c.Suit)).ToDictionary(g => g.Key, g => g.Count());
+        var states = new Dictionary<(Rank, Suit), List<string>>();
         void Mark(IEnumerable<Card> cards, string state)
         {
             // A temporary suit change must not hide another card with the same rank.
-            foreach (var card in cards) states[(card.Rank, card.OriginalSuit ?? card.Suit)] = state;
+            foreach (var card in cards)
+            {
+                var key = (card.Rank, card.OriginalSuit ?? card.Suit);
+                if (!states.TryGetValue(key, out var copies)) states[key] = copies = new List<string>();
+                copies.Add(state);
+            }
         }
         Mark(_deck.Cards, "In deck");
         Mark(_hand, "Hand");
         Mark(_playedCards, "Played");
         Mark(_discardedCards, "Discarded");
+        _unavailableTiles.Clear();
         foreach (var (key, tile) in _deckTiles)
         {
-            string state = states.GetValueOrDefault(key, "Used");
+            int total = totals[key];
+            if (!states.TryGetValue(key, out var copies)) states[key] = copies = new List<string>();
+            while (copies.Count < total) copies.Add("Used");
+            int remaining = copies.Count(s => s == "In deck");
+            string state = remaining > 0 ? "In deck" : copies[0];
             var badge = tile.GetNode<Label>("Badge");
-            badge.Visible = !full && state != "In deck";
-            badge.Text = state;
+            badge.Visible = total > 1 || (!full && remaining == 0);
+            badge.Text = total == 1 ? state : full ? $"×{total}" : $"{remaining}/{total}";
+            _copyDetails[key] = full ? (total == 1 ? "1 copy" : $"{total} copies") :
+                string.Join("   ·   ", copies.GroupBy(s => s).Select(group => $"{group.Key} {group.Count()}"));
             badge.AddThemeColorOverride("font_color", StatusColor(state));
-            SetDeckBrightness(tile, badge.Visible);
+            if (!full && remaining == 0) _unavailableTiles.Add(tile);
+            SetDeckBrightness(tile, _unavailableTiles.Contains(tile));
             tile.Scale = Vector2.One;
             tile.ZIndex = 0;
         }
@@ -238,11 +255,11 @@ public partial class Game
         _numbers.Text = cards.Count(c => c.Rank <= Rank.Ten).ToString();
         foreach (var (state, label) in _legend)
         {
-            int count = state == "Used" ? _deckTiles.Count - states.Count : states.Values.Count(s => s == state);
+            int count = states.Values.Sum(copies => copies.Count(s => s == state));
             label.Text = $"{state}  {count}";
             label.Visible = !full && (state != "Used" || count > 0);
         }
-        _viewer.GetNode<Label>("Header/Title").Text = $"Deck    {cards.Count} / 52";
+        _viewer.GetNode<Label>("Header/Title").Text = $"Deck    {cards.Count} / {complete.Count}";
         _deckDetails.Text = DeckHint;
     }
 

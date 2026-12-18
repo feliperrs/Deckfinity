@@ -53,6 +53,7 @@ public partial class Game
 
         SetupArtifacts();
         SetupConsumables();
+        ShopText(_shopScreen, "DeckSize", "", 0, 170, 216, 14, "ffda85");
 
         _nextBattle = ActionButton("NextBattle", "Next Battle", 235, 167, 176, 65, "087759", _shopScreen);
         _nextBattle.Pressed += OnResetPressed;
@@ -117,6 +118,7 @@ public partial class Game
             {
                 { Artifact: Artifact artifact } => !immediate && _challenge.TryBuy(artifact),
                 { Magic: ForbiddenMagic magic } => !immediate && _challenge.TryBuyMagic(magic),
+                { Playing: PlayingCard playing } => !immediate && _challenge.TryBuyCard(playing),
                 _ => _challenge.TryBuy(offer.Consumable.Value, immediate)
             };
             if (purchased) ShowShop();
@@ -140,17 +142,38 @@ public partial class Game
         slot.Position = new Vector2(compact ? 8 + index * 168 : 15 + index * 250, 8);
         slot.Size = new Vector2(width, 158);
         face.Size = new Vector2(width, 91);
-        foreach (var label in new[] { slot.GetNode<Label>("Price"), face.GetNode<Label>("Kind"), face.GetNode<Label>("Name") })
-            label.Size = new Vector2(width, 0);
+        slot.GetNode<Label>("Price").Size = new Vector2(width, 0);
+        SetPlayingCardPreview(face, offer.Playing, new Vector2(10, 6), 0.63f);
+        int inset = offer.Playing == null ? 0 : 70;
+        foreach (var label in new[] { face.GetNode<Label>("Kind"), face.GetNode<Label>("Name") })
+        {
+            label.Position = new Vector2(inset, label.Position.Y);
+            label.Size = new Vector2(width - inset, 0);
+        }
         var description = face.GetNode<Label>("Effect");
         description.AddThemeFontSizeOverride("font_size", compact ? 12 : 13);
-        description.Size = new Vector2(width - 8, 45);
+        description.Position = new Vector2(inset + 4, 46);
+        description.Size = new Vector2(width - inset - 8, 45);
         buy.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         string kind, name, effect, color;
         int price;
         buy.Text = "Buy";
-        if (offer.Magic is ForbiddenMagic magic)
+        if (offer.Playing is PlayingCard playing)
+        {
+            var card = playing.CreateCopy();
+            kind = "PLAYING CARD";
+            name = $"{RankLabel(card.Rank)} of {card.Suit}";
+            effect = $"{card.BasePoints} points";
+            color = "205179";
+            price = PlayingCard.Price;
+            apply.Hide();
+            buy.Size = new Vector2(width, 31);
+            buy.Text = "Buy & Add to Deck";
+            buy.Disabled = _challenge.Coins < price;
+            buy.TooltipText = buy.Disabled ? "Not enough coins" : "Add one copy for the rest of this run";
+        }
+        else if (offer.Magic is ForbiddenMagic magic)
         {
             var info = magic.Info();
             (kind, name, effect, color, price) = ("FORBIDDEN MAGIC", $"{info.Symbol}  {magic}",
@@ -214,6 +237,7 @@ public partial class Game
         RefreshArtifacts();
         RefreshConsumables();
         _balance.Text = $"{_challenge.Coins} coins";
+        _shopScreen.GetNode<Label>("DeckSize").Text = $"Deck   {_challenge.DeckSize} cards";
         var next = _challenge.NextOpponent;
         _opponentName.Text = next.Name;
         float width = _enemies.GetWidth() / (float)_challenge.Count;

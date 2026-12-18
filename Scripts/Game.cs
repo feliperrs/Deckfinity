@@ -55,7 +55,7 @@ public partial class Game : CenterContainer
         _battleHands.Clear();
         _playedCards.Clear();
         _discardedCards.Clear();
-        _deck = new Deck();
+        _deck = _challenge.CreateDeck();
         _deck.Shuffle();
         _hand = _deck.Deal(_challenge.HandSize);
         _damageDealt = 0;

@@ -42,7 +42,7 @@ public partial class Game
     {
         _pileCount = count;
         _pile.QueueRedraw();
-        SetCaption("DeckInfo", $"{count}/52");
+        SetCaption("DeckInfo", $"{count}/{_challenge.DeckSize}");
         _viewDeckButton.Text = count == 0 ? "Empty" : "";
     }
 

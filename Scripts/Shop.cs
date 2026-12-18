@@ -4,13 +4,14 @@ using System.Linq;
 using System.Text.Json.Serialization;
 
 public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null, bool Sold = false,
-    ForbiddenMagic? Magic = null)
+    ForbiddenMagic? Magic = null, PlayingCard? Playing = null)
 {
-    public bool IsValid() => (Artifact, Consumable, Magic) switch
+    public bool IsValid() => (Artifact, Consumable, Magic, Playing) switch
     {
-        ({ } artifact, null, null) => Enum.IsDefined(artifact),
-        (null, { } consumable, null) => Enum.IsDefined(consumable),
-        (null, null, { } magic) => Enum.IsDefined(magic),
+        ({ } artifact, null, null, null) => Enum.IsDefined(artifact),
+        (null, { } consumable, null, null) => Enum.IsDefined(consumable),
+        (null, null, { } magic, null) => Enum.IsDefined(magic),
+        (null, null, null, { } card) => card.IsValid(),
         _ => false
     };
 }
@@ -28,11 +29,16 @@ public class Shop
     public void AddOffer(IReadOnlyCollection<Artifact> owned) =>
         Offers = Offers.Concat(Draw(owned, 1)).ToArray();
 
-    public void Roll(IReadOnlyCollection<Artifact> owned, int count, bool magicUnlocked) =>
-        Offers = Draw(owned, count, magicUnlocked);
+    public void Roll(ScoreChallenge run) =>
+        Offers = Draw(run.Artifacts, run.OfferSlots, run.MagicUnlocked, run.PlayingCardsUnlocked);
 
-    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, bool magicUnlocked = false)
+    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, bool magicUnlocked = false,
+        bool playingUnlocked = false)
     {
+        var playing = new List<ShopOffer>();
+        if (playingUnlocked)
+            foreach (var card in PlayingCard.Standard)
+                playing.Add(new ShopOffer(Playing: card));
         var magic = new List<ShopOffer>();
         if (magicUnlocked)
             foreach (var item in Enum.GetValues<ForbiddenMagic>())
@@ -48,11 +54,14 @@ public class Shop
         {
             pool.Remove(old with { Sold = false });
             magic.Remove(old with { Sold = false });
+            playing.Remove(old with { Sold = false });
         }
         var next = new ShopOffer[count];
         for (int i = 0; i < next.Length; i++)
         {
-            var source = magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent ? magic : pool;
+            var source = pool;
+            if (magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent) source = magic;
+            else if (playing.Count > 0 && Random.Shared.Next(100) < PlayingCard.OfferPercent) source = playing;
             int index = Random.Shared.Next(source.Count);
             next[i] = source[index];
             source.RemoveAt(index);

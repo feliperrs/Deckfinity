@@ -3,12 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 
-public enum PackKind { Artifact, Spell, Constellation, ForbiddenMagic }
+public enum PackKind { Artifact, Spell, Constellation, ForbiddenMagic, PlayingCard }
 public enum PackTier { Basic, Standard, Premium, Ultimate }
 
 public record Pack(PackKind Kind, PackTier Tier, int Artwork, bool Sold = false)
 {
-    [JsonIgnore] public string Category => Kind == PackKind.ForbiddenMagic ? "Forbidden Magic" : Kind.ToString();
+    [JsonIgnore] public string Category => Kind switch
+    {
+        PackKind.ForbiddenMagic => "Forbidden Magic",
+        PackKind.PlayingCard => "Playing Card",
+        _ => Kind.ToString()
+    };
+    [JsonIgnore] public bool NeedsSlots => Kind is PackKind.Artifact or PackKind.Spell or PackKind.Constellation;
     [JsonIgnore] public int Size => Tier switch { PackTier.Basic => 2, PackTier.Standard => 3, _ => 5 };
     [JsonIgnore] public int Picks => Tier == PackTier.Ultimate ? 2 : 1;
     [JsonIgnore] public int Price => Tier switch
@@ -32,6 +38,8 @@ public record Pack(PackKind Kind, PackTier Tier, int Artwork, bool Sold = false)
 
     public ShopOffer[] Pool(IReadOnlyCollection<Artifact> owned)
     {
+        if (Kind == PackKind.PlayingCard)
+            return PlayingCard.Standard.Select(c => new ShopOffer(Playing: c)).ToArray();
         if (Kind == PackKind.ForbiddenMagic)
             return Enum.GetValues<ForbiddenMagic>().Select(m => new ShopOffer(Magic: m)).ToArray();
         if (Kind == PackKind.Artifact)
@@ -53,7 +61,7 @@ public partial class ScoreChallenge
         var pack = CurrentShop.Packs[slot];
         if (pack.Sold) return "Purchased";
         if (Coins < pack.Price) return "Not enough coins";
-        if (pack.Kind == PackKind.ForbiddenMagic) return null;
+        if (!pack.NeedsSlots) return null;
         int free = pack.Kind == PackKind.Artifact
             ? ArtifactSlots - Artifacts.Count
             : ConsumableSlots - Consumables.Count;
@@ -100,6 +108,7 @@ public partial class ScoreChallenge
                 if (matching >= 0) CurrentShop.MarkSold(matching);
             }
             else if (card.Magic is ForbiddenMagic magic) ApplyMagic(magic);
+                else if (card.Playing is PlayingCard playing) ExtraCards.Add(playing);
             else Consumables.Add(card.Consumable.Value);
 
             // Save only the remaining options so a confirmed effect cannot run twice.
@@ -127,7 +136,7 @@ public partial class ScoreChallenge
         int free = pack.Kind == PackKind.Artifact ? ArtifactSlots - Artifacts.Count
             : ConsumableSlots - Consumables.Count;
         return pack.Sold && opening.Claimed >= 0 && opening.Claimed < pack.Picks &&
-            (pack.Kind == PackKind.ForbiddenMagic || free >= pack.Picks - opening.Claimed) &&
+            (!pack.NeedsSlots || free >= pack.Picks - opening.Claimed) &&
             opening.Cards?.Length == pack.Size - opening.Claimed &&
             opening.Cards.Distinct().Count() == opening.Cards.Length && opening.Cards.All(pool.Contains) &&
             opening.Selected is { Count: <= 1 } &&

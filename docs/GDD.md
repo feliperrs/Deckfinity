@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.85 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.86 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -79,6 +79,8 @@ flowchart TD
 ## 4. Cards and scoring
 
 The starting deck contains 52 standard playing cards, with 13 cards each in spades, hearts, diamonds, and clubs.
+
+Playing Card Packs and individual purchases add permanent copies for the current run without replacing existing cards. Copies share a rank and suit but move independently. For now, five cards of equal rank score as Four of a Kind using four cards.
 
 **Deck reset.** Before each score challenge, gather and shuffle all cards in the player's current deck, including cards played, discarded, or left in hand during the previous challenge. Preserve all acquired deck modifications. Draw the opening hand from this shuffled deck.
 
@@ -393,7 +395,7 @@ Each category and format combination has three cosmetic variants of its wrapper 
 
 #### Blessing availability
 
-The v0.0.37 prototype treats the entire run as one world. Its six possible Blessings are Extra Pocket (+1 consumable slot, 10 coins), Ancient Vault (+1 Artifact slot, 15 coins), Merchant's Favor (+1 individual offer, 12 coins), Bargain (−2 coins on current and future rerolls, 10 coins), Deep Pockets (+1 pack offer, 15 coins) and Dark Pact (rare individual Forbidden Magic offers, 10 coins). Dark Pact currently gives each newly rolled slot a provisional 5% chance of Forbidden Magic. The Blessing for individual playing cards is planned for a later release.
+The v0.0.39 prototype treats the entire run as one world. Its seven possible Blessings are Extra Pocket (+1 consumable slot, 10 coins), Ancient Vault (+1 Artifact slot, 15 coins), Merchant's Favor (+1 individual offer, 12 coins), Bargain (−2 coins on current and future rerolls, 10 coins), Deep Pockets (+1 pack offer, 15 coins), Open Market (individual playing cards, 10 coins) and Dark Pact (rare individual Forbidden Magic offers, 10 coins). Dark Pact currently gives each newly rolled slot a provisional 5% chance of Forbidden Magic. Open Market gives each newly rolled slot a provisional 25% chance of a standard card costing 3 coins.
 
 Blessings are sold exclusively through the dedicated shop offer. They never appear in packs.
 
@@ -550,3 +552,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.83 | 2026-12-18 | Documented the five prototype Blessings and the temporary one-world run. |
 | 0.1.84 | 2026-12-18 | Defined Forbidden Magic activation on individual purchase or pack confirmation and added Dark Pact. |
 | 0.1.85 | 2026-12-18 | Made Ultimate picks sequential and preserved confirmed rewards when skipping. |
+| 0.1.86 | 2026-12-18 | Added Playing Card Packs, Open Market and run deck growth. |

@@ -31,7 +31,7 @@ public partial class ScoreChallenge
     public bool TryReroll()
     {
         if (CurrentShop == null || CurrentShop.Opening != null || Coins < RerollPrice) return false;
-        CurrentShop.Roll(Artifacts, OfferSlots, MagicUnlocked);
+        CurrentShop.Roll(this);
         Coins -= RerollPrice;
         RerollPrice++;
         return true;
@@ -84,7 +84,7 @@ public partial class ScoreChallenge
         if (Number < Count)
         {
             CurrentShop = new Shop();
-            CurrentShop.Roll(Artifacts, OfferSlots, MagicUnlocked);
+            CurrentShop.Roll(this);
             if (PackSlots > Shop.PackCount) CurrentShop.AddPack();
         }
     }
