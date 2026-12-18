@@ -1,8 +1,18 @@
 # Deckfinity
 
-## Run coins v0.0.17
+## Between-challenge shop v0.0.18
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+After winning challenge 1 or 2, choose **Shop**. Buy **Extra Play** (10 coins), **Extra Discard** (5), or **Bigger Hand** (8). Each adds one to the corresponding limit for the rest of the run. Each item is available once per visit. Choose **Next Challenge** to continue with or without purchases. **Back** ends the run.
+
+[Shop.cs](Scripts/Shop.cs) tracks purchases for one visit. [ScoreChallenge.cs](Scripts/ScoreChallenge.cs) holds coins and upgraded limits across visits. Starting a new run resets both.
+
+Tests on 2026-12-17 — fixed-order runs verified all three upgrades, duplicate prevention, disabled unaffordable offers, refills up to ten cards, and reset after victory. Shuffled runs verified that skipping purchases preserved the balance. Both tests passed at 960 × 540 and 1280 × 720.
+
+Playtest feedback — the player confirmed that the shop worked. The upgrade system and prices remain provisional pending a broader design review.
+
+## Run coins v0.0.17
 
 Win a battle to see the reward breakdown. [RewardCalculator.cs](Scripts/RewardCalculator.cs) awards 3, 4, then 5 base coins, plus 3 per unused play and 1 per unused discard. **Coins** shows the updated balance. **Next Challenge** and **Reset Deck** preserve that balance. A new run starts at zero.
 

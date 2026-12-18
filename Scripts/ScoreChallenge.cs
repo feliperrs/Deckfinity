@@ -1,6 +1,6 @@
 public enum ChallengeState
 {
-    Playing, ChallengeCleared, Victory, GameOver
+    Playing, ChallengeCleared, Shopping, Victory, GameOver
 }
 
 public class ScoreChallenge
@@ -12,6 +12,10 @@ public class ScoreChallenge
     public int Count => Targets.Length;
     public int TargetScore => Targets[_index];
     public int Coins { get; private set; }
+    public int MaxPlays { get; private set; } = 4;
+    public int MaxDiscards { get; private set; } = 4;
+    public int HandSize { get; private set; } = 8;
+    public Shop CurrentShop { get; private set; }
     public ChallengeReward Reward { get; private set; }
 
     public void AwardVictory(int playsRemaining, int discardsRemaining)
@@ -21,6 +25,23 @@ public class ScoreChallenge
 
         Reward = RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining);
         Coins += Reward.Total;
+        if (Number < Count)
+            CurrentShop = new Shop();
+    }
+
+    public bool TryPurchase(Upgrade item)
+    {
+        if (CurrentShop == null || !CurrentShop.TryBuy(item, Coins))
+            return false;
+
+        Coins -= Shop.Price(item);
+        switch (item)
+        {
+            case Upgrade.ExtraPlay: MaxPlays++; break;
+            case Upgrade.ExtraDiscard: MaxDiscards++; break;
+            case Upgrade.BiggerHand: HandSize++; break;
+        }
+        return true;
     }
 
     public void Advance()
@@ -29,6 +50,7 @@ public class ScoreChallenge
         {
             _index++;
             Reward = null;
+            CurrentShop = null;
         }
     }
 

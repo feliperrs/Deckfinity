@@ -4,10 +4,8 @@ using System.Linq;
 
 public partial class Game : CenterContainer
 {
-    private const int StartingHandSize = 8;
     private const int SelectionLimit = 5;
-    private const int StartingDiscards = 4;
-    private const int StartingPlays = 4;
+    private readonly Dictionary<Upgrade, (Button Button, string Description)> _offers = new();
     private int _playsRemaining;
     private int _totalScore;
     private ChallengeState _state;
@@ -22,6 +20,9 @@ public partial class Game : CenterContainer
 
     public override void _Ready()
     {
+        AddOffer(Upgrade.ExtraPlay, "Extra Play", "+1 play");
+        AddOffer(Upgrade.ExtraDiscard, "Extra Discard", "+1 discard");
+        AddOffer(Upgrade.BiggerHand, "Bigger Hand", "+1 card in hand");
         _playHandButton = GetNode<Button>("Layout/Actions/PlayHandButton");
         _playHandButton.Pressed += OnPlayHandPressed;
         _discardButton = GetNode<Button>("Layout/Actions/DiscardButton");
@@ -33,9 +34,51 @@ public partial class Game : CenterContainer
         ResetDeck();
     }
 
+    private void AddOffer(Upgrade item, string name, string benefit)
+    {
+        var button = new Button
+        {
+            Name = item.ToString(),
+            CustomMinimumSize = new Vector2(460, 48),
+            Text = $"{name}  ·  {benefit}  ·  {Shop.Price(item)} coins"
+        };
+        button.Pressed += () =>
+        {
+            if (_state == ChallengeState.Shopping && _challenge.TryPurchase(item))
+                ShowShop();
+        };
+        _offers.Add(item, (button, button.Text));
+        GetNode<VBoxContainer>("Layout/Shop").AddChild(button);
+    }
+
+    private void ShowShop()
+    {
+        _state = ChallengeState.Shopping;
+        GetNode<Label>("Layout/Title").Text = "Shop";
+        GetNode<Label>("Layout/Target").Text = "Upgrades last for this run. Buy each once per visit.";
+        GetNode<Label>("Layout/TotalScore").Text = $"Coins: {_challenge.Coins}";
+        GetNode<Label>("Layout/Stats").Text =
+            $"Next challenge: {_challenge.MaxPlays} plays  ·  {_challenge.MaxDiscards} discards  ·  {_challenge.HandSize} cards";
+        GetNode<Label>("Layout/Reward").Hide();
+        GetNode<VBoxContainer>("Layout/Shop").Show();
+        foreach (var (item, offer) in _offers)
+        {
+            bool sold = _challenge.CurrentShop.IsSold(item);
+            offer.Button.Disabled = sold || _challenge.Coins < Shop.Price(item);
+            offer.Button.Text = sold ? offer.Description + "  (Purchased)" : offer.Description;
+        }
+        _resetButton.Text = "Next Challenge";
+        _resetButton.GrabFocus();
+    }
+
     private void OnResetPressed()
     {
         if (_state == ChallengeState.ChallengeCleared)
+        {
+            ShowShop();
+            return;
+        }
+        if (_state == ChallengeState.Shopping)
             _challenge.Advance();
         else if (_state == ChallengeState.GameOver || _state == ChallengeState.Victory)
             _challenge = new ScoreChallenge();
@@ -46,12 +89,13 @@ public partial class Game : CenterContainer
     private void ResetDeck()
     {
         _state = ChallengeState.Playing;
+        GetNode<VBoxContainer>("Layout/Shop").Hide();
         _deck = new Deck();
         _deck.Shuffle();
-        _hand = _deck.Deal(StartingHandSize);
+        _hand = _deck.Deal(_challenge.HandSize);
         _totalScore = 0;
-        _playsRemaining = StartingPlays;
-        _discardsRemaining = StartingDiscards;
+        _playsRemaining = _challenge.MaxPlays;
+        _discardsRemaining = _challenge.MaxDiscards;
         _selectedCards.Clear();
         ShowHand();
     }
@@ -89,7 +133,7 @@ public partial class Game : CenterContainer
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining);
 
         if (_state == ChallengeState.Playing)
-            _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
+            _hand.AddRange(_deck.Deal(_challenge.HandSize - _hand.Count));
         ShowHand();
     }
 
@@ -105,7 +149,7 @@ public partial class Game : CenterContainer
         };
         _resetButton.Text = _state switch
         {
-            ChallengeState.ChallengeCleared => "Next Challenge",
+            ChallengeState.ChallengeCleared => "Shop",
             ChallengeState.Victory => "Play Again",
             ChallengeState.GameOver => "Try Again",
             _ => "Reset Deck"
@@ -121,7 +165,7 @@ public partial class Game : CenterContainer
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         GetNode<Label>("Layout/TotalScore").Text = $"Total Score: {_totalScore}";
         GetNode<Label>("Layout/Stats").Text =
-            $"Plays: {_playsRemaining}/{StartingPlays}     Discards: {_discardsRemaining}/{StartingDiscards}     Coins: {_challenge.Coins}";
+            $"Plays: {_playsRemaining}/{_challenge.MaxPlays}     Discards: {_discardsRemaining}/{_challenge.MaxDiscards}     Coins: {_challenge.Coins}";
         var rewardLabel = GetNode<Label>("Layout/Reward");
         var reward = _challenge.Reward;
         rewardLabel.Visible = reward != null;
