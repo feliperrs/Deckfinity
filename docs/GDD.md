@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.88 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.89 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,7 +340,7 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
-**Card-targeting Spells.** Duration depends on the Spell. All 18 variants below affect the selected copies for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+**Card-targeting Spells.** Duration depends on the Spell. All 19 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
 
 | Spell | Maximum targets | Effect |
 | --- | ---: | --- |
@@ -350,6 +350,7 @@ The English names are approved. The roles below describe the design direction. S
 | Leap | 2 | Advance two ranks. |
 | Ascend | 1 | Advance three ranks. |
 | Void, Void II, Void III | 1, 2 or 3 | Destroy the selected cards. |
+| Duplicate | 1 | Insert an independent copy of the selected card's current rank and suit into the draw pile at a random position. Keep the original in hand and preserve the order of the other cards. |
 
 Suit changes require every selected card to have a different suit from the target. Ranks wrap from Ace to 2. Destruction refills the hand from the remaining pile as far as possible without spending a play or discard.
 
@@ -581,3 +582,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.86 | 2026-12-18 | Added Playing Card Packs, Open Market and run deck growth. |
 | 0.1.87 | 2026-12-18 | Defined independent hand levels and one Constellation per combination. |
 | 0.1.88 | 2026-12-18 | Defined 18 card-targeting Spells and persistent deck changes. |
+| 0.1.89 | 2026-12-18 | Added Duplicate to individual offers and Spell Packs. |

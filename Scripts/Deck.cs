@@ -23,6 +23,12 @@ public class Deck
         _cards.AddRange(remainingCards);
     }
 
+    public void InsertRandomly(Card card)
+    {
+        // Keep the relative order of cards already in the pile.
+        _cards.Insert(Random.Shared.Next(_cards.Count + 1), card);
+    }
+
     public void Shuffle()
     {
         // Fisher-Yates: choose a card for each position, starting at the end.

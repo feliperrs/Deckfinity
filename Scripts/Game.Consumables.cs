@@ -36,7 +36,7 @@ public partial class Game
                 {
                     if (!CanManageInventory()) return;
                     var spell = _challenge.Consumables[slot].Spell();
-                    if (!_challenge.TryUse(slot, _hand, _selectedCards)) return;
+                    if (!_challenge.TryUse(slot, _hand, _selectedCards, _deck)) return;
                     if (spell?.Destroys == true) RefillAfterRemoval();
                     else if (spell != null) ShowHand();
                     else RefreshInventoryScreen();

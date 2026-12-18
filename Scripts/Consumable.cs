@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign,
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
-    Rise, Leap, Ascend, Void, VoidII, VoidIII }
+    Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -34,6 +34,7 @@ public static class ConsumableCatalog
         Consumable.Void => new(1),
         Consumable.VoidII => new(2),
         Consumable.VoidIII => new(3),
+        Consumable.Duplicate => new(1, Duplicates: true),
         _ => null
     };
 
@@ -143,11 +144,19 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         return true;
     }
 
-    public bool TryUse(int slot, List<Card> hand, List<Card> selected)
+    public bool TryUse(int slot, List<Card> hand, List<Card> selected, Deck drawPile)
     {
         if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
-        if (item.Spell() is CardSpell spell)
+        if (item == Consumable.Duplicate)
+        {
+            var source = selected[0];
+            if (drawPile == null || !hand.Contains(source)) return false;
+            var copy = new PlayingCard(source.Rank, source.Suit);
+            RunCards.Add(copy);
+            drawPile.InsertRandomly(copy.CreateCopy());
+        }
+        else if (item.Spell() is CardSpell spell)
         {
             // Remove all original copies before adding results, even when ranks overlap.
             var next = new List<PlayingCard>(RunCards);

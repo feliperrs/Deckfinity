@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Duplicate v0.0.42
+
+Store Duplicate from the shop or a Spell Pack. In battle, select exactly one card and press **Use**. The original stays selected in your hand. An independent copy enters the draw pile at a random position without spending a play or discard.
+
+To verify, start with a standard deck and duplicate a card before playing. The pile should change from 44/52 to 45/53. Check **Remaining** for 1/2 and **Full Deck** for ×2 on that card. Save and continue, then check that both copies remain in the next battle.
+
 ## Card Spells v0.0.41
 
 Store a Spell from the shop or a pack. In battle, select one or more eligible cards and press **Use**. The 18 card-targeting Spells change suits, raise ranks or destroy cards for the rest of the run. Each costs 3 coins when sold individually.
