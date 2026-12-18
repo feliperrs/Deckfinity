@@ -139,7 +139,8 @@ public partial class Game
         foreach (var card in _hand)
             AddPlayingCard(card);
         UpdateSelection();
-        _cards.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled)?.GrabFocus(hideFocus: true);
+        if (_state == ChallengeState.Playing)
+            _cards.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled)?.GrabFocus(hideFocus: true);
     }
 
     private void RenderPreview(ScorePreview preview, (int Multiplier, int Damage) hit)

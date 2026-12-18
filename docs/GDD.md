@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.50 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.51 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -301,6 +301,8 @@ Progress carries across runs. The systems below describe design intentions. Thei
 
 ## 6. Economy
 
+**Defeat panel.** The red overlay shows the cause of defeat, opponent portrait, battle reached and final battle statistics including damage, enemy HP, cards played and discarded, strongest hit and most frequent hand. Try Again starts a fresh run. Main Menu returns home.
+
 **Victory panel.** A centered panel over the arena counts the base reward, unused play bonus and unused discard bonus into the displayed earnings and balance. Players can enter the shop before the tally ends. Restored victories show the completed tally. Final victory offers a new run or the main menu.
 
 **Run coins.** The first battle victory awards 3 base coins. The base increases by 1 per battle (3, 4, 5, and so on). Each unused play adds 3 coins and each unused discard adds 1. A victory pays once, including the final battle. Defeat grants no reward. Coins carry over between challenges and reset when a new run starts.
@@ -412,3 +414,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.48 | 2026-12-18 | Added attack animation and shared refill behavior. |
 | 0.1.49 | 2026-12-18 | Replaced the deck table with illustrated cards and status labels. |
 | 0.1.50 | 2026-12-18 | Added the victory panel and animated reward breakdown. |
+| 0.1.51 | 2026-12-18 | Added the Game Over panel and final battle summary. |

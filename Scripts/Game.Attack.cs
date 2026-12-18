@@ -78,6 +78,7 @@ public partial class Game
         // Commit once after the hit, including a winning final play.
         timeline.Finished += () =>
         {
+            _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
             _damageDealt += hit.Damage;
             _playedCards.AddRange(_selectedCards);
             _playsRemaining--;

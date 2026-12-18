@@ -93,7 +93,7 @@ public partial class Game
             var selected = _selectedCards.Select(card => _hand.IndexOf(card)).ToArray();
             new RunSave(_challenge, _state, _damageDealt, _playsRemaining, _discardsRemaining,
                 _deck.Cards.ToArray(), _hand.ToArray(), selected,
-                _playedCards.ToArray(), _discardedCards.ToArray()).Write();
+                _playedCards.ToArray(), _discardedCards.ToArray(), _battleHands.ToArray()).Write();
             GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
         }
         catch (Exception error)
@@ -118,6 +118,7 @@ public partial class Game
             _hand = run.Hand.ToList();
             _playedCards.AddRange(run.Played ?? Array.Empty<Card>());
             _discardedCards.AddRange(run.Discarded ?? Array.Empty<Card>());
+            _battleHands.AddRange(run.BattleHands ?? Array.Empty<BattleHand>());
             _selectedCards.AddRange(run.Selected.Select(index => _hand[index]));
             ShowHand();
             if (_state == ChallengeState.Shopping)

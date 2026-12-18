@@ -25,6 +25,7 @@ public partial class Game : CenterContainer
         AddOffer(Upgrade.BiggerHand, "Bigger Hand", "+1 card in hand");
         SetupBattle();
         SetupVictory();
+        SetupDefeat();
         _playHandButton.Pressed += OnPlayHandPressed;
 
         _discardButton.Pressed += OnDiscardPressed;
@@ -100,6 +101,7 @@ public partial class Game : CenterContainer
     {
         _state = ChallengeState.Playing;
         GetNode<VBoxContainer>("Layout/Shop").Hide();
+        _battleHands.Clear();
         _playedCards.Clear();
         _discardedCards.Clear();
         _deck = new Deck();
@@ -150,29 +152,22 @@ public partial class Game : CenterContainer
 
     private void ShowHand(bool animateReward = false)
     {
-        bool playing = _state == ChallengeState.Playing;
         bool won = _state is ChallengeState.ChallengeCleared or ChallengeState.Victory;
-        SetScreen(playing, won);
+        bool lost = _state == ChallengeState.GameOver;
+        SetScreen(_state == ChallengeState.Playing || lost, won);
+        _defeat.Visible = lost;
+        _battle.FocusBehaviorRecursive = lost ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
         if (won)
         {
             ShowVictory(animateReward);
             return;
         }
-        GetNode<Label>("Layout/Title").Text = "Game Over";
-        _resetButton.Text = "Try Again";
-        GetNode<Button>("Layout/Actions/BackButton").Text = RunEnded ? "Back" : "Menu (Esc)";
-        var enemy = _challenge.Opponent;
-        int remaining = System.Math.Max(0, enemy.MaxHp - _damageDealt);
-        GetNode<Label>("Layout/Target").Text =
-            $"Passive: {enemy.Description}";
+        if (_state == ChallengeState.Shopping) return;
+
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
-        GetNode<Label>("Layout/TotalScore").Text = $"{enemy.Name} — {enemy.Category}     HP: {remaining}/{enemy.MaxHp}";
-        GetNode<Label>("Layout/Stats").Text =
-            $"Plays: {_playsRemaining}/{_challenge.MaxPlays}     Discards: {_discardsRemaining}/{enemy.DiscardLimit(_challenge.MaxDiscards)}     Coins: {_challenge.Coins}";
-        if (playing)
-            RenderBattle(enemy, remaining);
-        else
-            _resetButton.GrabFocus();
+        var enemy = _challenge.Opponent;
+        RenderBattle(enemy, enemy.MaxHp - _damageDealt);
+        if (lost) ShowDefeat();
     }
 
     private void OnCardToggled(Card card, bool selected)

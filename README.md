@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Game Over v0.0.30
+
+The defeat panel shows why the run ended, the opponent, battle number, damage dealt, remaining enemy HP, cards played and discarded, the strongest hit and the most frequent combination. Statistics cover the last battle. Ties favor the first occurrence. Missing per-play history in older saves displays a dash for both hand records.
+
+[Game.Defeat.cs](Scripts/Game.Defeat.cs) blocks the battle controls behind the panel. **Try Again** starts a new run. **Main Menu** returns home.
+
+Isolated Godot tests covered both loss conditions, history after continuing a save, blocked background clicks, retry, main menu, shop purchases and final victory. Manual testing confirmed the centered Game Over panel on 2026-12-18.
+
 ## Victory rewards v0.0.29
 
 The victory panel shows the defeated enemy, base reward, unused play and discard bonuses, coins earned and updated balance over the arena. Choose **Shop** immediately or wait for the tally. After an intermediate victory, **Shop** is the only button. Press **Esc** to access Save and Exit. The final victory offers **Play Again** and **Main Menu**.
