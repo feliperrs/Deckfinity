@@ -36,7 +36,7 @@ public partial class Game
         // Use the same evaluator and scoring rules as a real play.
         void AddExample(params Card[] cards)
         {
-            var score = _challenge.WithConstellations(ScoreCalculator.Calculate(cards));
+            var score = _challenge.BaseHandScore(cards);
             AddGuideCell(grid, score.Combination);
             AddGuideCell(grid, string.Join("  ", cards.Select(GetCardText)));
             AddGuideCell(grid, score.CardPoints.ToString());

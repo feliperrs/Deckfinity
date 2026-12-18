@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Serialization;
 
-public enum Blessing { ExtraPocket, AncientVault, MerchantsFavor, Bargain, DeepPockets }
+public enum Blessing { ExtraPocket, AncientVault, MerchantsFavor, Bargain, DeepPockets, DarkPact }
 
 public record BlessingInfo(string Name, int Price, string Effect);
 
@@ -14,6 +14,7 @@ public static class BlessingCatalog
         Blessing.MerchantsFavor => new("Merchant's Favor", 12, "+1 individual card offer"),
         Blessing.Bargain => new("Bargain", 10, "Rerolls cost 2 fewer coins"),
         Blessing.DeepPockets => new("Deep Pockets", 15, "+1 pack offer"),
+        Blessing.DarkPact => new("Dark Pact", 10, "Rare Forbidden Magic offers"),
         _ => throw new ArgumentOutOfRangeException(nameof(item))
     };
 }

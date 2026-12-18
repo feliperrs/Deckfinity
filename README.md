@@ -1,5 +1,25 @@
 # Deckfinity
 
+## Forbidden Magic v0.0.37
+
+All four Forbidden Magic Pack tiers work with a full inventory. Opening a pack pays for it. Selecting cards previews your choices. Only **Cast magic** or **Cast both** applies their effects. **Skip** discards the pack without casting or refunding it.
+
+The **Dark Pact** Blessing costs 10 coins. Each newly rolled individual slot then has a 5% chance of offering Forbidden Magic. **Buy & Cast** spends 6 coins and applies that card once. These prices, odds and effects are provisional.
+
+| Card | Benefit | Cost for the rest of the run |
+| --- | --- | --- |
+| Frenzy | +2 plays | −1 discard |
+| Oblivion | +3 discards | −1 play |
+| Eclipse | +2 multiplier | −1 card in hand |
+| Tribute | +20 hand bonus | −1 discard |
+| Rift | +1 card in hand | −1 play |
+
+[ForbiddenMagic.cs](Scripts/ForbiddenMagic.cs) applies both sides of the effect for the rest of the run. Base plays, discards and hand size have a minimum of one. Scoring bonuses apply before Artifacts and enemy passives.
+
+![Two selected cards awaiting confirmation](docs/forbidden-magic-0.0.37.png)
+
+Isolated Godot tests covered all 16 pack combinations, the six Blessings, locked and unlocked rolls, full inventory, skipping, saving before and after confirmation, individual purchases, damage and the next battle.
+
 ## Blessings v0.0.36
 
 The current run represents one world. Both shops show the same randomly selected Blessing. Click its card to buy it once. The effect applies immediately and lasts through the final battle. Reroll does not change the Blessing. Saving preserves both the offer and its purchase status.

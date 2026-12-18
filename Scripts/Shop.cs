@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 
-public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null, bool Sold = false)
+public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null, bool Sold = false,
+    ForbiddenMagic? Magic = null)
 {
-    public bool IsValid() => (Artifact, Consumable) switch
+    public bool IsValid() => (Artifact, Consumable, Magic) switch
     {
-        ({ } artifact, null) => Enum.IsDefined(artifact),
-        (null, { } consumable) => Enum.IsDefined(consumable),
+        ({ } artifact, null, null) => Enum.IsDefined(artifact),
+        (null, { } consumable, null) => Enum.IsDefined(consumable),
+        (null, null, { } magic) => Enum.IsDefined(magic),
         _ => false
     };
 }
@@ -26,11 +28,15 @@ public class Shop
     public void AddOffer(IReadOnlyCollection<Artifact> owned) =>
         Offers = Offers.Concat(Draw(owned, 1)).ToArray();
 
-    public void Roll(IReadOnlyCollection<Artifact> owned, int count) => Offers = Draw(owned, count);
+    public void Roll(IReadOnlyCollection<Artifact> owned, int count, bool magicUnlocked) =>
+        Offers = Draw(owned, count, magicUnlocked);
 
-    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count)
+    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, bool magicUnlocked = false)
     {
-        // Playing cards and Forbidden Magic stay locked until their Blessings are implemented.
+        var magic = new List<ShopOffer>();
+        if (magicUnlocked)
+            foreach (var item in Enum.GetValues<ForbiddenMagic>())
+                magic.Add(new ShopOffer(Magic: item));
         var pool = new List<ShopOffer>();
         foreach (var item in Enum.GetValues<Artifact>())
             if (!owned.Contains(item)) pool.Add(new ShopOffer(Artifact: item));
@@ -39,13 +45,17 @@ public class Shop
 
         // Keep the last pair out of the next roll.
         foreach (var old in Offers)
+        {
             pool.Remove(old with { Sold = false });
+            magic.Remove(old with { Sold = false });
+        }
         var next = new ShopOffer[count];
         for (int i = 0; i < next.Length; i++)
         {
-            int index = Random.Shared.Next(pool.Count);
-            next[i] = pool[index];
-            pool.RemoveAt(index);
+            var source = magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent ? magic : pool;
+            int index = Random.Shared.Next(source.Count);
+            next[i] = source[index];
+            source.RemoveAt(index);
         }
         return next;
     }

@@ -31,7 +31,7 @@ public partial class ScoreChallenge
     public bool TryReroll()
     {
         if (CurrentShop == null || CurrentShop.Opening != null || Coins < RerollPrice) return false;
-        CurrentShop.Roll(Artifacts, OfferSlots);
+        CurrentShop.Roll(Artifacts, OfferSlots, MagicUnlocked);
         Coins -= RerollPrice;
         RerollPrice++;
         return true;
@@ -67,7 +67,7 @@ public partial class ScoreChallenge
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards)
     {
-        var score = WithConstellations(ScoreCalculator.Calculate(cards));
+        var score = BaseHandScore(cards);
         if (cards.Count == 0) return score;
         foreach (var item in Artifacts)
             score = item.Apply(score);
@@ -84,7 +84,7 @@ public partial class ScoreChallenge
         if (Number < Count)
         {
             CurrentShop = new Shop();
-            CurrentShop.Roll(Artifacts, OfferSlots);
+            CurrentShop.Roll(Artifacts, OfferSlots, MagicUnlocked);
             if (PackSlots > Shop.PackCount) CurrentShop.AddPack();
         }
     }

@@ -73,7 +73,7 @@ public partial class Game
         _buyBlessing = ActionButton("Buy", "", 15, 50, 231, 121, "684521", blessing);
         ShopText(_buyBlessing, "Icon", "♛", 0, 4, 231, 32, "ffda85");
         ShopText(_buyBlessing, "Name", "", 0, 49, 231, 19);
-        ShopText(_buyBlessing, "Effect", "", 0, 83, 231, 15, "ffffff");
+        ShopText(_buyBlessing, "Effect", "", 0, 83, 231, 14, "ffffff");
         _buyBlessing.Pressed += () =>
         {
             if (_state == ChallengeState.Shopping && _challenge.TryBuyBlessing()) ShowShop();
@@ -113,9 +113,12 @@ public partial class Game
             if (_state != ChallengeState.Shopping) return;
             var offer = _challenge.CurrentShop.Offers[index];
             if (offer.Sold) return;
-            bool purchased = offer.Artifact is Artifact artifact
-                ? !immediate && _challenge.TryBuy(artifact)
-                : _challenge.TryBuy(offer.Consumable.Value, immediate);
+            bool purchased = offer switch
+            {
+                { Artifact: Artifact artifact } => !immediate && _challenge.TryBuy(artifact),
+                { Magic: ForbiddenMagic magic } => !immediate && _challenge.TryBuyMagic(magic),
+                _ => _challenge.TryBuy(offer.Consumable.Value, immediate)
+            };
             if (purchased) ShowShop();
         }
         buy.Pressed += () => Purchase(false);
@@ -146,7 +149,19 @@ public partial class Game
         apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         string kind, name, effect, color;
         int price;
-        if (offer.Artifact is Artifact artifact)
+        buy.Text = "Buy";
+        if (offer.Magic is ForbiddenMagic magic)
+        {
+            var info = magic.Info();
+            (kind, name, effect, color, price) = ("FORBIDDEN MAGIC", $"{info.Symbol}  {magic}",
+                info.Effect, "702342", MagicCatalog.Price);
+            apply.Hide();
+            buy.Size = new Vector2(width, 31);
+            buy.Text = "Buy & Cast";
+            buy.Disabled = !_challenge.CanBuyMagic(magic);
+            buy.TooltipText = buy.Disabled ? "Not enough coins" : "Apply immediately for the rest of this run.";
+        }
+        else if (offer.Artifact is Artifact artifact)
         {
             var info = artifact.Info();
             (kind, name, effect, color, price) = ("ARTIFACT", $"{info.Symbol}  {info.Name}", info.Effect, info.Color, info.Price);
@@ -205,6 +220,8 @@ public partial class Game
         _nextPortrait.Texture = new AtlasTexture { Atlas = _enemies,
             Region = new Rect2(_challenge.Number * width, 0, width, _enemies.GetHeight()) };
         _shopStats.Text = $"{_challenge.MaxPlays} plays   ·   {next.DiscardLimit(_challenge.MaxDiscards)} discards\n{_challenge.HandSize} cards in hand";
+        if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
+            _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
         _reroll.Text = $"Reroll  ·  {_challenge.RerollPrice} coins";
         _reroll.Disabled = _challenge.Coins < _challenge.RerollPrice;
         _reroll.TooltipText = _reroll.Disabled ? "Not enough coins" : "Replace both individual cards. The next reroll costs 1 more coin.";

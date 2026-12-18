@@ -12,6 +12,7 @@ public partial class Game
     {
         PackKind.Artifact => "813b47",
         PackKind.Spell => "136166",
+        PackKind.ForbiddenMagic => "702342",
         _ => "503887"
     };
 
@@ -19,6 +20,7 @@ public partial class Game
     {
         PackKind.Artifact => "♛",
         PackKind.Spell => "☽",
+        PackKind.ForbiddenMagic => "✷",
         _ => "✦"
     };
 
@@ -119,15 +121,16 @@ public partial class Game
             button.Position = new Vector2(x, 50);
             button.Size = button.GetNode<Control>("Foil").Size = new Vector2(width, 121);
             var name = button.GetNode<Label>("Name");
-            name.AddThemeFontSizeOverride("font_size", compact ? 13 : 14);
+            name.AddThemeFontSizeOverride("font_size", compact || pack.Kind == PackKind.ForbiddenMagic ? 13 : 14);
             name.Position = new Vector2(0, compact ? 43 : 51);
-            name.Text = compact ? $"{pack.Tier}\n{pack.Kind}" : $"{pack.Tier} {pack.Kind}";
+            name.Text = compact ? $"{pack.Tier}\n{pack.Category}" : $"{pack.Tier} {pack.Category}";
             var details = button.GetNode<Label>("Details");
             details.Position = new Vector2(0, compact ? 84 : 79);
             name.Size = details.Size = button.GetNode<Label>("Symbol").Size = new Vector2(width, 0);
             string reason = _challenge.PackBlock(i);
             button.Disabled = reason != null;
-            button.TooltipText = reason ?? $"Open for {pack.Price} coins";
+            button.TooltipText = reason ?? (pack.Kind == PackKind.ForbiddenMagic
+                ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {pack.Price} coins");
             price.Text = pack.Sold ? "Purchased" : $"{pack.Price} coins";
             button.GetNode<Label>("Symbol").Text = PackSymbol(pack.Kind);
             details.Text = $"{pack.Size} cards   ·   Take {pack.Picks}";
@@ -153,8 +156,10 @@ public partial class Game
         _packScreen.Show();
         var opening = _challenge.CurrentShop.Opening;
         var pack = _challenge.CurrentShop.Packs[opening.Slot];
-        _packHeading.Text = $"{pack.Tier} {pack.Kind} Pack";
-        _packHint.Text = $"Choose {pack.Picks} of {pack.Size}   ·   Click a selected card to deselect it";
+        _packHeading.Text = $"{pack.Tier} {pack.Category} Pack";
+        _packHint.Text = pack.Kind == PackKind.ForbiddenMagic
+            ? $"Choose {pack.Picks} of {pack.Size}   ·   Confirm to apply effects for the rest of this run"
+            : $"Choose {pack.Picks} of {pack.Size}   ·   Click a selected card to deselect it";
         for (int i = 0; i < _choices.Length; i++)
         {
             var button = _choices[i];
@@ -162,9 +167,11 @@ public partial class Game
             if (!button.Visible) continue;
             var card = opening.Cards[i];
             var artifact = card.Artifact?.Info();
-            button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? PackSymbol(pack.Kind);
-            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Consumable.ToString();
-            button.GetNode<Label>("Effect").Text = artifact?.Effect ?? card.Consumable.Value.Info().Description.Replace("\n", " ");
+            var magic = card.Magic?.Info();
+            button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
+            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.ToString() ?? card.Consumable.ToString();
+            button.GetNode<Label>("Effect").Text = artifact?.Effect ?? magic?.Effect ??
+                card.Consumable.Value.Info().Description.Replace("\n", " ");
         }
         RefreshPicks();
         _choices[0].GrabFocus(hideFocus: true);
@@ -183,6 +190,8 @@ public partial class Game
         }
         _claim.Disabled = opening.Selected.Count != pack.Picks;
         _claim.Text = pack.Picks == 1 ? "Take card" : "Take both cards";
+        if (pack.Kind == PackKind.ForbiddenMagic)
+            _claim.Text = pack.Picks == 1 ? "Cast magic" : "Cast both";
         _packStatus.Text = $"Selected   {opening.Selected.Count} / {pack.Picks}     ·     {_challenge.Coins} coins left";
     }
 

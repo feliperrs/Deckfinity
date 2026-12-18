@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.83 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.84 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -332,7 +332,7 @@ The English names are approved. The roles below describe the design direction. S
 | Artifacts | Cards that grant passive effects or trigger abilities. |
 | Spells | Single-use cards that change playing cards or the deck. |
 | Blessings | Higher-priced cards that take effect immediately upon purchase and remain active for the rest of the run. |
-| Forbidden Magic | Powerful cards that take effect immediately when revealed and may carry a cost or drawback. |
+| Forbidden Magic | Powerful cards that take effect upon individual purchase or confirmation of pack choices and may carry a drawback. |
 | Runes | Visible stamps overlaid on the face of individual playing cards. Each stamp grants the marked card a special effect. |
 | Constellations | Cards that increase the level and strength of poker hands. |
 | Enchantments | Changes to a playing card's material or properties. |
@@ -389,11 +389,11 @@ After opening any pack, the player can press **Skip** to close it without taking
 
 Each category and format combination has three cosmetic variants of its wrapper illustration. The artwork has no effect on gameplay. The five categories and four formats yield 20 distinct packs and 60 wrapper illustrations in total.
 
-**Open questions.** Does Forbidden Magic trigger when a card appears among the pack options or only when the player chooses it? For individual offers, does it trigger on display or on purchase?
+**Forbidden Magic activation.** Players can review and change pack choices freely. Confirming casts only the chosen cards. Skipping casts none. Individual cards activate immediately on purchase. Neither display nor pack opening activates magic.
 
 #### Blessing availability
 
-The v0.0.36 prototype treats the entire run as one world. Its five possible Blessings are Extra Pocket (+1 consumable slot, 10 coins), Ancient Vault (+1 Artifact slot, 15 coins), Merchant's Favor (+1 individual offer, 12 coins), Bargain (−2 coins on current and future rerolls, 10 coins) and Deep Pockets (+1 pack offer, 15 coins). The two Blessings that unlock individual playing cards and Forbidden Magic are planned for later releases.
+The v0.0.37 prototype treats the entire run as one world. Its six possible Blessings are Extra Pocket (+1 consumable slot, 10 coins), Ancient Vault (+1 Artifact slot, 15 coins), Merchant's Favor (+1 individual offer, 12 coins), Bargain (−2 coins on current and future rerolls, 10 coins), Deep Pockets (+1 pack offer, 15 coins) and Dark Pact (rare individual Forbidden Magic offers, 10 coins). Dark Pact currently gives each newly rolled slot a provisional 5% chance of Forbidden Magic. The Blessing for individual playing cards is planned for a later release.
 
 Blessings are sold exclusively through the dedicated shop offer. They never appear in packs.
 
@@ -548,3 +548,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.81 | 2026-12-18 | Required a specific Blessing to unlock individual playing card offers, including rerolls. |
 | 0.1.82 | 2026-12-18 | Made Forbidden Magic exclusive to packs until its Blessing unlocks rare individual offers and rerolls. |
 | 0.1.83 | 2026-12-18 | Documented the five prototype Blessings and the temporary one-world run. |
+| 0.1.84 | 2026-12-18 | Defined Forbidden Magic activation on individual purchase or pack confirmation and added Dark Pact. |
