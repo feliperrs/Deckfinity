@@ -51,6 +51,7 @@ public partial class Game : CenterContainer
 
     private void ResetDeck()
     {
+        ClearShopSelection();
         _state = ChallengeState.Playing;
         _battleHands.Clear();
         _playedCards.Clear();

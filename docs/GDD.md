@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.119 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.120 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -342,7 +342,13 @@ The English names are approved. The roles below describe the design direction. S
 
 **Essences.** Each playing card or Artifact can carry at most one Essence. On a playing card, the Essence occupies its own slot and can coexist with Enhancements and a Rune. Iridescent and Abyssal are working names because Prismatic and Void already identify Spells.
 
-**Implemented in v0.0.51.** Playing cards support Radiant, Ethereal and Iridescent, including visual finishes, tooltips, deck counts and save data. Additive card bonuses resolve before Iridescent, which applies before Artifacts. The starting deck has no Essences. Artifact Essences and acquisition methods are planned.
+**Implemented in v0.0.51.** Playing cards support Radiant, Ethereal and Iridescent, including visual finishes, tooltips, deck counts and save data. Additive card bonuses resolve before Iridescent, which applies before Artifacts. The starting deck has no Essences.
+
+**Implemented in v0.0.52.** All four Essences work on preassigned Artifacts. Reordering and saving preserve each Essence. Selling an Artifact removes its Essence and any extra slot it grants. Acquisition methods are still planned.
+
+**Battle and shop layout.** The sidebar shows the enemy name, HP, battle number and category. The arena retains its background and passive description without an enemy portrait. Inventory slots scale in the same 92 × 126 proportions as playing cards. Individual offers, Blessings and packs use the same proportions.
+
+**Shop selection.** Keep prices visible. Selecting one card or pack reveals its applicable actions without spending coins or selling anything. Selecting another item switches the actions. Clicking the selected item again, clicking outside or pressing Esc clears selection. Sales require confirmation.
 
 | Essence | Effect | Appearance |
 | --- | --- | --- |
@@ -712,3 +718,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.117 | 2026-12-18 | Defined Essence activation on scoring cards, Echo retriggers, and player-ordered Artifact resolution. |
 | 0.1.118 | 2026-12-18 | Specified that each Artifact applies its own effect before its scoring Essence. |
 | 0.1.119 | 2026-12-18 | Documented playing card Essences and their scoring order in v0.0.51. |
+| 0.1.120 | 2026-12-18 | Documented Artifact Essences, battle layout and shop selection in v0.0.52. |

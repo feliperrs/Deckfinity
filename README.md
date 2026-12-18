@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Artifact Essences and shop controls v0.0.52
+
+In the shop, select a card or pack to reveal its actions. Select it again, click outside or press Esc to dismiss them. Prices stay visible. Select an owned Artifact to sell it or drag it to change its position.
+
+Artifacts resolve from left to right, each followed by its Essence. Radiant adds 50 points, Ethereal adds 10 to the multiplier and Iridescent multiplies it by 1.5. Abyssal grants one extra Artifact slot while owned. This release supports preassigned Essences. Acquisition in regular runs is still planned.
+
+The battle sidebar shows the enemy name and HP. The top row uses the hand cards' proportions for Artifacts and Consumables.
+
 ## Playing card Essences v0.0.51
 
 A scoring card can carry one Essence alongside its Enhancements and Rune. Radiant adds 50 card points, Ethereal adds 10 to the multiplier, and Iridescent multiplies it by 1.5. Echo repeats the effect. Hover over a marked card to read its bonus or inspect the deck to see the counts.

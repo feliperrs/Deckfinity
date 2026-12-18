@@ -27,7 +27,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
         if (run.Challenge.RunCards == null || run.Challenge.RunCards.Any(card => !card.IsValid()))
             throw new InvalidDataException("Invalid playing card.");
         if (!Enum.IsDefined(run.Challenge.WorldBlessing) ||
-            run.Challenge.Artifacts.Count > run.Challenge.ArtifactSlots ||
+            !run.Challenge.HasValidArtifacts() ||
             run.Challenge.Consumables.Count > run.Challenge.ConsumableSlots)
             throw new InvalidDataException("Invalid blessing or inventory capacity.");
         if (run.Challenge.RerollPrice < run.Challenge.StartingRerollPrice)

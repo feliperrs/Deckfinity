@@ -3,6 +3,21 @@ using Godot;
 
 public partial class Game
 {
+    private static readonly Vector2 HandCardSize = new(92, 126);
+
+    private static Rect2 InventoryCardBounds(Control panel, int capacity, int index)
+    {
+        const float gap = 6, header = 30, padding = 8;
+        int rows = capacity > 8 ? 2 : 1;
+        int columns = (capacity + rows - 1) / rows;
+        float width = (panel.Size.X - padding * 2 - gap * (columns - 1)) / columns;
+        float height = (panel.Size.Y - header - padding - gap * (rows - 1)) / rows;
+        var size = HandCardSize * Mathf.Min(1f, Mathf.Min(width / HandCardSize.X, height / HandCardSize.Y));
+        var cell = new Vector2(panel.Size.X / columns, height + gap);
+        float x = cell.X * (index % columns + 0.5f) - size.X / 2;
+        float y = header + (height - size.Y) / 2 + cell.Y * (index / columns);
+        return new Rect2(new Vector2(x, y).Round(), size);
+    }
     private Card _hoveredCard;
     private System.Collections.Generic.HashSet<Card> _scoring = new();
 
@@ -45,7 +60,7 @@ public partial class Game
         _cardTip.Visible = _hoveredCard != null;
         if (_hoveredCard == null)
         {
-            SetTraitBounds(370, 229, 436, 34);
+            SetTraitBounds(370, 246, 436, 34);
 
             return;
         }
@@ -127,7 +142,7 @@ public partial class Game
         float width = Mathf.Min(436, Mathf.Max(left, right) - 16);
         float start = left > right ? 224 : _battle.Size.X - width - 8;
         float height = width < 436 ? 52 : 34;
-        SetTraitBounds(start, 263 - height, width, height);
+        SetTraitBounds(start, 280 - height, width, height);
     }
 
     private void SetTraitBounds(float x, float y, float width, float height)
@@ -147,7 +162,7 @@ public partial class Game
         var button = new HandCardButton
         {
             ToggleMode = true, ButtonPressed = _selectedCards.Contains(card),
-            Size = new Vector2(92, 126), PivotOffset = new Vector2(46, 63),
+            Size = HandCardSize, PivotOffset = HandCardSize / 2,
             MouseDefaultCursorShape = CursorShape.PointingHand
         };
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })

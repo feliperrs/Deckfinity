@@ -26,6 +26,8 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
+        if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+            DismissOutsideShopCard();
         if (_animatingHand)
         {
             GetViewport().SetInputAsHandled();
@@ -35,7 +37,9 @@ public partial class Game
             return;
 
         GetViewport().SetInputAsHandled();
-        if (_replacementPanel != null)
+        if (_selectedShopCard != null)
+            ClearShopSelection();
+        else if (_replacementPanel != null)
             CloseReplacement();
         else if (_pokerHands.Visible)
             ClosePokerHands();

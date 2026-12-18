@@ -15,12 +15,12 @@ public partial class Game
             if (CanManageInventory() && _challenge.TrySellConsumable(_saleSlot))
                 RefreshInventoryScreen();
         };
-        _shopBag = ShopPanel("Consumables", 719, 14, 222, 124, "09182cdd", "659388");
-        Box("Consumables", 721, 81, 222, 124, "09182cdd", "659388");
+        _shopBag = ShopPanel("Consumables", 719, 6, 222, 140, "09182cdd", "659388");
+        Box("Consumables", 737, 8, 214, 164, "09182cdd", "659388");
         _battleBag = _battle.GetNode<Panel>("Consumables");
         foreach (var bag in new[] { _shopBag, _battleBag })
         {
-            ShopText(bag, "Count", "", 0, 5, 222);
+            ShopText(bag, "Count", "", 0, 5, (int)bag.Size.X);
             for (int i = 0; i < ConsumableCatalog.Capacity + 1; i++)
             {
                 int slot = i;
@@ -32,6 +32,11 @@ public partial class Game
                 use.AddThemeFontSizeOverride("font_size", 13);
                 sell.AddThemeFontSizeOverride("font_size", 13);
                 use.Size = sell.Size = new Vector2(89, 24);
+                if (bag == _shopBag)
+                    EnableShopSelection(card, () =>
+                    {
+                        if (slot < _challenge.Consumables.Count) ToggleShopCard(card, use, sell);
+                    });
                 use.Pressed += () =>
                 {
                     if (!CanManageInventory()) return;
@@ -74,13 +79,17 @@ public partial class Game
             var title = slot.GetNode<Label>("Title");
             var use = slot.GetNode<Button>("Use");
             var sell = slot.GetNode<Button>("Sell");
-            int step = 210 / capacity;
-            slot.Position = new Vector2(9 + i * step, 30);
-            slot.Size = new Vector2(step - 6, 85);
-            title.AddThemeFontSizeOverride("font_size", capacity == 3 ? 13 : 15);
-            title.Size = new Vector2(step - 6, 0);
-            use.Size = sell.Size = new Vector2(step - 16, 24);
-            use.Visible = sell.Visible = i < items.Count;
+            var bounds = InventoryCardBounds(bag, capacity, i);
+            slot.Position = bounds.Position;
+            slot.Size = bounds.Size;
+            title.ClipText = true;
+            title.AddThemeFontSizeOverride("font_size", slot.Size.X < 80 ? 13 : 15);
+            title.Size = new Vector2(slot.Size.X, 0);
+            title.Position = new Vector2(0, (slot.Size.Y - 78) / 2);
+            use.Position = new Vector2(5, slot.Size.Y - 60);
+            sell.Position = new Vector2(5, slot.Size.Y - 30);
+            use.Size = sell.Size = new Vector2(slot.Size.X - 10, 24);
+            use.Visible = sell.Visible = !shopping && i < items.Count;
             if (i >= items.Count)
             {
                 title.Text = "·";
@@ -89,7 +98,10 @@ public partial class Game
             }
             var item = items[i];
             title.Text = item.DisplayName();
-            if (capacity == 3 && title.Text.Length > 8) title.AddThemeFontSizeOverride("font_size", 11);
+            var font = title.GetThemeFont("font");
+            int size = title.GetThemeFontSize("font_size");
+            while (size > 10 && font.GetStringSize(title.Text, fontSize: size).X > slot.Size.X - 2) size--;
+            title.AddThemeFontSizeOverride("font_size", size);
             slot.TooltipText = item.Info().Description;
             use.Disabled = !_challenge.CanUse(i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;

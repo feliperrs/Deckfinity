@@ -80,7 +80,7 @@ public partial class Game
         Set("Played", _playedCards.Count.ToString());
         Set("Discarded", _discardedCards.Count.ToString());
         Set("Name", enemy.Name);
-        _defeat.GetNode<TextureRect>("Portrait").Texture = _portrait.Texture;
+        _defeat.GetNode<TextureRect>("Portrait").Texture = EnemyPortrait(_challenge.Number);
 
         // Earlier saves lack per-play history. Avoid displaying a partial record.
         bool complete = _battleHands.Count == _challenge.MaxPlays - _playsRemaining;

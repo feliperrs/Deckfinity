@@ -54,6 +54,7 @@ public partial class ScoreChallenge
     public bool TrySell(Artifact item)
     {
         if (!Artifacts.Remove(item)) return false;
+        ArtifactEssences.Remove(item);
         Coins += item.Info().Resale;
         return true;
     }
@@ -78,7 +79,7 @@ public partial class ScoreChallenge
                 for (int i = 0; i < card.ScoringActivations; i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         foreach (var item in Artifacts)
-            score = item.Apply(score);
+            score = EssenceOf(item).Apply(item.Apply(score));
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)
             if (card.Enhancements.Copies(Enhancement.Crystal) > 0)

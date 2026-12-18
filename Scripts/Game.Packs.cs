@@ -32,18 +32,25 @@ public partial class Game
         for (int i = 0; i < _wrappers.Length; i++)
         {
             int index = i;
-            int x = 20 + i * 201;
-            ShopText(shelf, $"Price{i}", "", x, 26, 190, 15, "ffda85");
-            var button = ActionButton($"Pack{i}", "", x, 50, 190, 121, "194764", shelf);
+            var price = ShopText(shelf, $"Price{i}", "", 0, 23, 104, 14, "ffda85");
+            var button = ActionButton($"Pack{i}", "", 0, 47, 92, 126, "194764", shelf);
             _wrappers[i] = button;
-            var foil = Place(new Control { MouseFilter = MouseFilterEnum.Ignore }, "Foil", 0, 0, 190, 121, button);
+            var foil = Place(new Control { MouseFilter = MouseFilterEnum.Ignore }, "Foil", 0, 0, 92, 126, button);
             foil.Draw += () => DrawWrapper(foil, index);
-            ShopText(button, "Symbol", "", 0, 12, 190, 27, "ffdf8c");
-            ShopText(button, "Name", "", 0, 51, 190, 14);
-            ShopText(button, "Details", "", 0, 79, 190, 13, "ffffff");
-            button.Pressed += () =>
+            ShopText(button, "Symbol", "", 0, 13, 92, 23, "ffdf8c");
+            ShopText(button, "Tier", "", 0, 42, 92, 13, "ffda85");
+            CardLabel(button, "Name", 56, 37, 12);
+            ShopText(button, "Details", "", 0, 93, 92, 10, "ffffff");
+            var open = ActionButton($"Open{i}", "Open", 0, 153, 92, 27, "087759", shelf);
+            open.Hide();
+            button.Pressed += () => SelectShelfCard(button, price, open);
+            open.Pressed += () =>
             {
-                if (_state == ChallengeState.Shopping && _challenge.TryOpenPack(index)) ShowPack();
+                if (_state == ChallengeState.Shopping && _challenge.TryOpenPack(index))
+                {
+                    ClearShopSelection();
+                    ShowPack();
+                }
             };
         }
 
@@ -62,7 +69,7 @@ public partial class Game
         for (int i = 0; i < _choices.Length; i++)
         {
             int index = i;
-            var card = ActionButton($"Choice{i}", "", 0, 130, 166, 219, "194764", panel);
+            var card = ActionButton($"Choice{i}", "", 0, 130, 166, Mathf.RoundToInt(166 * HandCardSize.Y / HandCardSize.X), "194764", panel);
             _choices[i] = card;
             ShopText(card, "Symbol", "", 0, 18, 166, 42, "ffda85");
             ShopText(card, "Name", "", 0, 83, 166, 20);
@@ -90,17 +97,17 @@ public partial class Game
         if (_challenge.CurrentShop == null || index >= _challenge.CurrentShop.Packs.Length) return;
         var pack = _challenge.CurrentShop.Packs[index];
         var gold = new Color("ffe4a6");
-        foreach (int y in new[] { 5, 108 })
+        foreach (int y in new[] { 5, 113 })
             for (int x = 7; x < foil.Size.X - 5; x += 4)
                 foil.DrawRect(new Rect2(x, y, 2, 8), gold);
         for (int side = -1; side <= 1; side += 2)
         {
-            var center = new Vector2(foil.Size.X / 2 + side * foil.Size.X * 0.27f, 32);
+            var center = new Vector2(foil.Size.X / 2 + side * foil.Size.X * 0.29f, 28);
             for (int j = -1; j <= 1; j++)
             {
-                var point = center + new Vector2(j * 13, 0);
-                if (pack.Artwork == 0) foil.DrawCircle(point, j == 0 ? 4 : 2, gold);
-                else if (pack.Artwork == 1) foil.DrawArc(point, 5, 0, Mathf.Tau, 4, gold, 1.5f);
+                var point = center + new Vector2(j * 7, 0);
+                if (pack.Artwork == 0) foil.DrawCircle(point, j == 0 ? 3 : 1, gold);
+                else if (pack.Artwork == 1) foil.DrawArc(point, 3, 0, Mathf.Tau, 4, gold, 1.5f);
                 else foil.DrawLine(point + new Vector2(-4, 5), point + new Vector2(4, -5), gold, 2);
             }
         }
@@ -115,22 +122,20 @@ public partial class Game
             price.Visible = button.Visible = i < _challenge.PackSlots;
             if (!button.Visible) continue;
             var pack = _challenge.CurrentShop.Packs[i];
-            bool compact = _challenge.PackSlots == 3;
-            int width = compact ? 132 : 190;
-            int x = compact ? 10 + 140 * i : 20 + i * 201;
-            price.Position = new Vector2(x, 26);
-            price.Size = new Vector2(width, 0);
-            button.Position = new Vector2(x, 50);
-            button.Size = button.GetNode<Control>("Foil").Size = new Vector2(width, 121);
-            var name = button.GetNode<Label>("Name");
-            name.AddThemeFontSizeOverride("font_size", compact || pack.Kind == PackKind.ForbiddenMagic ? 13 : 14);
-            name.Position = new Vector2(0, compact ? 43 : 51);
-            name.Text = compact ? $"{pack.Tier}\n{pack.Category}" : $"{pack.Tier} {pack.Category}";
+            float cell = 420f / _challenge.PackSlots;
+            float center = Mathf.Round(5 + cell * (i + 0.5f));
+            price.Position = new Vector2(center - 52, 23);
+            button.Position = new Vector2(center - HandCardSize.X / 2, 47);
+            button.Size = button.GetNode<Control>("Foil").Size = HandCardSize;
+            button.GetNode<Label>("Tier").Text = pack.Tier.ToString();
+            button.GetNode<Label>("Name").Text = pack.Category.Replace(" ", "\n");
             var details = button.GetNode<Label>("Details");
-            details.Position = new Vector2(0, compact ? 84 : 79);
-            name.Size = details.Size = button.GetNode<Label>("Symbol").Size = new Vector2(width, 0);
             string reason = _challenge.PackBlock(i);
-            button.Disabled = reason != null;
+            var open = button.GetParent().GetNode<Button>($"Open{i}");
+            open.Position = new Vector2(button.Position.X, 153);
+            open.Disabled = reason != null;
+            open.TooltipText = reason ?? "";
+            button.Disabled = pack.Sold;
             button.TooltipText = reason ?? (pack.Kind == PackKind.ForbiddenMagic
                 ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {pack.Price} coins");
             price.Text = pack.Sold ? "Purchased" : $"{pack.Price} coins";

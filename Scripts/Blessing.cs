@@ -28,7 +28,6 @@ public partial class ScoreChallenge
     [JsonInclude] public bool BlessingPurchased { get; private set; }
 
     private int Bonus(Blessing item) => BlessingPurchased && WorldBlessing == item ? 1 : 0;
-    [JsonIgnore] public int ArtifactSlots => ArtifactCatalog.Capacity + Bonus(Blessing.AncientVault);
     [JsonIgnore] public int ConsumableSlots => ConsumableCatalog.Capacity + Bonus(Blessing.ExtraPocket);
     [JsonIgnore] public int OfferSlots => Shop.SlotCount + Bonus(Blessing.MerchantsFavor);
     [JsonIgnore] public int PackSlots => Shop.PackCount + Bonus(Blessing.DeepPockets);

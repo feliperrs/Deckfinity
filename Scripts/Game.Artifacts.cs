@@ -18,28 +18,29 @@ public partial class Game
                 RefreshInventoryScreen();
         };
 
-        var shopRow = ShopPanel("Artifacts", 235, 14, 397, 124, "09182cbb", "47778a");
-        _shopCount = ShopText(shopRow, "Count", "", 0, 6, 397);
-        Box("Artifacts", 225, 81, 233, 102, "09182cbb", "47778a");
+        var shopRow = ShopPanel("Artifacts", 235, 6, 474, 140, "09182cbb", "47778a");
+        _shopCount = ShopText(shopRow, "Count", "", 0, 5, 474);
+        Box("Artifacts", 225, 8, 502, 164, "09182cbb", "47778a");
         var battleRow = _battle.GetNode<Panel>("Artifacts");
-        _battleCount = ShopText(battleRow, "Count", "", 0, 5, 233, 14);
-        for (int i = 0; i < ArtifactCatalog.Capacity + 1; i++)
+        _battleCount = ShopText(battleRow, "Count", "", 0, 5, 502);
+    }
+
+    private void EnsureArtifactSlots(int capacity)
+    {
+        for (int i = _artifactSlots.Count / 2; i < capacity; i++)
         {
-            AddSlot(shopRow, i, compact: false);
-            AddSlot(battleRow, i, compact: true);
+            AddSlot(_shopCount.GetParent<Panel>(), i);
+            AddSlot(_battleCount.GetParent<Panel>(), i);
         }
     }
 
     private bool CanManageInventory() => !_animatingHand && _layout.Visible && _replacementPanel == null &&
         _state is ChallengeState.Shopping or ChallengeState.Playing;
 
-    private void AddSlot(Control row, int index, bool compact)
+    private void AddSlot(Control row, int index)
     {
-        var slot = new ArtifactSlot { Index = index, Compact = compact };
-        if (compact)
-            Place(slot, $"Slot{index + 1}", 9 + 44 * index, 31, 39, 61, row);
-        else
-            Place(slot, $"Slot{index + 1}", 11 + 77 * index, 33, 67, 81, row);
+        var slot = new ArtifactSlot { Index = index };
+        Place(slot, $"Slot{index + 1}", 0, 0, 0, 0, row);
         _artifactSlots.Add(slot);
         slot.MoveItem = (from, to) =>
         {
@@ -47,13 +48,35 @@ public partial class Game
             _challenge.MoveArtifact(from, to);
             RefreshInventoryScreen();
         };
-        slot.Pressed += () =>
+        void ConfirmSale()
         {
             if (!CanManageInventory() || slot.Item is not Artifact item) return;
+            ClearShopSelection();
             _pendingSale = item;
             var info = item.Info();
             _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nYou will lose its effect: {info.Effect}.";
+            var essence = _challenge.EssenceOf(item);
+            if (essence != ArtifactEssence.None)
+                _sellDialog.DialogText += $"\nAlso lost: {essence.Description()}";
             _sellDialog.PopupCentered();
+        }
+        if (row == _battleCount.GetParent())
+        {
+            slot.Pressed += ConfirmSale;
+            return;
+        }
+        var sell = ActionButton($"Sell{index}", "Sell", 0, 0, 70, 26, "87384a", row);
+        sell.Hide();
+        sell.Pressed += ConfirmSale;
+        slot.Pressed += () =>
+        {
+            if (!CanManageInventory() || slot.Item is not Artifact item) return;
+            sell.Text = $"Sell · {item.Info().Resale}";
+            sell.Position = new Vector2(slot.Position.X + (slot.Size.X - sell.Size.X) / 2,
+                slot.Position.Y + slot.Size.Y - 6);
+            sell.ZIndex = 3;
+            sell.MoveToFront();
+            ToggleShopCard(slot, sell);
         };
     }
 
@@ -72,21 +95,17 @@ public partial class Game
     {
         var items = _challenge.Artifacts;
         int capacity = _challenge.ArtifactSlots;
+        EnsureArtifactSlots(capacity);
         _shopCount.Text = _battleCount.Text = $"Artifacts   {items.Count} / {capacity}";
-        int width = 12 + 77 * capacity;
-        _shopCount.GetParent<Panel>().Size = new Vector2(width, 124);
-        _shopCount.Size = new Vector2(width, 0);
         foreach (var slot in _artifactSlots)
         {
             slot.Visible = slot.Index < capacity;
             if (!slot.Visible) continue;
-            if (slot.Compact)
-            {
-                int step = 220 / capacity;
-                slot.Position = new Vector2(9 + step * slot.Index, 31);
-                slot.Size = new Vector2(step - 5, 61);
-            }
-            slot.Display(slot.Index < items.Count ? items[slot.Index] : null);
+            var bounds = InventoryCardBounds(slot.GetParent<Panel>(), capacity, slot.Index);
+            slot.Position = bounds.Position;
+            Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
+            slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None, bounds.Size.X < 58);
+            slot.Size = bounds.Size;
         }
     }
 }

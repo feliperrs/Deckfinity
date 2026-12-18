@@ -90,16 +90,10 @@ public partial class Game
             SetCaption("Selection", enemy.Description);
             if (effects.Coins > 0) SetCaption("Coins", $"Coins   {_challenge.Coins + effects.Coins}");
         })).SetDelay(impact);
-        FloatText(timeline, $"-{hit.Damage}", 588, 113, 36, "ff7969", impact, 0.58);
-        var origin = _portrait.Position;
-        int[] offsets = { -7, 6, -4, 3, 0 };
-        for (int i = 0; i < offsets.Length; i++)
-            timeline.TweenProperty(_portrait, "position", origin + new Vector2(offsets[i], 0), 0.045)
-                .SetDelay(impact + i * 0.045);
+        FloatText(timeline, $"-{hit.Damage}", 588, 183, 36, "ff7969", impact, 0.58);
         timeline.TweenMethod(Callable.From<float>(value =>
         {
-            _health.Size = new Vector2(346f * value / enemy.MaxHp, 19);
-            SetCaption("HP", $"{Mathf.RoundToInt(value)} / {enemy.MaxHp} HP");
+            UpdateHealth(enemy, value);
         }), (float)hp, (float)Math.Max(0, hp - hit.Damage), 0.4).SetDelay(impact);
 
         slot = 0;

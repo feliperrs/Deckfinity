@@ -4,7 +4,6 @@ using System.Linq;
 public partial class Game
 {
     private Control _battle, _cards;
-    private TextureRect _portrait;
     private Texture2D _enemies;
     private ColorRect _health;
 
@@ -77,8 +76,11 @@ public partial class Game
         Place(new TextureRect { Texture = BattleTexture("Arena"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize },
             "Arena", 214, 0, 746, 540);
         Box("Sidebar", 0, 0, 216, 540, "0b1529", "e9b658");
-        Caption("Brand", 0, 7, 216, 30, "Deckfinity", "ffda85");
-        Caption("BattleNumber", 0, 52, 216, 17);
+        Caption("Enemy", 0, 2, 216, 22, "", "ffda85");
+        Box("Life", 12, 33, 192, 26, "231323", "ffcc77");
+        _health = Place(new ColorRect { Color = new Color("d43c53") }, "Health", 15, 36, 186, 20);
+        Caption("HP", 12, 35, 192, 15);
+        Caption("BattleNumber", 0, 61, 216, 14);
         Box("Resources", 12, 85, 192, 100, "12253c", "345673");
         Caption("Plays", 14, 92, 90, 15, "Plays");
         Caption("Discards", 104, 92, 96, 15, "Discards");
@@ -94,15 +96,9 @@ public partial class Game
         ActionButton("Menu", "Menu (Esc)", 16, 430, 184, 42).Pressed += OpenMenu;
         ActionButton("Reset", "Reset Deck", 16, 481, 184, 40, "26354b").Pressed += OnResetPressed;
 
-        Caption("Enemy", 216, 3, 744, 24);
-        Box("Life", 411, 41, 354, 27, "231323", "ffcc77");
-        _health = Place(new ColorRect { Color = new Color("d43c53") }, "Health", 415, 45, 346, 19);
-        Caption("HP", 216, 42, 744, 17);
         _enemies = BattleTexture("Enemies");
-        _portrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered }, "Opponent", 470, 70, 236, 160);
-        Box("Trait", 370, 229, 436, 34, "091832ec", "c29a5d");
-        Caption("Passive", 370, 234, 436, 16);
+        Box("Trait", 370, 246, 436, 34, "091832ec", "c29a5d");
+        Caption("Passive", 370, 251, 436, 16);
         _cards = Place(new Control(), "Hand", 228, 295, 614, 143);
         LoadCardArt();
         SetupDeckPile();
@@ -115,22 +111,32 @@ public partial class Game
 
     private void SetCaption(string name, string text) => _battle.GetNode<Label>(name).Text = text;
 
+    private void UpdateHealth(Enemy enemy, float remaining)
+    {
+        float hp = Mathf.Clamp(remaining, 0, enemy.MaxHp);
+        _health.Size = new Vector2(186f * hp / enemy.MaxHp, 20);
+        SetCaption("HP", $"{Mathf.RoundToInt(hp)} / {enemy.MaxHp} HP");
+    }
+
+    private AtlasTexture EnemyPortrait(int battleNumber)
+    {
+        float width = _enemies.GetWidth() / (float)_challenge.Count;
+        return new AtlasTexture { Atlas = _enemies,
+            Region = new Rect2((battleNumber - 1) * width, 0, width, _enemies.GetHeight()) };
+    }
+
     private void RenderBattle(Enemy enemy, int remaining)
     {
         RefreshArtifacts();
-        SetCaption("BattleNumber", $"Battle {_challenge.Number}/{_challenge.Count}");
+        SetCaption("BattleNumber", $"Battle {_challenge.Number}/{_challenge.Count}  ·  {enemy.Category}");
         SetCaption("PlayCount", $"{_playsRemaining}/{_challenge.MaxPlays}");
         SetCaption("DiscardCount", $"{_discardsRemaining}/{enemy.DiscardLimit(_challenge.MaxDiscards)}");
         SetCaption("Coins", $"Coins   {_challenge.Coins}");
-        SetCaption("Enemy", $"{enemy.Name}  ·  {enemy.Category}");
+        SetCaption("Enemy", enemy.Name);
         _battle.GetNode<Control>("Trait").Show();
         _battle.GetNode<Control>("Passive").Show();
         SetCaption("Passive", enemy.Description);
-        SetCaption("HP", $"{remaining} / {enemy.MaxHp} HP");
-        _health.Size = new Vector2(346f * remaining / enemy.MaxHp, 19);
-        float width = _enemies.GetWidth() / 3f;
-        _portrait.Texture = new AtlasTexture { Atlas = _enemies,
-            Region = new Rect2((_challenge.Number - 1) * width, 0, width, _enemies.GetHeight()) };
+        UpdateHealth(enemy, remaining);
         ShowPile(_deck.Cards.Count);
         _hoveredButton = null;
         _hoveredCard = null;

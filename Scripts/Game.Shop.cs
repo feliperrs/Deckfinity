@@ -64,18 +64,24 @@ public partial class Game
         };
         ShopText(_shopScreen, "RerollHint", "Individual cards only", 235, 298, 176, 13, "bdd6df");
 
-        var singles = ShopPanel("Singles", 429, 152, 512, 174, "0b192cf5", "416782");
+        var singles = ShopPanel("Singles", 429, 150, 512, 184, "0b192cf5", "416782");
         for (int i = 0; i < _offerSlots.Length; i++)
             _offerSlots[i] = CreateOffer(singles, i);
 
         var blessing = ShopPanel("Blessing", 235, 340, 261, 185, "0b192cf5", "c79552");
         ShopText(blessing, "Title", "BLESSING", 0, 5, 261, 14, "ffda85");
-        _blessingPrice = ShopText(blessing, "Price", "", 0, 26, 261, 15, "ffda85");
-        _buyBlessing = ActionButton("Buy", "", 15, 50, 231, 121, "684521", blessing);
-        ShopText(_buyBlessing, "Icon", "♛", 0, 4, 231, 32, "ffda85");
-        ShopText(_buyBlessing, "Name", "", 0, 49, 231, 19);
-        ShopText(_buyBlessing, "Effect", "", 0, 83, 231, 14, "ffffff");
-        _buyBlessing.Pressed += () =>
+        _blessingPrice = ShopText(blessing, "Price", "", 0, 23, 261, 14, "ffda85");
+        _buyBlessing = ActionButton("Buy", "", 16, 45, 92, 126, "684521", blessing);
+        ShopText(_buyBlessing, "Icon", "♛", 0, 17, 92, 36, "ffda85");
+        CardLabel(_buyBlessing, "Name", 65, 49, 14);
+        var effect = ShopText(blessing, "Effect", "", 116, 49, 137, 14, "ffffff");
+        effect.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        effect.VerticalAlignment = VerticalAlignment.Center;
+        effect.Size = new Vector2(137, 74);
+        var buy = ActionButton("Purchase", "Buy", 16, 152, 92, 27, "115367", blessing);
+        buy.Hide();
+        _buyBlessing.Pressed += () => SelectShelfCard(_buyBlessing, _blessingPrice, buy);
+        buy.Pressed += () =>
         {
             if (_state == ChallengeState.Shopping && _challenge.TryBuyBlessing()) ShowShop();
         };
@@ -91,24 +97,43 @@ public partial class Game
         _blessingPrice.Text = active ? "Active for this run" : $"{info.Price} coins";
         _blessingPrice.Modulate = active ? new Color("8dffdd") : Colors.White;
         _buyBlessing.GetNode<Label>("Name").Text = info.Name;
-        _buyBlessing.GetNode<Label>("Effect").Text = info.Effect;
-        _buyBlessing.Disabled = active || _challenge.Coins < info.Price;
+        var shelf = _buyBlessing.GetParent<Panel>();
+        shelf.GetNode<Label>("Effect").Text = info.Effect;
+        var buy = shelf.GetNode<Button>("Purchase");
+        buy.Text = active ? "Active" : "Buy";
+        _buyBlessing.Disabled = active;
+        buy.Disabled = active || _challenge.Coins < info.Price;
         _buyBlessing.TooltipText = active ? "Already active" :
-            _buyBlessing.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
+            buy.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
+    }
+
+    private Label CardLabel(Control face, string key, int y, int height, int fontSize)
+    {
+        var label = ShopText(face, key, "", 3, y, 86, fontSize);
+        label.Size = new Vector2(86, height);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.ClipText = true;
+        label.MaxLinesVisible = height / (fontSize + 3);
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        return label;
     }
 
     private Control CreateOffer(Control parent, int index)
     {
-        var slot = Place(new Control(), $"Offer{index + 1}", 15 + index * 250, 8, 232, 158, parent);
-        ShopText(slot, "Price", "", 0, 0, 232, 16, "ffda85");
-        var face = Place(new Panel(), "Face", 0, 26, 232, 91, slot);
-        ShopText(face, "Kind", "", 0, 4, 232, 12, "ffda85");
-        ShopText(face, "Name", "", 0, 21, 232, 19);
-        var description = ShopText(face, "Effect", "", 4, 46, 224, 13, "ffffff");
-        description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        description.VerticalAlignment = VerticalAlignment.Center;
-        var buy = ActionButton("Buy", "Buy", 0, 124, 90, 31, "115367", slot);
-        var apply = ActionButton("Apply", "Buy & Use", 98, 124, 134, 31, "087759", slot);
+        var slot = Place(new Control(), $"Offer{index + 1}", 0, 0, 232, 182, parent);
+        ShopText(slot, "Price", "", 0, 0, 232, 15, "ffda85");
+        var face = Place(new Panel(), "Face", 0, 22, 92, 126, slot);
+        CardLabel(face, "Kind", 3, 29, 10).AddThemeColorOverride("font_color", new Color("ffda85"));
+        CardLabel(face, "Name", 32, 34, 13);
+        CardLabel(face, "Effect", 66, 56, 11);
+        var buy = ActionButton("Buy", "Buy", 0, 151, 90, 31, "115367", slot);
+        var apply = ActionButton("Apply", "Buy & Use", 98, 151, 134, 31, "087759", slot);
+        EnableShopSelection(face, () =>
+        {
+            var offer = _challenge.CurrentShop.Offers[index];
+            if (!offer.Sold) ToggleShopCard(face, offer.Consumable.HasValue ? [buy, apply] : [buy]);
+        });
         void Purchase(bool immediate)
         {
             if (_state != ChallengeState.Shopping) return;
@@ -139,21 +164,15 @@ public partial class Game
         var apply = slot.GetNode<Button>("Apply");
         bool compact = _challenge.OfferSlots == 3;
         int width = compact ? 160 : 232;
-        slot.Position = new Vector2(compact ? 8 + index * 168 : 15 + index * 250, 8);
-        slot.Size = new Vector2(width, 158);
-        face.Size = new Vector2(width, 91);
+        slot.Position = new Vector2(compact ? 8 + index * 168 : 15 + index * 250, 0);
+        slot.Size = new Vector2(width, 182);
+        face.Position = new Vector2((width - HandCardSize.X) / 2, 27);
+        face.Size = HandCardSize;
         slot.GetNode<Label>("Price").Size = new Vector2(width, 0);
-        SetPlayingCardPreview(face, offer.Playing, new Vector2(10, 6), 0.63f);
-        int inset = offer.Playing == null ? 0 : 70;
-        foreach (var label in new[] { face.GetNode<Label>("Kind"), face.GetNode<Label>("Name") })
-        {
-            label.Position = new Vector2(inset, label.Position.Y);
-            label.Size = new Vector2(width - inset, 0);
-        }
+        SetPlayingCardPreview(face, offer.Playing, Vector2.Zero, 1f);
+        foreach (var key in new[] { "Kind", "Name", "Effect" })
+            face.GetNode<Label>(key).Visible = offer.Playing == null;
         var description = face.GetNode<Label>("Effect");
-        description.AddThemeFontSizeOverride("font_size", compact ? 12 : 13);
-        description.Position = new Vector2(inset + 4, 46);
-        description.Size = new Vector2(width - inset - 8, 45);
         buy.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         string kind, name, effect, color;
@@ -205,7 +224,7 @@ public partial class Game
             price = item.Info().Price;
             apply.Show();
             buy.Size = new Vector2(compact ? 53 : 90, 31);
-            apply.Position = new Vector2(compact ? 59 : 98, 124);
+            apply.Position = new Vector2(compact ? 59 : 98, 151);
             apply.Size = new Vector2(compact ? 101 : 134, 31);
             string block = _challenge.PurchaseBlock(item, false);
             buy.Disabled = block != null;
@@ -220,13 +239,15 @@ public partial class Game
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
         face.GetNode<Label>("Name").Text = name;
-        description.Text = compact ? effect.Replace("\n", " ") : effect;
-        buy.Visible = !offer.Sold;
-        if (offer.Sold) apply.Hide();
+        description.Text = effect.Replace("\n", " ");
+        face.TooltipText = $"{name}\n{effect}";
+        buy.Hide();
+        apply.Hide();
     }
 
     private void ShowShop()
     {
+        ClearShopSelection();
         _state = ChallengeState.Shopping;
         SetScreen(false, false);
         if (_challenge.CurrentShop.Opening != null)
@@ -242,9 +263,7 @@ public partial class Game
         _shopScreen.GetNode<Label>("DeckSize").Text = $"Deck   {_challenge.DeckSize} cards";
         var next = _challenge.NextOpponent;
         _opponentName.Text = next.Name;
-        float width = _enemies.GetWidth() / (float)_challenge.Count;
-        _nextPortrait.Texture = new AtlasTexture { Atlas = _enemies,
-            Region = new Rect2(_challenge.Number * width, 0, width, _enemies.GetHeight()) };
+        _nextPortrait.Texture = EnemyPortrait(_challenge.Number + 1);
         _shopStats.Text = $"{_challenge.MaxPlays} plays   ·   {next.DiscardLimit(_challenge.MaxDiscards)} discards\n{_challenge.HandSize} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";

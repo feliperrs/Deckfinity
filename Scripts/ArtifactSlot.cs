@@ -3,28 +3,62 @@ using Godot;
 public partial class ArtifactSlot : Button
 {
     public int Index { get; set; }
-    public bool Compact { get; set; }
+
     public System.Action<int, int> MoveItem { get; set; }
     public Artifact? Item { get; private set; }
 
-    public void Display(Artifact? item)
+    private ArtifactEssence _essence;
+
+    public void Display(Artifact? item, ArtifactEssence essence, bool stacked)
     {
         Item = item;
+        _essence = essence;
         var info = item?.Info();
-        Text = info == null ? "·" : Compact ? info.Symbol : $"{info.Symbol}\n{info.Name}";
+        Text = info == null ? "·" : stacked ? info.Symbol : $"{info.Symbol}\n{info.Name}";
+        string detail = essence == ArtifactEssence.None ? "" : essence.Description() + "\n";
         TooltipText = info == null ? "" :
-            $"{info.Name}  ·  {info.Effect}\nDrag to reorder. Click to sell for {info.Resale} coins.";
+            $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {info.Resale} coins.";
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
-        AddThemeFontSizeOverride("font_size", Compact ? 21 : 15);
+        AddThemeFontSizeOverride("font_size", stacked ? 14 : 15);
+        var rim = essence switch
+        {
+            ArtifactEssence.Radiant => "e2f2ff",
+            ArtifactEssence.Ethereal => "74ebff",
+            ArtifactEssence.Iridescent => "ff9ddc",
+            ArtifactEssence.Abyssal => "9976fc",
+            _ => info == null ? "47778a" : "ffda85"
+        };
         AddThemeColorOverride("font_color", new Color(info == null ? "47778a" : "fff1cd"));
         foreach (var state in new[] { "normal", "hover", "pressed" })
         {
             var fill = new Color(info?.Color ?? "071628aa");
+            if (essence == ArtifactEssence.Abyssal) fill = fill.Inverted().Darkened(0.83f);
             var skin = new StyleBoxFlat { BgColor = state == "hover" ? fill.Lightened(0.12f) : fill,
-                BorderColor = new Color(info == null ? "47778a" : "ffda85") };
+                BorderColor = new Color(rim) };
             skin.SetCornerRadiusAll(6);
             skin.SetBorderWidthAll(info == null ? 1 : 2);
             AddThemeStyleboxOverride(state, skin);
+        }
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        if (_essence == ArtifactEssence.None) return;
+        string[] colors = _essence switch
+        {
+            ArtifactEssence.Radiant => ["899eb8", "ffffff", "899eb8"],
+            ArtifactEssence.Ethereal => ["9786ff", "84ffff", "9786ff"],
+            ArtifactEssence.Iridescent => ["ff86ae", "ffda84", "83ffbd", "73dbff", "ea92ff"],
+            _ => ["9c7bff", "271d40", "9c7bff"]
+        };
+        int width = (int)Size.X - 10;
+        for (int x = 0; x < width; x++)
+        {
+            float t = x * (colors.Length - 1f) / width;
+            int i = (int)t;
+            var color = new Color(colors[i]).Lerp(new Color(colors[i + 1]), t - i);
+            DrawRect(new Rect2(5 + x, Size.Y - 7, 1, 4), color);
         }
     }
 
