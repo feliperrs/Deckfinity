@@ -15,14 +15,19 @@ public record Pack(PackKind Kind, PackTier Tier, int Artwork, bool Sold = false)
         PackTier.Basic => 4, PackTier.Standard => 5, PackTier.Premium => 6, _ => 8
     };
 
-    public static Pack[] RandomPair()
+    private static Pack[] ShuffledPool()
     {
         var pool = (from kind in Enum.GetValues<PackKind>()
                     from tier in Enum.GetValues<PackTier>()
                     select new Pack(kind, tier, Random.Shared.Next(3))).ToArray();
         Random.Shared.Shuffle(pool);
-        return pool[..2];
+        return pool;
     }
+
+    public static Pack[] RandomPair() => ShuffledPool()[..Shop.PackCount];
+
+    public static Pack Extra(Pack[] current) => ShuffledPool().First(candidate =>
+        !current.Any(p => p.Kind == candidate.Kind && p.Tier == candidate.Tier));
 
     public ShopOffer[] Pool(IReadOnlyCollection<Artifact> owned)
     {
@@ -46,8 +51,8 @@ public partial class ScoreChallenge
         if (pack.Sold) return "Purchased";
         if (Coins < pack.Price) return "Not enough coins";
         int free = pack.Kind == PackKind.Artifact
-            ? ArtifactCatalog.Capacity - Artifacts.Count
-            : ConsumableCatalog.Capacity - Consumables.Count;
+            ? ArtifactSlots - Artifacts.Count
+            : ConsumableSlots - Consumables.Count;
         if (free < pack.Picks) return $"Free up {pack.Picks} {(pack.Kind == PackKind.Artifact ? "Artifact" : "consumable")} slot(s)";
         return null;
     }
@@ -102,15 +107,15 @@ public partial class ScoreChallenge
     public bool ValidPacks()
     {
         var packs = CurrentShop.Packs;
-        if (packs == null || packs.Length != 2 || packs.Any(p => p == null ||
+        if (packs == null || packs.Length != PackSlots || packs.Any(p => p == null ||
             !Enum.IsDefined(p.Kind) || !Enum.IsDefined(p.Tier) || p.Artwork is < 0 or > 2)) return false;
         var opening = CurrentShop.Opening;
         if (opening == null) return true;
         if (opening.Slot < 0 || opening.Slot >= packs.Length) return false;
         var pack = packs[opening.Slot];
         var pool = pack.Pool(Artifacts);
-        int free = pack.Kind == PackKind.Artifact ? ArtifactCatalog.Capacity - Artifacts.Count
-            : ConsumableCatalog.Capacity - Consumables.Count;
+        int free = pack.Kind == PackKind.Artifact ? ArtifactSlots - Artifacts.Count
+            : ConsumableSlots - Consumables.Count;
         return pack.Sold && free >= pack.Picks && opening.Cards?.Length == pack.Size &&
             opening.Cards.Distinct().Count() == pack.Size && opening.Cards.All(pool.Contains) &&
             opening.Selected != null && opening.Selected.Count <= pack.Picks &&

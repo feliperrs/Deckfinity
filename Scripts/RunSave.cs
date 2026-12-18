@@ -22,7 +22,11 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
                 .Concat(run.Discarded ?? Array.Empty<Card>()).Any(c => c == null || !Enum.IsDefined(c.Rank) || !Enum.IsDefined(c.Suit)))
             throw new InvalidDataException("Invalid run data.");
-        if (run.Challenge.RerollPrice < 5)
+        if (!Enum.IsDefined(run.Challenge.WorldBlessing) ||
+            run.Challenge.Artifacts.Count > run.Challenge.ArtifactSlots ||
+            run.Challenge.Consumables.Count > run.Challenge.ConsumableSlots)
+            throw new InvalidDataException("Invalid blessing or inventory capacity.");
+        if (run.Challenge.RerollPrice < run.Challenge.StartingRerollPrice)
             throw new InvalidDataException("Invalid reroll price.");
         if (run.Challenge.CurrentShop is Shop shop)
         {
@@ -30,11 +34,11 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
                 throw new InvalidDataException("Invalid pack data.");
             // The tabbed shop in v0.0.33 had no saved individual offers.
             if (shop.Offers is { Length: 0 })
-                shop.Roll(run.Challenge.Artifacts);
-            if (shop.Offers == null || shop.Offers.Length != Shop.SlotCount ||
+                shop.Roll(run.Challenge.Artifacts, run.Challenge.OfferSlots);
+            if (shop.Offers == null || shop.Offers.Length != run.Challenge.OfferSlots ||
                 shop.Offers.Any(o => o == null || !o.IsValid() ||
                     (!o.Sold && o.Artifact is Artifact item && run.Challenge.Artifacts.Contains(item))) ||
-                shop.Offers.Select(o => o with { Sold = false }).Distinct().Count() != Shop.SlotCount)
+                shop.Offers.Select(o => o with { Sold = false }).Distinct().Count() != run.Challenge.OfferSlots)
                 throw new InvalidDataException("Invalid shop offers.");
         }
         return run;

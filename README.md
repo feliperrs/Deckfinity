@@ -1,5 +1,23 @@
 # Deckfinity
 
+## Blessings v0.0.36
+
+The current run represents one world. Both shops show the same randomly selected Blessing. Click its card to buy it once. The effect applies immediately and lasts through the final battle. Reroll does not change the Blessing. Saving preserves both the offer and its purchase status.
+
+| Blessing | Coins | Effect |
+| --- | ---: | --- |
+| Extra Pocket | 10 | Store a third consumable. |
+| Ancient Vault | 15 | Hold a sixth Artifact. |
+| Merchant's Favor | 12 | Add a third individual offer, including on rerolls. |
+| Bargain | 10 | Reduce the current and future reroll prices by 2. Each use still raises the next price by 1. |
+| Deep Pockets | 15 | Add a third pack to each shop. |
+
+![Merchant's Favor with three individual card offers](docs/blessings-0.0.36.png)
+
+[Blessing.cs](Scripts/Blessing.cs) derives slot limits from the purchased Blessing. Extra shop offers are appended, preserving existing cards, packs and purchases. The new prototype Artifact **Lens** adds 20 hand bonus to Three of a Kind. With ten Artifacts in the catalog, a Premium pack can still offer five distinct options when five are already owned.
+
+Isolated Godot checks covered all five Blessings, insufficient funds, repeat purchase prevention, deferred purchases, expanded inventories, rerolls, the next shop, save restoration, legacy saves and the 12 pack combinations. To check persistence manually, note the Blessing, reroll, save and continue. Confirm the same offer remains, then buy it and check the effect in the next battle or shop.
+
 ## Card packs v0.0.35
 
 Each shop rolls two distinct pack offers. Click a wrapper to pay and open the pack. Select the required number of cards, then confirm. Click a selected card again to deselect it. **Skip** discards the entire pack without a refund, including any unconfirmed picks.

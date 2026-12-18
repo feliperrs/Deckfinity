@@ -69,7 +69,7 @@ public partial class ScoreChallenge
             CurrentShop.Find(new ShopOffer(Consumable: item)) < 0) return "Unavailable";
         if (Coins < item.Info().Price) return "Not enough coins";
         if (immediate && item.TargetSuit() != null) return "Requires a selected card in battle";
-        if ((!immediate || item == Consumable.Orbit) && Consumables.Count >= ConsumableCatalog.Capacity)
+        if ((!immediate || item == Consumable.Orbit) && Consumables.Count >= ConsumableSlots)
             return "No free consumable slot";
         return null;
     }

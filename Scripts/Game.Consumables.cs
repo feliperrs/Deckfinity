@@ -21,7 +21,7 @@ public partial class Game
         foreach (var bag in new[] { _shopBag, _battleBag })
         {
             ShopText(bag, "Count", "", 0, 5, 222);
-            for (int i = 0; i < ConsumableCatalog.Capacity; i++)
+            for (int i = 0; i < ConsumableCatalog.Capacity + 1; i++)
             {
                 int slot = i;
                 var card = Place(new Panel(), $"Slot{i}", 9 + i * 105, 30, 99, 85, bag);
@@ -57,14 +57,23 @@ public partial class Game
         bool shopping = _state == ChallengeState.Shopping;
         var bag = shopping ? _shopBag : _battleBag;
         var items = _challenge.Consumables;
-        bag.GetNode<Label>("Count").Text = $"Consumables   {items.Count} / {ConsumableCatalog.Capacity}";
+        int capacity = _challenge.ConsumableSlots;
+        bag.GetNode<Label>("Count").Text = $"Consumables   {items.Count} / {capacity}";
         var target = !shopping && _selectedCards.Count == 1 ? _selectedCards[0] : null;
-        for (int i = 0; i < ConsumableCatalog.Capacity; i++)
+        for (int i = 0; i < ConsumableCatalog.Capacity + 1; i++)
         {
             var slot = bag.GetNode<Panel>($"Slot{i}");
+            slot.Visible = i < capacity;
+            if (!slot.Visible) continue;
             var title = slot.GetNode<Label>("Title");
             var use = slot.GetNode<Button>("Use");
             var sell = slot.GetNode<Button>("Sell");
+            int step = 210 / capacity;
+            slot.Position = new Vector2(9 + i * step, 30);
+            slot.Size = new Vector2(step - 6, 85);
+            title.AddThemeFontSizeOverride("font_size", capacity == 3 ? 13 : 15);
+            title.Size = new Vector2(step - 6, 0);
+            use.Size = sell.Size = new Vector2(step - 16, 24);
             use.Visible = sell.Visible = i < items.Count;
             if (i >= items.Count)
             {

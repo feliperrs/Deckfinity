@@ -31,7 +31,7 @@ public partial class ScoreChallenge
     public bool TryReroll()
     {
         if (CurrentShop == null || CurrentShop.Opening != null || Coins < RerollPrice) return false;
-        CurrentShop.Roll(Artifacts);
+        CurrentShop.Roll(Artifacts, OfferSlots);
         Coins -= RerollPrice;
         RerollPrice++;
         return true;
@@ -39,7 +39,7 @@ public partial class ScoreChallenge
 
     public bool CanBuy(Artifact item) => CurrentShop != null && CurrentShop.Opening == null
         && CurrentShop.Find(new ShopOffer(Artifact: item)) >= 0
-        && Artifacts.Count < ArtifactCatalog.Capacity && !Artifacts.Contains(item) && Coins >= item.Info().Price;
+        && Artifacts.Count < ArtifactSlots && !Artifacts.Contains(item) && Coins >= item.Info().Price;
 
     public bool TryBuy(Artifact item)
     {
@@ -59,7 +59,7 @@ public partial class ScoreChallenge
 
     public void MoveArtifact(int from, int to)
     {
-        if (from < 0 || from >= Artifacts.Count || to < 0 || to >= ArtifactCatalog.Capacity) return;
+        if (from < 0 || from >= Artifacts.Count || to < 0 || to >= ArtifactSlots) return;
         var item = Artifacts[from];
         Artifacts.RemoveAt(from);
         Artifacts.Insert(System.Math.Min(to, Artifacts.Count), item);
@@ -84,7 +84,8 @@ public partial class ScoreChallenge
         if (Number < Count)
         {
             CurrentShop = new Shop();
-            CurrentShop.Roll(Artifacts);
+            CurrentShop.Roll(Artifacts, OfferSlots);
+            if (PackSlots > Shop.PackCount) CurrentShop.AddPack();
         }
     }
 

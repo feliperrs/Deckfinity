@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.82 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.83 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -352,7 +352,7 @@ Players can obtain Artifacts only through the shop. Battles and special events d
 | Lower left | 1 | The current world's Blessing, available until purchased or replaced on entering a new world. |
 | Lower right | 2 | Packs of Artifacts, Spells, Forbidden Magic, Constellations, or regular playing cards. |
 
-Future mechanics may increase shop capacity beyond these defaults. Which mechanics grant extra slots and which areas they affect remain open.
+Merchant's Favor adds one individual offer. Deep Pockets adds one pack offer. Both preserve existing offers and purchases.
 
 Regular playing cards of all ranks from Ace down to 2 are excluded from individual shop offers by default. Buying the corresponding Blessing makes them eligible for random offers and rerolls for the rest of the run. Playing Card Packs remain available without this Blessing.
 
@@ -392,6 +392,8 @@ Each category and format combination has three cosmetic variants of its wrapper 
 **Open questions.** Does Forbidden Magic trigger when a card appears among the pack options or only when the player chooses it? For individual offers, does it trigger on display or on purchase?
 
 #### Blessing availability
+
+The v0.0.36 prototype treats the entire run as one world. Its five possible Blessings are Extra Pocket (+1 consumable slot, 10 coins), Ancient Vault (+1 Artifact slot, 15 coins), Merchant's Favor (+1 individual offer, 12 coins), Bargain (−2 coins on current and future rerolls, 10 coins) and Deep Pockets (+1 pack offer, 15 coins). The two Blessings that unlock individual playing cards and Forbidden Magic are planned for later releases.
 
 Blessings are sold exclusively through the dedicated shop offer. They never appear in packs.
 
@@ -545,3 +547,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.80 | 2026-12-18 | Placed route selection before the shop and defined the opponent preview for the chosen route. |
 | 0.1.81 | 2026-12-18 | Required a specific Blessing to unlock individual playing card offers, including rerolls. |
 | 0.1.82 | 2026-12-18 | Made Forbidden Magic exclusive to packs until its Blessing unlocks rare individual offers and rerolls. |
+| 0.1.83 | 2026-12-18 | Documented the five prototype Blessings and the temporary one-world run. |

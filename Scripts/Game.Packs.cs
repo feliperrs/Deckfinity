@@ -3,7 +3,7 @@ using Godot;
 public partial class Game
 {
     private Control _packScreen;
-    private readonly Button[] _wrappers = new Button[2];
+    private readonly Button[] _wrappers = new Button[Shop.PackCount + 1];
     private readonly Button[] _choices = new Button[5];
     private Button _claim, _skip;
     private Label _packHeading, _packHint, _packStatus;
@@ -83,15 +83,15 @@ public partial class Game
     // Only the foil pattern changes between the three illustrations.
     private void DrawWrapper(Control foil, int index)
     {
-        if (_challenge.CurrentShop == null) return;
+        if (_challenge.CurrentShop == null || index >= _challenge.CurrentShop.Packs.Length) return;
         var pack = _challenge.CurrentShop.Packs[index];
         var gold = new Color("ffe4a6");
         foreach (int y in new[] { 5, 108 })
-            for (int x = 7; x < 186; x += 4)
+            for (int x = 7; x < foil.Size.X - 5; x += 4)
                 foil.DrawRect(new Rect2(x, y, 2, 8), gold);
         for (int side = -1; side <= 1; side += 2)
         {
-            var center = new Vector2(95 + side * 50, 32);
+            var center = new Vector2(foil.Size.X / 2 + side * foil.Size.X * 0.27f, 32);
             for (int j = -1; j <= 1; j++)
             {
                 var point = center + new Vector2(j * 13, 0);
@@ -106,15 +106,31 @@ public partial class Game
     {
         for (int i = 0; i < _wrappers.Length; i++)
         {
-            var pack = _challenge.CurrentShop.Packs[i];
             var button = _wrappers[i];
+            var price = button.GetParent().GetNode<Label>($"Price{i}");
+            price.Visible = button.Visible = i < _challenge.PackSlots;
+            if (!button.Visible) continue;
+            var pack = _challenge.CurrentShop.Packs[i];
+            bool compact = _challenge.PackSlots == 3;
+            int width = compact ? 132 : 190;
+            int x = compact ? 10 + 140 * i : 20 + i * 201;
+            price.Position = new Vector2(x, 26);
+            price.Size = new Vector2(width, 0);
+            button.Position = new Vector2(x, 50);
+            button.Size = button.GetNode<Control>("Foil").Size = new Vector2(width, 121);
+            var name = button.GetNode<Label>("Name");
+            name.AddThemeFontSizeOverride("font_size", compact ? 13 : 14);
+            name.Position = new Vector2(0, compact ? 43 : 51);
+            name.Text = compact ? $"{pack.Tier}\n{pack.Kind}" : $"{pack.Tier} {pack.Kind}";
+            var details = button.GetNode<Label>("Details");
+            details.Position = new Vector2(0, compact ? 84 : 79);
+            name.Size = details.Size = button.GetNode<Label>("Symbol").Size = new Vector2(width, 0);
             string reason = _challenge.PackBlock(i);
             button.Disabled = reason != null;
             button.TooltipText = reason ?? $"Open for {pack.Price} coins";
-            button.GetParent().GetNode<Label>($"Price{i}").Text = pack.Sold ? "Purchased" : $"{pack.Price} coins";
+            price.Text = pack.Sold ? "Purchased" : $"{pack.Price} coins";
             button.GetNode<Label>("Symbol").Text = PackSymbol(pack.Kind);
-            button.GetNode<Label>("Name").Text = $"{pack.Tier} {pack.Kind}";
-            button.GetNode<Label>("Details").Text = $"{pack.Size} cards   ·   Take {pack.Picks}";
+            details.Text = $"{pack.Size} cards   ·   Take {pack.Picks}";
             button.GetNode<Control>("Foil").QueueRedraw();
             TintCard(button, PackColor(pack.Kind), false);
         }

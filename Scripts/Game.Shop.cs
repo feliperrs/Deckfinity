@@ -7,7 +7,9 @@ public partial class Game
     private TextureRect _nextPortrait;
     private Label _balance, _opponentName, _shopStats;
     private Button _reroll;
-    private readonly Control[] _offerSlots = new Control[Shop.SlotCount];
+    private readonly Control[] _offerSlots = new Control[Shop.SlotCount + 1];
+    private Button _buyBlessing;
+    private Label _blessingPrice;
 
     private Panel ShopPanel(string name, int x, int y, int w, int h, string fill, string edge)
     {
@@ -66,14 +68,32 @@ public partial class Game
             _offerSlots[i] = CreateOffer(singles, i);
 
         var blessing = ShopPanel("Blessing", 235, 340, 261, 185, "0b192cf5", "c79552");
-        ShopText(blessing, "Title", "BLESSING   ·   PREVIEW", 0, 8, 261, 14, "ffda85");
-        var seal = Place(new Panel(), "Seal", 21, 43, 219, 116, blessing);
-        seal.AddThemeStyleboxOverride("panel", CardStyle("483423"));
-        ShopText(seal, "Icon", "♛", 0, 5, 219, 40, "ffda85");
-        ShopText(seal, "Label", "One per world", 0, 70, 219, 17);
+        ShopText(blessing, "Title", "BLESSING", 0, 5, 261, 14, "ffda85");
+        _blessingPrice = ShopText(blessing, "Price", "", 0, 26, 261, 15, "ffda85");
+        _buyBlessing = ActionButton("Buy", "", 15, 50, 231, 121, "684521", blessing);
+        ShopText(_buyBlessing, "Icon", "♛", 0, 4, 231, 32, "ffda85");
+        ShopText(_buyBlessing, "Name", "", 0, 49, 231, 19);
+        ShopText(_buyBlessing, "Effect", "", 0, 83, 231, 15, "ffffff");
+        _buyBlessing.Pressed += () =>
+        {
+            if (_state == ChallengeState.Shopping && _challenge.TryBuyBlessing()) ShowShop();
+        };
 
         var packs = ShopPanel("Packs", 510, 340, 431, 185, "0b192cf5", "416782");
         SetupPacks(packs);
+    }
+
+    private void RefreshBlessing()
+    {
+        var info = _challenge.WorldBlessing.Info();
+        bool active = _challenge.BlessingPurchased;
+        _blessingPrice.Text = active ? "Active for this run" : $"{info.Price} coins";
+        _blessingPrice.Modulate = active ? new Color("8dffdd") : Colors.White;
+        _buyBlessing.GetNode<Label>("Name").Text = info.Name;
+        _buyBlessing.GetNode<Label>("Effect").Text = info.Effect;
+        _buyBlessing.Disabled = active || _challenge.Coins < info.Price;
+        _buyBlessing.TooltipText = active ? "Already active" :
+            _buyBlessing.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
     }
 
     private Control CreateOffer(Control parent, int index)
@@ -83,7 +103,9 @@ public partial class Game
         var face = Place(new Panel(), "Face", 0, 26, 232, 91, slot);
         ShopText(face, "Kind", "", 0, 4, 232, 12, "ffda85");
         ShopText(face, "Name", "", 0, 21, 232, 19);
-        ShopText(face, "Effect", "", 8, 49, 216, 13, "ffffff");
+        var description = ShopText(face, "Effect", "", 4, 46, 224, 13, "ffffff");
+        description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        description.VerticalAlignment = VerticalAlignment.Center;
         var buy = ActionButton("Buy", "Buy", 0, 124, 90, 31, "115367", slot);
         var apply = ActionButton("Apply", "Buy & Use", 98, 124, 134, 31, "087759", slot);
         void Purchase(bool immediate)
@@ -104,10 +126,24 @@ public partial class Game
     private void RefreshOffer(int index)
     {
         var slot = _offerSlots[index];
+        slot.Visible = index < _challenge.OfferSlots;
+        if (!slot.Visible) return;
         var offer = _challenge.CurrentShop.Offers[index];
         var face = slot.GetNode<Panel>("Face");
         var buy = slot.GetNode<Button>("Buy");
         var apply = slot.GetNode<Button>("Apply");
+        bool compact = _challenge.OfferSlots == 3;
+        int width = compact ? 160 : 232;
+        slot.Position = new Vector2(compact ? 8 + index * 168 : 15 + index * 250, 8);
+        slot.Size = new Vector2(width, 158);
+        face.Size = new Vector2(width, 91);
+        foreach (var label in new[] { slot.GetNode<Label>("Price"), face.GetNode<Label>("Kind"), face.GetNode<Label>("Name") })
+            label.Size = new Vector2(width, 0);
+        var description = face.GetNode<Label>("Effect");
+        description.AddThemeFontSizeOverride("font_size", compact ? 12 : 13);
+        description.Size = new Vector2(width - 8, 45);
+        buy.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
+        apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         string kind, name, effect, color;
         int price;
         if (offer.Artifact is Artifact artifact)
@@ -115,9 +151,9 @@ public partial class Game
             var info = artifact.Info();
             (kind, name, effect, color, price) = ("ARTIFACT", $"{info.Symbol}  {info.Name}", info.Effect, info.Color, info.Price);
             apply.Hide();
-            buy.Size = new Vector2(232, 31);
+            buy.Size = new Vector2(width, 31);
             buy.Disabled = !_challenge.CanBuy(artifact);
-            buy.TooltipText = _challenge.Artifacts.Count >= ArtifactCatalog.Capacity ? "No free Artifact slots" :
+            buy.TooltipText = _challenge.Artifacts.Count >= _challenge.ArtifactSlots ? "No free Artifact slots" :
                 _challenge.Coins < price ? "Not enough coins" : $"Buy {info.Name}";
         }
         else
@@ -130,7 +166,9 @@ public partial class Game
             effect = item.Info().Description;
             price = item.Info().Price;
             apply.Show();
-            buy.Size = new Vector2(90, 31);
+            buy.Size = new Vector2(compact ? 53 : 90, 31);
+            apply.Position = new Vector2(compact ? 59 : 98, 124);
+            apply.Size = new Vector2(compact ? 101 : 134, 31);
             string block = _challenge.PurchaseBlock(item, false);
             buy.Disabled = block != null;
             buy.TooltipText = block ?? "Store for later";
@@ -142,7 +180,7 @@ public partial class Game
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
         face.GetNode<Label>("Name").Text = name;
-        face.GetNode<Label>("Effect").Text = effect;
+        description.Text = compact ? effect.Replace("\n", " ") : effect;
         buy.Visible = !offer.Sold;
         if (offer.Sold) apply.Hide();
     }
@@ -156,6 +194,7 @@ public partial class Game
             ShowPack();
             return;
         }
+        RefreshBlessing();
         RefreshPacks();
         RefreshArtifacts();
         RefreshConsumables();

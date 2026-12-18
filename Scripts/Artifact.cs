@@ -1,4 +1,4 @@
-public enum Artifact { Ember, Mirror, Prism, Thorn, Crest, Tide, Crown, Echo, Bolt }
+public enum Artifact { Ember, Mirror, Prism, Thorn, Crest, Tide, Crown, Echo, Bolt, Lens }
 
 public record ArtifactInfo(string Name, int Price, string Effect, string Symbol, string Color)
 {
@@ -20,6 +20,7 @@ public static class ArtifactCatalog
         Artifact.Crown => new("Crown", 6, "Full House: +3 multiplier", "♛", "674a23"),
         Artifact.Echo => new("Echo", 5, "Two Pair: +20 bonus", "◈", "793c68"),
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
+        Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
         _ => throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
@@ -34,6 +35,7 @@ public static class ArtifactCatalog
         Artifact.Crown when score.Combination == "Full House" => score with { Multiplier = score.Multiplier + 3 },
         Artifact.Echo when score.Combination == "Two Pair" => score with { HandBonus = score.HandBonus + 20 },
         Artifact.Bolt when score.Combination == "Straight" => score with { Multiplier = score.Multiplier + 2 },
+        Artifact.Lens when score.Combination == "Three of a Kind" => score with { HandBonus = score.HandBonus + 20 },
         _ => score
     };
 }

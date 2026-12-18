@@ -23,7 +23,7 @@ public partial class Game
         Box("Artifacts", 225, 81, 233, 102, "09182cbb", "47778a");
         var battleRow = _battle.GetNode<Panel>("Artifacts");
         _battleCount = ShopText(battleRow, "Count", "", 0, 5, 233, 14);
-        for (int i = 0; i < ArtifactCatalog.Capacity; i++)
+        for (int i = 0; i < ArtifactCatalog.Capacity + 1; i++)
         {
             AddSlot(shopRow, i, compact: false);
             AddSlot(battleRow, i, compact: true);
@@ -71,8 +71,22 @@ public partial class Game
     private void RefreshArtifacts()
     {
         var items = _challenge.Artifacts;
-        _shopCount.Text = _battleCount.Text = $"Artifacts   {items.Count} / {ArtifactCatalog.Capacity}";
+        int capacity = _challenge.ArtifactSlots;
+        _shopCount.Text = _battleCount.Text = $"Artifacts   {items.Count} / {capacity}";
+        int width = 12 + 77 * capacity;
+        _shopCount.GetParent<Panel>().Size = new Vector2(width, 124);
+        _shopCount.Size = new Vector2(width, 0);
         foreach (var slot in _artifactSlots)
+        {
+            slot.Visible = slot.Index < capacity;
+            if (!slot.Visible) continue;
+            if (slot.Compact)
+            {
+                int step = 220 / capacity;
+                slot.Position = new Vector2(9 + step * slot.Index, 31);
+                slot.Size = new Vector2(step - 5, 61);
+            }
             slot.Display(slot.Index < items.Count ? items[slot.Index] : null);
+        }
     }
 }
