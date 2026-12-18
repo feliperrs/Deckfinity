@@ -3,6 +3,8 @@ using System.Linq;
 
 public static class HandEvaluator
 {
+    private static readonly Suit[] Suits = System.Enum.GetValues<Suit>();
+
     public static IEnumerable<Card> GetScoringCards(IReadOnlyList<Card> cards, string combination)
     {
         if (combination == "High Card")
@@ -30,7 +32,8 @@ public static class HandEvaluator
         int largestGroup = groups.Max(group => group.Count());
         int pairs = groups.Count(group => group.Count() == 2);
 
-        bool flush = cards.Count == 5 && cards.All(card => card.Suit == cards[0].Suit);
+        // All five cards must share one possible suit, even if the first card is Wild.
+        bool flush = cards.Count == 5 && Suits.Any(suit => cards.All(card => card.MatchesSuit(suit)));
         bool straight = false;
         bool royal = false;
         if (groups.Count == 5)

@@ -7,6 +7,7 @@ public readonly record struct CardSpell(int Limit, Suit? Target = null, int Step
     {
         get
         {
+            if (Effect == Enhancement.Wild) return "Wild · 1 card\nCounts as any suit.";
             if (Effect == Enhancement.Crystal) return "Crystal · ×2 mult\n25% break after scoring";
             if (Effect == Enhancement.Lucky) return "Lucky · 20%: +20 mult\n5%: +20 coins";
             if (Effect == Enhancement.Golden) return "Golden · 1 card\nHold at victory: +3 coins";

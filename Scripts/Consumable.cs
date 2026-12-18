@@ -5,7 +5,7 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
     Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
     Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse, Gild, Forge,
-    Crystallize, Charm }
+    Crystallize, Charm, Prismatic }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -44,6 +44,7 @@ public static class ConsumableCatalog
         Consumable.Forge => new(1, Effect: Enhancement.Steel),
         Consumable.Crystallize => new(1, Effect: Enhancement.Crystal),
         Consumable.Charm => new(1, Effect: Enhancement.Lucky),
+        Consumable.Prismatic => new(1, Effect: Enhancement.Wild),
         _ => null
     };
 

@@ -72,6 +72,7 @@ public partial class Game
             Enhancement.Steel => "334c66",
             Enhancement.Crystal => "075d78",
             Enhancement.Lucky => "11683a",
+            Enhancement.Wild => "62369c",
             _ => "00679f"
         }));
         int lines = slots.Count + slots.Copies(Enhancement.Crystal) + slots.Copies(Enhancement.Lucky);

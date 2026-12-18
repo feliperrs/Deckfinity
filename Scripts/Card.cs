@@ -17,6 +17,8 @@ public class Card
     public Suit? OriginalSuit { get; private set; }
 
     public EnhancementSlots Enhancements { get; }
+    // Use the printed Suit for deck counts and MatchesSuit for gameplay effects.
+    public bool MatchesSuit(Suit suit) => Suit == suit || Enhancements.Copies(Enhancement.Wild) > 0;
     [System.Text.Json.Serialization.JsonIgnore]
     public int ScoringPoints => BasePoints + 30 * Enhancements.Copies(Enhancement.Empowered);
     [System.Text.Json.Serialization.JsonIgnore]

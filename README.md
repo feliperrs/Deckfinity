@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Wild v0.0.48
+
+Find Prismatic in the shop or a Spell Pack. Select one card in battle and press **Use** to apply Wild. The card keeps its rank and printed suit but can match any suit when forming a Flush, Straight Flush or Royal Flush.
+
+To test, apply Wild to the Ace of Spades and select it with the King, Queen, Jack and 10 of Hearts. The preview should show **Royal Flush**. In **Full Deck**, the Ace still counts once under Spades.
+
 ## Crystal and Lucky v0.0.47
 
 Use Crystallize or Charm on one selected card in battle. Crystal doubles the multiplier when the card scores, then has a 25% chance to destroy that card for the rest of the run. Lucky makes two independent rolls when the card scores. It has a 20% chance to add 20 to the multiplier and a 5% chance to grant 20 coins. Both can trigger together.

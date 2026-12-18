@@ -6,6 +6,15 @@ public partial class Game
     private readonly Dictionary<Suit, Texture2D> _suitArt = new();
     private readonly Dictionary<Rank, Texture2D> _courtArt = new();
     private FontVariation _indexFont;
+    private readonly GradientTexture2D _prismatic = new()
+    {
+        Width = 128, Height = 180, FillFrom = Vector2.Zero, FillTo = Vector2.One,
+        Gradient = new Gradient
+        {
+            Offsets = [0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f],
+            Colors = [new("ffb8db"), new("ffe0af"), new("fff6af"), new("a6f6dc"), new("b5dcff"), new("e2baff")]
+        }
+    };
 
     private void LoadCardArt()
     {
@@ -60,7 +69,7 @@ public partial class Game
         AddCardFace(paper, card.Value.CreateCopy());
     }
 
-    private static void AddFinish(Control face, EnhancementSlots slots)
+    private void AddFinish(Control face, EnhancementSlots slots)
     {
         if (slots.Count == 0) return;
         static (string Paper, string Rim, string Tint, string Ink) Palette(Enhancement effect) => effect switch
@@ -71,6 +80,7 @@ public partial class Game
             Enhancement.Steel => ("e1e8f0", "63798f", "b7cce0", "334c66"),
             Enhancement.Crystal => ("d8fbfa", "14989f", "8bebed", "075d78"),
             Enhancement.Lucky => ("e4f9d8", "309452", "a5ed96", "11683a"),
+            Enhancement.Wild => ("fff4ec", "9156c7", "fffaff", "573087"),
             _ => throw new System.ArgumentOutOfRangeException(nameof(effect))
         };
         var layer = new Control { Name = "Finish", Size = face.Size, MouseFilter = MouseFilterEnum.Ignore };
@@ -82,6 +92,8 @@ public partial class Game
             fill.BorderColor = new Color(Palette(rim).Rim);
             fill.SetBorderWidthAll(2);
             layer.DrawStyleBox(fill, new Rect2(3, 3, 86, 120));
+            if (slots.First == Enhancement.Wild)
+                layer.DrawTextureRect(_prismatic, new Rect2(6, 6, 80, 114), false);
             for (int side = 0; side < 2; side++)
             {
                 var center = side == 0 ? new Vector2(14, 107) : new Vector2(78, 19);
@@ -96,10 +108,17 @@ public partial class Game
                     Enhancement.Steel => [new(-6,-5), new(0,-7), new(6,-5), new(5,2), new(0,7), new(-5,2)],
                     Enhancement.Crystal => [new(-7,-2), new(-3,-6), new(3,-6), new(7,-2), new(0,7)],
                     Enhancement.Lucky => [new(-1,0), new(1,0), new(3,7), new(1,7)],
+                    Enhancement.Wild => [new(0,-7), new(7,5), new(-7,5)],
                     _ => [new(0,-8), new(2,-2), new(7,0), new(2,2), new(0,8), new(-2,2), new(-7,0), new(-2,-2)]
                 };
                 for (int i = 0; i < glyph.Length; i++) glyph[i] += center;
                 layer.DrawColoredPolygon(glyph, ink);
+                if (effect == Enhancement.Wild)
+                {
+                    layer.DrawColoredPolygon([center + new Vector2(0,-4), center + new Vector2(4,3),
+                        center + new Vector2(-4,3)], new Color("66e7d2"));
+                    layer.DrawLine(center + new Vector2(-3,2), center + new Vector2(3,2), new Color("ff6d9a"), 2);
+                }
                 if (effect == Enhancement.Crystal)
                 {
                     layer.DrawLine(center + new Vector2(-6,-2), center + new Vector2(6,-2), Colors.White);

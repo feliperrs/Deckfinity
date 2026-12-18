@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.100 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.101 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -344,7 +344,9 @@ The English names are approved. The roles below describe the design direction. S
 
 Godot combines reusable layers with the existing card art. The first Enhancement sets the main finish, the second adds a border or accent, and the third adds a small identifying symbol. Keep the rank, suit and Rune stamp readable. The hover tooltip lists every active effect. Two copies of the same rank and suit can carry different upgrades.
 
-Empowered uses blue lightning and Arcane uses purple stars. Both bonuses apply only when the card scores. Golden uses gold crowns and Steel uses silver shields. Crystal uses turquoise gems and Lucky uses green clovers. More elaborate visual effects are planned for a later release. Rank and suit changes preserve Enhancements. Duplicate copies them onto an independent card. Wild remains planned.
+Empowered uses blue lightning and Arcane uses purple stars. Both bonuses apply only when the card scores. Golden uses gold crowns and Steel uses silver shields. Crystal uses turquoise gems and Lucky uses green clovers. Wild uses a multicolored finish and prism symbols. More elaborate visual effects are planned for a later release. Rank and suit changes preserve Enhancements. Duplicate copies them onto an independent card.
+
+Wild matches any suit for hand evaluation and future suit-based Artifact effects. It preserves the card's rank and printed suit. The deck viewer counts each copy once under its printed suit. Five cards form a Flush when all non-Wild cards share a suit, including when all five cards are Wild. Straight Flush and Royal Flush still require the correct ranks.
 
 Each Steel effect on a card left in hand multiplies the multiplier by 1.5 after Artifacts and before enemy passives. Playing the card removes its bonus for that play, even if it does not score. Keep fractional values until rounding final damage down. Each Golden effect still in hand after removing the winning play grants 3 coins once. The victory screen lists this bonus separately.
 
@@ -390,7 +392,7 @@ Conjure and Stargaze draw distinct cards within each use. Orbit still creates on
 
 Fortune, Treasure and Prosperity support Buy & Use even with full consumable slots. Sacrifice requires a card in battle.
 
-**Card-targeting Spells.** Duration depends on the Spell. All 26 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+**Card-targeting Spells.** Duration depends on the Spell. All 27 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
 
 | Spell | Maximum targets | Effect |
 | --- | ---: | --- |
@@ -406,6 +408,7 @@ Fortune, Treasure and Prosperity support Buy & Use even with full consumable slo
 | Forge | 1 | Apply Steel to multiply the multiplier by 1.5 while held. |
 | Crystallize | 1 | Apply Crystal for a doubled multiplier and a 25% chance to break after scoring. |
 | Charm | 1 | Apply Lucky for independent chances to gain multiplier and coins when scoring. |
+| Prismatic | 1 | Apply Wild so the card can match any suit while retaining its rank. |
 | Sacrifice | 1 | Destroy one selected card and grant coins as described under Economy Spells. |
 | Duplicate | 1 | Insert an independent copy of the selected card's current rank and suit into the draw pile at a random position. Keep the original in hand and preserve the order of the other cards. |
 
@@ -651,3 +654,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.98 | 2026-12-18 | Implemented Empowered and Arcane with layered card art and a replacement preview. |
 | 0.1.99 | 2026-12-18 | Implemented Golden and Steel, fractional multipliers and a separate Golden payout on victory. |
 | 0.1.100 | 2026-12-18 | Implemented Crystal and Lucky and separated guaranteed previews from random play outcomes. |
+| 0.1.101 | 2026-12-18 | Added Prismatic and Wild, completing the seven initial Enhancements. |

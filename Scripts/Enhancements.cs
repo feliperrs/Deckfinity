@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Serialization;
 
-public enum Enhancement { None, Empowered, Arcane, Golden, Steel, Crystal, Lucky }
+public enum Enhancement { None, Empowered, Arcane, Golden, Steel, Crystal, Lucky, Wild }
 
 // Value equality keeps two otherwise identical cards with different finishes distinct.
 public readonly record struct EnhancementSlots(Enhancement First = default,
@@ -17,7 +17,7 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
     };
 
     public bool IsValid() => ExtraSlots is >= 0 and <= 2 && Count <= Capacity && Copies(Enhancement.Crystal) <= 1 &&
-        Enum.IsDefined(First) && Enum.IsDefined(Second) && Enum.IsDefined(Third) &&
+        Copies(Enhancement.Wild) <= 1 && Enum.IsDefined(First) && Enum.IsDefined(Second) && Enum.IsDefined(Third) &&
         (Second == 0 || First != 0) && (Third == 0 || Second != 0);
 
     public EnhancementSlots Apply(Enhancement effect, int? replacement)
@@ -36,7 +36,7 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
     public int Copies(Enhancement effect) =>
         (First == effect ? 1 : 0) + (Second == effect ? 1 : 0) + (Third == effect ? 1 : 0);
 
-    public bool CanReceive(Enhancement effect) => effect == Enhancement.Crystal
+    public bool CanReceive(Enhancement effect) => effect is Enhancement.Crystal or Enhancement.Wild
         ? Copies(effect) == 0 : !Full || Copies(effect) < Capacity;
 
     public static string Describe(Enhancement effect) => effect switch
@@ -47,6 +47,7 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
         Enhancement.Steel => "Steel  ×1.5 if held",
         Enhancement.Crystal => "Crystal  ×2 mult",
         Enhancement.Lucky => "Lucky  +20 mult / coins",
+        Enhancement.Wild => "Wild  ·  Any suit",
         _ => ""
     };
 }
