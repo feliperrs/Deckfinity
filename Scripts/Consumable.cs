@@ -4,7 +4,8 @@ using System.Text.Json.Serialization;
 public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign,
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
     Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
-    Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse, Gild, Forge }
+    Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse, Gild, Forge,
+    Crystallize, Charm }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -41,6 +42,8 @@ public static class ConsumableCatalog
         Consumable.Infuse => new(1, Effect: Enhancement.Arcane),
         Consumable.Gild => new(1, Effect: Enhancement.Golden),
         Consumable.Forge => new(1, Effect: Enhancement.Steel),
+        Consumable.Crystallize => new(1, Effect: Enhancement.Crystal),
+        Consumable.Charm => new(1, Effect: Enhancement.Lucky),
         _ => null
     };
 

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Crystal and Lucky v0.0.47
+
+Use Crystallize or Charm on one selected card in battle. Crystal doubles the multiplier when the card scores, then has a 25% chance to destroy that card for the rest of the run. Lucky makes two independent rolls when the card scores. It has a 20% chance to add 20 to the multiplier and a 5% chance to grant 20 coins. Both can trigger together.
+
+Select and deselect cards to check the preview. It includes Crystal's guaranteed multiplier and never rolls for random effects. Press **Play Hand** to see the outcome. If Crystal breaks, check **Full Deck** after saving and continuing to verify that the broken copy stays gone.
+
 ## Golden and Steel v0.0.46
 
 Use Gild or Forge on one selected card in battle. Gild applies Golden (+3 coins if held at victory). Forge applies Steel (×1.5 multiplier while held). Both Spells appear in the shop and in Spell Packs.

@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Serialization;
 
-public enum Enhancement { None, Empowered, Arcane, Golden, Steel }
+public enum Enhancement { None, Empowered, Arcane, Golden, Steel, Crystal, Lucky }
 
 // Value equality keeps two otherwise identical cards with different finishes distinct.
 public readonly record struct EnhancementSlots(Enhancement First = default,
@@ -16,13 +16,13 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
         _ => throw new ArgumentOutOfRangeException(nameof(index))
     };
 
-    public bool IsValid() => ExtraSlots is >= 0 and <= 2 && Count <= Capacity &&
+    public bool IsValid() => ExtraSlots is >= 0 and <= 2 && Count <= Capacity && Copies(Enhancement.Crystal) <= 1 &&
         Enum.IsDefined(First) && Enum.IsDefined(Second) && Enum.IsDefined(Third) &&
         (Second == 0 || First != 0) && (Third == 0 || Second != 0);
 
     public EnhancementSlots Apply(Enhancement effect, int? replacement)
     {
-        if (!IsValid() || effect == Enhancement.None || !Enum.IsDefined(effect) ||
+        if (!IsValid() || effect == Enhancement.None || !Enum.IsDefined(effect) || !CanReceive(effect) ||
             Full != replacement.HasValue || replacement < 0 || replacement >= Count)
             throw new InvalidOperationException("Invalid enhancement slot.");
         return (replacement ?? Count) switch
@@ -36,7 +36,8 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
     public int Copies(Enhancement effect) =>
         (First == effect ? 1 : 0) + (Second == effect ? 1 : 0) + (Third == effect ? 1 : 0);
 
-    public bool CanReceive(Enhancement effect) => !Full || Copies(effect) < Capacity;
+    public bool CanReceive(Enhancement effect) => effect == Enhancement.Crystal
+        ? Copies(effect) == 0 : !Full || Copies(effect) < Capacity;
 
     public static string Describe(Enhancement effect) => effect switch
     {
@@ -44,6 +45,8 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
         Enhancement.Arcane => "Arcane  +4 mult",
         Enhancement.Golden => "Golden  +3 on win",
         Enhancement.Steel => "Steel  ×1.5 if held",
+        Enhancement.Crystal => "Crystal  ×2 mult",
+        Enhancement.Lucky => "Lucky  +20 mult / coins",
         _ => ""
     };
 }

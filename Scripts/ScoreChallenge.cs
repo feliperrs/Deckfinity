@@ -66,15 +66,18 @@ public partial class ScoreChallenge
         Artifacts.Insert(System.Math.Min(to, Artifacts.Count), item);
     }
 
-    public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null)
+    public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null,
+        int luckyMultiplier = 0)
     {
         var score = BaseHandScore(cards);
         if (cards.Count == 0) return score;
+        score = score with { Multiplier = score.Multiplier + luckyMultiplier };
         foreach (var item in Artifacts)
             score = item.Apply(score);
-        if (hand == null) return score;
         decimal multiplier = score.Multiplier;
-        foreach (var card in hand)
+        foreach (var card in HandEvaluator.GetScoringCards(cards, score.Combination))
+            if (card.Enhancements.Copies(Enhancement.Crystal) > 0) multiplier *= 2;
+        foreach (var card in hand ?? cards)
         {
             // Even a non-scoring card leaves the hand when played.
             if (cards.Contains(card)) continue;

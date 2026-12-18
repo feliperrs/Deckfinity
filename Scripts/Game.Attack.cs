@@ -3,10 +3,11 @@ using System;
 
 public partial class Game
 {
-    private void AnimateAttack()
+    private void AnimateAttack(Func<int, int> roll = null)
     {
         var kept = BeginHandAnimation();
-        var preview = _challenge.ScoreHand(_selectedCards, _hand);
+        var effects = new PlayEffects(_scoring, roll ?? Random.Shared.Next);
+        var preview = _challenge.ScoreHand(_selectedCards, _hand, effects.Multiplier);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;
@@ -20,6 +21,7 @@ public partial class Game
 
         var timeline = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         int slot = 0, points = 0;
+        float SlotX(int index) => 588 + (index - (_selectedCards.Count - 1) / 2f) * 72;
         float beat = 0.26f;
         for (int i = 0; i < _hand.Count; i++)
         {
@@ -27,7 +29,7 @@ public partial class Game
             if (!_selectedCards.Contains(card)) continue;
             var button = _cards.GetChild<HandCardButton>(i);
             button.ZIndex = 3;
-            float x = 588 + (slot++ - (_selectedCards.Count - 1) / 2f) * 72;
+            float x = SlotX(slot++);
             var target = new Vector2(x, 245) - _cards.Position - button.PivotOffset;
             timeline.TweenProperty(button, "position", target, 0.23);
             timeline.TweenProperty(button, "rotation_degrees", 0f, 0.23);
@@ -43,6 +45,21 @@ public partial class Game
                 FloatText(timeline, $"+{card.ScoringPoints}", x, 180, 20, "ffdc69", beat, 0.43);
                 if (card.BonusMultiplier > 0)
                     FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 158, 15, "e5baff", beat, 0.43);
+                var outcome = effects[card];
+                if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
+                {
+                    FloatText(timeline, "×2 mult", x, 256, 16, "8defff", beat, 0.58);
+                    beat += 0.14f;
+                }
+                if (outcome.Multiplier > 0 || outcome.Coins > 0)
+                {
+                    beat += 0.24f;
+                    if (outcome.Multiplier > 0)
+                        FloatText(timeline, $"+{outcome.Multiplier} mult", x, 211, 17, "92ffab", beat, 0.65);
+                    if (outcome.Coins > 0)
+                        FloatText(timeline, $"+{outcome.Coins} coins", x, 238, 16, "ffdb75", beat, 0.65);
+                    beat += 0.43f;
+                }
                 beat += 0.18f;
             }
             else
@@ -60,6 +77,7 @@ public partial class Game
             SetCaption("Score", $"Base Score   {preview.Total}");
             SetCaption("Damage", $"Damage   {hit.Damage}");
             SetCaption("Selection", enemy.Description);
+            if (effects.Coins > 0) SetCaption("Coins", $"Coins   {_challenge.Coins + effects.Coins}");
         })).SetDelay(impact);
         FloatText(timeline, $"-{hit.Damage}", 588, 113, 36, "ff7969", impact, 0.58);
         var origin = _portrait.Position;
@@ -73,16 +91,26 @@ public partial class Game
             SetCaption("HP", $"{Mathf.RoundToInt(value)} / {enemy.MaxHp} HP");
         }), (float)hp, (float)Math.Max(0, hp - hit.Damage), 0.4).SetDelay(impact);
 
-        foreach (HandCardButton button in _cards.GetChildren())
-            if (button.ButtonPressed)
-                timeline.TweenProperty(button, "modulate:a", 0f, 0.17).SetDelay(impact + 0.4);
+        slot = 0;
+        for (int i = 0; i < _hand.Count; i++)
+        {
+            var button = _cards.GetChild<HandCardButton>(i);
+            if (!button.ButtonPressed) continue;
+            float x = SlotX(slot++);
+            if (effects[_hand[i]].Breaks)
+            {
+                FloatText(timeline, "Broken", x, 231, 16, "9befff", impact + 0.38f, 0.65);
+                timeline.TweenProperty(button, "scale", Vector2.Zero, 0.28).SetDelay(impact + 0.4);
+            }
+            timeline.TweenProperty(button, "modulate:a", 0f, 0.17).SetDelay(impact + 0.4);
+        }
 
         // Commit once after the hit, including a winning final play.
         timeline.Finished += () =>
         {
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
             _damageDealt += hit.Damage;
-            _playedCards.AddRange(_selectedCards);
+            _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards);
             _playsRemaining--;
             ReplaceAndAnimate(kept);
         };

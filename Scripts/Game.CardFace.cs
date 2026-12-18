@@ -69,6 +69,8 @@ public partial class Game
             Enhancement.Arcane => ("f6edff", "9743cc", "dfb6ff", "7627af"),
             Enhancement.Golden => ("fff0b9", "d18a13", "ffce48", "99530b"),
             Enhancement.Steel => ("e1e8f0", "63798f", "b7cce0", "334c66"),
+            Enhancement.Crystal => ("d8fbfa", "14989f", "8bebed", "075d78"),
+            Enhancement.Lucky => ("e4f9d8", "309452", "a5ed96", "11683a"),
             _ => throw new System.ArgumentOutOfRangeException(nameof(effect))
         };
         var layer = new Control { Name = "Finish", Size = face.Size, MouseFilter = MouseFilterEnum.Ignore };
@@ -92,10 +94,20 @@ public partial class Game
                     Enhancement.Empowered => [new(2,-8), new(-5,1), new(-1,1), new(-2,8), new(5,-1), new(1,-1)],
                     Enhancement.Golden => [new(-7,-4), new(-3,0), new(0,-6), new(3,0), new(7,-4), new(5,4), new(-5,4)],
                     Enhancement.Steel => [new(-6,-5), new(0,-7), new(6,-5), new(5,2), new(0,7), new(-5,2)],
+                    Enhancement.Crystal => [new(-7,-2), new(-3,-6), new(3,-6), new(7,-2), new(0,7)],
+                    Enhancement.Lucky => [new(-1,0), new(1,0), new(3,7), new(1,7)],
                     _ => [new(0,-8), new(2,-2), new(7,0), new(2,2), new(0,8), new(-2,2), new(-7,0), new(-2,-2)]
                 };
                 for (int i = 0; i < glyph.Length; i++) glyph[i] += center;
                 layer.DrawColoredPolygon(glyph, ink);
+                if (effect == Enhancement.Crystal)
+                {
+                    layer.DrawLine(center + new Vector2(-6,-2), center + new Vector2(6,-2), Colors.White);
+                    layer.DrawLine(center + new Vector2(-2,-2), center + new Vector2(0,5), Colors.White);
+                }
+                if (effect == Enhancement.Lucky)
+                    foreach (var offset in new Vector2[] { new(-3,-4), new(3,-4), new(-3,2), new(3,2) })
+                        layer.DrawCircle(center + offset, 3.5f, ink, true, -1, true);
                 if (effect == Enhancement.Arcane) layer.DrawCircle(center, 1.5f, Colors.White);
                 if (effect == Enhancement.Steel)
                     layer.DrawLine(center + new Vector2(0,-4), center + new Vector2(0,4), Colors.White, 1.5f);
