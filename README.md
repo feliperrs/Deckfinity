@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Sequential pack choices v0.0.38
+
+Ultimate packs now resolve one card per confirmation. Choose one of five cards and press **Take card** or **Cast magic**. The first reward applies immediately. Choose again from the four remaining cards, or press **Skip** to keep the first reward and forfeit the second without a refund.
+
+![Second pick from an Ultimate pack](docs/pack-0.0.38.png)
+
+Saving between picks preserves the first reward and the four remaining options. Older saves with two pending selections keep only the first highlight. Neither pending card is automatically granted. Isolated Godot tests covered all 16 pack combinations and the save, restore and skip flow for every Ultimate category.
+
 ## Forbidden Magic v0.0.37
 
 All four Forbidden Magic Pack tiers work with a full inventory. Opening a pack pays for it. Selecting cards previews your choices. Only **Cast magic** or **Cast both** applies their effects. **Skip** discards the pack without casting or refunding it.

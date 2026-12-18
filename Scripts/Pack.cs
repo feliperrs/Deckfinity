@@ -42,7 +42,7 @@ public record Pack(PackKind Kind, PackTier Tier, int Artwork, bool Sold = false)
     }
 }
 
-public record PackOpening(int Slot, ShopOffer[] Cards, List<int> Selected);
+public record PackOpening(int Slot, ShopOffer[] Cards, List<int> Selected, int Claimed = 0);
 
 public partial class ScoreChallenge
 {
@@ -78,9 +78,9 @@ public partial class ScoreChallenge
     {
         var opening = CurrentShop?.Opening;
         if (opening == null || index < 0 || index >= opening.Cards.Length) return;
-        if (opening.Selected.Remove(index)) return;
-        if (opening.Selected.Count < CurrentShop.Packs[opening.Slot].Picks)
-            opening.Selected.Add(index);
+        bool deselect = opening.Selected.Contains(index);
+        opening.Selected.Clear();
+        if (!deselect) opening.Selected.Add(index);
     }
 
     public bool TryFinishPack(bool skip)
@@ -90,19 +90,24 @@ public partial class ScoreChallenge
         if (!skip)
         {
             var pack = CurrentShop.Packs[opening.Slot];
-            if (opening.Selected.Count != pack.Picks || !ValidPacks()) return false;
-            foreach (int index in opening.Selected)
+            if (opening.Selected.Count != 1 || !ValidPacks()) return false;
+            int index = opening.Selected[0];
+            var card = opening.Cards[index];
+            if (card.Artifact is Artifact item)
             {
-                var card = opening.Cards[index];
-                if (card.Artifact is Artifact item)
-                {
-                    Artifacts.Add(item);
-                    // Claiming an Artifact also retires its matching individual offer.
-                    int matching = CurrentShop.Find(card);
-                    if (matching >= 0) CurrentShop.MarkSold(matching);
-                }
-                else if (card.Magic is ForbiddenMagic magic) ApplyMagic(magic);
-                else Consumables.Add(card.Consumable.Value);
+                Artifacts.Add(item);
+                int matching = CurrentShop.Find(card);
+                if (matching >= 0) CurrentShop.MarkSold(matching);
+            }
+            else if (card.Magic is ForbiddenMagic magic) ApplyMagic(magic);
+            else Consumables.Add(card.Consumable.Value);
+
+            // Save only the remaining options so a confirmed effect cannot run twice.
+            if (opening.Claimed + 1 < pack.Picks)
+            {
+                var remaining = opening.Cards.Where((_, i) => i != index).ToArray();
+                CurrentShop.Opening = new PackOpening(opening.Slot, remaining, new List<int>(), opening.Claimed + 1);
+                return true;
             }
         }
         CurrentShop.Opening = null;
@@ -121,11 +126,11 @@ public partial class ScoreChallenge
         var pool = pack.Pool(Artifacts);
         int free = pack.Kind == PackKind.Artifact ? ArtifactSlots - Artifacts.Count
             : ConsumableSlots - Consumables.Count;
-        return pack.Sold && (pack.Kind == PackKind.ForbiddenMagic || free >= pack.Picks) &&
-            opening.Cards?.Length == pack.Size &&
-            opening.Cards.Distinct().Count() == pack.Size && opening.Cards.All(pool.Contains) &&
-            opening.Selected != null && opening.Selected.Count <= pack.Picks &&
-            opening.Selected.Distinct().Count() == opening.Selected.Count &&
-            opening.Selected.All(i => i >= 0 && i < pack.Size);
+        return pack.Sold && opening.Claimed >= 0 && opening.Claimed < pack.Picks &&
+            (pack.Kind == PackKind.ForbiddenMagic || free >= pack.Picks - opening.Claimed) &&
+            opening.Cards?.Length == pack.Size - opening.Claimed &&
+            opening.Cards.Distinct().Count() == opening.Cards.Length && opening.Cards.All(pool.Contains) &&
+            opening.Selected is { Count: <= 1 } &&
+            opening.Selected.All(i => i >= 0 && i < opening.Cards.Length);
     }
 }

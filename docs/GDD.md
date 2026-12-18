@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.84 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.85 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -378,7 +378,7 @@ Playing Card Packs offer cards of any suit and rank from Ace down to 2, includin
 
 In Playing Card Packs, the chance of rolling a modified card increases with each tier from Basic through Ultimate. Premium and Ultimate packs always show at least one modified card among the five choices. Exact probabilities remain open for balancing.
 
-After opening any pack, the player can press **Skip** to close it without taking any cards. Skipping does not refund the purchase price.
+Players confirm one card at a time. In Ultimate packs the first choice takes effect immediately on confirmation. The player then chooses from the four remaining cards. **Skip** closes the pack without a refund and preserves any confirmed reward.
 
 | Format | Cards shown | Cards the player chooses |
 | --- | ---: | ---: |
@@ -389,7 +389,7 @@ After opening any pack, the player can press **Skip** to close it without taking
 
 Each category and format combination has three cosmetic variants of its wrapper illustration. The artwork has no effect on gameplay. The five categories and four formats yield 20 distinct packs and 60 wrapper illustrations in total.
 
-**Forbidden Magic activation.** Players can review and change pack choices freely. Confirming casts only the chosen cards. Skipping casts none. Individual cards activate immediately on purchase. Neither display nor pack opening activates magic.
+**Forbidden Magic activation.** Players may change the current selection before confirming. Each confirmation casts one card immediately. Skipping never reverses an earlier cast. Individual cards activate immediately on purchase. Neither display nor pack opening activates magic.
 
 #### Blessing availability
 
@@ -549,3 +549,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.82 | 2026-12-18 | Made Forbidden Magic exclusive to packs until its Blessing unlocks rare individual offers and rerolls. |
 | 0.1.83 | 2026-12-18 | Documented the five prototype Blessings and the temporary one-world run. |
 | 0.1.84 | 2026-12-18 | Defined Forbidden Magic activation on individual purchase or pack confirmation and added Dark Pact. |
+| 0.1.85 | 2026-12-18 | Made Ultimate picks sequential and preserved confirmed rewards when skipping. |

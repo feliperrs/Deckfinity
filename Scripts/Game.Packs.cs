@@ -77,7 +77,7 @@ public partial class Game
         _packStatus = ShopText(panel, "Status", "", 0, 362, 936, 16);
         _skip = ActionButton("Skip", "Skip", 206, 400, 186, 48, "793444", panel);
         _claim = ActionButton("Claim", "Take cards", 410, 400, 320, 48, "087759", panel);
-        ShopText(panel, "Warning", "Skipping discards the entire pack without a refund.", 0, 462, 936, 13, "c8d9e4");
+        ShopText(panel, "Warning", "Skip discards remaining choices without a refund. Confirmed picks are kept.", 0, 462, 936, 13, "c8d9e4");
         _skip.Pressed += () => FinishPack(true);
         _claim.Pressed += () => FinishPack(false);
     }
@@ -158,12 +158,12 @@ public partial class Game
         var pack = _challenge.CurrentShop.Packs[opening.Slot];
         _packHeading.Text = $"{pack.Tier} {pack.Category} Pack";
         _packHint.Text = pack.Kind == PackKind.ForbiddenMagic
-            ? $"Choose {pack.Picks} of {pack.Size}   ·   Confirm to apply effects for the rest of this run"
-            : $"Choose {pack.Picks} of {pack.Size}   ·   Click a selected card to deselect it";
+            ? "Choose one card   ·   Confirm to cast it immediately"
+            : "Choose one card   ·   Confirm to add it to your inventory";
         for (int i = 0; i < _choices.Length; i++)
         {
             var button = _choices[i];
-            button.Visible = i < pack.Size;
+            button.Visible = i < opening.Cards.Length;
             if (!button.Visible) continue;
             var card = opening.Cards[i];
             var artifact = card.Artifact?.Info();
@@ -181,18 +181,17 @@ public partial class Game
     {
         var opening = _challenge.CurrentShop.Opening;
         var pack = _challenge.CurrentShop.Packs[opening.Slot];
-        for (int i = 0; i < pack.Size; i++)
+        int count = opening.Cards.Length;
+        for (int i = 0; i < count; i++)
         {
             bool picked = opening.Selected.Contains(i);
             var button = _choices[i];
-            button.Position = new Vector2(385 + (i - (pack.Size - 1) / 2f) * 181, picked ? 106 : 126);
+            button.Position = new Vector2(385 + (i - (count - 1) / 2f) * 181, picked ? 106 : 126);
             TintCard(button, opening.Cards[i].Artifact?.Info().Color ?? PackColor(pack.Kind), picked);
         }
-        _claim.Disabled = opening.Selected.Count != pack.Picks;
-        _claim.Text = pack.Picks == 1 ? "Take card" : "Take both cards";
-        if (pack.Kind == PackKind.ForbiddenMagic)
-            _claim.Text = pack.Picks == 1 ? "Cast magic" : "Cast both";
-        _packStatus.Text = $"Selected   {opening.Selected.Count} / {pack.Picks}     ·     {_challenge.Coins} coins left";
+        _claim.Disabled = opening.Selected.Count != 1;
+        _claim.Text = pack.Kind == PackKind.ForbiddenMagic ? "Cast magic" : "Take card";
+        _packStatus.Text = $"Pick {opening.Claimed + 1} of {pack.Picks}     ·     {_challenge.Coins} coins left";
     }
 
     private void FinishPack(bool skip)

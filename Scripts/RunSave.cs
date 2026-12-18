@@ -30,6 +30,9 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             throw new InvalidDataException("Invalid reroll price.");
         if (run.Challenge.CurrentShop is Shop shop)
         {
+            // Earlier Ultimate packs could have two unconfirmed highlights.
+            if (shop.Opening is { Claimed: 0, Selected.Count: 2 } old)
+                old.Selected.RemoveAt(1);
             if (!run.Challenge.ValidPacks() || (shop.Opening != null && run.State != ChallengeState.Shopping))
                 throw new InvalidDataException("Invalid pack data.");
             // The tabbed shop in v0.0.33 had no saved individual offers.
