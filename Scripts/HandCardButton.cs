@@ -36,6 +36,8 @@ public partial class HandCardButton : Button
         if (_initialized) MoveCard();
     }
 
+    public void StopMotion() => _motion?.Kill();
+
     private void MoveCard()
     {
         _motion?.Kill();

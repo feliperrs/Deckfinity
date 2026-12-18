@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.46 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.47 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -57,6 +57,8 @@ flowchart TD
 **Open questions.** How is the first world selected? How many worlds exist? How long should a run last?
 
 ### Encounter candidates
+
+**Discard animation.** Selected cards slide out. Retained cards move into sorted positions while replacements arrive from the pile. The pile thickness and counter decrease together. An empty pile remains clickable for inspection.
 
 **Playing cards.** White faces have opposite corner indices and smooth suit symbols. Aces have one large central pip. Each court rank has a distinct double-ended illustration for each suit. The deck uses a navy and gold infinity back.
 
@@ -402,3 +404,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.44 | 2026-12-17 | Added the first visual battle prototype with a sidebar, enemy portraits and a fanned hand. |
 | 0.1.45 | 2026-12-18 | Added classic faces, twelve double-ended court designs and the infinity card back. |
 | 0.1.46 | 2026-12-18 | Added hover details, animated selection and scoring highlights. |
+| 0.1.47 | 2026-12-18 | Added animated discards and a pile that reflects the remaining deck. |

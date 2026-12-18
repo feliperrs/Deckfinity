@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Animated discards and deck pile v0.0.26
+
+Choose one to five cards and press **Discard**. Selected cards slide out, retained cards move to their sorted slots, and replacements arrive from the deck in deal order. Input is temporarily locked during the animation. The pile loses one layer per card as the counter changes. At zero, **Empty** still opens the deck viewer.
+
+[Game.Discard.cs](Scripts/Game.Discard.cs) animates the existing discard rules. [Game.DeckPile.cs](Scripts/Game.DeckPile.cs) draws one layer per remaining card, keeping the top card at a constant size.
+
+Isolated Godot tests covered repeated clicks, a five-card discard from 44 to 39, the three battles, a partial refill from one remaining card, deck inspection at zero and save restoration. Manual testing confirmed the discard animation speed and pile appearance on 2026-12-18.
+
 ## Card interactions v0.0.25
 
 Hover over a card to enlarge it and see its rank, suit and base points in a tooltip above it. Only the selection count stays below the hand. Selected cards rise. Gold marks scoring cards, and blue marks selected extras. Hover over a selection to see **Scores** or **Does not score**. Playing consumes all selected cards.

@@ -26,6 +26,11 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
+        if (_discarding)
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input is not InputEventKey { Keycode: Key.Escape, Pressed: true, Echo: false } || RunEnded)
             return;
 

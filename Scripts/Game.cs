@@ -127,12 +127,10 @@ public partial class Game : CenterContainer
 
     private void OnDiscardPressed()
     {
-        if (_state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
+        if (_discarding || _state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
             return;
 
-        _discardedCards.AddRange(_selectedCards);
-        _discardsRemaining--;
-        ReplaceSelectedCards();
+        AnimateDiscard();
     }
 
     private void ReplaceSelectedCards()

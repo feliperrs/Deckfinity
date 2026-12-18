@@ -105,14 +105,7 @@ public partial class Game
         Caption("Passive", 370, 234, 436, 16);
         _cards = Place(new Control(), "Hand", 228, 295, 614, 143);
         LoadCardArt();
-        var deck = ActionButton("ViewDeck", "", 858, 318, 82, 112, "142c58");
-        deck.TooltipText = "View Deck";
-        deck.AddChild(new TextureRect
-        {
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Position = new Vector2(3, 3),
-            Texture = BattleTexture("CardBack"), Size = new Vector2(76, 106), MouseFilter = MouseFilterEnum.Ignore,
-            TextureFilter = TextureFilterEnum.Linear
-        });
+        SetupDeckPile();
         Caption("DeckInfo", 849, 437, 100, 16);
         SetupCardTip();
         Caption("Selection", 228, 438, 614, 15);
@@ -135,7 +128,7 @@ public partial class Game
         float width = _enemies.GetWidth() / 3f;
         _portrait.Texture = new AtlasTexture { Atlas = _enemies,
             Region = new Rect2((_challenge.Number - 1) * width, 0, width, _enemies.GetHeight()) };
-        SetCaption("DeckInfo", $"{_deck.Cards.Count}/52");
+        ShowPile(_deck.Cards.Count);
         _hoveredButton = null;
         _hoveredCard = null;
         foreach (Node old in _cards.GetChildren())
