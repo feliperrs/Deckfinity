@@ -6,7 +6,7 @@ public partial class Game
     private void AnimateAttack()
     {
         var kept = BeginHandAnimation();
-        var preview = ScoreCalculator.Calculate(_selectedCards);
+        var preview = _challenge.ScoreHand(_selectedCards);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;

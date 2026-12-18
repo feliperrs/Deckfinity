@@ -19,54 +19,15 @@ custom_minimum_size = Vector2(960, 540)
 layout_mode = 2
 texture_filter = 1
 
-[node name="Title" type="Label" parent="Layout"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "Deckfinity"
-horizontal_alignment = 1
-
-[node name="Target" type="Label" parent="Layout"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
-[node name="TotalScore" type="Label" parent="Layout"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.52, 0.92, 0.78, 1)
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-
-[node name="Stats" type="Label" parent="Layout"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-
 [node name="Victory" type="Control" parent="Layout"]
 visible = false
 custom_minimum_size = Vector2(960, 540)
 layout_mode = 2
 
-[node name="Shop" type="VBoxContainer" parent="Layout"]
+[node name="Shop" type="Control" parent="Layout"]
 visible = false
+custom_minimum_size = Vector2(960, 540)
 layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Actions" type="HBoxContainer" parent="Layout"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 12
-
-[node name="ResetButton" type="Button" parent="Layout/Actions"]
-custom_minimum_size = Vector2(136, 44)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Reset Deck"
-
-[node name="BackButton" type="Button" parent="Layout/Actions"]
-custom_minimum_size = Vector2(136, 44)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Menu (Esc)"
 
 [node name="GameMenu" type="VBoxContainer" parent="."]
 visible = false

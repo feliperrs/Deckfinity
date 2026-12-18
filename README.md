@@ -1,5 +1,67 @@
 # Deckfinity
 
+## Random shop offers v0.0.34
+
+The shop now shows two distinct individual cards. [Shop.Roll](Scripts/Shop.cs) draws from the current Artifacts, Spells and Constellations, excluding owned Artifacts. All eligible cards have equal weight for this prototype. Purchased slots stay marked until the next reroll or shop. A reroll replaces both slots and excludes the previous pair. It leaves the Blessing and pack previews alone.
+
+The first **Reroll** costs 5 coins. Each successful reroll raises the next price by 1. [ScoreChallenge](Scripts/ScoreChallenge.cs) keeps the price across visits until a new run starts. World-based resets will follow the map system.
+
+The old upgrade tabs and purchases are retired. Existing saves keep their earned bonuses and inventory. A legacy shop without individual offers receives a new pair on load. New saves preserve the pair, purchased slots and next price.
+
+Playing cards and Forbidden Magic remain locked as individual offers pending their separate Blessings. Blessings and packs are previews only.
+
+![A shop offering Mirror and Rose](docs/shop-0.0.34.png)
+
+To test, enter a shop with at least 5 coins, reroll once, then save and continue. Check that both offers remain the same and the next price is 6. Isolated Godot tests covered 1,000 rolls, purchase eligibility, storage and immediate use, insufficient funds, price carryover, sold slots, legacy save migration and a new run.
+
+## Consumables v0.0.33
+
+The **Spells** and **Constellations** tabs offer two fixed examples each per visit. **Buy** stores a card in one of two shared slots. Duplicates are allowed. **Buy & Use** resolves an effect immediately if all requirements are met. Hover over a disabled purchase button to see the reason. During a battle or shop visit, **Use** consumes one stored card and **Sell** asks for confirmation before returning half the price, rounded down with a minimum of one coin.
+
+| Card | Price | Prototype effect |
+| --- | ---: | --- |
+| Rose | 3 | Select one non-Heart in battle, then use Rose to turn it into a Heart for that battle. The deck viewer tracks its original position. |
+| Orbit | 4 | Store a copy of Twins. A stored Orbit frees its own slot. Immediate purchase requires a free slot. |
+| Twins | 4 | Add 5 to the Pair bonus for the run. |
+| Beacon | 3 | Add 5 to the High Card bonus for the run. |
+
+Constellation bonuses stack before Artifacts and appear in Poker Hands. [Consumable.cs](Scripts/Consumable.cs) checks eligibility before payment. [Game.Consumables.cs](Scripts/Game.Consumables.cs) uses those checks to enable the controls.
+
+![Using Beacon with both inventory slots occupied](docs/consumables-0.0.33.png)
+
+To test, store Rose and Twins. Check that Orbit cannot be bought, then use **Buy & Use** on Beacon. Both slots should remain occupied. Enter battle, select one non-Heart and use Rose. The selected card should change suit without consuming a play.
+
+Isolated Godot checks covered full slots, blocked purchases, duplicate generation, resale, targeting, scoring, and restoring shop and battle saves. The enemy passive also reappears after an attack.
+
+## Artifacts v0.0.32
+
+Buy an Artifact from the **Artifacts** tab. The original prototype offers remain under **Upgrades** and **Blessing**. In the shop or during a battle, hover over an owned Artifact for its effect, drag it to another slot to change the order, or click it to confirm a sale. Selling returns half the original price rounded down, with a minimum of one coin. A sold offer stays unavailable for that visit.
+
+| Visit | Artifact | Coins | Effect |
+| --- | --- | ---: | --- |
+| First | Ember | 5 | Add 5 to the hand bonus. |
+| First | Mirror | 7 | Double the current hand bonus. |
+| Second | Prism | 8 | Add 1 to the multiplier. |
+| Second | Thorn | 4 | Add 15 to the hand bonus for a Pair. |
+
+These are provisional, fixed offers. The two visits provide four unique cards for five slots. Packs, consumables and rerolls are still previews.
+
+[ScoreChallenge.ScoreHand](Scripts/ScoreChallenge.cs) calculates the base hand and applies [Artifact effects](Scripts/Artifact.cs) from left to right before enemy passives. Both preview and attack use this method. To test the order, select a single card against the Goblin. Ember then Mirror gives a hand bonus of (5 + 5) × 2 = 20. Reversing them gives 5 × 2 + 5 = 15.
+
+![Artifact slots in battle](docs/artifacts-0.0.32.png)
+
+Isolated Godot tests covered purchases, duplicate purchase prevention, dragging in both screens, saving and restoring order, sales, preview and attack damage, all four effects, a five-slot test inventory and a fresh run after victory.
+
+## Shop layout v0.0.31
+
+After an intermediate victory, choose **Shop**. [Game.Shop.cs](Scripts/Game.Shop.cs) displays five Artifact slots, two shared consumable slots, the coin balance and the next opponent. **Next Battle** advances the run. **Menu (Esc)** opens the existing run menu.
+
+The three working prototype upgrades retain their per-visit purchase limits. Extra Play and Extra Discard stand in for individual cards. Bigger Hand occupies the future Blessing slot. Inventory slots, packs, pack prices and Reroll are previews only.
+
+![Shop after the first battle](docs/shop-0.0.31.png)
+
+An isolated Godot run checked the 960 × 540 layout, purchases, disabled offers, menu resume, shop save restoration, both battle transitions and final victory.
+
 ## Game Over v0.0.30
 
 The defeat panel shows why the run ended, the opponent, battle number, damage dealt, remaining enemy HP, cards played and discarded, the strongest hit and the most frequent combination. Statistics cover the last battle. Ties favor the first occurrence. Missing per-play history in older saves displays a dash for both hand records.

@@ -1,0 +1,83 @@
+using Godot;
+
+public partial class Game
+{
+    private Panel _shopBag, _battleBag;
+    private ConfirmationDialog _sellConsumable;
+    private int _saleSlot;
+
+    private void SetupConsumables()
+    {
+        _sellConsumable = new ConfirmationDialog { Title = "Sell Consumable", OkButtonText = "Sell" };
+        AddChild(_sellConsumable);
+        _sellConsumable.Confirmed += () =>
+        {
+            if (CanManageInventory() && _challenge.TrySellConsumable(_saleSlot))
+                RefreshInventoryScreen();
+        };
+        _shopBag = ShopPanel("Consumables", 719, 14, 222, 124, "09182cdd", "659388");
+        Box("Consumables", 721, 81, 222, 124, "09182cdd", "659388");
+        _battleBag = _battle.GetNode<Panel>("Consumables");
+        foreach (var bag in new[] { _shopBag, _battleBag })
+        {
+            ShopText(bag, "Count", "", 0, 5, 222);
+            for (int i = 0; i < ConsumableCatalog.Capacity; i++)
+            {
+                int slot = i;
+                var card = Place(new Panel(), $"Slot{i}", 9 + i * 105, 30, 99, 85, bag);
+                card.AddThemeStyleboxOverride("panel", CardStyle("142c40"));
+                ShopText(card, "Title", "", 0, 2, 99, 15);
+                var use = ActionButton("Use", "Use", 5, 23, 89, 24, "087759", card);
+                var sell = ActionButton("Sell", "Sell", 5, 55, 89, 24, "87384a", card);
+                use.AddThemeFontSizeOverride("font_size", 13);
+                sell.AddThemeFontSizeOverride("font_size", 13);
+                use.Size = sell.Size = new Vector2(89, 24);
+                use.Pressed += () =>
+                {
+                    if (!CanManageInventory()) return;
+                    bool changesHand = _challenge.Consumables[slot] == Consumable.Rose;
+                    if (!_challenge.TryUse(slot, _hand, _selectedCards)) return;
+                    if (changesHand) ShowHand();
+                    else RefreshInventoryScreen();
+                };
+                sell.Pressed += () =>
+                {
+                    if (!CanManageInventory()) return;
+                    var item = _challenge.Consumables[slot];
+                    _saleSlot = slot;
+                    _sellConsumable.DialogText = $"Sell {item} for {item.Info().Resale} coins?";
+                    _sellConsumable.PopupCentered();
+                };
+            }
+        }
+    }
+
+    private void RefreshConsumables()
+    {
+        bool shopping = _state == ChallengeState.Shopping;
+        var bag = shopping ? _shopBag : _battleBag;
+        var items = _challenge.Consumables;
+        bag.GetNode<Label>("Count").Text = $"Consumables   {items.Count} / {ConsumableCatalog.Capacity}";
+        var target = !shopping && _selectedCards.Count == 1 ? _selectedCards[0] : null;
+        for (int i = 0; i < ConsumableCatalog.Capacity; i++)
+        {
+            var slot = bag.GetNode<Panel>($"Slot{i}");
+            var title = slot.GetNode<Label>("Title");
+            var use = slot.GetNode<Button>("Use");
+            var sell = slot.GetNode<Button>("Sell");
+            use.Visible = sell.Visible = i < items.Count;
+            if (i >= items.Count)
+            {
+                title.Text = "·";
+                slot.TooltipText = "";
+                continue;
+            }
+            var item = items[i];
+            title.Text = item.ToString();
+            slot.TooltipText = item.Info().Description;
+            use.Disabled = !_challenge.CanUse(i, target);
+            use.TooltipText = use.Disabled ? "Select one non-Heart card in battle." : slot.TooltipText;
+            sell.Text = $"Sell · {item.Info().Resale}";
+        }
+    }
+}

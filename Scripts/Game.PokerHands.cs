@@ -14,20 +14,29 @@ public partial class Game
         _pokerHandsButton = GetNode<Button>("Layout/Battle/PokerHands");
         _pokerHandsButton.Pressed += () =>
         {
+            RefreshPokerGuide();
             _layout.Hide();
             _pokerHands.Show();
             _pokerHands.GetNode<Button>("Close").GrabFocus();
         };
         _pokerHands.GetNode<Button>("Close").Pressed += ClosePokerHands;
+    }
 
+    private void RefreshPokerGuide()
+    {
         var grid = _pokerHands.GetNode<GridContainer>("Grid");
+        foreach (Node cell in grid.GetChildren())
+        {
+            grid.RemoveChild(cell);
+            cell.QueueFree();
+        }
         foreach (string heading in new[] { "Combination", "Example", "Card points", "Base bonus", "Multiplier", "Total" })
             AddGuideCell(grid, heading, "8bcaff");
 
         // Use the same evaluator and scoring rules as a real play.
         void AddExample(params Card[] cards)
         {
-            var score = ScoreCalculator.Calculate(cards);
+            var score = _challenge.WithConstellations(ScoreCalculator.Calculate(cards));
             AddGuideCell(grid, score.Combination);
             AddGuideCell(grid, string.Join("  ", cards.Select(GetCardText)));
             AddGuideCell(grid, score.CardPoints.ToString());

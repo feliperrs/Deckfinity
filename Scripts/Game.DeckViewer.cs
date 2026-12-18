@@ -211,7 +211,8 @@ public partial class Game
         var states = new Dictionary<(Rank, Suit), string>();
         void Mark(IEnumerable<Card> cards, string state)
         {
-            foreach (var card in cards) states[(card.Rank, card.Suit)] = state;
+            // A temporary suit change must not hide another card with the same rank.
+            foreach (var card in cards) states[(card.Rank, card.OriginalSuit ?? card.Suit)] = state;
         }
         Mark(_deck.Cards, "In deck");
         Mark(_hand, "Hand");

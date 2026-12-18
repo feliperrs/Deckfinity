@@ -22,6 +22,19 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
                 .Concat(run.Discarded ?? Array.Empty<Card>()).Any(c => c == null || !Enum.IsDefined(c.Rank) || !Enum.IsDefined(c.Suit)))
             throw new InvalidDataException("Invalid run data.");
+        if (run.Challenge.RerollPrice < 5)
+            throw new InvalidDataException("Invalid reroll price.");
+        if (run.Challenge.CurrentShop is Shop shop)
+        {
+            // The tabbed shop in v0.0.33 had no saved individual offers.
+            if (shop.Offers is { Length: 0 })
+                shop.Roll(run.Challenge.Artifacts);
+            if (shop.Offers == null || shop.Offers.Length != Shop.SlotCount ||
+                shop.Offers.Any(o => o == null || !o.IsValid() ||
+                    (!o.Sold && o.Artifact is Artifact item && run.Challenge.Artifacts.Contains(item))) ||
+                shop.Offers.Select(o => o with { Sold = false }).Distinct().Count() != Shop.SlotCount)
+                throw new InvalidDataException("Invalid shop offers.");
+        }
         return run;
     }
 

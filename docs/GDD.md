@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.51 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.82 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -32,6 +32,8 @@ Deckfinity is a roguelike deckbuilder with RPG elements. Players form traditiona
 ## 3. Standard run
 
 A standard run spans three worlds. Each world offers branching routes and ends with a mandatory boss. Encounter counts vary and may increase with difficulty.
+
+**Planned battle flow.** After a non-final victory, the player collects rewards and chooses the next route before entering the shop. The chosen route determines which opponent the shop previews. Selecting **Next Battle** starts that encounter.
 
 After defeating the first and second bosses, the player chooses from three randomly offered worlds. Spending resources refreshes the choices. Defeating the third boss wins the run.
 
@@ -303,7 +305,7 @@ Progress carries across runs. The systems below describe design intentions. Thei
 
 **Defeat panel.** The red overlay shows the cause of defeat, opponent portrait, battle reached and final battle statistics including damage, enemy HP, cards played and discarded, strongest hit and most frequent hand. Try Again starts a fresh run. Main Menu returns home.
 
-**Victory panel.** A centered panel over the arena counts the base reward, unused play bonus and unused discard bonus into the displayed earnings and balance. Players can enter the shop before the tally ends. Restored victories show the completed tally. Final victory offers a new run or the main menu.
+**Victory panel.** A centered panel over the arena counts the base reward, unused play bonus and unused discard bonus into the displayed earnings and balance. The v0.0.31 prototype uses a fixed opponent sequence and lets players enter the shop directly before the tally ends. Restored victories show the completed tally. Final victory offers a new run or the main menu.
 
 **Run coins.** The first battle victory awards 3 base coins. The base increases by 1 per battle (3, 4, 5, and so on). Each unused play adds 3 coins and each unused discard adds 1. A victory pays once, including the final battle. Defeat grants no reward. Coins carry over between challenges and reset when a new run starts.
 
@@ -318,6 +320,103 @@ After each intermediate victory, players can buy each upgrade once per visit or 
 | Bigger Hand | +1 card in the opening hand and refill target | 8 coins |
 
 Refreshing world choices costs resources. Later hand category prestiges require permanent currency and materials. Other currencies, materials, upgrade costs, card purchases and sales, and economic balance remain open.
+
+### Progression systems
+
+Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five distinct card types. Equipment is a separate system planned for a later stage.
+
+The English names are approved. The roles below describe the design direction. Specific effects and prices remain open.
+
+| Name | Intended role |
+| --- | --- |
+| Artifacts | Cards that grant passive effects or trigger abilities. |
+| Spells | Single-use cards that change playing cards or the deck. |
+| Blessings | Higher-priced cards that take effect immediately upon purchase and remain active for the rest of the run. |
+| Forbidden Magic | Powerful cards that take effect immediately when revealed and may carry a cost or drawback. |
+| Runes | Visible stamps overlaid on the face of individual playing cards. Each stamp grants the marked card a special effect. |
+| Constellations | Cards that increase the level and strength of poker hands. |
+| Enchantments | Changes to a playing card's material or properties. |
+| Essences | Special properties and visual treatments for cards and Artifacts. |
+
+How Constellations interact with temporary and permanent hand XP remains open.
+
+#### Planned shop layout
+
+The sidebar shows the next opponent's portrait, name, category, HP, and passive ability so the player can plan purchases for the chosen route.
+
+Players can obtain Artifacts only through the shop. Battles and special events do not award them.
+
+| Area | Default slots | Offers |
+| --- | ---: | --- |
+| Upper row | 2 | Artifacts, Spells, and Constellations by default. Individual playing cards and Forbidden Magic require their respective Blessings. |
+| Lower left | 1 | The current world's Blessing, available until purchased or replaced on entering a new world. |
+| Lower right | 2 | Packs of Artifacts, Spells, Forbidden Magic, Constellations, or regular playing cards. |
+
+Future mechanics may increase shop capacity beyond these defaults. Which mechanics grant extra slots and which areas they affect remain open.
+
+Regular playing cards of all ranks from Ace down to 2 are excluded from individual shop offers by default. Buying the corresponding Blessing makes them eligible for random offers and rerolls for the rest of the run. Playing Card Packs remain available without this Blessing.
+
+Forbidden Magic is available only in Forbidden Magic Packs until the player buys its dedicated Blessing. For the rest of the run, Forbidden Magic can also appear in individual offers and rerolls. Because these cards are more powerful, they appear less often than the default categories even after the unlock. The exact chance remains open for balancing.
+
+#### Shop reroll
+
+A paid **Reroll** refreshes only individual card offers. Pack offers and the current world's Blessing remain unchanged. If the player has already bought the Blessing, its slot stays empty.
+
+The first shop reroll in each world costs 5. Each use increases the price of the next reroll by 1 (5, 6, 7, 8, ...). The price carries over between shops in the same world and resets to 5 when the player enters a new world.
+
+#### Selling cards
+
+Players can sell cards at any time during a run, including during battles. Only owned Artifacts, Spells, and Constellations are eligible for sale. Selling a card frees its slot. The resale price is 50% of the card's original price, rounded down to the nearest whole number, with a minimum of 1.
+
+#### Shop packs
+
+Each pack contains cards from a single category. All five categories share the four formats below.
+
+Across all five categories, each successive pack tier increases the chance of offering higher-rarity cards. Basic has the lowest odds, followed by Standard, Premium, and Ultimate. Exact rarity probabilities remain open for balancing.
+
+Playing Card Packs offer cards of any suit and rank from Ace down to 2, including Kings, Queens, and Jacks. Cards may be unmodified or carry Runes, Enchantments, and Essences in any combination. A single card can have all three modifier types at once.
+
+In Playing Card Packs, the chance of rolling a modified card increases with each tier from Basic through Ultimate. Premium and Ultimate packs always show at least one modified card among the five choices. Exact probabilities remain open for balancing.
+
+After opening any pack, the player can press **Skip** to close it without taking any cards. Skipping does not refund the purchase price.
+
+| Format | Cards shown | Cards the player chooses |
+| --- | ---: | ---: |
+| Basic | 2 | 1 |
+| Standard | 3 | 1 |
+| Premium | 5 | 1 |
+| Ultimate | 5 | 2 |
+
+Each category and format combination has three cosmetic variants of its wrapper illustration. The artwork has no effect on gameplay. The five categories and four formats yield 20 distinct packs and 60 wrapper illustrations in total.
+
+**Open questions.** Does Forbidden Magic trigger when a card appears among the pack options or only when the player chooses it? For individual offers, does it trigger on display or on purchase?
+
+#### Blessing availability
+
+Blessings are sold exclusively through the dedicated shop offer. They never appear in packs.
+
+At the start of each world, the game randomly selects one Blessing to offer for sale. It stays available until the player buys it or leaves that world. Once purchased, its effect lasts for the rest of the run, and no other Blessing appears for sale in that world. Entering a new world replaces any unpurchased offer with a different Blessing.
+
+Only some Blessings are stackable. After purchase, a stackable Blessing can appear again in a later world of the same run. Each additional purchase adds to its effect. A non-stackable Blessing leaves the selection pool for the rest of the run once purchased.
+
+#### Default card slots
+
+- **Artifacts** have five dedicated slots. Each Artifact occupies one slot.
+  Players can hold only one copy of each Artifact at a time unless a special effect explicitly allows duplication.
+  Players can freely reorder Artifacts at any time, including during battles. Artifact effects activate in the order chosen by the player.
+- **Spells and Constellations** share two consumable slots. Each card occupies one slot, allowing two Spells, two Constellations, or one of each.
+  Players can hold multiple copies of the same Spell or Constellation, limited only by available consumable slots.
+- **Forbidden Magic** cards never occupy a consumable slot and cannot be saved for later use.
+
+Players can save consumables bought in the shop or obtained from packs for later use. Using a card consumes it and frees its slot.
+
+#### Buy & Use
+
+With full consumable slots, players can buy a consumable only through **Buy & Use**. This action applies the purchased card immediately without storing it. The shop checks that the effect can resolve in full before charging the player.
+
+- A Constellation that upgrades a poker hand can be bought and used even when both slots are full.
+- A Spell that changes suits requires eligible playing cards in front of the player. Without valid targets, the player needs a free slot to buy and store the Spell for later.
+- A card that grants Constellations places them in consumable slots for later use. It does not activate them automatically. The shop blocks the purchase if there are too few free slots for the generated cards.
 
 ## 7. Modes and customization
 
@@ -415,3 +514,34 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.49 | 2026-12-18 | Replaced the deck table with illustrated cards and status labels. |
 | 0.1.50 | 2026-12-18 | Added the victory panel and animated reward breakdown. |
 | 0.1.51 | 2026-12-18 | Added the Game Over panel and final battle summary. |
+| 0.1.52 | 2026-12-18 | Recorded the eight approved progression system names and their intended roles. |
+| 0.1.53 | 2026-12-18 | Defined five progression card types and deferred the separate equipment system. |
+| 0.1.54 | 2026-12-18 | Defined default Artifact slots and shared consumable slots for Spells and Constellations. |
+| 0.1.55 | 2026-12-18 | Clarified that Forbidden Magic takes effect immediately when revealed and uses no consumable slots. |
+| 0.1.56 | 2026-12-18 | Defined Blessing pricing, availability, and effect duration. |
+| 0.1.57 | 2026-12-18 | Clarified when a Blessing offer expires and how it changes between worlds. |
+| 0.1.58 | 2026-12-18 | Defined random Blessing selection at the start of each world. |
+| 0.1.59 | 2026-12-18 | Defined which purchased Blessings can appear again and stack during a run. |
+| 0.1.60 | 2026-12-18 | Documented shop-exclusive Artifacts, the proposed shop layout, and open questions about packs. |
+| 0.1.61 | 2026-12-18 | Confirmed that Blessings never appear in packs. |
+| 0.1.62 | 2026-12-18 | Confirmed individual and pack availability for four card types and defined how Runes appear on playing cards. |
+| 0.1.63 | 2026-12-18 | Defined four separate pack categories, four choice formats per category, and three cosmetic wrapper variants per format in each category. |
+| 0.1.64 | 2026-12-18 | Named the four pack formats Basic, Standard, Premium, and Ultimate. |
+| 0.1.65 | 2026-12-18 | Added Playing Card Packs and the option to skip any opened pack without a refund. |
+| 0.1.66 | 2026-12-18 | Confirmed that Playing Card Packs can offer unmodified cards and any combination of Runes, Enchantments, and Essences. |
+| 0.1.67 | 2026-12-18 | Added tier-based modifier odds and a guaranteed modified card in Premium and Ultimate Playing Card Packs. |
+| 0.1.68 | 2026-12-18 | Applied increasing odds of higher-rarity cards to all five pack categories. |
+| 0.1.69 | 2026-12-18 | Set default shop capacity to two individual cards, one dedicated Blessing, and two packs, with room for future expansion. |
+| 0.1.70 | 2026-12-18 | Limited paid rerolls to individual card offers. Packs and Blessings remain unchanged. |
+| 0.1.71 | 2026-12-18 | Set the starting shop reroll price to 5 per world, with increases after each use. |
+| 0.1.72 | 2026-12-18 | Set the shop reroll price increase to 1 per use. |
+| 0.1.73 | 2026-12-18 | Limited card sales to owned Artifacts, Spells, and Constellations. |
+| 0.1.74 | 2026-12-18 | Set resale prices to half the original card price, rounded down with a minimum of 1. |
+| 0.1.75 | 2026-12-18 | Allowed card sales at any time during a run, including during battles. |
+| 0.1.76 | 2026-12-18 | Restricted duplicate Artifacts to special effects that explicitly allow duplication. |
+| 0.1.77 | 2026-12-18 | Allowed players to reorder Artifacts at any time to control effect activation order. |
+| 0.1.78 | 2026-12-18 | Allowed duplicate Spells and Constellations up to the available consumable slot limit. |
+| 0.1.79 | 2026-12-18 | Defined Buy & Use eligibility, target requirements, and storage checks for generated Constellations. |
+| 0.1.80 | 2026-12-18 | Placed route selection before the shop and defined the opponent preview for the chosen route. |
+| 0.1.81 | 2026-12-18 | Required a specific Blessing to unlock individual playing card offers, including rerolls. |
+| 0.1.82 | 2026-12-18 | Made Forbidden Magic exclusive to packs until its Blessing unlocks rare individual offers and rerolls. |

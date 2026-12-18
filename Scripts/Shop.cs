@@ -1,31 +1,46 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
 
-public enum Upgrade
+public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null, bool Sold = false)
 {
-    ExtraPlay, ExtraDiscard, BiggerHand
+    public bool IsValid() => (Artifact, Consumable) switch
+    {
+        ({ } artifact, null) => Enum.IsDefined(artifact),
+        (null, { } consumable) => Enum.IsDefined(consumable),
+        _ => false
+    };
 }
 
 public class Shop
 {
-    [System.Text.Json.Serialization.JsonInclude]
-    internal HashSet<Upgrade> Purchased { get; private set; } = new();
+    public const int SlotCount = 2;
+    [JsonInclude] public ShopOffer[] Offers { get; private set; } = Array.Empty<ShopOffer>();
 
-    public static int Price(Upgrade item) => item switch
+    public void Roll(IReadOnlyCollection<Artifact> owned)
     {
-        Upgrade.ExtraPlay => 10,
-        Upgrade.ExtraDiscard => 5,
-        Upgrade.BiggerHand => 8,
-        _ => throw new System.ArgumentOutOfRangeException(nameof(item))
-    };
+        // Playing cards and Forbidden Magic stay locked until their Blessings are implemented.
+        var pool = new List<ShopOffer>();
+        foreach (var item in Enum.GetValues<Artifact>())
+            if (!owned.Contains(item)) pool.Add(new ShopOffer(Artifact: item));
+        foreach (var item in Enum.GetValues<Consumable>())
+            pool.Add(new ShopOffer(Consumable: item));
 
-    public bool IsSold(Upgrade item) => Purchased.Contains(item);
-
-    public bool TryBuy(Upgrade item, int coins)
-    {
-        if (coins < Price(item) || IsSold(item))
-            return false;
-
-        Purchased.Add(item);
-        return true;
+        // Even with every Artifact owned, four consumables guarantee two fresh offers.
+        foreach (var old in Offers)
+            pool.Remove(old with { Sold = false });
+        var next = new ShopOffer[SlotCount];
+        for (int i = 0; i < next.Length; i++)
+        {
+            int index = Random.Shared.Next(pool.Count);
+            next[i] = pool[index];
+            pool.RemoveAt(index);
+        }
+        Offers = next;
     }
+
+    public int Find(ShopOffer item) => Array.IndexOf(Offers, item);
+
+    public void MarkSold(int index) => Offers[index] = Offers[index] with { Sold = true };
 }

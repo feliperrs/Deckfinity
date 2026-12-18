@@ -5,12 +5,10 @@ using System.Linq;
 public partial class Game : CenterContainer
 {
     private const int SelectionLimit = 5;
-    private readonly Dictionary<Upgrade, (Button Button, string Description)> _offers = new();
     private int _playsRemaining;
     private int _damageDealt;
     private ChallengeState _state;
     private ScoreChallenge _challenge = new();
-    private Button _resetButton;
     private Button _playHandButton;
     private int _discardsRemaining;
     private Button _discardButton;
@@ -20,19 +18,13 @@ public partial class Game : CenterContainer
 
     public override void _Ready()
     {
-        AddOffer(Upgrade.ExtraPlay, "Extra Play", "+1 play");
-        AddOffer(Upgrade.ExtraDiscard, "Extra Discard", "+1 discard");
-        AddOffer(Upgrade.BiggerHand, "Bigger Hand", "+1 card in hand");
         SetupBattle();
         SetupVictory();
         SetupDefeat();
         _playHandButton.Pressed += OnPlayHandPressed;
 
         _discardButton.Pressed += OnDiscardPressed;
-        _resetButton = GetNode<Button>("Layout/Actions/ResetButton");
-        var backButton = GetNode<Button>("Layout/Actions/BackButton");
-        _resetButton.Pressed += OnResetPressed;
-        backButton.Pressed += OnBackPressed;
+        SetupShop();
         SetupMenu();
         SetupDeckViewer();
         SetupPokerHands();
@@ -40,46 +32,6 @@ public partial class Game : CenterContainer
             RestoreRun();
         else
             ResetDeck();
-    }
-
-    private void AddOffer(Upgrade item, string name, string benefit)
-    {
-        var button = new Button
-        {
-            Name = item.ToString(),
-            CustomMinimumSize = new Vector2(460, 48),
-            Text = $"{name}  ·  {benefit}  ·  {Shop.Price(item)} coins"
-        };
-        button.Pressed += () =>
-        {
-            if (_state == ChallengeState.Shopping && _challenge.TryPurchase(item))
-                ShowShop();
-        };
-        _offers.Add(item, (button, button.Text));
-        GetNode<VBoxContainer>("Layout/Shop").AddChild(button);
-    }
-
-    private void ShowShop()
-    {
-        _state = ChallengeState.Shopping;
-        SetScreen(false, false);
-        GetNode<Button>("Layout/Actions/BackButton").Text = "Menu (Esc)";
-        GetNode<Label>("Layout/Title").Text = "Shop";
-        GetNode<Label>("Layout/Target").Text = "Upgrades last for this run. Buy each once per visit.";
-        GetNode<Label>("Layout/TotalScore").Text = $"Coins: {_challenge.Coins}";
-        var next = _challenge.NextOpponent;
-        GetNode<Label>("Layout/Stats").Text =
-            $"Next: {next.Name}  ·  {_challenge.MaxPlays} plays  ·  {next.DiscardLimit(_challenge.MaxDiscards)} discards  ·  {_challenge.HandSize} cards";
-
-        GetNode<VBoxContainer>("Layout/Shop").Show();
-        foreach (var (item, offer) in _offers)
-        {
-            bool sold = _challenge.CurrentShop.IsSold(item);
-            offer.Button.Disabled = sold || _challenge.Coins < Shop.Price(item);
-            offer.Button.Text = sold ? offer.Description + "  (Purchased)" : offer.Description;
-        }
-        _resetButton.Text = "Next Battle";
-        _resetButton.GrabFocus();
     }
 
     private void OnResetPressed()
@@ -100,7 +52,6 @@ public partial class Game : CenterContainer
     private void ResetDeck()
     {
         _state = ChallengeState.Playing;
-        GetNode<VBoxContainer>("Layout/Shop").Hide();
         _battleHands.Clear();
         _playedCards.Clear();
         _discardedCards.Clear();
@@ -182,12 +133,13 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
-        var preview = ScoreCalculator.Calculate(_selectedCards);
+        var preview = _challenge.ScoreHand(_selectedCards);
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
         _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
         ArrangeCards(preview.Combination);
+        RefreshConsumables();
     }
 
     private static StyleBoxFlat CardStyle(string color)

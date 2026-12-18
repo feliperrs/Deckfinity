@@ -13,6 +13,10 @@ public class Card
 {
     public Rank Rank { get; }
     public Suit Suit { get; }
+    [System.Text.Json.Serialization.JsonInclude]
+    public Suit? OriginalSuit { get; private set; }
+
+    public Card AsHeart() => new Card(Rank, Suit.Hearts) { OriginalSuit = Suit };
     public int BasePoints { get; }
 
     public Card(Rank rank, Suit suit)

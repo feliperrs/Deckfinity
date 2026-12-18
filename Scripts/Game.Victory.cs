@@ -10,8 +10,7 @@ public partial class Game
     {
         _battle.Visible = playing;
         _victory.Visible = won;
-        foreach (string name in new[] { "Title", "Target", "Stats", "TotalScore", "Actions" })
-            GetNode<Control>($"Layout/{name}").Visible = !playing && !won;
+        _shopScreen.Visible = _state == ChallengeState.Shopping;
     }
 
     private void SetupVictory()

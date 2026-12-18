@@ -117,11 +117,14 @@ public partial class Game
 
     private void RenderBattle(Enemy enemy, int remaining)
     {
+        RefreshArtifacts();
         SetCaption("BattleNumber", $"Battle {_challenge.Number}/{_challenge.Count}");
         SetCaption("PlayCount", $"{_playsRemaining}/{_challenge.MaxPlays}");
         SetCaption("DiscardCount", $"{_discardsRemaining}/{enemy.DiscardLimit(_challenge.MaxDiscards)}");
         SetCaption("Coins", $"Coins   {_challenge.Coins}");
         SetCaption("Enemy", $"{enemy.Name}  ·  {enemy.Category}");
+        _battle.GetNode<Control>("Trait").Show();
+        _battle.GetNode<Control>("Passive").Show();
         SetCaption("Passive", enemy.Description);
         SetCaption("HP", $"{remaining} / {enemy.MaxHp} HP");
         _health.Size = new Vector2(346f * remaining / enemy.MaxHp, 19);
