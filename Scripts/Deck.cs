@@ -18,6 +18,11 @@ public class Deck
         }
     }
 
+    public Deck(IEnumerable<Card> remainingCards)
+    {
+        _cards.AddRange(remainingCards);
+    }
+
     public void Shuffle()
     {
         // Fisher-Yates: choose a card for each position, starting at the end.

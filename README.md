@@ -1,8 +1,23 @@
 # Deckfinity
 
-## Between-challenge shop v0.0.18
+## Game menu v0.0.19
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+The main menu offers **Play** and **Quit**. With a saved run, **Continue** appears between them and receives focus. **Play** then asks before deleting the save. **Cancel** or **Esc** keeps it.
+
+Press **Esc** or click **Menu (Esc)** during a challenge, at an intermediate victory, or in the shop. The menu replaces the game controls without pausing the engine.
+
+- **Resume** or **Esc** returns to the same screen and selection.
+- **Settings** switches between windowed and fullscreen mode for this session.
+- **Save and Exit** writes one local save to `user://run.json` and returns to the main menu. Choose **Continue** to reload it, even after restarting the game. Save again before quitting to keep later changes. Closing the window does not autosave.
+- **Abandon Run** requires confirmation. **Cancel** or **Esc** returns to the game menu. Confirming removes the save. Final victory and defeat also clear it.
+
+[Game.Menu.cs](Scripts/Game.Menu.cs) handles navigation. [RunSave.cs](Scripts/RunSave.cs) stores the challenge, deck order, hand, selected indices, score, remaining actions, rewards, coins, and shop state.
+
+Tests on 2026-12-17 — isolated fixed-deck runs at 960 × 540 and 1280 × 720 verified menu navigation, selection and score restoration, rewards, purchased items, balance, and abandonment. A separate process loaded the saved hand after restart. Manual testing confirmed the revised main menu after saving.
+
+## Between-challenge shop v0.0.18
 
 After winning challenge 1 or 2, choose **Shop**. Buy **Extra Play** (10 coins), **Extra Discard** (5), or **Bigger Hand** (8). Each adds one to the corresponding limit for the rest of the run. Each item is available once per visit. Choose **Next Challenge** to continue with or without purchases. **Back** ends the run.
 

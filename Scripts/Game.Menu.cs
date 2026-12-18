@@ -1,0 +1,141 @@
+using Godot;
+using System;
+using System.Linq;
+
+public partial class Game
+{
+    private VBoxContainer _layout;
+    private VBoxContainer _menu;
+    private Control _previousFocus;
+    private bool _loadFailed;
+    private bool RunEnded => _state is ChallengeState.Victory or ChallengeState.GameOver;
+
+    private void SetupMenu()
+    {
+        _layout = GetNode<VBoxContainer>("Layout");
+        _menu = GetNode<VBoxContainer>("GameMenu");
+        _menu.GetNode<Button>("Resume").Pressed += ResumeRun;
+        _menu.GetNode<Button>("Settings").Pressed += () => ShowMenuPage("Settings");
+        _menu.GetNode<Button>("Save").Pressed += SaveAndExit;
+        _menu.GetNode<Button>("Abandon").Pressed += () => ShowMenuPage("Confirm");
+        _menu.GetNode<Button>("Cancel").Pressed += () => ShowMenuPage("Menu");
+        _menu.GetNode<Button>("Confirm").Pressed += ReturnToMainMenu;
+        _menu.GetNode<CheckButton>("Fullscreen").Toggled += enabled =>
+            GetWindow().Mode = enabled ? Window.ModeEnum.Fullscreen : Window.ModeEnum.Windowed;
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (input is not InputEventKey { Keycode: Key.Escape, Pressed: true, Echo: false } || RunEnded)
+            return;
+
+        GetViewport().SetInputAsHandled();
+        if (!_menu.Visible)
+            OpenMenu();
+        else if (_menu.GetNode<Button>("Cancel").Visible)
+            ShowMenuPage("Menu");
+        else if (_loadFailed)
+            GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
+        else
+            ResumeRun();
+    }
+
+    private void OpenMenu()
+    {
+        _previousFocus = GetViewport().GuiGetFocusOwner();
+        _layout.Hide();
+        _menu.Show();
+        ShowMenuPage("Menu");
+    }
+
+    private void ShowMenuPage(string page)
+    {
+        bool main = page == "Menu";
+        bool confirm = page == "Confirm";
+        _menu.GetNode<Label>("Heading").Text = main ? "Game Menu" : confirm ? "Abandon Run?" : "Settings";
+        _menu.GetNode<Label>("Message").Text = confirm ? "This run and its saved progress will be lost."
+            : main && _loadFailed ? "Cannot load this run. Esc returns to the main menu." : "";
+        _menu.GetNode<Button>("Resume").Visible = main && !_loadFailed;
+        _menu.GetNode<Button>("Settings").Visible = main && !_loadFailed;
+        _menu.GetNode<Button>("Save").Visible = main && !_loadFailed;
+        _menu.GetNode<Button>("Abandon").Visible = main;
+        _menu.GetNode<Button>("Confirm").Visible = confirm;
+        var fullscreen = _menu.GetNode<CheckButton>("Fullscreen");
+        fullscreen.Visible = page == "Settings";
+        fullscreen.SetPressedNoSignal(GetWindow().Mode == Window.ModeEnum.Fullscreen);
+        var cancel = _menu.GetNode<Button>("Cancel");
+        cancel.Visible = !main;
+        cancel.Text = confirm ? "Cancel" : "Back";
+        _menu.GetNode<Button>(main ? (_loadFailed ? "Abandon" : "Resume") : "Cancel").GrabFocus();
+    }
+
+    private void ResumeRun()
+    {
+        _menu.Hide();
+        _layout.Show();
+        if (IsInstanceValid(_previousFocus))
+            _previousFocus.GrabFocus();
+    }
+
+    private void SaveAndExit()
+    {
+        try
+        {
+            var selected = _selectedCards.Select(card => _hand.IndexOf(card)).ToArray();
+            new RunSave(_challenge, _state, _totalScore, _playsRemaining, _discardsRemaining,
+                _deck.Cards.ToArray(), _hand.ToArray(), selected).Write();
+            GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            _menu.GetNode<Label>("Message").Text = "Save failed. Your run is still open.";
+        }
+    }
+
+    private void RestoreRun()
+    {
+        try
+        {
+            var run = RunSave.Load();
+            _challenge = run.Challenge;
+            _state = run.State;
+            _totalScore = run.Score;
+            _playsRemaining = run.Plays;
+            _discardsRemaining = run.Discards;
+            _deck = new Deck(run.Deck);
+            _hand = run.Hand.ToList();
+            _selectedCards.AddRange(run.Selected.Select(index => _hand[index]));
+            ShowHand();
+            if (_state == ChallengeState.Shopping)
+                ShowShop();
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            _loadFailed = true;
+            OpenMenu();
+        }
+    }
+
+    private bool ClearSavedRun()
+    {
+        try
+        {
+            RunSave.Clear();
+            return true;
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            _menu.GetNode<Label>("Message").Text = "Could not remove the saved run.";
+            return false;
+        }
+    }
+
+    private void ReturnToMainMenu()
+    {
+        if (ClearSavedRun())
+            GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
+    }
+}

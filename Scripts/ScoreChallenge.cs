@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 public enum ChallengeState
 {
     Playing, ChallengeCleared, Shopping, Victory, GameOver
@@ -6,17 +8,15 @@ public enum ChallengeState
 public class ScoreChallenge
 {
     private static readonly int[] Targets = { 300, 500, 800 };
-    private int _index;
-
-    public int Number => _index + 1;
+    [JsonInclude] public int Number { get; private set; } = 1;
     public int Count => Targets.Length;
-    public int TargetScore => Targets[_index];
-    public int Coins { get; private set; }
-    public int MaxPlays { get; private set; } = 4;
-    public int MaxDiscards { get; private set; } = 4;
-    public int HandSize { get; private set; } = 8;
-    public Shop CurrentShop { get; private set; }
-    public ChallengeReward Reward { get; private set; }
+    public int TargetScore => Targets[Number - 1];
+    [JsonInclude] public int Coins { get; private set; }
+    [JsonInclude] public int MaxPlays { get; private set; } = 4;
+    [JsonInclude] public int MaxDiscards { get; private set; } = 4;
+    [JsonInclude] public int HandSize { get; private set; } = 8;
+    [JsonInclude] public Shop CurrentShop { get; private set; }
+    [JsonInclude] public ChallengeReward Reward { get; private set; }
 
     public void AwardVictory(int playsRemaining, int discardsRemaining)
     {
@@ -48,7 +48,7 @@ public class ScoreChallenge
     {
         if (Number < Count && Reward != null)
         {
-            _index++;
+            Number++;
             Reward = null;
             CurrentShop = null;
         }

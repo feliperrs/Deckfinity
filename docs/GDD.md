@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.39 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.40 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -317,7 +317,11 @@ Detailed art work is deferred. The palette, logo, interface, typography, animati
 
 The project uses Godot 4 with C# and Git on [GitHub](https://github.com/feliperrs/Deckfinity). See [Stage 00](stage-00.md) for the verified environment.
 
-Modular architecture is proposed. BigInteger is under consideration for very large values. Automated tests are planned. Save format, database needs, resolution, frame rate, and additional languages remain open.
+Modular architecture is proposed. BigInteger is under consideration for very large values. Automated tests are planned. Long-term save format, database needs, resolution, frame rate, and additional languages remain open.
+
+**Main menu.** Play and Quit are always available on the home screen. A saved run adds Continue between them as the default selection. Starting over requires explicit confirmation. Cancel and Esc preserve the save.
+
+**Game menu prototype.** Esc opens the menu during a run. Resume preserves the current selection. Settings includes fullscreen. Save and Exit stores one local JSON snapshot for Continue. Abandon Run asks for confirmation before clearing progress. The engine keeps running while the menu is open.
 
 ## 9. Development process
 
@@ -334,7 +338,8 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | Partial | 09 Scoring, 10 Multipliers, 13 Economy, 14 Shop, 17 Experience, 19 Prestige |
 | Pending | 11 Difficulty, 12 Boss mechanics, 15 Special cards, 16 Artifacts |
 | Pending | 18 Card progression, 20 Skill tree, 23 Achievements, 24 Collections, 25 UI and UX |
-| Pending | 27 Audio and music, 28 Saving, 29 Balance, 30 Accessibility, 31 Localization, 32 Steam integration |
+| Partial | 28 Saving |
+| Pending | 27 Audio and music, 29 Balance, 30 Accessibility, 31 Localization, 32 Steam integration |
 
 ## 11. Revision history
 
@@ -380,3 +385,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.37 | 2026-12-17 | Added descending hand order and a live combination preview. |
 | 0.1.38 | 2026-12-17 | Defined escalating battle rewards and bonuses for unused actions. |
 | 0.1.39 | 2026-12-17 | Added three temporary shop upgrades and a per-visit purchase limit. |
+| 0.1.40 | 2026-12-17 | Documented the Esc menu and single local run save prototype. |

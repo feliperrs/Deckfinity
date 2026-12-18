@@ -31,7 +31,11 @@ public partial class Game : CenterContainer
         var backButton = GetNode<Button>("Layout/Actions/BackButton");
         _resetButton.Pressed += OnResetPressed;
         backButton.Pressed += OnBackPressed;
-        ResetDeck();
+        SetupMenu();
+        if (RunSave.Exists)
+            RestoreRun();
+        else
+            ResetDeck();
     }
 
     private void AddOffer(Upgrade item, string name, string benefit)
@@ -129,6 +133,8 @@ public partial class Game : CenterContainer
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
         _state = _challenge.Evaluate(_totalScore, _playsRemaining, _hand.Count, _deck.Cards.Count);
+        if (_state is ChallengeState.Victory or ChallengeState.GameOver)
+            ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining);
 
@@ -154,6 +160,7 @@ public partial class Game : CenterContainer
             ChallengeState.GameOver => "Try Again",
             _ => "Reset Deck"
         };
+        GetNode<Button>("Layout/Actions/BackButton").Text = RunEnded ? "Back" : "Menu (Esc)";
         int remaining = System.Math.Max(0, _challenge.TargetScore - _totalScore);
         GetNode<Label>("Layout/Target").Text =
             $"Challenge {_challenge.Number}/{_challenge.Count}     Target Score: {_challenge.TargetScore}     Remaining: {remaining}";
@@ -200,12 +207,12 @@ public partial class Game : CenterContainer
                 CustomMinimumSize = new Vector2(72, 94)
             };
             StyleCard(button, card);
+            button.ButtonPressed = _selectedCards.Contains(card);
             button.Toggled += selected => OnCardToggled(card, selected);
             row.AddChild(button);
         }
         UpdateSelection();
-        if (row.GetChildCount() > 0)
-            row.GetChild<Button>(0).GrabFocus();
+        row.GetChildren().OfType<Button>().FirstOrDefault(button => !button.Disabled)?.GrabFocus();
     }
 
     private void OnCardToggled(Card card, bool selected)
@@ -284,6 +291,9 @@ public partial class Game : CenterContainer
 
     private void OnBackPressed()
     {
-        GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
+        if (RunEnded)
+            ReturnToMainMenu();
+        else
+            OpenMenu();
     }
 }

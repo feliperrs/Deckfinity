@@ -26,8 +26,34 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Play"
 
+[node name="ContinueButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Continue"
+
 [node name="QuitButton" type="Button" parent="Layout"]
 custom_minimum_size = Vector2(160, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Quit"
+
+[node name="Message" type="Label" parent="Layout"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Confirmation" type="VBoxContainer" parent="Layout"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Cancel" type="Button" parent="Layout/Confirmation"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+text = "Cancel"
+
+[node name="NewRun" type="Button" parent="Layout/Confirmation"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 44)
+text = "Delete Save and Play"

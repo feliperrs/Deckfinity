@@ -7,7 +7,8 @@ public enum Upgrade
 
 public class Shop
 {
-    private readonly HashSet<Upgrade> _purchased = new();
+    [System.Text.Json.Serialization.JsonInclude]
+    internal HashSet<Upgrade> Purchased { get; private set; } = new();
 
     public static int Price(Upgrade item) => item switch
     {
@@ -17,14 +18,14 @@ public class Shop
         _ => throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
-    public bool IsSold(Upgrade item) => _purchased.Contains(item);
+    public bool IsSold(Upgrade item) => Purchased.Contains(item);
 
     public bool TryBuy(Upgrade item, int coins)
     {
         if (coins < Price(item) || IsSold(item))
             return false;
 
-        _purchased.Add(item);
+        Purchased.Add(item);
         return true;
     }
 }
