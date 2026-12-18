@@ -100,9 +100,9 @@ public partial class Game
         Caption("HP", 216, 42, 744, 17);
         _enemies = BattleTexture("Enemies");
         _portrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered }, "Opponent", 470, 70, 236, 173);
-        Box("Trait", 370, 241, 436, 34, "091832ec", "c29a5d");
-        Caption("Passive", 370, 246, 436, 16);
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered }, "Opponent", 470, 70, 236, 160);
+        Box("Trait", 370, 229, 436, 34, "091832ec", "c29a5d");
+        Caption("Passive", 370, 234, 436, 16);
         _cards = Place(new Control(), "Hand", 228, 295, 614, 143);
         LoadCardArt();
         var deck = ActionButton("ViewDeck", "", 858, 318, 82, 112, "142c58");
@@ -114,6 +114,7 @@ public partial class Game
             TextureFilter = TextureFilterEnum.Linear
         });
         Caption("DeckInfo", 849, 437, 100, 16);
+        SetupCardTip();
         Caption("Selection", 228, 438, 614, 15);
         _playHandButton = ActionButton("PlayHandButton", "Play Hand", 336, 469, 190, 54, "087759");
         _discardButton = ActionButton("DiscardButton", "Discard", 544, 469, 190, 54, "b73642");
@@ -135,6 +136,8 @@ public partial class Game
         _portrait.Texture = new AtlasTexture { Atlas = _enemies,
             Region = new Rect2((_challenge.Number - 1) * width, 0, width, _enemies.GetHeight()) };
         SetCaption("DeckInfo", $"{_deck.Cards.Count}/52");
+        _hoveredButton = null;
+        _hoveredCard = null;
         foreach (Node old in _cards.GetChildren())
         {
             _cards.RemoveChild(old);
@@ -143,7 +146,7 @@ public partial class Game
         foreach (var card in _hand)
             AddPlayingCard(card);
         UpdateSelection();
-        _cards.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled)?.GrabFocus();
+        _cards.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled)?.GrabFocus(hideFocus: true);
     }
 
     private void RenderPreview(ScorePreview preview, (int Multiplier, int Damage) hit)
@@ -152,6 +155,6 @@ public partial class Game
         SetCaption("Breakdown", $"({preview.CardPoints} + {preview.HandBonus}) × {hit.Multiplier}");
         SetCaption("Score", $"Base Score   {preview.Total}");
         SetCaption("Damage", $"Damage   {hit.Damage}");
-        SetCaption("Selection", $"Selected   {_selectedCards.Count}/{SelectionLimit}");
+
     }
 }

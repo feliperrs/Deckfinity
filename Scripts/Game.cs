@@ -212,7 +212,7 @@ public partial class Game : CenterContainer
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
         _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
-        ArrangeCards();
+        ArrangeCards(preview.Combination);
     }
 
     private static StyleBoxFlat CardStyle(string color)

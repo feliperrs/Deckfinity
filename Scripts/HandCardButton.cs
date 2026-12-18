@@ -1,0 +1,57 @@
+using Godot;
+
+public partial class HandCardButton : Button
+{
+    private Tween _motion;
+    private Vector2 _rest;
+    private float _baseScale;
+    private bool _hovered;
+    private bool _initialized;
+
+    // Keep the original bottom edge active while the card rises under the pointer.
+    public override bool _HasPoint(Vector2 point)
+    {
+        float extra = _hovered ? Mathf.Max(0, (_rest.Y - Position.Y) / Scale.Y) : 0;
+        return new Rect2(0, 0, Size.X, Size.Y + extra).HasPoint(point);
+    }
+
+    public void Arrange(Vector2 rest, float scale, bool scoring)
+    {
+        _rest = rest;
+        _baseScale = scale;
+        foreach (string state in new[] { "pressed", "hover_pressed" })
+        {
+            var skin = (StyleBoxFlat)GetThemeStylebox(state);
+            skin.BorderColor = new Color(scoring ? "ffc21b" : "80caff");
+            skin.ShadowColor = scoring ? new Color("ffc21b99") : new Color("00000066");
+            skin.ShadowSize = scoring ? 5 : 3;
+        }
+        MoveCard();
+        _initialized = true;
+    }
+
+    public void Hover(bool hovered)
+    {
+        _hovered = hovered;
+        if (_initialized) MoveCard();
+    }
+
+    private void MoveCard()
+    {
+        _motion?.Kill();
+        ZIndex = _hovered ? 2 : 0;
+        float lift = ButtonPressed ? 22 : 0;
+        if (_hovered) lift += ButtonPressed ? 5 : 12;
+        var target = _rest - new Vector2(0, lift);
+        var zoom = Vector2.One * (_hovered ? 1.12f : _baseScale);
+        if (!_initialized)
+        {
+            Position = target;
+            Scale = zoom;
+            return;
+        }
+        _motion = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        _motion.TweenProperty(this, "position", target, 0.14);
+        _motion.TweenProperty(this, "scale", zoom, 0.14);
+    }
+}

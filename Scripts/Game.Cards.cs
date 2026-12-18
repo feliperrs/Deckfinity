@@ -1,14 +1,102 @@
+using System.Linq;
 using Godot;
 
 public partial class Game
 {
+    private Card _hoveredCard;
+    private System.Collections.Generic.HashSet<Card> _scoring = new();
+
+    private HandCardButton _hoveredButton;
+    private Panel _cardTip;
+    private Label _tipTitle, _tipPoints, _tipStatus;
+
+    private void SetupCardTip()
+    {
+        Box("CardTip", 0, 0, 156, 66, "122039", "f7d587");
+        _cardTip = _battle.GetNode<Panel>("CardTip");
+        _cardTip.MouseFilter = MouseFilterEnum.Ignore;
+        _cardTip.ZIndex = 5;
+        _cardTip.Hide();
+
+        Label Line(string name, int y, int height, int size, string color)
+        {
+            var label = new Label
+            {
+                Name = name, Position = new Vector2(5, y), Size = new Vector2(146, height),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore
+            };
+            label.AddThemeFontSizeOverride("font_size", size);
+            label.AddThemeColorOverride("font_color", new Color(color));
+            if (name != "Status")
+                label.AddThemeStyleboxOverride("normal", CardStyle("fffdf7"));
+            _cardTip.AddChild(label);
+            return label;
+        }
+        _tipTitle = Line("Title", 5, 24, 14, "122039");
+        _tipPoints = Line("Points", 32, 29, 17, "006baf");
+        _tipStatus = Line("Status", 62, 21, 13, "fff1cd");
+    }
+
+    private void ShowCardInfo()
+    {
+        SetCaption("Selection", $"Selected   {_selectedCards.Count}/{SelectionLimit}");
+        _cardTip.Visible = _hoveredCard != null;
+        if (_hoveredCard == null)
+        {
+            SetTraitBounds(370, 229, 436, 34);
+
+            return;
+        }
+
+        var card = _hoveredCard;
+        string rank = card.Rank <= Rank.Ten ? RankLabel(card.Rank) : card.Rank.ToString();
+        _tipTitle.Text = $"{rank} of {card.Suit}";
+        _tipTitle.AddThemeColorOverride("font_color",
+            new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "bb1636" : "122039"));
+        _tipPoints.Text = $"+{card.BasePoints} points";
+        _tipStatus.Visible = _selectedCards.Contains(card);
+        _tipStatus.Text = _scoring.Contains(card) ? "Scores" : "Does not score";
+        _cardTip.Size = new Vector2(156, _tipStatus.Visible ? 86 : 66);
+        PositionCardTip();
+    }
+
+    private void PositionCardTip()
+    {
+        if (_hoveredButton == null || !_cardTip.Visible) return;
+        // Transform the tilted card into hand coordinates so the tip stays level.
+        var bounds = _hoveredButton.GetTransform() * new Rect2(Vector2.Zero, _hoveredButton.Size);
+        float x = _cards.Position.X + bounds.GetCenter().X - _cardTip.Size.X / 2;
+        float y = _cards.Position.Y + bounds.Position.Y - _cardTip.Size.Y - 8;
+        _cardTip.Position = new Vector2(Mathf.Clamp(x, 220, _battle.Size.X - _cardTip.Size.X - 4), y).Round();
+        // Use the wider side of the arena while inspecting a card.
+        float left = _cardTip.Position.X - 216;
+        float right = _battle.Size.X - _cardTip.GetRect().End.X;
+        float width = Mathf.Min(436, Mathf.Max(left, right) - 16);
+        float start = left > right ? 224 : _battle.Size.X - width - 8;
+        float height = width < 436 ? 52 : 34;
+        SetTraitBounds(start, 263 - height, width, height);
+    }
+
+    private void SetTraitBounds(float x, float y, float width, float height)
+    {
+        var trait = _battle.GetNode<Control>("Trait");
+        var passive = _battle.GetNode<Label>("Passive");
+        trait.Position = new Vector2(x, y);
+        trait.Size = new Vector2(width, height);
+        passive.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        passive.VerticalAlignment = VerticalAlignment.Center;
+        passive.Position = trait.Position + new Vector2(6, 0);
+        passive.Size = trait.Size - new Vector2(12, 0);
+    }
+
     private void AddPlayingCard(Card card)
     {
-        var button = new Button
+        var button = new HandCardButton
         {
             ToggleMode = true, ButtonPressed = _selectedCards.Contains(card),
             Size = new Vector2(92, 126), PivotOffset = new Vector2(46, 63),
-            TooltipText = $"{card.Rank} of {card.Suit} · {card.BasePoints} points"
+            MouseDefaultCursorShape = CursorShape.PointingHand
         };
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
         {
@@ -22,24 +110,47 @@ public partial class Game
         }
         AddCardFace(button, card);
         button.Toggled += selected => OnCardToggled(card, selected);
+        button.ItemRectChanged += () =>
+        {
+            if (_hoveredButton == button) PositionCardTip();
+        };
+        button.MouseEntered += () =>
+        {
+            _hoveredButton = button;
+            _hoveredCard = card;
+            button.Hover(true);
+            ShowCardInfo();
+        };
+        button.MouseExited += () =>
+        {
+            button.Hover(false);
+            if (_hoveredCard == card)
+            {
+                _hoveredButton = null;
+                _hoveredCard = null;
+                ShowCardInfo();
+            }
+        };
         _cards.AddChild(button);
     }
 
-    private void ArrangeCards()
+    private void ArrangeCards(string combination)
     {
+        _scoring = HandEvaluator.GetScoringCards(_selectedCards, combination).ToHashSet();
+        ShowCardInfo();
         int count = _cards.GetChildCount();
         float scale = Mathf.Min(1f, 8f / Mathf.Max(1, count));
         float gap = Mathf.Min(77, (_cards.Size.X - 92 * scale) / Mathf.Max(1, count - 1));
         for (int i = 0; i < count; i++)
         {
-            var button = _cards.GetChild<Button>(i);
+            var button = _cards.GetChild<HandCardButton>(i);
             float offset = i - (count - 1) / 2f;
             float tilt = offset / Mathf.Max(1, (count - 1) / 2f);
             button.Disabled = _selectedCards.Count >= SelectionLimit && !button.ButtonPressed;
-            button.Scale = Vector2.One * scale;
+
             button.RotationDegrees = tilt * 7;
-            button.Position = new Vector2((_cards.Size.X - 92) / 2 + gap * offset,
-                6 + tilt * tilt * 11 - (button.ButtonPressed ? 22 : 0));
+            button.Arrange(new Vector2((_cards.Size.X - 92) / 2 + gap * offset,
+                6 + tilt * tilt * 11), scale, _scoring.Contains(_hand[i]));
         }
     }
 }

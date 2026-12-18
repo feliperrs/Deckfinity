@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Card interactions v0.0.25
+
+Hover over a card to enlarge it and see its rank, suit and base points in a tooltip above it. Only the selection count stays below the hand. Selected cards rise. Gold marks scoring cards, and blue marks selected extras. Hover over a selection to see **Scores** or **Does not score**. Playing consumes all selected cards.
+
+[HandCardButton.cs](Scripts/HandCardButton.cs) animates each card over 0.14 seconds. [Game.Cards.cs](Scripts/Game.Cards.cs) uses HandEvaluator to highlight the scoring subset.
+
+Isolated Godot tests covered hover, scoring text and colors, deselection, restoration, discards, upgrades to ten cards and all three battles. Manual testing confirmed the card interactions and above-card tooltip on 2026-12-18.
+
 ## Playing cards v0.0.24
 
 White cards show the rank and suit at opposite corners. Each ace has one large suit symbol. Jacks, queens and kings have twelve distinct double-ended illustrations, one per rank and suit. The infinity back still opens the deck viewer.
