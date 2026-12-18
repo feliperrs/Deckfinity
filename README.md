@@ -1,5 +1,16 @@
 # Deckfinity
 
+## Deck viewer v0.0.20
+
+During a challenge, choose **View Deck**. Each row represents a suit and each column a rank from Ace to Two. **Left** counts cards still in the deck. Hover over any card for details. **Back (Esc)** returns without changing your selection or spending an action.
+
+- **●** In deck, **H** in hand, **P** played, **D** discarded.
+- **U** indicates a card used before v0.0.20 whose action was never recorded.
+
+[Game.DeckViewer.cs](Scripts/Game.DeckViewer.cs) builds the table in fixed order and keeps the deal order hidden. History resets with each new deck.
+
+Tests on 2026-12-17 at 960 × 540 covered all suit and rank counts, selection, play and discard history, save and reload, legacy data and deck reset. The table layout was approved after manual testing.
+
 ## Game menu v0.0.19
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.

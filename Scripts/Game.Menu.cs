@@ -30,7 +30,9 @@ public partial class Game
             return;
 
         GetViewport().SetInputAsHandled();
-        if (!_menu.Visible)
+        if (_viewer.Visible)
+            CloseDeckViewer();
+        else if (!_menu.Visible)
             OpenMenu();
         else if (_menu.GetNode<Button>("Cancel").Visible)
             ShowMenuPage("Menu");
@@ -83,7 +85,8 @@ public partial class Game
         {
             var selected = _selectedCards.Select(card => _hand.IndexOf(card)).ToArray();
             new RunSave(_challenge, _state, _totalScore, _playsRemaining, _discardsRemaining,
-                _deck.Cards.ToArray(), _hand.ToArray(), selected).Write();
+                _deck.Cards.ToArray(), _hand.ToArray(), selected,
+                _playedCards.ToArray(), _discardedCards.ToArray()).Write();
             GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
         }
         catch (Exception error)
@@ -105,6 +108,8 @@ public partial class Game
             _discardsRemaining = run.Discards;
             _deck = new Deck(run.Deck);
             _hand = run.Hand.ToList();
+            _playedCards.AddRange(run.Played ?? Array.Empty<Card>());
+            _discardedCards.AddRange(run.Discarded ?? Array.Empty<Card>());
             _selectedCards.AddRange(run.Selected.Select(index => _hand[index]));
             ShowHand();
             if (_state == ChallengeState.Shopping)

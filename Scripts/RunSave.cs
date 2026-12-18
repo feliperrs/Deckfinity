@@ -5,7 +5,8 @@ using System.Text.Json;
 using Godot;
 
 public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
-    int Plays, int Discards, Card[] Deck, Card[] Hand, int[] Selected)
+    int Plays, int Discards, Card[] Deck, Card[] Hand, int[] Selected,
+    Card[] Played = null, Card[] Discarded = null)
 {
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
@@ -18,7 +19,8 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             || run.State is not (ChallengeState.Playing or ChallengeState.ChallengeCleared or ChallengeState.Shopping)
             || (run.State != ChallengeState.Playing && run.Challenge.CurrentShop == null)
             || run.Selected.Any(i => i < 0 || i >= run.Hand.Length)
-            || run.Hand.Concat(run.Deck).Any(c => c == null || !Enum.IsDefined(c.Rank) || !Enum.IsDefined(c.Suit)))
+            || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
+                .Concat(run.Discarded ?? Array.Empty<Card>()).Any(c => c == null || !Enum.IsDefined(c.Rank) || !Enum.IsDefined(c.Suit)))
             throw new InvalidDataException("Invalid run data.");
         return run;
     }

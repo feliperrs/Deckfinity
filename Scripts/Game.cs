@@ -32,6 +32,7 @@ public partial class Game : CenterContainer
         _resetButton.Pressed += OnResetPressed;
         backButton.Pressed += OnBackPressed;
         SetupMenu();
+        SetupDeckViewer();
         if (RunSave.Exists)
             RestoreRun();
         else
@@ -94,6 +95,8 @@ public partial class Game : CenterContainer
     {
         _state = ChallengeState.Playing;
         GetNode<VBoxContainer>("Layout/Shop").Hide();
+        _playedCards.Clear();
+        _discardedCards.Clear();
         _deck = new Deck();
         _deck.Shuffle();
         _hand = _deck.Deal(_challenge.HandSize);
@@ -115,6 +118,7 @@ public partial class Game : CenterContainer
             return;
 
         _totalScore += ScoreCalculator.Calculate(_selectedCards).Total;
+        _playedCards.AddRange(_selectedCards);
         _playsRemaining--;
         ReplaceSelectedCards();
     }
@@ -124,6 +128,7 @@ public partial class Game : CenterContainer
         if (_state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
             return;
 
+        _discardedCards.AddRange(_selectedCards);
         _discardsRemaining--;
         ReplaceSelectedCards();
     }
@@ -164,6 +169,7 @@ public partial class Game : CenterContainer
         int remaining = System.Math.Max(0, _challenge.TargetScore - _totalScore);
         GetNode<Label>("Layout/Target").Text =
             $"Challenge {_challenge.Number}/{_challenge.Count}     Target Score: {_challenge.TargetScore}     Remaining: {remaining}";
+        _viewDeckButton.Visible = playing;
         _playHandButton.Visible = playing;
         _discardButton.Visible = playing;
         foreach (string name in new[] { "DeckInfo", "Hand", "Selection", "Combination", "Breakdown", "Score" })
@@ -270,14 +276,7 @@ public partial class Game : CenterContainer
 
     private static string GetCardText(Card card)
     {
-        string rank = card.Rank switch
-        {
-            Rank.Ace => "A",
-            Rank.King => "K",
-            Rank.Queen => "Q",
-            Rank.Jack => "J",
-            _ => ((int)card.Rank).ToString()
-        };
+        string rank = RankLabel(card.Rank);
         string suit = card.Suit switch
         {
             Suit.Spades => "♠",
@@ -288,6 +287,15 @@ public partial class Game : CenterContainer
         };
         return rank + suit;
     }
+
+    private static string RankLabel(Rank rank) => rank switch
+    {
+        Rank.Ace => "A",
+        Rank.King => "K",
+        Rank.Queen => "Q",
+        Rank.Jack => "J",
+        _ => ((int)rank).ToString()
+    };
 
     private void OnBackPressed()
     {

@@ -99,6 +99,11 @@ size_flags_horizontal = 4
 text = "Discard"
 disabled = true
 
+[node name="ViewDeck" type="Button" parent="Layout/Actions"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+text = "View Deck"
+
 [node name="ResetButton" type="Button" parent="Layout/Actions"]
 custom_minimum_size = Vector2(160, 44)
 layout_mode = 2
@@ -159,3 +164,29 @@ text = "Cancel"
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 text = "Abandon Run"
+
+[node name="DeckViewer" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="DeckViewer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="DeckViewer"]
+layout_mode = 2
+columns = 15
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="Legend" type="Label" parent="DeckViewer"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Close" type="Button" parent="DeckViewer"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back (Esc)"
