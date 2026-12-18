@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Animated attacks v0.0.27
+
+Choose **Play Hand** to move the selected cards to the middle of the table. Scoring cards show points in hand order. Extras dim. The sidebar shows the bonus and effective multiplier before the opponent shakes, the damage number rises and HP decreases. Input is locked until the hand refills or the battle ends.
+
+[Game.Attack.cs](Scripts/Game.Attack.cs) uses the same score and enemy rules as the preview. [Game.Refill.cs](Scripts/Game.Refill.cs) handles replacement cards for both attacks and discards.
+
+Isolated Godot tests covered a mixed scoring hand, repeated clicks, damage after resistance, save restoration, defeat, discard, rewards, upgrades, ten cards and a final-play boss victory. The attack animation was approved after manual testing on 2026-12-18.
+
 ## Animated discards and deck pile v0.0.26
 
 Choose one to five cards and press **Discard**. Selected cards slide out, retained cards move to their sorted slots, and replacements arrive from the deck in deal order. Input is temporarily locked during the animation. The pile loses one layer per card as the counter changes. At zero, **Empty** still opens the deck viewer.

@@ -116,7 +116,7 @@ public partial class Game
         };
         button.MouseEntered += () =>
         {
-            if (_discarding) return;
+            if (_animatingHand) return;
             _hoveredButton = button;
             _hoveredCard = card;
             button.Hover(true);
@@ -124,7 +124,7 @@ public partial class Game
         };
         button.MouseExited += () =>
         {
-            if (_discarding) return;
+            if (_animatingHand) return;
             button.Hover(false);
             if (_hoveredCard == card)
             {

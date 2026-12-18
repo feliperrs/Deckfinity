@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.47 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.48 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -57,6 +57,8 @@ flowchart TD
 **Open questions.** How is the first world selected? How many worlds exist? How long should a run last?
 
 ### Encounter candidates
+
+**Attack animation.** Played cards move to the center. Each scoring card displays its points. The bonus and effective multiplier appear before impact. A floating damage number, brief enemy shake and animated HP bar precede the refill or result screen.
 
 **Discard animation.** Selected cards slide out. Retained cards move into sorted positions while replacements arrive from the pile. The pile thickness and counter decrease together. An empty pile remains clickable for inspection.
 
@@ -405,3 +407,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.45 | 2026-12-18 | Added classic faces, twelve double-ended court designs and the infinity card back. |
 | 0.1.46 | 2026-12-18 | Added hover details, animated selection and scoring highlights. |
 | 0.1.47 | 2026-12-18 | Added animated discards and a pile that reflects the remaining deck. |
+| 0.1.48 | 2026-12-18 | Added attack animation and shared refill behavior. |

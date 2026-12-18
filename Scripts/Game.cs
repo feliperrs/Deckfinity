@@ -116,18 +116,15 @@ public partial class Game : CenterContainer
 
     private void OnPlayHandPressed()
     {
-        if (_state != ChallengeState.Playing || _playsRemaining == 0 || !HasValidSelection())
+        if (_animatingHand || _state != ChallengeState.Playing || _playsRemaining == 0 || !HasValidSelection())
             return;
 
-        _damageDealt += _challenge.Opponent.Resolve(ScoreCalculator.Calculate(_selectedCards)).Damage;
-        _playedCards.AddRange(_selectedCards);
-        _playsRemaining--;
-        ReplaceSelectedCards();
+        AnimateAttack();
     }
 
     private void OnDiscardPressed()
     {
-        if (_discarding || _state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
+        if (_animatingHand || _state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
             return;
 
         AnimateDiscard();

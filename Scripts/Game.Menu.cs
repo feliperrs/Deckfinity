@@ -26,7 +26,7 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
-        if (_discarding)
+        if (_animatingHand)
         {
             GetViewport().SetInputAsHandled();
             return;
