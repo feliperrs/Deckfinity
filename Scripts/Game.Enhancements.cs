@@ -10,6 +10,7 @@ public partial class Game
         _replacementPanel.QueueFree();
         _replacementPanel = null;
         _battle.FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Inherited;
+        _shopScreen.FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Inherited;
     }
 
     private void ShowReplacement(int slot, CardSpell spell, Card target)

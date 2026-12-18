@@ -75,6 +75,8 @@ public partial class ScoreChallenge
         var pack = CurrentShop.Packs[slot];
         var pool = pack.Pool(Artifacts);
         if (pool.Length < pack.Size) return false;
+        if (pack.Kind == PackKind.Spell)
+            pool = pool.Where(o => o.Consumable.Value.IncludeInRoll()).ToArray();
         Random.Shared.Shuffle(pool);
         Coins -= pack.Price;
         CurrentShop.Packs[slot] = pack with { Sold = true };

@@ -5,7 +5,8 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
     Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
     Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse, Gild, Forge,
-    Crystallize, Charm, Prismatic, Mint, Scribe, Enlighten, Resonate }
+    Crystallize, Charm, Prismatic, Mint, Scribe, Enlighten, Resonate,
+    Transmute, Illuminate, Ascension, Refraction, Abyss }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -58,7 +59,7 @@ public static class ConsumableCatalog
     public static bool IsCreation(this Consumable item) => item is Consumable.Orbit or Consumable.Conjure
         or Consumable.Stargaze or Consumable.Summon or Consumable.Alchemy;
 
-    public static bool IsSpell(this Consumable item) => item.IsCreation() || item.IsEconomy() || item.Spell() != null;
+    public static bool IsSpell(this Consumable item) => item.IsEssenceSpell() || item.IsCreation() || item.IsEconomy() || item.Spell() != null;
 
     public static string DisplayName(this Consumable item) => item.ToString().Replace("II", " II");
     public static string Combination(this Consumable item) => item switch
@@ -77,6 +78,11 @@ public static class ConsumableCatalog
     };
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
+        Consumable.Transmute => new(4, "Random Essence on a card or Artifact."),
+        Consumable.Illuminate => new(6, "Radiant · +50 points on a card or Artifact."),
+        Consumable.Ascension => new(7, "Ethereal · +10 mult on a card or Artifact."),
+        Consumable.Refraction => new(8, "Iridescent · ×1.5 mult on a card or Artifact."),
+        Consumable.Abyss => new(10, "Abyssal · +1 slot. Artifacts only."),
         Consumable.Fortune => new(3, "Double your coins.\nGain up to 20 coins."),
         Consumable.Treasure => new(3, "Gain 8 coins."),
         Consumable.Prosperity => new(3, "Gain 3 coins per\nowned Artifact."),
@@ -153,6 +159,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (CurrentShop == null || CurrentShop.Opening != null ||
             CurrentShop.Find(new ShopOffer(Consumable: item)) < 0) return "Unavailable";
         if (Coins < item.Info().Price) return "Not enough coins";
+        if (immediate && item.IsEssenceSpell()) return EssenceUseBlock(item);
         if (immediate && item.Spell() != null) return "Requires a selected card in battle";
         if (immediate && item.IsEconomy() && CoinGain(item, purchasing: true) == 0)
             return "No coins to gain. Store for later.";
@@ -164,6 +171,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
 
     public bool TryBuy(Consumable item, bool immediate)
     {
+        if (immediate && item.IsEssenceSpell()) return false; // Requires an explicit target.
         if (PurchaseBlock(item, immediate) != null) return false;
         Coins -= item.Info().Price;
         if (immediate) ApplyConsumable(item);
@@ -176,6 +184,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (slot < 0 || slot >= Consumables.Count) return false;
         var item = Consumables[slot];
+        if (item.IsEssenceSpell()) return EssenceUseBlock(item) == null;
         if (item.IsCreation()) return CreationBlock(item, stored: true) == null;
         if (item.Spell() is not CardSpell spell) return !item.IsEconomy() || CoinGain(item) > 0;
         if (CurrentShop != null || selected.Count < 1 || selected.Count > spell.Limit) return false;
@@ -192,6 +201,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
+        if (item.IsEssenceSpell()) return false; // Resolved by TryCastEssence.
         if (item == Consumable.Duplicate)
         {
             var source = selected[0];

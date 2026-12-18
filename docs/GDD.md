@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.120 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.121 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -344,7 +344,7 @@ The English names are approved. The roles below describe the design direction. S
 
 **Implemented in v0.0.51.** Playing cards support Radiant, Ethereal and Iridescent, including visual finishes, tooltips, deck counts and save data. Additive card bonuses resolve before Iridescent, which applies before Artifacts. The starting deck has no Essences.
 
-**Implemented in v0.0.52.** All four Essences work on preassigned Artifacts. Reordering and saving preserve each Essence. Selling an Artifact removes its Essence and any extra slot it grants. Acquisition methods are still planned.
+**Implemented in v0.0.52.** All four Essences work on preassigned Artifacts. Reordering and saving preserve each Essence. Selling an Artifact removes its Essence and any extra slot it grants.
 
 **Battle and shop layout.** The sidebar shows the enemy name, HP, battle number and category. The arena retains its background and passive description without an enemy portrait. Inventory slots scale in the same 92 × 126 proportions as playing cards. Individual offers, Blessings and packs use the same proportions.
 
@@ -357,9 +357,17 @@ The English names are approved. The roles below describe the design direction. S
 | Iridescent | Multiply the multiplier by 1.5. | Multicolored reflections |
 | Abyssal | Exclusive to Artifacts. Grants one extra Artifact slot. | Dark, inverted colors |
 
-**Essence sources.** Players can acquire playing cards and Artifacts that already carry an Essence. They can also apply Essences through Spells or Forbidden Magic. All three sources respect the one-Essence limit and the restriction of Abyssal to Artifacts.
+**Essence sources.** As of v0.0.53, players can obtain Essence Spells from individual offers, Spell Packs and random Spell rewards. Preassigned Essences on shop and pack items and application through Forbidden Magic remain planned.
 
-**Essence Spells.** The player selects the target in both cases. One Spell draws a random Essence from those eligible for the selected target. Each Essence also has a dedicated Spell that guarantees that effect on an eligible target. Dedicated Spells cost more and appear less often than the random Spell. Exact prices and appearance rates remain open.
+**Essence Spells.** During battle, select a playing card or owned Artifact. In the shop, stored Spells and Buy & Use can target owned Artifacts. Buy & Use bypasses consumable capacity and charges only on confirmation. Transmute rolls after confirmation and excludes the current Essence. Each dedicated Spell has a 50% chance to enter a new candidate pool before the draw. Prices and rates are provisional.
+
+| Spell | Result | Coins |
+|---|---|---:|
+| Transmute | Random eligible Essence | 4 |
+| Illuminate | Radiant | 6 |
+| Ascension | Ethereal | 7 |
+| Refraction | Iridescent | 8 |
+| Abyss | Abyssal on an Artifact | 10 |
 
 **Essence replacement.** Replacing an existing Essence on a playing card or Artifact requires player confirmation. Canceling preserves the current Essence and the Spell. Block replacement of Abyssal if losing its extra slot would leave the player with more Artifacts than the resulting capacity. Explain that the player must free an Artifact slot first. A blocked attempt consumes nothing.
 
@@ -719,3 +727,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.118 | 2026-12-18 | Specified that each Artifact applies its own effect before its scoring Essence. |
 | 0.1.119 | 2026-12-18 | Documented playing card Essences and their scoring order in v0.0.51. |
 | 0.1.120 | 2026-12-18 | Documented Artifact Essences, battle layout and shop selection in v0.0.52. |
+| 0.1.121 | 2026-12-18 | Documented the five Essence Spells, eligible targets and provisional balance in v0.0.53. |

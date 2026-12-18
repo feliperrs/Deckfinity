@@ -26,7 +26,7 @@ public partial class ScoreChallenge
         void AddRandom(bool spells, int limit)
         {
             int count = Math.Min(limit, ConsumableSlots - Consumables.Count);
-            var pool = Enum.GetValues<Consumable>().Where(c => c.IsSpell() == spells).ToArray();
+            var pool = Enum.GetValues<Consumable>().Where(c => c.IsSpell() == spells && c.IncludeInRoll()).ToArray();
             Random.Shared.Shuffle(pool);
             Consumables.AddRange(pool.Take(count));
         }

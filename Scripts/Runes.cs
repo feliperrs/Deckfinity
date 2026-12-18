@@ -35,7 +35,7 @@ public partial class ScoreChallenge
     {
         int count = Math.Min(ConsumableSlots - Consumables.Count, discarded.Count(c => c.Rune == Rune.Mystic));
         if (count <= 0) return 0;
-        var spells = Enum.GetValues<Consumable>().Where(item => item.IsSpell()).ToArray();
+        var spells = Enum.GetValues<Consumable>().Where(item => item.IsSpell() && item.IncludeInRoll()).ToArray();
         for (int i = 0; i < count; i++)
             Consumables.Add(spells[Random.Shared.Next(spells.Length)]);
         return count;

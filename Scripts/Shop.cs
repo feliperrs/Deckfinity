@@ -47,7 +47,7 @@ public class Shop
         foreach (var item in Enum.GetValues<Artifact>())
             if (!owned.Contains(item)) pool.Add(new ShopOffer(Artifact: item));
         foreach (var item in Enum.GetValues<Consumable>())
-            pool.Add(new ShopOffer(Consumable: item));
+            if (item.IncludeInRoll()) pool.Add(new ShopOffer(Consumable: item));
 
         // Keep the last pair out of the next roll.
         foreach (var old in Offers)

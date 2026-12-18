@@ -40,6 +40,11 @@ public partial class Game
                 use.Pressed += () =>
                 {
                     if (!CanManageInventory()) return;
+                    if (_challenge.Consumables[slot].IsEssenceSpell())
+                    {
+                        ShowEssenceTargets(_challenge.Consumables[slot], slot);
+                        return;
+                    }
                     var spell = _challenge.Consumables[slot].Spell();
                     if (spell is CardSpell upgrade && _selectedCards.Count == 1 &&
                         upgrade.NeedsReplacement(_selectedCards[0]))
@@ -106,6 +111,8 @@ public partial class Game
             use.Disabled = !_challenge.CanUse(i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";
+            if (item.IsEssenceSpell())
+                use.TooltipText = _challenge.EssenceUseBlock(item) ?? item.Info().Description;
             if (!shopping && item.Spell() is CardSpell upgrade &&
                 _selectedCards.Count == 1 && upgrade.NeedsReplacement(_selectedCards[0]))
             {

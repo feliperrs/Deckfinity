@@ -1,10 +1,16 @@
 # Deckfinity
 
+## Essence Spells v0.0.53
+
+Find Essence Spells in the shop or in Spell Packs. In battle, choose **Use** and select a playing card or an owned Artifact. In the shop, **Buy & Use** targets an owned Artifact directly, even when consumable slots are full.
+
+Transmute rolls a different eligible Essence on confirmation. Illuminate applies Radiant, Ascension applies Ethereal, Refraction applies Iridescent and Abyss applies Abyssal to Artifacts only. Choose **Replace** to overwrite an existing Essence or press Esc to cancel without spending coins or consuming a Spell.
+
 ## Artifact Essences and shop controls v0.0.52
 
 In the shop, select a card or pack to reveal its actions. Select it again, click outside or press Esc to dismiss them. Prices stay visible. Select an owned Artifact to sell it or drag it to change its position.
 
-Artifacts resolve from left to right, each followed by its Essence. Radiant adds 50 points, Ethereal adds 10 to the multiplier and Iridescent multiplies it by 1.5. Abyssal grants one extra Artifact slot while owned. This release supports preassigned Essences. Acquisition in regular runs is still planned.
+Artifacts resolve from left to right, each followed by its Essence. Radiant adds 50 points, Ethereal adds 10 to the multiplier and Iridescent multiplies it by 1.5. Abyssal grants one extra Artifact slot while owned.
 
 The battle sidebar shows the enemy name and HP. The top row uses the hand cards' proportions for Artifacts and Consumables.
 
@@ -12,7 +18,7 @@ The battle sidebar shows the enemy name and HP. The top row uses the hand cards'
 
 A scoring card can carry one Essence alongside its Enhancements and Rune. Radiant adds 50 card points, Ethereal adds 10 to the multiplier, and Iridescent multiplies it by 1.5. Echo repeats the effect. Hover over a marked card to read its bonus or inspect the deck to see the counts.
 
-This version supports cards with preassigned Essences. The starting deck remains unmarked. Acquisition through Spells, shops and packs is planned for later versions.
+The starting deck remains unmarked.
 
 ## Wisdom and Echo Runes v0.0.50
 

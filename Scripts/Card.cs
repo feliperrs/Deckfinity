@@ -21,6 +21,8 @@ public class Card
     public EnhancementSlots Enhancements { get; }
     public Rune Rune { get; }
     public Essence Essence { get; }
+    public Card WithEssence(Essence essence) =>
+        new Card(Rank, Suit, Enhancements, Rune, essence) { OriginalSuit = OriginalSuit };
     [System.Text.Json.Serialization.JsonIgnore]
     public int ScoringActivations => Rune == Rune.Echo ? 2 : 1;
     public PlayingCard RunCopy() => new(Rank, OriginalSuit ?? Suit, Enhancements, Rune, Essence);
