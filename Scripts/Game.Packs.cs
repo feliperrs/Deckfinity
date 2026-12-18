@@ -71,6 +71,7 @@ public partial class Game
             int index = i;
             var card = ActionButton($"Choice{i}", "", 0, 130, 166, Mathf.RoundToInt(166 * HandCardSize.Y / HandCardSize.X), "194764", panel);
             _choices[i] = card;
+            ShopText(card, "Essence", "", 0, 201, 166, 14, "ffda85");
             ShopText(card, "Symbol", "", 0, 18, 166, 42, "ffda85");
             ShopText(card, "Name", "", 0, 83, 166, 20);
             var effect = Place(new Label { HorizontalAlignment = HorizontalAlignment.Center,
@@ -176,6 +177,8 @@ public partial class Game
             button.Visible = i < opening.Cards.Length;
             if (!button.Visible) continue;
             var card = opening.Cards[i];
+            button.GetNode<Label>("Essence").Text = card.EssenceName();
+            button.TooltipText = card.EssenceDetail();
             SetPlayingCardPreview(button, card.Playing, new Vector2(14, 15), 1.5f);
             foreach (var label in new[] { "Symbol", "Name", "Effect" })
                 button.GetNode<Label>(label).Visible = card.Playing == null;

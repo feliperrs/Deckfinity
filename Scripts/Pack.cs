@@ -80,7 +80,8 @@ public partial class ScoreChallenge
         Random.Shared.Shuffle(pool);
         Coins -= pack.Price;
         CurrentShop.Packs[slot] = pack with { Sold = true };
-        CurrentShop.Opening = new PackOpening(slot, pool[..pack.Size], new List<int>());
+        var choices = pool.Take(pack.Size).Select(offer => offer.RollEssence()).ToArray();
+        CurrentShop.Opening = new PackOpening(slot, choices, new List<int>());
         return true;
     }
 
@@ -103,12 +104,7 @@ public partial class ScoreChallenge
             if (opening.Selected.Count != 1 || !ValidPacks()) return false;
             int index = opening.Selected[0];
             var card = opening.Cards[index];
-            if (card.Artifact is Artifact item)
-            {
-                Artifacts.Add(item);
-                int matching = CurrentShop.Find(card);
-                if (matching >= 0) CurrentShop.MarkSold(matching);
-            }
+            if (card.Artifact.HasValue) AcquireArtifact(card);
             else if (card.Magic is ForbiddenMagic magic) ApplyMagic(magic);
             else if (card.Playing is PlayingCard playing) RunCards.Add(playing);
             else Consumables.Add(card.Consumable.Value);
@@ -140,7 +136,8 @@ public partial class ScoreChallenge
         return pack.Sold && opening.Claimed >= 0 && opening.Claimed < pack.Picks &&
             (!pack.NeedsSlots || free >= pack.Picks - opening.Claimed) &&
             opening.Cards?.Length == pack.Size - opening.Claimed &&
-            opening.Cards.Distinct().Count() == opening.Cards.Length && opening.Cards.All(pool.Contains) &&
+            opening.Cards.All(o => o != null && !o.Sold && o.IsValid() && pool.Contains(o.BaseOffer())) &&
+            opening.Cards.Select(o => o.BaseOffer()).Distinct().Count() == opening.Cards.Length &&
             opening.Selected is { Count: <= 1 } &&
             opening.Selected.All(i => i >= 0 && i < opening.Cards.Length);
     }

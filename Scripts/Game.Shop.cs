@@ -215,7 +215,8 @@ public partial class Game
             apply.Hide();
             buy.Size = new Vector2(width, 31);
             buy.Disabled = !_challenge.CanBuy(artifact);
-            buy.TooltipText = _challenge.Artifacts.Count >= _challenge.ArtifactSlots ? "No free Artifact slots" :
+            buy.TooltipText = _challenge.Artifacts.Count >= _challenge.ArtifactSlots &&
+                offer.Finish != ArtifactEssence.Abyssal ? "No free Artifact slots" :
                 _challenge.Coins < price ? "Not enough coins" : $"Buy {info.Name}";
         }
         else
@@ -240,12 +241,16 @@ public partial class Game
             if (block == null && item.IsEconomy())
                 apply.TooltipText += $"\nBalance after purchase and use: {_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true)} coins";
         }
-        slot.GetNode<Label>("Price").Text = offer.Sold ? "Acquired" : $"{price} coins";
+        string essence = offer.EssenceName();
+        var priceLabel = slot.GetNode<Label>("Price");
+        priceLabel.Text = offer.Sold ? "Acquired" : $"{price} coins" + (essence == "" ? "" : $" · {essence}");
+        priceLabel.AddThemeFontSizeOverride("font_size", compact && essence != "" ? 13 : 15);
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
         face.GetNode<Label>("Name").Text = name;
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
+        if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();
         buy.Hide();
         apply.Hide();
     }

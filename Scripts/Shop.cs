@@ -4,9 +4,49 @@ using System.Linq;
 using System.Text.Json.Serialization;
 
 public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null, bool Sold = false,
-    ForbiddenMagic? Magic = null, PlayingCard? Playing = null)
+    ForbiddenMagic? Magic = null, PlayingCard? Playing = null, ArtifactEssence Finish = ArtifactEssence.None)
 {
-    public bool IsValid() => (Artifact, Consumable, Magic, Playing) switch
+    // Each outcome is half a percentage point. Roll once when the offer is created.
+    internal ShopOffer RollEssence() => Artifact.HasValue || Playing.HasValue
+        ? WithRoll(Random.Shared.Next(200)) : this;
+
+    internal ShopOffer WithRoll(int roll)
+    {
+        if (roll is < 0 or >= 200) throw new ArgumentOutOfRangeException(nameof(roll));
+        var essence = roll switch
+        {
+            < 10 => ArtifactEssence.Radiant,
+            < 16 => ArtifactEssence.Ethereal,
+            < 19 => ArtifactEssence.Iridescent,
+            19 when Artifact.HasValue => ArtifactEssence.Abyssal,
+            _ => ArtifactEssence.None
+        };
+        if (Artifact.HasValue) return this with { Finish = essence };
+        if (Playing is PlayingCard card)
+            return this with { Playing = card with { Essence = (Essence)essence } };
+        return this;
+    }
+
+    // Rerolls and duplicate checks compare the underlying item, independent of its finish.
+    internal ShopOffer BaseOffer() => this with
+    {
+        Sold = false, Finish = ArtifactEssence.None,
+        Playing = Playing is PlayingCard card ? card with { Essence = Essence.None } : null
+    };
+
+    internal string EssenceName() => Playing is PlayingCard card && card.Essence != Essence.None
+        ? card.Essence.ToString() : Finish == ArtifactEssence.None ? "" : Finish.ToString();
+
+    internal string EssenceDetail() => Playing?.Essence switch
+    {
+        Essence.Radiant => "Radiant · +50 points when scored",
+        Essence.Ethereal => "Ethereal · +10 multiplier when scored",
+        Essence.Iridescent => "Iridescent · ×1.5 multiplier when scored",
+        _ => Finish.Description()
+    };
+
+    public bool IsValid() => Enum.IsDefined(Finish) && (Artifact.HasValue || Finish == ArtifactEssence.None)
+        && (Artifact, Consumable, Magic, Playing) switch
     {
         ({ } artifact, null, null, null) => Enum.IsDefined(artifact),
         (null, { } consumable, null, null) => Enum.IsDefined(consumable),
@@ -52,9 +92,10 @@ public class Shop
         // Keep the last pair out of the next roll.
         foreach (var old in Offers)
         {
-            pool.Remove(old with { Sold = false });
-            magic.Remove(old with { Sold = false });
-            playing.Remove(old with { Sold = false });
+            var original = old.BaseOffer();
+            pool.Remove(original);
+            magic.Remove(original);
+            playing.Remove(original);
         }
         var next = new ShopOffer[count];
         for (int i = 0; i < next.Length; i++)
@@ -63,13 +104,15 @@ public class Shop
             if (magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent) source = magic;
             else if (playing.Count > 0 && Random.Shared.Next(100) < PlayingCard.OfferPercent) source = playing;
             int index = Random.Shared.Next(source.Count);
-            next[i] = source[index];
+            next[i] = source[index].RollEssence();
             source.RemoveAt(index);
         }
         return next;
     }
 
     public int Find(ShopOffer item) => Array.IndexOf(Offers, item);
+
+    public int FindArtifact(Artifact item) => Array.FindIndex(Offers, o => !o.Sold && o.Artifact == item);
 
     public void MarkSold(int index) => Offers[index] = Offers[index] with { Sold = true };
 }

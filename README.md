@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Essences in shops and packs v0.0.54
+
+Playing cards and Artifacts can come with an Essence. Look beside the price in the shop or below the card in an open pack. Each item keeps its Essence when you save and continue. Prices stay the same. An Abyssal Artifact provides its own slot, so you can buy it directly even when your Artifact inventory is full.
+
 ## Essence Spells v0.0.53
 
 Find Essence Spells in the shop or in Spell Packs. In battle, choose **Use** and select a playing card or an owned Artifact. In the shop, **Buy & Use** targets an owned Artifact directly, even when consumable slots are full.

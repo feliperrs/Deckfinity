@@ -38,16 +38,28 @@ public partial class ScoreChallenge
         return true;
     }
 
-    public bool CanBuy(Artifact item) => CurrentShop != null && CurrentShop.Opening == null
-        && CurrentShop.Find(new ShopOffer(Artifact: item)) >= 0
-        && Artifacts.Count < ArtifactSlots && !Artifacts.Contains(item) && Coins >= item.Info().Price;
+    public bool CanBuy(Artifact item)
+    {
+        if (CurrentShop == null || CurrentShop.Opening != null || Artifacts.Contains(item)) return false;
+        int index = CurrentShop.FindArtifact(item);
+        return index >= 0 && Coins >= item.Info().Price &&
+            (Artifacts.Count < ArtifactSlots || CurrentShop.Offers[index].Finish == ArtifactEssence.Abyssal);
+    }
+
+    private void AcquireArtifact(ShopOffer offer)
+    {
+        var item = offer.Artifact.Value;
+        Artifacts.Add(item);
+        if (offer.Finish != ArtifactEssence.None) TrySetArtifactEssence(item, offer.Finish);
+        int matching = CurrentShop.FindArtifact(item);
+        if (matching >= 0) CurrentShop.MarkSold(matching);
+    }
 
     public bool TryBuy(Artifact item)
     {
         if (!CanBuy(item)) return false;
         Coins -= item.Info().Price;
-        CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Artifact: item)));
-        Artifacts.Add(item);
+        AcquireArtifact(CurrentShop.Offers[CurrentShop.FindArtifact(item)]);
         return true;
     }
 

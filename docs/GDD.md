@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.121 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.122 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -357,7 +357,19 @@ The English names are approved. The roles below describe the design direction. S
 | Iridescent | Multiply the multiplier by 1.5. | Multicolored reflections |
 | Abyssal | Exclusive to Artifacts. Grants one extra Artifact slot. | Dark, inverted colors |
 
-**Essence sources.** As of v0.0.53, players can obtain Essence Spells from individual offers, Spell Packs and random Spell rewards. Preassigned Essences on shop and pack items and application through Forbidden Magic remain planned.
+**Essence sources.** Players can obtain Essence Spells from individual offers, Spell Packs and random Spell rewards. As of v0.0.54, playing cards and Artifacts can also arrive with an Essence in individual offers and packs. Application through Forbidden Magic remains planned.
+
+**Essence probabilities per item.** Roll once when generating an offer or opening a pack. Saving, continuing and confirming a first pick preserve the remaining results. Open Market still controls whether individual playing cards appear in the shop.
+
+| Essence | Playing cards | Artifacts |
+|---|---:|---:|
+| None | 90.5% | 90% |
+| Radiant | 5% | 5% |
+| Ethereal | 3% | 3% |
+| Iridescent | 1.5% | 1.5% |
+| Abyssal | 0% | 0.5% |
+
+Essences do not change prices. A direct Abyssal Artifact purchase grants its own slot even at full capacity. Artifact packs still require enough free slots for all picks before opening.
 
 **Essence Spells.** During battle, select a playing card or owned Artifact. In the shop, stored Spells and Buy & Use can target owned Artifacts. Buy & Use bypasses consumable capacity and charges only on confirmation. Transmute rolls after confirmation and excludes the current Essence. Each dedicated Spell has a 50% chance to enter a new candidate pool before the draw. Prices and rates are provisional.
 
@@ -728,3 +740,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.119 | 2026-12-18 | Documented playing card Essences and their scoring order in v0.0.51. |
 | 0.1.120 | 2026-12-18 | Documented Artifact Essences, battle layout and shop selection in v0.0.52. |
 | 0.1.121 | 2026-12-18 | Documented the five Essence Spells, eligible targets and provisional balance in v0.0.53. |
+| 0.1.122 | 2026-12-18 | Documented shop and pack Essence probabilities, persistence and capacity rules in v0.0.54. |
