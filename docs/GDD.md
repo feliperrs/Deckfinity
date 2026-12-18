@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.122 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.123 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -357,7 +357,18 @@ The English names are approved. The roles below describe the design direction. S
 | Iridescent | Multiply the multiplier by 1.5. | Multicolored reflections |
 | Abyssal | Exclusive to Artifacts. Grants one extra Artifact slot. | Dark, inverted colors |
 
-**Essence sources.** Players can obtain Essence Spells from individual offers, Spell Packs and random Spell rewards. As of v0.0.54, playing cards and Artifacts can also arrive with an Essence in individual offers and packs. Application through Forbidden Magic remains planned.
+**Essence sources.** Players can obtain Essence Spells from individual offers, Spell Packs and random Spell rewards. Playing cards and Artifacts can also arrive with an Essence in individual offers and packs. Four Forbidden Magic cards apply Essences directly.
+
+**Forbidden Magic in v0.0.55.** Choose random targets without replacement from cards or owned Artifacts that have no Essence. Preserve existing Runes and Enhancements. Effects and penalties last for the rest of the run. Plays, discards and hand size each have a minimum of one.
+
+| Card | Effect | Penalty |
+|---|---|---|
+| Radiance | Apply Radiant to 3 playing cards | −1 discard |
+| Phantom | Apply Ethereal to 2 playing cards | −1 play |
+| Mirage | Apply Iridescent to 2 playing cards | −1 hand size |
+| Abyssal Pact | Apply Abyssal to 1 owned Artifact | −1 hand size |
+
+Check eligibility when generating offers, opening packs and confirming each cast. If a previous pick leaves too few targets, disable that choice without applying a penalty. The player may choose another card or skip. Previously confirmed casts remain in effect.
 
 **Essence probabilities per item.** Roll once when generating an offer or opening a pack. Saving, continuing and confirming a first pick preserve the remaining results. Open Market still controls whether individual playing cards appear in the shop.
 
@@ -741,3 +752,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.120 | 2026-12-18 | Documented Artifact Essences, battle layout and shop selection in v0.0.52. |
 | 0.1.121 | 2026-12-18 | Documented the five Essence Spells, eligible targets and provisional balance in v0.0.53. |
 | 0.1.122 | 2026-12-18 | Documented shop and pack Essence probabilities, persistence and capacity rules in v0.0.54. |
+| 0.1.123 | 2026-12-18 | Documented four Forbidden Magic cards, random target selection and penalties in v0.0.55. |

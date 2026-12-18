@@ -179,6 +179,9 @@ public partial class Game
             var card = opening.Cards[i];
             button.GetNode<Label>("Essence").Text = card.EssenceName();
             button.TooltipText = card.EssenceDetail();
+            var block = card.Magic is ForbiddenMagic item ? _challenge.MagicBlock(item) : null;
+            button.Disabled = block != null;
+            if (block != null) button.TooltipText = block;
             SetPlayingCardPreview(button, card.Playing, new Vector2(14, 15), 1.5f);
             foreach (var label in new[] { "Symbol", "Name", "Effect" })
                 button.GetNode<Label>(label).Visible = card.Playing == null;
@@ -186,10 +189,12 @@ public partial class Game
             var artifact = card.Artifact?.Info();
             var magic = card.Magic?.Info();
             button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
-            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.ToString() ?? card.Consumable?.DisplayName();
+            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.DisplayName() ?? card.Consumable?.DisplayName();
             button.GetNode<Label>("Effect").Text = artifact?.Effect ?? magic?.Effect ??
                 card.Consumable.Value.Info().Description.Replace("\n", " ");
         }
+        if (pack.Kind == PackKind.ForbiddenMagic && opening.Claimed > 0 && _challenge.LastEssenceCast != null)
+            _packHint.Text = $"{_challenge.LastEssenceCast}     ·     Choose your next card";
         RefreshPicks();
         _choices[0].GrabFocus(hideFocus: true);
     }

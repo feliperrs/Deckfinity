@@ -129,6 +129,7 @@ public partial class ScoreChallenge
         if (Number < Count && Reward != null && CurrentShop?.Opening == null)
         {
             Number++;
+            LastEssenceCast = null;
             Reward = null;
             CurrentShop = null;
         }

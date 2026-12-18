@@ -48,7 +48,7 @@ public partial class Game
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest },
             "Portrait", 18, 224, 180, 116, sidebar);
         _opponentName = ShopText(sidebar, "Name", "", 0, 344, 216, 21);
-        _shopStats = ShopText(sidebar, "Stats", "", 0, 386, 216, 15, "c3dfeb");
+        _shopStats = ShopText(sidebar, "Stats", "", 0, 376, 216, 14, "c3dfeb");
         ActionButton("Menu", "Menu (Esc)", 18, 470, 180, 46, "194764", sidebar).Pressed += OnBackPressed;
 
         SetupArtifacts();
@@ -200,13 +200,14 @@ public partial class Game
         else if (offer.Magic is ForbiddenMagic magic)
         {
             var info = magic.Info();
-            (kind, name, effect, color, price) = ("FORBIDDEN MAGIC", $"{info.Symbol}  {magic}",
+            (kind, name, effect, color, price) = ("FORBIDDEN MAGIC", $"{info.Symbol}  {magic.DisplayName()}",
                 info.Effect, "702342", MagicCatalog.Price);
             apply.Hide();
             buy.Size = new Vector2(width, 31);
             buy.Text = "Buy & Cast";
             buy.Disabled = !_challenge.CanBuyMagic(magic);
-            buy.TooltipText = buy.Disabled ? "Not enough coins" : "Apply immediately for the rest of this run.";
+            buy.TooltipText = _challenge.MagicBlock(magic) ??
+                (buy.Disabled ? "Not enough coins" : "Apply immediately for the rest of this run.");
         }
         else if (offer.Artifact is Artifact artifact)
         {
@@ -277,6 +278,7 @@ public partial class Game
         _shopStats.Text = $"{_challenge.MaxPlays} plays   ·   {next.DiscardLimit(_challenge.MaxDiscards)} discards\n{_challenge.HandSize} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
+        if (_challenge.LastEssenceCast != null) _shopStats.Text += $"\n{_challenge.LastEssenceCast}";
         _reroll.Text = $"Reroll  ·  {_challenge.RerollPrice} coins";
         _reroll.Disabled = _challenge.Coins < _challenge.RerollPrice;
         _reroll.TooltipText = _reroll.Disabled ? "Not enough coins" : "Replace both individual cards. The next reroll costs 1 more coin.";

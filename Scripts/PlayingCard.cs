@@ -13,6 +13,12 @@ public readonly record struct PlayingCard(Rank Rank, Suit Suit, EnhancementSlots
         && Enum.IsDefined(Essence);
     public Card CreateCopy() => new(Rank, Suit, Enhancements, Rune, Essence);
 
+    public string ShortName()
+    {
+        string rank = Rank >= Rank.Jack ? Rank.ToString()[..1] : ((int)Rank).ToString();
+        return rank + (Suit switch { Suit.Spades => "♠", Suit.Hearts => "♥", Suit.Clubs => "♣", _ => "♦" });
+    }
+
     public static readonly IReadOnlyList<PlayingCard> Standard =
         (from suit in Enum.GetValues<Suit>()
          from rank in Enum.GetValues<Rank>()

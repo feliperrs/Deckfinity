@@ -74,6 +74,8 @@ public partial class ScoreChallenge
         if (PackBlock(slot) != null) return false;
         var pack = CurrentShop.Packs[slot];
         var pool = pack.Pool(Artifacts);
+        if (pack.Kind == PackKind.ForbiddenMagic)
+            pool = pool.Where(o => MagicBlock(o.Magic.Value) == null).ToArray();
         if (pool.Length < pack.Size) return false;
         if (pack.Kind == PackKind.Spell)
             pool = pool.Where(o => o.Consumable.Value.IncludeInRoll()).ToArray();
@@ -89,6 +91,7 @@ public partial class ScoreChallenge
     {
         var opening = CurrentShop?.Opening;
         if (opening == null || index < 0 || index >= opening.Cards.Length) return;
+        if (opening.Cards[index].Magic is ForbiddenMagic magic && MagicBlock(magic) != null) return;
         bool deselect = opening.Selected.Contains(index);
         opening.Selected.Clear();
         if (!deselect) opening.Selected.Add(index);
@@ -105,7 +108,11 @@ public partial class ScoreChallenge
             int index = opening.Selected[0];
             var card = opening.Cards[index];
             if (card.Artifact.HasValue) AcquireArtifact(card);
-            else if (card.Magic is ForbiddenMagic magic) ApplyMagic(magic);
+            else if (card.Magic is ForbiddenMagic magic)
+            {
+                if (MagicBlock(magic) != null) return false;
+                ApplyMagic(magic);
+            }
             else if (card.Playing is PlayingCard playing) RunCards.Add(playing);
             else Consumables.Add(card.Consumable.Value);
 

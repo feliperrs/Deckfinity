@@ -70,19 +70,18 @@ public class Shop
         Offers = Offers.Concat(Draw(owned, 1)).ToArray();
 
     public void Roll(ScoreChallenge run) =>
-        Offers = Draw(run.Artifacts, run.OfferSlots, run.MagicUnlocked, run.PlayingCardsUnlocked);
+        Offers = Draw(run.Artifacts, run.OfferSlots, run);
 
-    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, bool magicUnlocked = false,
-        bool playingUnlocked = false)
+    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, ScoreChallenge run = null)
     {
         var playing = new List<ShopOffer>();
-        if (playingUnlocked)
+        if (run?.PlayingCardsUnlocked == true)
             foreach (var card in PlayingCard.Standard)
                 playing.Add(new ShopOffer(Playing: card));
         var magic = new List<ShopOffer>();
-        if (magicUnlocked)
+        if (run?.MagicUnlocked == true)
             foreach (var item in Enum.GetValues<ForbiddenMagic>())
-                magic.Add(new ShopOffer(Magic: item));
+                if (run.MagicBlock(item) == null) magic.Add(new ShopOffer(Magic: item));
         var pool = new List<ShopOffer>();
         foreach (var item in Enum.GetValues<Artifact>())
             if (!owned.Contains(item)) pool.Add(new ShopOffer(Artifact: item));

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Forbidden Magic and Essences v0.0.55
+
+Radiance, Phantom and Mirage apply Essences to random playing cards in your deck. Abyssal Pact applies Abyssal to a random owned Artifact. Each cast carries a penalty for the rest of the run. Only targets without an Essence are eligible.
+
+Find these cards in Forbidden Magic Packs or unlock individual shop offers with Dark Pact. Confirm each pick separately. The game checks for enough eligible targets before each cast and shows which targets received an Essence.
+
 ## Essences in shops and packs v0.0.54
 
 Playing cards and Artifacts can come with an Essence. Look beside the price in the shop or below the card in an open pack. Each item keeps its Essence when you save and continue. Prices stay the same. An Abyssal Artifact provides its own slot, so you can buy it directly even when your Artifact inventory is full.
