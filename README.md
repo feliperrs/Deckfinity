@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Battle screen v0.0.23
+
+The battle screen uses a 960 × 540 canvas. Select cards in the fan to raise them and preview damage in the sidebar. Click the infinity deck to inspect remaining cards. Poker Hands and Menu are in the sidebar. Reset Deck still restarts the current battle.
+
+[Game.Battle.cs](Scripts/Game.Battle.cs) draws the battle interface with original AI-generated arena and enemy art embedded from Assets/Battle. [Game.Cards.cs](Scripts/Game.Cards.cs) handles hand spacing and selection. Cards use a single central suit symbol. This prototype uses the default UI font and no CRT filter.
+
+Isolated Godot tests covered the three opponents, hands of eight through ten cards, selection and HP restoration, discard, loss, rewards, shop upgrades and final-play victory. The visual battle prototype was approved after manual testing.
+
 ## Enemy battles v0.0.22
 
 Select cards to compare **Base Score** with **Damage**. The multiplier in the breakdown includes the enemy effect. **Poker Hands** shows base rules. Play the hand to reduce HP. Defeat the enemy before running out of plays, including on the last play.

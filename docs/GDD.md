@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.43 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.44 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -57,6 +57,8 @@ flowchart TD
 **Open questions.** How is the first world selected? How many worlds exist? How long should a run last?
 
 ### Encounter candidates
+
+**Battle presentation.** Pixel art ruins and enemy sprites frame the HP bar and passive description. The left sidebar shows resources and damage. Raised gold-bordered cards indicate selection. The infinity deck opens the deck viewer. No CRT filter is applied.
 
 **Battle prototype.** Each play damages the enemy after applying its fixed passive. The player has no HP. Defeat the enemy by reducing its HP to zero. The prototype uses two normal enemies followed by one boss. Slime (300 HP) takes 90% damage rounded down per play. Goblin (500 HP) removes one discard after upgrades for this battle only. Skeleton King (800 HP) reduces the multiplier by one, with a floor of ×1. Defeating this boss completes the prototype run.
 
@@ -395,3 +397,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.41 | 2026-12-17 | Added remaining deck visibility and per-challenge card history. |
 | 0.1.42 | 2026-12-17 | Added the Poker Hands reference table with scoring examples. |
 | 0.1.43 | 2026-12-17 | Defined three prototype battles, fixed passives and future random passives. |
+| 0.1.44 | 2026-12-17 | Added the first visual battle prototype with a sidebar, enemy portraits and a fanned hand. |

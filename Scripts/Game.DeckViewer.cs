@@ -13,7 +13,7 @@ public partial class Game
     private void SetupDeckViewer()
     {
         _viewer = GetNode<VBoxContainer>("DeckViewer");
-        _viewDeckButton = GetNode<Button>("Layout/Actions/ViewDeck");
+        _viewDeckButton = GetNode<Button>("Layout/Battle/ViewDeck");
         _viewDeckButton.Pressed += OpenDeckViewer;
         _viewer.GetNode<Button>("Close").Pressed += CloseDeckViewer;
     }

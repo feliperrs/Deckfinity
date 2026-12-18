@@ -11,7 +11,7 @@ public partial class Game
     private void SetupPokerHands()
     {
         _pokerHands = GetNode<VBoxContainer>("PokerHands");
-        _pokerHandsButton = GetNode<Button>("Layout/Actions/PokerHands");
+        _pokerHandsButton = GetNode<Button>("Layout/Battle/PokerHands");
         _pokerHandsButton.Pressed += () =>
         {
             _layout.Hide();

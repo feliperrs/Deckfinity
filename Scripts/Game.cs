@@ -23,9 +23,9 @@ public partial class Game : CenterContainer
         AddOffer(Upgrade.ExtraPlay, "Extra Play", "+1 play");
         AddOffer(Upgrade.ExtraDiscard, "Extra Discard", "+1 discard");
         AddOffer(Upgrade.BiggerHand, "Bigger Hand", "+1 card in hand");
-        _playHandButton = GetNode<Button>("Layout/Actions/PlayHandButton");
+        SetupBattle();
         _playHandButton.Pressed += OnPlayHandPressed;
-        _discardButton = GetNode<Button>("Layout/Actions/DiscardButton");
+
         _discardButton.Pressed += OnDiscardPressed;
         _resetButton = GetNode<Button>("Layout/Actions/ResetButton");
         var backButton = GetNode<Button>("Layout/Actions/BackButton");
@@ -172,12 +172,9 @@ public partial class Game : CenterContainer
         int remaining = System.Math.Max(0, enemy.MaxHp - _damageDealt);
         GetNode<Label>("Layout/Target").Text =
             $"Passive: {enemy.Description}";
-        _viewDeckButton.Visible = playing;
-        _pokerHandsButton.Visible = playing;
-        _playHandButton.Visible = playing;
-        _discardButton.Visible = playing;
-        foreach (string name in new[] { "DeckInfo", "Hand", "Selection", "Combination", "Breakdown", "Score" })
-            GetNode<Control>($"Layout/{name}").Visible = playing;
+        _battle.Visible = playing;
+        foreach (string name in new[] { "Title", "Target", "Stats", "TotalScore", "Actions" })
+            GetNode<Control>($"Layout/{name}").Visible = !playing;
 
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         GetNode<Label>("Layout/TotalScore").Text = $"{enemy.Name} — {enemy.Category}     HP: {remaining}/{enemy.MaxHp}";
@@ -192,37 +189,10 @@ public partial class Game : CenterContainer
                 $"Base Reward: {reward.BaseReward}\nPlays Bonus: {reward.PlaysBonus}\n" +
                 $"Discard Bonus: {reward.DiscardBonus}\nTotal Reward: +{reward.Total}";
         }
-        GetNode<Label>("Layout/DeckInfo").Text =
-            $"Cards Remaining: {_deck.Cards.Count}     Hand Size: {_hand.Count}";
-        var row = GetNode<HBoxContainer>("Layout/Hand");
-        foreach (Node child in row.GetChildren())
-        {
-            row.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        if (!playing)
-        {
-            UpdateSelection();
+        if (playing)
+            RenderBattle(enemy, remaining);
+        else
             _resetButton.GrabFocus();
-            return;
-        }
-
-        foreach (Card card in _hand)
-        {
-            var button = new Button
-            {
-                Text = GetCardText(card),
-                ToggleMode = true,
-                CustomMinimumSize = new Vector2(72, 94)
-            };
-            StyleCard(button, card);
-            button.ButtonPressed = _selectedCards.Contains(card);
-            button.Toggled += selected => OnCardToggled(card, selected);
-            row.AddChild(button);
-        }
-        UpdateSelection();
-        row.GetChildren().OfType<Button>().FirstOrDefault(button => !button.Disabled)?.GrabFocus();
     }
 
     private void OnCardToggled(Card card, bool selected)
@@ -239,34 +209,10 @@ public partial class Game : CenterContainer
     {
         var preview = ScoreCalculator.Calculate(_selectedCards);
         var hit = _challenge.Opponent.Resolve(preview);
-        GetNode<Label>("Layout/Combination").Text = preview.Combination;
-        GetNode<Label>("Layout/Breakdown").Text =
-            $"Card Points: {preview.CardPoints}     Hand Bonus: {preview.HandBonus}     Multiplier: ×{hit.Multiplier}";
-        GetNode<Label>("Layout/Score").Text = $"Base Score: {preview.Total}     Damage: {hit.Damage}";
+        RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
         _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
-        GetNode<Label>("Layout/Selection").Text = $"Selected: {_selectedCards.Count}/{SelectionLimit}";
-        bool atLimit = _selectedCards.Count >= SelectionLimit;
-        foreach (Button button in GetNode<HBoxContainer>("Layout/Hand").GetChildren())
-            button.Disabled = atLimit && !button.ButtonPressed;
-    }
-
-    private static void StyleCard(Button button, Card card)
-    {
-        button.AddThemeFontSizeOverride("font_size", 27);
-        bool red = card.Suit is Suit.Hearts or Suit.Diamonds;
-        Color ink = red ? new Color("b42138") : new Color("192231");
-        foreach (string state in new[] { "color", "hover_color", "focus_color", "pressed_color", "hover_pressed_color", "disabled_color" })
-            button.AddThemeColorOverride("font_" + state, ink);
-
-        button.AddThemeStyleboxOverride("normal", CardStyle("faf7ed"));
-        button.AddThemeStyleboxOverride("hover", CardStyle("ffffff"));
-        button.AddThemeStyleboxOverride("disabled", CardStyle("acaeb3"));
-        var selected = CardStyle("ffe39a");
-        selected.BorderColor = new Color("f6b640");
-        selected.BorderWidthBottom = 6;
-        button.AddThemeStyleboxOverride("pressed", selected);
-        button.AddThemeStyleboxOverride("hover_pressed", selected);
+        ArrangeCards();
     }
 
     private static StyleBoxFlat CardStyle(string color)
