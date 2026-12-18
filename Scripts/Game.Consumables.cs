@@ -87,6 +87,20 @@ public partial class Game
             slot.TooltipText = item.Info().Description;
             use.Disabled = !_challenge.CanUse(i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
+            use.Text = "Use";
+            if (item.IsEconomy())
+            {
+                if (!use.Disabled)
+                {
+                    var target = _selectedCards.Count == 1 ? _selectedCards[0] : null;
+                    int gain = _challenge.CoinGain(item, target);
+                    use.Text = $"Use +{gain}";
+                    use.TooltipText += $"\nBalance after use: {_challenge.Coins + gain} coins";
+                }
+                else if (item.Spell() == null)
+                    use.TooltipText = $"No coins to gain yet.\n{slot.TooltipText}";
+            }
+            use.AddThemeFontSizeOverride("font_size", capacity == 3 && item.IsEconomy() ? 11 : 13);
             sell.Text = $"Sell · {item.Info().Resale}";
         }
     }

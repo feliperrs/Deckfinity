@@ -3,7 +3,8 @@ using System.Text.Json.Serialization;
 
 public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales, River, Arrow, Trinity, Hearth, Fortress, Comet, Sovereign,
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
-    Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate }
+    Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
+    Fortune, Treasure, Prosperity, Sacrifice }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -35,10 +36,14 @@ public static class ConsumableCatalog
         Consumable.VoidII => new(2),
         Consumable.VoidIII => new(3),
         Consumable.Duplicate => new(1, Duplicates: true),
+        Consumable.Sacrifice => new(1),
         _ => null
     };
 
-    public static bool IsSpell(this Consumable item) => item == Consumable.Orbit || item.Spell() != null;
+    public static bool IsEconomy(this Consumable item) => item is Consumable.Fortune or
+        Consumable.Treasure or Consumable.Prosperity or Consumable.Sacrifice;
+
+    public static bool IsSpell(this Consumable item) => item == Consumable.Orbit || item.IsEconomy() || item.Spell() != null;
 
     public static string DisplayName(this Consumable item) => item.ToString().Replace("II", " II");
     public static string Combination(this Consumable item) => item switch
@@ -57,6 +62,10 @@ public static class ConsumableCatalog
     };
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
+        Consumable.Fortune => new(3, "Double your coins.\nGain up to 20 coins."),
+        Consumable.Treasure => new(3, "Gain 8 coins."),
+        Consumable.Prosperity => new(3, "Gain 3 coins per\nowned Artifact."),
+        Consumable.Sacrifice => new(3, "Destroy 1 card for coins\nequal to its base points."),
         _ when item.Spell() is CardSpell spell => new(3, spell.Description),
         Consumable.Orbit => new(4, "Create and store one\nTwins Constellation."),
         _ => new(item == Consumable.Beacon ? 3 : 4,
@@ -111,6 +120,15 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             Multiplier = score.Multiplier + MultiplierPerLevel * increases
         };
     }
+    public int CoinGain(Consumable item, Card target = null, bool purchasing = false) => item switch
+    {
+        Consumable.Fortune => System.Math.Clamp(Coins - (purchasing ? item.Info().Price : 0), 0, 20),
+        Consumable.Treasure => 8,
+        Consumable.Prosperity => 3 * Artifacts.Count,
+        Consumable.Sacrifice => target?.BasePoints ?? 0,
+        _ => 0
+    };
+
     // A stored Orbit frees its own slot. Buy & Use must find an empty slot first.
     public string PurchaseBlock(Consumable item, bool immediate)
     {
@@ -118,6 +136,8 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             CurrentShop.Find(new ShopOffer(Consumable: item)) < 0) return "Unavailable";
         if (Coins < item.Info().Price) return "Not enough coins";
         if (immediate && item.Spell() != null) return "Requires a selected card in battle";
+        if (immediate && item.IsEconomy() && CoinGain(item, purchasing: true) == 0)
+            return "No coins to gain. Store for later.";
         if ((!immediate || item == Consumable.Orbit) && Consumables.Count >= ConsumableSlots)
             return "No free consumable slot";
         return null;
@@ -126,9 +146,9 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     public bool TryBuy(Consumable item, bool immediate)
     {
         if (PurchaseBlock(item, immediate) != null) return false;
+        Coins -= item.Info().Price;
         if (immediate) ApplyConsumable(item);
         else Consumables.Add(item);
-        Coins -= item.Info().Price;
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: item)));
         return true;
     }
@@ -136,7 +156,8 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     public bool CanUse(int slot, IReadOnlyList<Card> selected)
     {
         if (slot < 0 || slot >= Consumables.Count) return false;
-        if (Consumables[slot].Spell() is not CardSpell spell) return true;
+        var item = Consumables[slot];
+        if (item.Spell() is not CardSpell spell) return !item.IsEconomy() || CoinGain(item) > 0;
         if (CurrentShop != null || selected.Count < 1 || selected.Count > spell.Limit) return false;
         var seen = new HashSet<Card>();
         foreach (var card in selected)
@@ -175,6 +196,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                     hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
                 }
             }
+            if (item == Consumable.Sacrifice) Coins += CoinGain(item, selected[0]);
             if (spell.Destroys) selected.Clear();
             RunCards = next;
         }
@@ -184,6 +206,11 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     }
     private void ApplyConsumable(Consumable item)
     {
+        if (item.IsEconomy())
+        {
+            Coins += CoinGain(item);
+            return;
+        }
         if (item == Consumable.Orbit)
         {
             Consumables.Add(Consumable.Twins);

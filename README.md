@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Economy Spells v0.0.43
+
+Find Fortune, Treasure, Prosperity and Sacrifice in the shop or in Spell Packs. The **Use** button previews the coin gain. Hover over **Buy & Use** to check the resulting balance. You can store a Spell for later if it would currently grant zero coins.
+
+To check Fortune, start with 12 coins and use **Buy & Use**. Paying 3 leaves 9, then Fortune brings the balance to 18. To check Sacrifice, select a King in battle. **Use +10** should remove the King for the rest of the run and grant 10 coins without spending a play or discard.
+
 ## Duplicate v0.0.42
 
 Store Duplicate from the shop or a Spell Pack. In battle, select exactly one card and press **Use**. The original stays selected in your hand. An independent copy enters the draw pile at a random position without spending a play or discard.

@@ -213,6 +213,8 @@ public partial class Game
             block = _challenge.PurchaseBlock(item, true);
             apply.Disabled = block != null;
             apply.TooltipText = block ?? effect;
+            if (block == null && item.IsEconomy())
+                apply.TooltipText += $"\nBalance after purchase and use: {_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true)} coins";
         }
         slot.GetNode<Label>("Price").Text = offer.Sold ? "Acquired" : $"{price} coins";
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));

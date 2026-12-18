@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.89 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.90 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -340,7 +340,18 @@ The English names are approved. The roles below describe the design direction. S
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
 
-**Card-targeting Spells.** Duration depends on the Spell. All 19 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+**Economy Spells.** All four appear in Spell Packs and as individual shop offers at a provisional price of 3 coins. Use is disabled when the gain is zero. Players can still store the Spell if they have a free slot.
+
+| Spell | Coin gain |
+| --- | --- |
+| Fortune | Match the current balance up to a gain of 20. Buy & Use deducts the price first. |
+| Treasure | Gain 8 coins. |
+| Prosperity | Gain 3 coins per owned Artifact at the time of use. |
+| Sacrifice | Gain the destroyed card's base points in coins. Aces yield 11, face cards yield 10 and number cards yield their rank. |
+
+Fortune, Treasure and Prosperity support Buy & Use even with full consumable slots. Sacrifice requires a card in battle.
+
+**Card-targeting Spells.** Duration depends on the Spell. All 20 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
 
 | Spell | Maximum targets | Effect |
 | --- | ---: | --- |
@@ -350,6 +361,7 @@ The English names are approved. The roles below describe the design direction. S
 | Leap | 2 | Advance two ranks. |
 | Ascend | 1 | Advance three ranks. |
 | Void, Void II, Void III | 1, 2 or 3 | Destroy the selected cards. |
+| Sacrifice | 1 | Destroy one selected card and grant coins as described under Economy Spells. |
 | Duplicate | 1 | Insert an independent copy of the selected card's current rank and suit into the draw pile at a random position. Keep the original in hand and preserve the order of the other cards. |
 
 Suit changes require every selected card to have a different suit from the target. Ranks wrap from Ace to 2. Destruction refills the hand from the remaining pile as far as possible without spending a play or discard.
@@ -583,3 +595,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.87 | 2026-12-18 | Defined independent hand levels and one Constellation per combination. |
 | 0.1.88 | 2026-12-18 | Defined 18 card-targeting Spells and persistent deck changes. |
 | 0.1.89 | 2026-12-18 | Added Duplicate to individual offers and Spell Packs. |
+| 0.1.90 | 2026-12-18 | Added four Economy Spells, payout previews and zero-gain checks. |
