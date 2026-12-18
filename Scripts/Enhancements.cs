@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Serialization;
 
-public enum Enhancement { None, Empowered, Arcane }
+public enum Enhancement { None, Empowered, Arcane, Golden, Steel }
 
 // Value equality keeps two otherwise identical cards with different finishes distinct.
 public readonly record struct EnhancementSlots(Enhancement First = default,
@@ -42,6 +42,8 @@ public readonly record struct EnhancementSlots(Enhancement First = default,
     {
         Enhancement.Empowered => "Empowered  +30 pts",
         Enhancement.Arcane => "Arcane  +4 mult",
+        Enhancement.Golden => "Golden  +3 on win",
+        Enhancement.Steel => "Steel  ×1.5 if held",
         _ => ""
     };
 }

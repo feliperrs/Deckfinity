@@ -7,6 +7,8 @@ public readonly record struct CardSpell(int Limit, Suit? Target = null, int Step
     {
         get
         {
+            if (Effect == Enhancement.Golden) return "Golden · 1 card\nHold at victory: +3 coins";
+            if (Effect == Enhancement.Steel) return "Steel · 1 card\nHold for ×1.5 multiplier";
             if (Effect != Enhancement.None) return $"Enhance 1 card for this run\n{EnhancementSlots.Describe(Effect)}";
             if (Duplicates) return "Copy 1 card into the draw\npile for this run.";
             string cards = Limit == 1 ? "1 card" : $"1–{Limit} cards";

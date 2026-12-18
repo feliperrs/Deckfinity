@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 
-public record ScorePreview(string Combination, int CardPoints, int HandBonus, int Multiplier)
+public record ScorePreview(string Combination, int CardPoints, int HandBonus, decimal Multiplier)
 {
-    public int Total => (CardPoints + HandBonus) * Multiplier;
+    public int Total => (int)((CardPoints + HandBonus) * Multiplier);
 }
 
 public static class ScoreCalculator

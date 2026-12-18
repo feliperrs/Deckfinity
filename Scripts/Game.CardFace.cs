@@ -63,30 +63,42 @@ public partial class Game
     private static void AddFinish(Control face, EnhancementSlots slots)
     {
         if (slots.Count == 0) return;
-        bool blue = slots.First == Enhancement.Empowered;
-        var tint = new Color(blue ? "90e6ff" : "dfb6ff");
+        static (string Paper, string Rim, string Tint, string Ink) Palette(Enhancement effect) => effect switch
+        {
+            Enhancement.Empowered => ("e2f8ff", "0784c9", "90e6ff", "006aaa"),
+            Enhancement.Arcane => ("f6edff", "9743cc", "dfb6ff", "7627af"),
+            Enhancement.Golden => ("fff0b9", "d18a13", "ffce48", "99530b"),
+            Enhancement.Steel => ("e1e8f0", "63798f", "b7cce0", "334c66"),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(effect))
+        };
         var layer = new Control { Name = "Finish", Size = face.Size, MouseFilter = MouseFilterEnum.Ignore };
         face.AddChild(layer);
         layer.Draw += () =>
         {
-            var fill = CardStyle(blue ? "e2f8ff" : "f6edff");
+            var fill = CardStyle(Palette(slots.First).Paper);
             var rim = slots.Second == Enhancement.None ? slots.First : slots.Second;
-            fill.BorderColor = new Color(rim == Enhancement.Empowered ? "0784c9" : "9743cc");
+            fill.BorderColor = new Color(Palette(rim).Rim);
             fill.SetBorderWidthAll(2);
             layer.DrawStyleBox(fill, new Rect2(3, 3, 86, 120));
             for (int side = 0; side < 2; side++)
             {
                 var center = side == 0 ? new Vector2(14, 107) : new Vector2(78, 19);
                 var effect = side == 1 && slots.Third != Enhancement.None ? slots.Third : slots.First;
-                bool bolt = effect == Enhancement.Empowered;
-                var ink = new Color(bolt ? "006aaa" : "7627af");
-                layer.DrawCircle(center, 9, tint, true, -1, true);
-                Vector2[] glyph = bolt
-                    ? [new(2,-8), new(-5,1), new(-1,1), new(-2,8), new(5,-1), new(1,-1)]
-                    : [new(0,-8), new(2,-2), new(7,0), new(2,2), new(0,8), new(-2,2), new(-7,0), new(-2,-2)];
+                var palette = Palette(effect);
+                var ink = new Color(palette.Ink);
+                layer.DrawCircle(center, 9, new Color(palette.Tint), true, -1, true);
+                Vector2[] glyph = effect switch
+                {
+                    Enhancement.Empowered => [new(2,-8), new(-5,1), new(-1,1), new(-2,8), new(5,-1), new(1,-1)],
+                    Enhancement.Golden => [new(-7,-4), new(-3,0), new(0,-6), new(3,0), new(7,-4), new(5,4), new(-5,4)],
+                    Enhancement.Steel => [new(-6,-5), new(0,-7), new(6,-5), new(5,2), new(0,7), new(-5,2)],
+                    _ => [new(0,-8), new(2,-2), new(7,0), new(2,2), new(0,8), new(-2,2), new(-7,0), new(-2,-2)]
+                };
                 for (int i = 0; i < glyph.Length; i++) glyph[i] += center;
                 layer.DrawColoredPolygon(glyph, ink);
-                if (!bolt) layer.DrawCircle(center, 1.5f, Colors.White);
+                if (effect == Enhancement.Arcane) layer.DrawCircle(center, 1.5f, Colors.White);
+                if (effect == Enhancement.Steel)
+                    layer.DrawLine(center + new Vector2(0,-4), center + new Vector2(0,4), Colors.White, 1.5f);
                 float direction = side == 0 ? -1 : 1;
                 for (int i = 0; i < 4; i++)
                     layer.DrawCircle(center + new Vector2(0, direction * (14 + i * 6)), 1.8f - i * 0.3f, ink);

@@ -18,16 +18,16 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
     public int DiscardLimit(int upgradedLimit) =>
         Ability == Passive.FewerDiscards ? Math.Max(0, upgradedLimit - 1) : upgradedLimit;
 
-    public (int Multiplier, int Damage) Resolve(ScorePreview hand)
+    public (decimal Multiplier, int Damage) Resolve(ScorePreview hand)
     {
         if (hand.Multiplier == 0)
             return (0, 0);
 
-        int multiplier = Ability == Passive.LowerMultiplier
+        decimal multiplier = Ability == Passive.LowerMultiplier
             ? Math.Max(1, hand.Multiplier - 1) : hand.Multiplier;
-        int damage = (hand.CardPoints + hand.HandBonus) * multiplier;
+        decimal damage = (hand.CardPoints + hand.HandBonus) * multiplier;
         if (Ability == Passive.DamageResistance)
             damage = damage * 9 / 10;
-        return (multiplier, damage);
+        return (multiplier, (int)damage);
     }
 }

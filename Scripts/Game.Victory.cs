@@ -44,10 +44,10 @@ public partial class Game
         Text("Heading", "", 49, 36, "ffdc87");
         Text("Opponent", "", 105, 17, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards" };
+        string[] keys = { "Base", "Plays", "Discards", "Golden" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 160 + i * 40;
+            int y = 155 + i * 31;
             Text(keys[i], "", y, 18, "e2edff", HorizontalAlignment.Left);
             Text(keys[i] + "Value", "", y, 19, "ffda80", HorizontalAlignment.Right);
         }
@@ -81,6 +81,9 @@ public partial class Game
         Set("Base", "Base reward");
         Set("Plays", $"Unused plays   ({_playsRemaining} × 3)");
         Set("Discards", $"Unused discards   ({_discardsRemaining} × 1)");
+        Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
+        _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
+        _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
 
         // AwardVictory already credited the wallet. Only animate the displayed numbers.
         int previous = _challenge.Coins - reward.Total;
@@ -108,5 +111,6 @@ public partial class Game
         Reveal("Base", reward.BaseReward);
         Reveal("Plays", reward.PlaysBonus);
         Reveal("Discards", reward.DiscardBonus);
+        if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
     }
 }

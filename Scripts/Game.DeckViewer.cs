@@ -251,7 +251,7 @@ public partial class Game
                 old.QueueFree();
                 AddCardFace(art, matches.FirstOrDefault() ?? new Card(key.Item1, key.Item2));
             }
-            foreach (var effect in new[] { Enhancement.Empowered, Enhancement.Arcane })
+            foreach (var effect in new[] { Enhancement.Empowered, Enhancement.Arcane, Enhancement.Golden, Enhancement.Steel })
             {
                 int count = matches.Sum(c => c.Enhancements.Copies(effect));
                 if (count > 0) _copyDetails[key] += $"   ·   {effect} ×{count}";

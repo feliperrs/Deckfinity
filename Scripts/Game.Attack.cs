@@ -6,7 +6,7 @@ public partial class Game
     private void AnimateAttack()
     {
         var kept = BeginHandAnimation();
-        var preview = _challenge.ScoreHand(_selectedCards);
+        var preview = _challenge.ScoreHand(_selectedCards, _hand);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;
@@ -52,7 +52,7 @@ public partial class Game
         timeline.TweenCallback(Callable.From(() =>
         {
             SetCaption("Score", $"Hand Bonus   +{preview.HandBonus}");
-            SetCaption("Breakdown", $"({preview.CardPoints} + {preview.HandBonus}) × {hit.Multiplier}");
+            SetCaption("Breakdown", $"({preview.CardPoints} + {preview.HandBonus}) × {hit.Multiplier:0.####}");
         })).SetDelay(beat);
         float impact = beat + 0.38f;
         timeline.TweenCallback(Callable.From(() =>

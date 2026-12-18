@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Collections.Generic;
+using System.Linq;
 
 public enum ChallengeState
 {
@@ -65,21 +66,31 @@ public partial class ScoreChallenge
         Artifacts.Insert(System.Math.Min(to, Artifacts.Count), item);
     }
 
-    public ScorePreview ScoreHand(IReadOnlyList<Card> cards)
+    public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null)
     {
         var score = BaseHandScore(cards);
         if (cards.Count == 0) return score;
         foreach (var item in Artifacts)
             score = item.Apply(score);
-        return score;
+        if (hand == null) return score;
+        decimal multiplier = score.Multiplier;
+        foreach (var card in hand)
+        {
+            // Even a non-scoring card leaves the hand when played.
+            if (cards.Contains(card)) continue;
+            for (int i = 0; i < card.Enhancements.Copies(Enhancement.Steel); i++)
+                multiplier *= 1.5m;
+        }
+        return score with { Multiplier = multiplier };
     }
 
-    public void AwardVictory(int playsRemaining, int discardsRemaining)
+    public void AwardVictory(int playsRemaining, int discardsRemaining, IReadOnlyList<Card> held = null)
     {
         if (Reward != null)
             return;
 
-        Reward = RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining);
+        int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
+        Reward = RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden);
         Coins += Reward.Total;
         if (Number < Count)
         {

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Golden and Steel v0.0.46
+
+Use Gild or Forge on one selected card in battle. Gild applies Golden (+3 coins if held at victory). Forge applies Steel (×1.5 multiplier while held). Both Spells appear in the shop and in Spell Packs.
+
+To test Steel, select a high card while holding a lower Steel card. Add the Steel card to the selection and check that its bonus disappears even if it does not score. Deselect it to restore the bonus. Win with Golden still in hand and check the **Golden held** line on the victory screen.
+
 ## Enhancements v0.0.45
 
 Store Empower or Infuse from the shop or a Spell Pack. In battle, select one card and press **Use**. Empower applies Empowered (+30 points), while Infuse applies Arcane (+4 multiplier). Only cards that score contribute these bonuses.

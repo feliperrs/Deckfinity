@@ -99,7 +99,7 @@ public partial class Game : CenterContainer
         if (_state is ChallengeState.Victory or ChallengeState.GameOver)
             ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
-            _challenge.AwardVictory(_playsRemaining, _discardsRemaining);
+            _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand);
 
         if (_state == ChallengeState.Playing)
             _hand.AddRange(_deck.Deal(_challenge.HandSize - _hand.Count));
@@ -138,7 +138,7 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
-        var preview = _challenge.ScoreHand(_selectedCards);
+        var preview = _challenge.ScoreHand(_selectedCards, _hand);
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();

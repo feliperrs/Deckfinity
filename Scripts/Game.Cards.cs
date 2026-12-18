@@ -60,13 +60,23 @@ public partial class Game
         _tipEffects.Visible = slots.Count > 0;
         _tipEffects.Text = string.Join("\n", Enumerable.Range(0, slots.Count)
             .Select(i => EnhancementSlots.Describe(slots[i])));
-        _tipEffects.AddThemeColorOverride("font_color",
-            new Color(slots.First == Enhancement.Arcane ? "7326a6" : "00679f"));
+        _tipEffects.AddThemeColorOverride("font_color", new Color(slots.First switch
+        {
+            Enhancement.Arcane => "7326a6",
+            Enhancement.Golden => "94520b",
+            Enhancement.Steel => "334c66",
+            _ => "00679f"
+        }));
         _tipEffects.Size = new Vector2(146, slots.Count * 21);
         int extra = slots.Count == 0 ? 0 : slots.Count * 21 + 3;
         _tipStatus.Position = new Vector2(5, 62 + extra);
         _tipStatus.Visible = _selectedCards.Contains(card);
         _tipStatus.Text = _scoring.Contains(card) ? "Scores" : "Does not score";
+        if (slots.Copies(Enhancement.Golden) + slots.Copies(Enhancement.Steel) > 0)
+        {
+            _tipStatus.Visible = true;
+            _tipStatus.Text = _selectedCards.Contains(card) ? "Hold bonus inactive" : "Hold bonus active";
+        }
         _cardTip.Size = new Vector2(156, (_tipStatus.Visible ? 86 : 66) + extra);
         PositionCardTip();
     }
