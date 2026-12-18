@@ -36,8 +36,8 @@ public partial class Game
                 {
                     if (!CanManageInventory()) return;
                     var spell = _challenge.Consumables[slot].Spell();
-                    if (spell is { Effect: not Enhancement.None } upgrade &&
-                        _selectedCards.Count == 1 && _selectedCards[0].Enhancements.Full)
+                    if (spell is CardSpell upgrade && _selectedCards.Count == 1 &&
+                        upgrade.NeedsReplacement(_selectedCards[0]))
                     {
                         ShowReplacement(slot, upgrade, _selectedCards[0]);
                         return;
@@ -94,10 +94,11 @@ public partial class Game
             use.Disabled = !_challenge.CanUse(i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";
-            if (!shopping && item.Spell() is { Effect: not Enhancement.None } upgrade &&
-                _selectedCards.Count == 1 && _selectedCards[0].Enhancements.Full)
+            if (!shopping && item.Spell() is CardSpell upgrade &&
+                _selectedCards.Count == 1 && upgrade.NeedsReplacement(_selectedCards[0]))
             {
-                if (use.Disabled) use.TooltipText = "This card already has that Enhancement.";
+                if (use.Disabled) use.TooltipText = upgrade.Mark != Rune.None
+                    ? "This card already has that Rune." : "This card already has that Enhancement.";
                 else use.Text = "Swap";
             }
             if (item.IsCreation() && use.Disabled)

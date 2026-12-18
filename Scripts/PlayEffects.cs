@@ -16,7 +16,7 @@ public sealed class PlayEffects
     {
         foreach (var card in scoringCards)
         {
-            int multiplier = 0, coins = 0;
+            int multiplier = 0, coins = card.Rune == Rune.Wealth ? RuneCatalog.WealthCoins : 0;
             var slots = card.Enhancements;
             for (int i = 0; i < slots.Copies(Enhancement.Lucky); i++)
             {
@@ -37,7 +37,7 @@ public partial class ScoreChallenge
         foreach (var card in played)
         {
             if (effects[card].Breaks)
-                RunCards.Remove(new(card.Rank, card.OriginalSuit ?? card.Suit, card.Enhancements));
+                RunCards.Remove(card.RunCopy());
             else
                 history.Add(card);
         }

@@ -5,7 +5,7 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     RoseII, RoseIII, CloverII, CloverIII, RubyII, RubyIII, ShadeII, ShadeIII,
     Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
     Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse, Gild, Forge,
-    Crystallize, Charm, Prismatic }
+    Crystallize, Charm, Prismatic, Mint, Scribe }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -45,6 +45,8 @@ public static class ConsumableCatalog
         Consumable.Crystallize => new(1, Effect: Enhancement.Crystal),
         Consumable.Charm => new(1, Effect: Enhancement.Lucky),
         Consumable.Prismatic => new(1, Effect: Enhancement.Wild),
+        Consumable.Mint => new(1, Mark: Rune.Wealth),
+        Consumable.Scribe => new(1, Mark: Rune.Mystic),
         _ => null
     };
 
@@ -175,6 +177,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (item.IsCreation()) return CreationBlock(item, stored: true) == null;
         if (item.Spell() is not CardSpell spell) return !item.IsEconomy() || CoinGain(item) > 0;
         if (CurrentShop != null || selected.Count < 1 || selected.Count > spell.Limit) return false;
+        if (spell.Mark != Rune.None && selected[0].Rune == spell.Mark) return false;
         if (spell.Effect != Enhancement.None && !selected[0].Enhancements.CanReceive(spell.Effect))
             return false;
         var seen = new HashSet<Card>();
@@ -191,12 +194,14 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         {
             var source = selected[0];
             if (drawPile == null || !hand.Contains(source)) return false;
-            var copy = new PlayingCard(source.Rank, source.Suit, source.Enhancements);
+            var copy = new PlayingCard(source.Rank, source.Suit, source.Enhancements, source.Rune);
             RunCards.Add(copy);
             drawPile.InsertRandomly(copy.CreateCopy());
         }
         else if (item.Spell() is CardSpell spell)
         {
+            if (spell.Mark != Rune.None && replacement != (spell.NeedsReplacement(selected[0]) ? 0 : (int?)null))
+                return false;
             if (spell.Effect != Enhancement.None)
             {
                 var slots = selected[0].Enhancements;
@@ -207,7 +212,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             // Remove all original copies before adding results, even when ranks overlap.
             var next = new List<PlayingCard>(RunCards);
             foreach (var card in selected)
-                if (!hand.Contains(card) || !next.Remove(new(card.Rank, card.OriginalSuit ?? card.Suit, card.Enhancements)))
+                if (!hand.Contains(card) || !next.Remove(card.RunCopy()))
                     return false;
 
             for (int i = 0; i < selected.Count; i++)

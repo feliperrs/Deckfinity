@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Wealth and Mystic Runes v0.0.49
+
+Find Mint and Scribe in the shop or in Spell Packs. Select one card in battle and use Mint to apply Wealth (+3 coins when the card scores) or Scribe to apply Mystic (one random Spell when discarded, if space is available).
+
+To test replacement, apply Mint to an enhanced card, then use Scribe on the same card. Press **Swap** and cancel with Esc. Check that you keep Scribe and Wealth. Repeat and choose **Replace**. Save and continue to verify that the card retains Mystic and its original Enhancement.
+
 ## Wild v0.0.48
 
 Find Prismatic in the shop or a Spell Pack. Select one card in battle and press **Use** to apply Wild. The card keeps its rank and printed suit but can match any suit when forming a Flush, Straight Flush or Royal Flush.

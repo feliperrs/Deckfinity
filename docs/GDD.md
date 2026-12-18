@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.101 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.109 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -335,10 +335,24 @@ The English names are approved. The roles below describe the design direction. S
 | Spells | Single-use cards that change playing cards or the deck. |
 | Blessings | Higher-priced cards that take effect immediately upon purchase and remain active for the rest of the run. |
 | Forbidden Magic | Powerful cards that take effect upon individual purchase or confirmation of pack choices and may carry a drawback. |
-| Runes | Visible stamps overlaid on the face of individual playing cards. Each stamp grants the marked card a special effect. |
+| Runes | Each playing card can carry at most one Rune, shown as a stamp on its face. The Rune grants a special effect and can coexist with Enhancements and Essences without using an Enhancement slot. |
 | Constellations | Cards that increase the level and strength of poker hands. |
 | Enchantments | Changes to a playing card's material or properties. |
 | Essences | Special properties and visual treatments for cards and Artifacts. |
+
+**Rune sources.** In v0.0.49, Mint and Scribe appear in the shop and Spell Packs. Future sources include Forbidden Magic and pre-marked cards in Playing Card Packs. The same one-Rune limit applies to all three sources.
+
+**Wealth and Mystic.** Wealth uses a gold stamp and grants 3 coins each time the marked card scores. A played card that does not score earns nothing. Mystic uses a purple stamp and generates one random Spell when the player discards the card. Playing or destroying the card does not trigger Mystic. Duplicate copies the Rune, and rank, suit and Enhancement changes preserve it. Echo and Wisdom are planned for later releases.
+
+**Rune replacement.** When a player applies a different Rune to a marked card, show the current and incoming Runes side by side with their effects. Wait for confirmation before replacing the current Rune. Cancel keeps the card unchanged and preserves the Spell if one was used. Replacing a Rune leaves Enhancements and Essences intact.
+
+**Echo Rune.** When the marked card scores, resolve its scoring effects one additional time. Repeat its card points, Enhancements triggered by scoring and Artifact effects triggered by that individual card. Effects that apply once per hand stay at one activation. Echo cannot trigger itself.
+
+**Echo and Crystal.** Apply both ×2 multipliers for a combined ×4. Roll independently for a 25% chance of breakage on each activation. If either roll triggers breakage, remove the card once after both activations score. The chance of breaking is 1 − 0.75² = 43.75%.
+
+**Wisdom Rune.** Each card with Wisdom that remains in hand at victory grants one Constellation matching the winning play's poker hand. For example, winning with Full House grants Hearth.
+
+**Rune reward capacity.** Wisdom and Mystic fill available consumable slots for later use. Any excess rewards are lost. Existing consumables remain unchanged. For example, if two Wisdom cards trigger with one slot free, the player receives one Constellation.
 
 **Enhancement slots and visuals.** Each playing card starts with one unlocked Enhancement slot. Future mechanics can unlock a second and third slot, up to three per card. The term Enhancement refers here to the playing card Enchantments listed above. Runes and Essences remain separate.
 
@@ -392,7 +406,7 @@ Conjure and Stargaze draw distinct cards within each use. Orbit still creates on
 
 Fortune, Treasure and Prosperity support Buy & Use even with full consumable slots. Sacrifice requires a card in battle.
 
-**Card-targeting Spells.** Duration depends on the Spell. All 27 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
+**Card-targeting Spells.** Duration depends on the Spell. All 29 variants below change the deck for the rest of the run, including after saving and continuing. Each requires at least one eligible card in battle. Invalid selections leave the Spell in inventory. The provisional price is 3 coins per individual Spell.
 
 | Spell | Maximum targets | Effect |
 | --- | ---: | --- |
@@ -409,6 +423,8 @@ Fortune, Treasure and Prosperity support Buy & Use even with full consumable slo
 | Crystallize | 1 | Apply Crystal for a doubled multiplier and a 25% chance to break after scoring. |
 | Charm | 1 | Apply Lucky for independent chances to gain multiplier and coins when scoring. |
 | Prismatic | 1 | Apply Wild so the card can match any suit while retaining its rank. |
+| Mint | 1 | Apply Wealth to gain 3 coins when the card scores. |
+| Scribe | 1 | Apply Mystic to create a random Spell when the card is discarded. |
 | Sacrifice | 1 | Destroy one selected card and grant coins as described under Economy Spells. |
 | Duplicate | 1 | Insert an independent copy of the selected card's current rank and suit into the draw pile at a random position. Keep the original in hand and preserve the order of the other cards. |
 
@@ -655,3 +671,11 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.99 | 2026-12-18 | Implemented Golden and Steel, fractional multipliers and a separate Golden payout on victory. |
 | 0.1.100 | 2026-12-18 | Implemented Crystal and Lucky and separated guaranteed previews from random play outcomes. |
 | 0.1.101 | 2026-12-18 | Added Prismatic and Wild, completing the seven initial Enhancements. |
+| 0.1.102 | 2026-12-18 | Set a limit of one Rune per playing card, independent of Enhancement slots. |
+| 0.1.103 | 2026-12-18 | Confirmed Spells, Forbidden Magic and pre-marked cards in Playing Card Packs as Rune sources. |
+| 0.1.104 | 2026-12-18 | Required a comparison and player confirmation before replacing a Rune. |
+| 0.1.105 | 2026-12-18 | Defined Echo as one extra activation of the scoring card and its individual effects. |
+| 0.1.106 | 2026-12-18 | Defined two independent Crystal breakage rolls when Echo reactivates the card. |
+| 0.1.107 | 2026-12-18 | Linked Wisdom rewards to the winning play's poker hand. |
+| 0.1.108 | 2026-12-18 | Defined how Wisdom and Mystic handle rewards that exceed consumable capacity. |
+| 0.1.109 | 2026-12-18 | Implemented Wealth, Mystic, Rune stamps and replacement previews. |

@@ -1,12 +1,17 @@
 public readonly record struct CardSpell(int Limit, Suit? Target = null, int Steps = 0, bool Duplicates = false,
-    Enhancement Effect = Enhancement.None)
+    Enhancement Effect = Enhancement.None, Rune Mark = Rune.None)
 {
-    public bool Destroys => Effect == Enhancement.None && !Duplicates && Target == null && Steps == 0;
+    public bool Destroys => Mark == Rune.None && Effect == Enhancement.None && !Duplicates && Target == null && Steps == 0;
+
+    public bool NeedsReplacement(Card card) => Mark != Rune.None ? card.Rune != Rune.None
+        : Effect != Enhancement.None && card.Enhancements.Full;
 
     public string Description
     {
         get
         {
+            if (Mark == Rune.Wealth) return "Wealth Rune · 1 card\n+3 coins when scored.";
+            if (Mark == Rune.Mystic) return "Mystic Rune · Discard to\ncreate a random Spell.";
             if (Effect == Enhancement.Wild) return "Wild · 1 card\nCounts as any suit.";
             if (Effect == Enhancement.Crystal) return "Crystal · ×2 mult\n25% break after scoring";
             if (Effect == Enhancement.Lucky) return "Lucky · 20%: +20 mult\n5%: +20 coins";
@@ -27,6 +32,6 @@ public readonly record struct CardSpell(int Limit, Suit? Target = null, int Step
         int offset = card.Rank - Rank.Two;
         var rank = Rank.Two + ((offset + Steps) % 13);
         var slots = Effect == Enhancement.None ? card.Enhancements : card.Enhancements.Apply(Effect, replacement);
-        return new(rank, Target ?? card.Suit, slots);
+        return new(rank, Target ?? card.Suit, slots, Mark == Rune.None ? card.Rune : Mark);
     }
 }

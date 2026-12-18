@@ -57,7 +57,7 @@ public partial class Game
             new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "bb1636" : "122039"));
         _tipPoints.Text = $"+{card.BasePoints} base points";
         var slots = card.Enhancements;
-        _tipEffects.Visible = slots.Count > 0;
+        _tipEffects.Visible = slots.Count > 0 || card.Rune != Rune.None;
         _tipEffects.Text = string.Join("\n", Enumerable.Range(0, slots.Count)
             .Select(i => slots[i] switch
             {
@@ -76,6 +76,12 @@ public partial class Game
             _ => "00679f"
         }));
         int lines = slots.Count + slots.Copies(Enhancement.Crystal) + slots.Copies(Enhancement.Lucky);
+        if (card.Rune != Rune.None)
+        {
+            if (lines > 0) _tipEffects.Text += "\n";
+            _tipEffects.Text += card.Rune == Rune.Wealth ? "Wealth · +3 on score" : "Mystic · On discard\n+1 random Spell";
+            lines += card.Rune == Rune.Wealth ? 1 : 2;
+        }
         _tipEffects.Size = new Vector2(146, lines * 21);
         int extra = slots.Count == 0 ? 0 : lines * 21 + 3;
         _tipStatus.Position = new Vector2(5, 62 + extra);

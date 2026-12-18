@@ -17,17 +17,20 @@ public class Card
     public Suit? OriginalSuit { get; private set; }
 
     public EnhancementSlots Enhancements { get; }
+    public Rune Rune { get; }
+    public PlayingCard RunCopy() => new(Rank, OriginalSuit ?? Suit, Enhancements, Rune);
     // Use the printed Suit for deck counts and MatchesSuit for gameplay effects.
     public bool MatchesSuit(Suit suit) => Suit == suit || Enhancements.Copies(Enhancement.Wild) > 0;
     [System.Text.Json.Serialization.JsonIgnore]
     public int ScoringPoints => BasePoints + 30 * Enhancements.Copies(Enhancement.Empowered);
     [System.Text.Json.Serialization.JsonIgnore]
     public int BonusMultiplier => 4 * Enhancements.Copies(Enhancement.Arcane);
-    public Card WithSuit(Suit suit) => new Card(Rank, suit, Enhancements) { OriginalSuit = OriginalSuit ?? Suit };
+    public Card WithSuit(Suit suit) => new Card(Rank, suit, Enhancements, Rune) { OriginalSuit = OriginalSuit ?? Suit };
     public int BasePoints { get; }
 
-    public Card(Rank rank, Suit suit, EnhancementSlots enhancements = default)
+    public Card(Rank rank, Suit suit, EnhancementSlots enhancements = default, Rune rune = Rune.None)
     {
+        Rune = rune;
         Enhancements = enhancements;
         Rank = rank;
         Suit = suit;

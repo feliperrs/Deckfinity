@@ -137,12 +137,48 @@ public partial class Game
         };
     }
 
+    private static void AddRuneStamp(Control face, Rune rune)
+    {
+        var stamp = new Control { Name = "Rune", Position = new Vector2(3, 74), Size = new Vector2(22, 22),
+            MouseFilter = MouseFilterEnum.Ignore };
+        face.AddChild(stamp);
+        stamp.Draw += () =>
+        {
+            bool gold = rune == Rune.Wealth;
+            var center = new Vector2(11, 11);
+            var dark = new Color(gold ? "8e4608" : "481484");
+            var wax = new Color(gold ? "ef9f1b" : "8337cf");
+            var light = new Color(gold ? "fff4a7" : "f3d5ff");
+            stamp.DrawCircle(center + Vector2.Down, 11, dark, true, -1, true);
+            stamp.DrawCircle(center, 10.5f, wax, true, -1, true);
+            stamp.DrawCircle(center, 8.5f, light, false, 1.2f, true);
+            if (gold)
+            {
+                stamp.DrawColoredPolygon([new(11,4), new(16,11), new(11,18), new(6,11)], light);
+                stamp.DrawColoredPolygon([new(11,8), new(13,11), new(11,14), new(9,11)], dark);
+            }
+            else
+            {
+                stamp.DrawCircle(new(10,11), 6, light, true, -1, true);
+                stamp.DrawCircle(new(12.5f,9.5f), 5, wax, true, -1, true);
+                stamp.DrawColoredPolygon([new(13,6), new(14,9), new(16,10), new(14,11),
+                    new(13,14), new(12,11), new(10,10), new(12,9)], light);
+            }
+        };
+    }
+
     private void AddCardFace(Control button, Card card)
     {
         var face = new Control { Name = "Face", Size = button.Size, MouseFilter = MouseFilterEnum.Ignore,
             TextureFilter = TextureFilterEnum.Linear };
         button.AddChild(face);
         AddFinish(face, card.Enhancements);
+        AddPrintedFace(button, face, card);
+        if (card.Rune != Rune.None) AddRuneStamp(face, card.Rune);
+    }
+
+    private void AddPrintedFace(Control button, Control face, Card card)
+    {
         var ink = new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "d21433" : "10162a");
         foreach (bool flip in new[] { false, true })
         {
