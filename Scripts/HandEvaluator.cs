@@ -23,14 +23,23 @@ public static class HandEvaluator
         return cards;
     }
 
-    public static string Evaluate(IReadOnlyList<Card> cards)
+    private static readonly string[] StrongestFirst =
+    [
+        "Royal Flush", "Straight Flush", "Four of a Kind", "Full House", "Flush",
+        "Straight", "Three of a Kind", "Two Pair", "Pair", "High Card"
+    ];
+
+    public static string Evaluate(IReadOnlyList<Card> cards) => Evaluate(cards, out _);
+
+    public static string Evaluate(IReadOnlyList<Card> cards, out HashSet<string> patterns)
     {
+        patterns = new HashSet<string>();
         if (cards.Count == 0)
             return "Select cards";
 
         var groups = cards.GroupBy(card => card.Rank).ToList();
         int largestGroup = groups.Max(group => group.Count());
-        int pairs = groups.Count(group => group.Count() == 2);
+        int pairedRanks = groups.Count(group => group.Count() >= 2);
 
         // All five cards must share one possible suit, even if the first card is Wild.
         bool flush = cards.Count == 5 && Suits.Any(suit => cards.All(card => card.MatchesSuit(suit)));
@@ -44,15 +53,17 @@ public static class HandEvaluator
             royal = straight && flush && ranks[0] == 10;
         }
 
-        if (royal) return "Royal Flush";
-        if (straight && flush) return "Straight Flush";
-        if (largestGroup >= 4) return "Four of a Kind";
-        if (largestGroup == 3 && pairs == 1) return "Full House";
-        if (flush) return "Flush";
-        if (straight) return "Straight";
-        if (largestGroup == 3) return "Three of a Kind";
-        if (pairs == 2) return "Two Pair";
-        if (pairs == 1) return "Pair";
-        return "High Card";
+        // A pattern triggers once per play, even if several subsets qualify.
+        patterns.Add("High Card");
+        if (largestGroup >= 2) patterns.Add("Pair");
+        if (pairedRanks >= 2) patterns.Add("Two Pair");
+        if (largestGroup >= 3) patterns.Add("Three of a Kind");
+        if (straight) patterns.Add("Straight");
+        if (flush) patterns.Add("Flush");
+        if (largestGroup >= 3 && pairedRanks >= 2) patterns.Add("Full House");
+        if (largestGroup >= 4) patterns.Add("Four of a Kind");
+        if (straight && flush) patterns.Add("Straight Flush");
+        if (royal) patterns.Add("Royal Flush");
+        return StrongestFirst.First(patterns.Contains);
     }
 }

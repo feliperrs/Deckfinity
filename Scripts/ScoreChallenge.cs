@@ -82,7 +82,7 @@ public partial class ScoreChallenge
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null,
         int luckyMultiplier = 0)
     {
-        var score = BaseHandScore(cards);
+        var score = BaseHandScore(cards, out var patterns);
         if (cards.Count == 0) return score;
         score = score with { Multiplier = score.Multiplier + luckyMultiplier };
         var scoringCards = HandEvaluator.GetScoringCards(cards, score.Combination).ToArray();
@@ -91,7 +91,7 @@ public partial class ScoreChallenge
                 for (int i = 0; i < card.ScoringActivations; i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         foreach (var item in Artifacts)
-            score = EssenceOf(item).Apply(item.Apply(score, scoringCards));
+            score = EssenceOf(item).Apply(item.Apply(score, scoringCards, patterns));
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)
             if (card.Enhancements.Copies(Enhancement.Crystal) > 0)

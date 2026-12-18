@@ -8,9 +8,9 @@ public record ScorePreview(string Combination, int CardPoints, int HandBonus, de
 
 public static class ScoreCalculator
 {
-    public static ScorePreview Calculate(IReadOnlyList<Card> cards)
+    public static ScorePreview Calculate(IReadOnlyList<Card> cards, out HashSet<string> patterns)
     {
-        string combination = HandEvaluator.Evaluate(cards);
+        string combination = HandEvaluator.Evaluate(cards, out patterns);
         if (cards.Count == 0)
             return new ScorePreview(combination, 0, 0, 0);
 

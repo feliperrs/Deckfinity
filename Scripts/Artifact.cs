@@ -13,6 +13,16 @@ public enum Artifact
     SyncI, SyncII, SyncIII, PearlI, PearlII, PearlIII,
     ChaosI, ChaosII, ChaosIII, AmberI, AmberII, AmberIII,
     NovaI, NovaII, NovaIII, FlintI, FlintII, FlintIII,
+    PeakI, PeakII, PeakIII, SoloI, SoloII, SoloIII,
+    BondI, BondII, BondIII, TwinI, TwinII, TwinIII,
+    DuoI, DuoII, DuoIII, LinkI, LinkII, LinkIII,
+    TriadI, TriadII, TriadIII, TrineI, TrineII, TrineIII,
+    TrailI, TrailII, TrailIII, PathI, PathII, PathIII,
+    WaveI, WaveII, WaveIII, MistI, MistII, MistIII,
+    KeepI, KeepII, KeepIII, HallI, HallII, HallIII,
+    FortI, FortII, FortIII, WallI, WallII, WallIII,
+    StormI, StormII, StormIII, GaleI, GaleII, GaleIII,
+    RegalI, RegalII, RegalIII, ThroneI, ThroneII, ThroneIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -89,27 +99,28 @@ public static class ArtifactCatalog
         Artifact.Mirror => new("Mirror", 7, "Double hand bonus", "◇", "285a91"),
         Artifact.Prism => new("Prism", 8, "+1 multiplier", "△", "654292"),
         Artifact.Thorn => new("Thorn", 4, "Pair: +15 hand bonus", "♠", "126053"),
-        Artifact.Crest => new("Crest", 4, "High Card: +10 bonus", "♜", "824833"),
+        Artifact.Crest => new("Crest", 4, "Any hand: +10 bonus", "♜", "824833"),
         Artifact.Tide => new("Tide", 6, "Flush: +2 multiplier", "≈", "17617b"),
         Artifact.Crown => new("Crown", 6, "Full House: +3 multiplier", "♛", "674a23"),
         Artifact.Echo => new("Echo", 5, "Two Pair: +20 bonus", "◈", "793c68"),
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
-        _ => item.ScoringEffect()?.Info ?? throw new System.ArgumentOutOfRangeException(nameof(item))
+        _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
-    public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards) => item switch
+    public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards,
+        IReadOnlySet<string> patterns) => item switch
     {
         Artifact.Ember => score with { HandBonus = score.HandBonus + 5 },
         Artifact.Mirror => score with { HandBonus = score.HandBonus * 2 },
         Artifact.Prism => score with { Multiplier = score.Multiplier + 1 },
-        Artifact.Thorn when score.Combination == "Pair" => score with { HandBonus = score.HandBonus + 15 },
-        Artifact.Crest when score.Combination == "High Card" => score with { HandBonus = score.HandBonus + 10 },
-        Artifact.Tide when score.Combination == "Flush" => score with { Multiplier = score.Multiplier + 2 },
-        Artifact.Crown when score.Combination == "Full House" => score with { Multiplier = score.Multiplier + 3 },
-        Artifact.Echo when score.Combination == "Two Pair" => score with { HandBonus = score.HandBonus + 20 },
-        Artifact.Bolt when score.Combination == "Straight" => score with { Multiplier = score.Multiplier + 2 },
-        Artifact.Lens when score.Combination == "Three of a Kind" => score with { HandBonus = score.HandBonus + 20 },
-        _ => item.ScoringEffect()?.Apply(score, scoringCards) ?? score
+        Artifact.Thorn when patterns.Contains("Pair") => score with { HandBonus = score.HandBonus + 15 },
+        Artifact.Crest when patterns.Contains("High Card") => score with { HandBonus = score.HandBonus + 10 },
+        Artifact.Tide when patterns.Contains("Flush") => score with { Multiplier = score.Multiplier + 2 },
+        Artifact.Crown when patterns.Contains("Full House") => score with { Multiplier = score.Multiplier + 3 },
+        Artifact.Echo when patterns.Contains("Two Pair") => score with { HandBonus = score.HandBonus + 20 },
+        Artifact.Bolt when patterns.Contains("Straight") => score with { Multiplier = score.Multiplier + 2 },
+        Artifact.Lens when patterns.Contains("Three of a Kind") => score with { HandBonus = score.HandBonus + 20 },
+        _ => item.ScoringEffect()?.Apply(score, scoringCards) ?? item.HandEffect()?.Apply(score, patterns) ?? score
     };
 }

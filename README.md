@@ -1,8 +1,14 @@
 # Deckfinity
 
+## Poker hand Artifacts v0.0.58
+
+The catalog now includes 124 Artifacts. The 60 new ones reward combinations within a played hand. Each matching hand Artifact triggers once per play. The strongest combination still determines the base score and hand level.
+
+For example, three Aces and two Kings trigger High Card, Pair, Two Pair, Three of a Kind and Full House Artifacts. Pair triggers once even though both ranks contain a pair.
+
 ## Rank Artifacts v0.0.57
 
-The catalog now includes 64 Artifacts. The 30 new ones reward scoring Aces, face cards, even numbers, odd numbers or primes. A card can trigger several groups and a suit bonus on the same play.
+The 30 rank Artifacts reward scoring Aces, face cards, even numbers, odd numbers or primes. A card can trigger several groups and a suit bonus on the same play.
 
 For example, a scoring 7 activates both Chaos II (+3 Mult for odd numbers) and Flint III (+50 points for primes). At High Card level 1, that 7 alone scores (7 + 50 + 5) × (1 + 3) = 248 before enemy defenses.
 

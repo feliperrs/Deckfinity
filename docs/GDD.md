@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.126 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.127 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -355,6 +355,25 @@ Each Artifact grants the bonus from its own family. Different variants can stack
 | Prime | 2, 3, 5, 7 | Nova | Flint |
 
 Only scoring cards trigger these bonuses. Each qualifying group applies independently alongside suit bonuses. A 2 triggers Even and Prime, while 3, 5 and 7 trigger Odd and Prime. Wild preserves rank eligibility. Echo repeats each matching bonus.
+
+**Poker hand Artifacts (v0.0.58).** Each of the ten combinations has two new families with three variants each. These 60 additions bring the catalog to 124 Artifacts.
+
+| Combination | Multiplier family | Hand bonus family |
+|---|---|---|
+| High Card | Peak | Solo |
+| Pair | Bond | Twin |
+| Two Pair | Duo | Link |
+| Three of a Kind | Triad | Trine |
+| Straight | Trail | Path |
+| Flush | Wave | Mist |
+| Full House | Keep | Hall |
+| Four of a Kind | Fort | Wall |
+| Straight Flush | Storm | Gale |
+| Royal Flush | Regal | Throne |
+
+Variants I, II and III grant +4, +8 or +12 Mult in the multiplier family or +40, +80 or +120 points in the hand bonus family. Provisional prices are 5, 7 and 9 coins respectively.
+
+The strongest combination determines the base score, hand level and scoring cards. All hand Artifacts, including earlier ones, check every combination present in the play. Each matching Artifact triggers once, even with Echo. High Card qualifies on every nonempty play. Two Pair requires two distinct ranks with at least two cards each. A Full House qualifies for High Card, Pair, Two Pair, Three of a Kind and Full House. Four of a Kind alone does not qualify for Two Pair.
 
 The English names are approved. The roles below describe the design direction. Specific effects and prices remain open.
 
@@ -785,3 +804,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.124 | 2026-12-18 | Reserved the ten rarity tiers for future equipment and clarified the scope of pack tiers and temporary upgrades. |
 | 0.1.125 | 2026-12-18 | Documented 24 suit Artifacts, stacking, scoring interactions and provisional prices in v0.0.56. |
 | 0.1.126 | 2026-12-18 | Documented 30 rank Artifacts and overlapping rank groups in v0.0.57. |
+| 0.1.127 | 2026-12-18 | Documented 60 poker hand Artifacts and combination matching rules in v0.0.58. |
