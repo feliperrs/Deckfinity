@@ -1,8 +1,16 @@
 # Deckfinity
 
-## Three score challenges v0.0.16
+## Run coins v0.0.17
 
 Double-click `Play.cmd` on the development PC. It builds the C# project with the .NET 10 SDK and opens Godot 4.8 .NET. The first build needs access to NuGet or cached Godot packages.
+
+Win a battle to see the reward breakdown. [RewardCalculator.cs](Scripts/RewardCalculator.cs) awards 3, 4, then 5 base coins, plus 3 per unused play and 1 per unused discard. **Coins** shows the updated balance. **Next Challenge** and **Reset Deck** preserve that balance. A new run starts at zero.
+
+Tests on 2026-12-17 — the build passed without warnings or errors. All 60 combinations of battle number and unused actions passed payout and duplicate-payment checks. At 960 × 540 and 1280 × 720, fixed-order test runs verified cumulative balances of 15, 31, and 48, no payout on defeat, and fresh balances after restarting.
+
+The user confirmed that rewards increased across battles, coins carried over between challenges, and a new run reset the balance.
+
+## Three score challenges v0.0.16
 
 Reach 300, 500, and 800 points in three consecutive challenges. These targets are provisional. After each of the first two wins, choose **Next Challenge**. Each challenge begins at zero points with four plays, four discards, and eight cards from a freshly shuffled deck.
 

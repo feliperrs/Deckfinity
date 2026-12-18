@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.37 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.38 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -291,7 +291,9 @@ Progress carries across runs. The systems below describe design intentions. Thei
 
 ## 6. Economy
 
-Refreshing world choices costs resources. Later hand category prestiges require permanent currency and materials. Specific currencies, materials, amounts, upgrade costs, card purchases and sales, rewards, and economic balance remain open.
+**Run coins.** The first battle victory awards 3 base coins. The base increases by 1 per battle (3, 4, 5, and so on). Each unused play adds 3 coins and each unused discard adds 1. A victory pays once, including the final battle. Defeat grants no reward. Coins carry over between challenges and reset when a new run starts.
+
+Refreshing world choices costs resources. Later hand category prestiges require permanent currency and materials. Other currencies, materials, upgrade costs, card purchases and sales, and economic balance remain open.
 
 ## 7. Modes and customization
 
@@ -319,8 +321,8 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | --- | --- |
 | Defined | 01 Project identity, 02 Concept, 03 Pillars, 33 Core technologies, 34 Development process |
 | Partial | 04 Run structure, 05 Worlds, 06 Encounters, 07 Deck behavior, 08 Poker hands, 21 Game modes, 22 Customization, 26 Art direction |
-| Partial | 09 Scoring, 10 Multipliers, 17 Experience, 19 Prestige |
-| Pending | 11 Difficulty, 12 Boss mechanics, 13 Economy, 14 Shop, 15 Special cards, 16 Artifacts |
+| Partial | 09 Scoring, 10 Multipliers, 13 Economy, 17 Experience, 19 Prestige |
+| Pending | 11 Difficulty, 12 Boss mechanics, 14 Shop, 15 Special cards, 16 Artifacts |
 | Pending | 18 Card progression, 20 Skill tree, 23 Achievements, 24 Collections, 25 UI and UX |
 | Pending | 27 Audio and music, 28 Saving, 29 Balance, 30 Accessibility, 31 Localization, 32 Steam integration |
 
@@ -366,3 +368,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.35 | 2026-12-17 | Clarified that dealing is automatic and players have no manual draw action. |
 | 0.1.36 | 2026-12-17 | Defined card selection followed by a single click on Discard. |
 | 0.1.37 | 2026-12-17 | Added descending hand order and a live combination preview. |
+| 0.1.38 | 2026-12-17 | Defined escalating battle rewards and bonuses for unused actions. |

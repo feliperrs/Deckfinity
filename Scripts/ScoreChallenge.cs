@@ -11,11 +11,25 @@ public class ScoreChallenge
     public int Number => _index + 1;
     public int Count => Targets.Length;
     public int TargetScore => Targets[_index];
+    public int Coins { get; private set; }
+    public ChallengeReward Reward { get; private set; }
+
+    public void AwardVictory(int playsRemaining, int discardsRemaining)
+    {
+        if (Reward != null)
+            return;
+
+        Reward = RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining);
+        Coins += Reward.Total;
+    }
 
     public void Advance()
     {
-        if (Number < Count)
+        if (Number < Count && Reward != null)
+        {
             _index++;
+            Reward = null;
+        }
     }
 
     public ChallengeState Evaluate(int score, int playsRemaining, int handSize, int deckSize)

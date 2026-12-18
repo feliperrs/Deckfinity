@@ -85,6 +85,9 @@ public partial class Game : CenterContainer
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
         _state = _challenge.Evaluate(_totalScore, _playsRemaining, _hand.Count, _deck.Cards.Count);
+        if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
+            _challenge.AwardVictory(_playsRemaining, _discardsRemaining);
+
         if (_state == ChallengeState.Playing)
             _hand.AddRange(_deck.Deal(StartingHandSize - _hand.Count));
         ShowHand();
@@ -118,7 +121,16 @@ public partial class Game : CenterContainer
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         GetNode<Label>("Layout/TotalScore").Text = $"Total Score: {_totalScore}";
         GetNode<Label>("Layout/Stats").Text =
-            $"Plays: {_playsRemaining}/{StartingPlays}     Discards: {_discardsRemaining}/{StartingDiscards}";
+            $"Plays: {_playsRemaining}/{StartingPlays}     Discards: {_discardsRemaining}/{StartingDiscards}     Coins: {_challenge.Coins}";
+        var rewardLabel = GetNode<Label>("Layout/Reward");
+        var reward = _challenge.Reward;
+        rewardLabel.Visible = reward != null;
+        if (reward != null)
+        {
+            rewardLabel.Text =
+                $"Base Reward: {reward.BaseReward}\nPlays Bonus: {reward.PlaysBonus}\n" +
+                $"Discard Bonus: {reward.DiscardBonus}\nTotal Reward: +{reward.Total}";
+        }
         GetNode<Label>("Layout/DeckInfo").Text =
             $"Cards Remaining: {_deck.Cards.Count}     Hand Size: {_hand.Count}";
         var row = GetNode<HBoxContainer>("Layout/Hand");
