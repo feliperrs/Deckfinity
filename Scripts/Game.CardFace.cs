@@ -44,7 +44,7 @@ public partial class Game
         return art;
     }
 
-    private void AddCardFace(Button button, Card card)
+    private void AddCardFace(Control button, Card card)
     {
         var face = new Control { Name = "Face", Size = button.Size, MouseFilter = MouseFilterEnum.Ignore,
             TextureFilter = TextureFilterEnum.Linear };

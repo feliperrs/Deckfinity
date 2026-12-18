@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.48 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.49 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -331,7 +331,7 @@ Modular architecture is proposed. BigInteger is under consideration for very lar
 
 **Poker Hands.** During play, a reference table shows all ten combinations with example cards, card points, base bonuses, multipliers and totals calculated using the current scoring rules. Opening and closing the guide preserves the selection and costs no actions.
 
-**Deck viewer.** During play, players can inspect remaining cards and totals by suit and rank without revealing deal order or spending an action. The table distinguishes cards in hand, played cards and discards for the current challenge. Returning preserves the selection. The table is approved for the prototype. A more graphical card display is planned for a future version.
+**Deck viewer.** During play, players can inspect remaining cards and totals by suit and rank without revealing deal order or spending an action. Four rows show all 52 card faces from Ace to Two. Remaining is the default view. Full Deck shows the complete deck without status badges. Sidebar icons count aces, face cards, number cards and suits for the active view alongside individual rank counts. Dimmed cards carry status labels for the current battle. Hover enlarges a card and displays its points and status. Returning preserves the selection.
 
 **Main menu.** Play and Quit are always available on the home screen. A saved run adds Continue between them as the default selection. Starting over requires explicit confirmation. Cancel and Esc preserve the save.
 
@@ -408,3 +408,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.46 | 2026-12-18 | Added hover details, animated selection and scoring highlights. |
 | 0.1.47 | 2026-12-18 | Added animated discards and a pile that reflects the remaining deck. |
 | 0.1.48 | 2026-12-18 | Added attack animation and shared refill behavior. |
+| 0.1.49 | 2026-12-18 | Replaced the deck table with illustrated cards and status labels. |

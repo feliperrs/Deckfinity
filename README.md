@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Graphical deck viewer v0.0.28
+
+Click the infinity deck during battle. Each row shows one suit, ordered from Ace to Two. Bright cards remain in the deck. Dimmed cards show Hand, Played, Discarded or Used (unknown action in older saves). Remaining shows the current draw pile. Full Deck shows all 52 cards at full brightness. The sidebar counts cards in the active view by suit, rank and type (A for aces, crown for J/Q/K and # for 2–10). Hover to enlarge a card and check its points and status. Back or Esc preserves the current selection.
+
+Isolated Godot tests at 960 × 540 covered layout, counts, hover details, both return controls, selection and history after playing, discarding and reloading. Manual testing confirmed the sidebar and both viewing modes on 2026-12-18.
+
 ## Animated attacks v0.0.27
 
 Choose **Play Hand** to move the selected cards to the middle of the table. Scoring cards show points in hand order. Extras dim. The sidebar shows the bonus and effective multiplier before the opponent shakes, the damage number rises and HP decreases. Input is locked until the hand refills or the battle ends.
