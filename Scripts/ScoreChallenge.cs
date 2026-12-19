@@ -26,6 +26,7 @@ public partial class ScoreChallenge
     [JsonInclude] public Shop CurrentShop { get; private set; }
     [JsonInclude] public ChallengeReward Reward { get; private set; }
     [JsonInclude] internal List<Artifact> Artifacts { get; private set; } = new();
+    [JsonInclude] internal int ExcessDiscards { get; set; }
 
     [JsonInclude] public int RerollPrice { get; private set; } = 5;
 
@@ -65,9 +66,15 @@ public partial class ScoreChallenge
 
     public bool TrySell(Artifact item)
     {
-        if (!Artifacts.Remove(item)) return false;
+        int index = Artifacts.IndexOf(item);
+        if (index < 0) return false;
+        if (Reward == null && ResolveEffect(index) is Artifact risk && risk.HasBattlePenalty())
+        {
+            int required = EffectCount(risk) - SoldPenalties.Count(a => a == risk);
+            for (int i = 0; i < required; i++) SoldPenalties.Add(risk);
+        }
+        Artifacts.RemoveAt(index);
         if (item == Artifact.Chameleon) ChameleonRank = null;
-        if (Reward == null && item.HasBattlePenalty()) SoldPenalties.Add(item);
         EvolutionCounts.Remove(item);
         ArtifactEssences.Remove(item);
         Coins += item.Info().Resale;
@@ -106,13 +113,18 @@ public partial class ScoreChallenge
             if (card.Essence == Essence.Iridescent)
                 for (int i = 0; i < plan.Count(card); i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
-        foreach (var item in Artifacts)
+        int pactBudget = PactCost;
+        for (int i = 0; i < Artifacts.Count; i++)
         {
-            score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
-                : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
-                : item.SynergyInfo() != null ? ApplySynergy(item, score)
-                : item.Apply(score, scoringCards, patterns, rules, plan);
-            score = EssenceOf(item).Apply(score);
+            if (ResolveEffect(i) is Artifact item && (item != Artifact.BloodPact || pactBudget >= 2))
+            {
+                if (item == Artifact.BloodPact) pactBudget -= 2;
+                score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
+                    : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
+                    : item.SynergyInfo() != null ? ApplySynergy(item, score, i)
+                    : item.Apply(score, scoringCards, patterns, rules, plan);
+            }
+            score = EssenceOf(Artifacts[i]).Apply(score);
         }
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)
@@ -137,9 +149,11 @@ public partial class ScoreChallenge
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
         Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
             held, winningHand) with { ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining) };
-        if (Artifacts.Contains(Artifact.Greed)) Reward = Reward with { GreedBonus = Reward.Total };
+        for (int i = EffectCount(Artifact.Greed); i > 0; i--)
+            Reward = Reward with { GreedBonus = Reward.GreedBonus + Reward.Total };
         Coins += Reward.Total;
         SoldPenalties.Clear();
+        ExcessDiscards = 0;
         Grow(Artifact.Bloodlust);
         if (!usedDiscard) Grow(Artifact.Survivor);
         if (Number < Count)

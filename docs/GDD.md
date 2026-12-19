@@ -329,6 +329,21 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Copy Artifacts (v0.0.69).** Resolve each occupied slot in order. Follow the arrows until reaching a non-copy Artifact. A missing neighbor, self-reference or cycle leaves the copy inactive. The tooltip identifies the final target. Moving, adding or selling an Artifact updates the chain.
+
+| Artifact | Coins | Target |
+| --- | ---: | --- |
+| Mimic | 10 | Immediate right neighbor |
+| Reflection | 10 | Immediate left neighbor |
+| Mastermind | 12 | Leftmost occupied slot |
+| Doppelganger | 12 | Rightmost occupied slot |
+
+Each copy uses its own position and Essence, even when inactive. It shares the target's evolution progress. Boolean rules remain enabled once. Repeated random effects roll separately. Blood Pact spends two coins per funded activation in slot order. Soul Eater chooses distinct surviving cards. Each Forbidden Knowledge doubles level gains and adds 25 percentage points to prices.
+
+Example: with Brotherhood, Doppelganger and Mastermind in that order, the middle slot follows Mastermind back to Brotherhood. Each of the three grants +6 Mult for a total of +18. Moving Brotherhood to the middle creates a cycle between the outer copies, leaving only +6.
+
+Resource limits update after reordering. A sale or move cannot remove the last available play. Spent discards remain spent even if the limit temporarily drops below usage.
+
 **Synergy Artifacts (v0.0.68).** Resolve each effect once per nonempty play, from left to right, before its own Essence. Both preview and combat use the current Artifact order and capacity. Prices are provisional.
 
 | Artifact | Coins | Effect |

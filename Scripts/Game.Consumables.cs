@@ -58,10 +58,7 @@ public partial class Game
                     if (!_challenge.TryUse(slot, _hand, _selectedCards, _deck)) return;
                     if (_state == ChallengeState.Playing && item == Consumable.Summon)
                     {
-                        _playsRemaining = System.Math.Max(1, _playsRemaining + _challenge.PlayLimit - previousPlays);
-                        _discardsRemaining = System.Math.Max(0, _discardsRemaining +
-                            _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit) - previousDiscards);
-                        ShowHand();
+                        RefreshArtifactLimits(previousPlays, previousDiscards);
                         return;
                     }
                     if (spell?.Destroys == true) RefillAfterRemoval();

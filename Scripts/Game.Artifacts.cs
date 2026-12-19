@@ -14,15 +14,9 @@ public partial class Game
         AddChild(_sellDialog);
         _sellDialog.Confirmed += () =>
         {
-            if (!CanManageInventory() || SaleBlocked(_pendingSale) || !_challenge.TrySell(_pendingSale)) return;
-            if (_state == ChallengeState.Playing && _pendingSale.SupportEffect() is { } bonus)
-            {
-                _playsRemaining -= bonus.Plays;
-                _discardsRemaining = System.Math.Max(0, _discardsRemaining - bonus.Discards);
-                // Keep excess cards until normal play brings the hand below its new limit.
-                ShowHand();
-            }
-            else RefreshInventoryScreen();
+            if (!CanManageInventory() || SaleBlocked(_pendingSale)) return;
+            int plays = _challenge.PlayLimit, discards = BattleDiscardLimit;
+            if (_challenge.TrySell(_pendingSale)) RefreshArtifactLimits(plays, discards);
         };
 
         var shopRow = ShopPanel("Artifacts", 235, 6, 474, 140, "09182cbb", "47778a");
@@ -45,7 +39,24 @@ public partial class Game
         _state is ChallengeState.Shopping or ChallengeState.Playing;
 
     private bool SaleBlocked(Artifact item) => _state == ChallengeState.Playing &&
-        item.SupportEffect() is { Plays: > 0 } bonus && _playsRemaining <= bonus.Plays;
+        _playsRemaining + _challenge.PlaysAfterSale(item) <= _challenge.PlayLimit;
+
+    private int BattleDiscardLimit => _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit);
+
+    private void RefreshArtifactLimits(int plays, int discards)
+    {
+        if (_state != ChallengeState.Playing)
+        {
+            RefreshInventoryScreen();
+            return;
+        }
+        _playsRemaining = System.Math.Max(1, _playsRemaining + _challenge.PlayLimit - plays);
+        // Keep spent discards accounted for even if a temporary limit drops below usage.
+        int remaining = _discardsRemaining + BattleDiscardLimit - discards - _challenge.ExcessDiscards;
+        _challenge.ExcessDiscards = System.Math.Max(0, -remaining);
+        _discardsRemaining = System.Math.Max(0, remaining);
+        ShowHand();
+    }
 
     private void AddSlot(Control row, int index)
     {
@@ -55,8 +66,14 @@ public partial class Game
         slot.MoveItem = (from, to) =>
         {
             if (!CanManageInventory()) return;
+            int plays = _challenge.PlayLimit, discards = BattleDiscardLimit;
             _challenge.MoveArtifact(from, to);
-            RefreshInventoryScreen();
+            if (_state == ChallengeState.Playing && _playsRemaining + _challenge.PlayLimit <= plays)
+            {
+                _challenge.MoveArtifact(System.Math.Min(to, _challenge.Artifacts.Count - 1), from);
+                return;
+            }
+            RefreshArtifactLimits(plays, discards);
         };
         void ConfirmSale()
         {
@@ -65,7 +82,7 @@ public partial class Game
             _pendingSale = item;
             var info = item.Info();
             _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nYou will lose its effect: {info.Effect}.";
-            if (_state == ChallengeState.Playing && item.HasBattlePenalty())
+            if (_state == ChallengeState.Playing && _challenge.ResolveEffect(index) is Artifact risk && risk.HasBattlePenalty())
                 _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nThe benefit ends now. The penalty lasts until the battle ends.";
             if (_challenge.EvolutionLabel(item) is string bonus)
                 _sellDialog.DialogText += $"\nCurrent bonus: {bonus}. Selling resets all progress.";
@@ -123,7 +140,8 @@ public partial class Game
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
             slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
                 bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
-                item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null);
+                item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
+                item.HasValue ? _challenge.CopyStatus(slot.Index) : null);
             slot.Size = bounds.Size;
         }
     }

@@ -106,7 +106,7 @@ public partial class Game
             var button = _cards.GetChild<HandCardButton>(i);
             if (!button.ButtonPressed) continue;
             float x = SlotX(slot++);
-            bool consumed = effects.Consumed == _hand[i];
+            bool consumed = effects.IsConsumed(_hand[i]);
             if (effects[_hand[i]].Breaks || consumed)
             {
                 FloatText(timeline, consumed ? "Consumed" : "Broken", x, 231, 16,

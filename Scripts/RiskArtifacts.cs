@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -25,16 +26,16 @@ public static class RiskArtifacts
 public partial class ScoreChallenge
 {
     // Selling removes the benefit now. Keep resource penalties until the battle ends.
-    [JsonInclude] internal HashSet<Artifact> SoldPenalties { get; private set; } = new();
+    [JsonInclude] internal List<Artifact> SoldPenalties { get; private set; } = new();
     private int Penalty(Artifact item, int amount) =>
-        Artifacts.Contains(item) || SoldPenalties.Contains(item) ? amount : 0;
+        amount * Math.Max(EffectCount(item), SoldPenalties.Count(a => a == item));
 
-    [JsonIgnore] public int PactCost => Coins >= 2 && Artifacts.Contains(Artifact.BloodPact) ? 2 : 0;
-    private int ConstellationLevels => Artifacts.Contains(Artifact.ForbiddenKnowledge) ? 2 : 1;
+    [JsonIgnore] public int PactCost => 2 * Math.Min(Coins / 2, EffectCount(Artifact.BloodPact));
+    private int ConstellationLevels => 1 << EffectCount(Artifact.ForbiddenKnowledge);
 
     public string ConsumableDescription(Consumable item) => item.IsSpell() || ConstellationLevels == 1
         ? item.Info().Description
-        : $"{item.Combination()} +2 levels\n+{2 * BonusPerLevel} bonus, +{2 * MultiplierPerLevel} multiplier";
+        : $"{item.Combination()} +{ConstellationLevels} levels\n+{ConstellationLevels * BonusPerLevel} bonus, +{ConstellationLevels * MultiplierPerLevel} multiplier";
 
     private ScorePreview ApplyRisk(Artifact item, ScorePreview score, int playsRemaining)
     {
@@ -43,7 +44,7 @@ public partial class ScoreChallenge
         {
             Artifact.GlassCannon => multiplier * 3,
             Artifact.LastResort when playsRemaining == 1 => multiplier * 5,
-            Artifact.BloodPact when PactCost > 0 => multiplier + 50,
+            Artifact.BloodPact => multiplier + 50,
             Artifact.CursedCrown => multiplier * 2.5m,
             Artifact.SoulEater => multiplier * 4,
             _ => multiplier

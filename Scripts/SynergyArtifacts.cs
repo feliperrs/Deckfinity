@@ -15,7 +15,7 @@ public static class SynergyArtifacts
 
 public partial class ScoreChallenge
 {
-    private ScorePreview ApplySynergy(Artifact item, ScorePreview score)
+    private ScorePreview ApplySynergy(Artifact item, ScorePreview score, int index)
     {
         int others = Artifacts.Count - 1;
         decimal mult = score.Multiplier;
@@ -34,12 +34,11 @@ public partial class ScoreChallenge
                 mult *= 3;
                 break;
             case Artifact.Conduit:
-                int index = Artifacts.IndexOf(item);
                 if (index > 0) mult += 5;
                 if (index < others) mult += 5;
                 break;
             case Artifact.EssenceCollector:
-                int enchantedOthers = ArtifactEssences.Count - (ArtifactEssences.ContainsKey(item) ? 1 : 0);
+                int enchantedOthers = ArtifactEssences.Count - (ArtifactEssences.ContainsKey(Artifacts[index]) ? 1 : 0);
                 mult += 4 * enchantedOthers;
                 break;
         }

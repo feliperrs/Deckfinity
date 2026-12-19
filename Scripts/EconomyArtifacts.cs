@@ -56,7 +56,7 @@ public static class EconomyArtifacts
 public partial class ScoreChallenge
 {
     private int EconomyTotal(EconomyFamily family) =>
-        Artifacts.Sum(item => item.EconomyEffect() is { } bonus && bonus.Family == family ? bonus.Amount : 0);
+        ActiveEffects().Sum(item => item.EconomyEffect() is { } bonus && bonus.Family == family ? bonus.Amount : 0);
 
     private int VictoryCoins(int plays, int discards) =>
         EconomyTotal(EconomyFamily.TreasureChest) +
@@ -68,7 +68,7 @@ public partial class ScoreChallenge
     private int RollCoins(EconomyFamily family, Func<int, int> roll)
     {
         int coins = 0;
-        foreach (var item in Artifacts)
+        foreach (var item in ActiveEffects())
             if (item.EconomyEffect() is { } bonus && bonus.Family == family && roll(100) < bonus.Amount)
                 coins++;
         return coins;
@@ -86,7 +86,7 @@ public partial class ScoreChallenge
     public int ShopPrice(int price)
     {
         int percent = 100 - EconomyTotal(EconomyFamily.Investor);
-        if (Artifacts.Contains(Artifact.ForbiddenKnowledge)) percent += 25;
+        percent += 25 * EffectCount(Artifact.ForbiddenKnowledge);
         return Math.Max(1, (price * percent + 50) / 100);
     }
 

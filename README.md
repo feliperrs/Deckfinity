@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Copy Artifacts v0.0.69
+
+Four new Artifacts bring the catalog to 245. Mimic copies its right neighbor and Reflection copies its left neighbor. Mastermind targets the leftmost Artifact and Doppelganger targets the rightmost. Copies can follow a chain and keep their own Essence. The tooltip shows the final target or marks the copy inactive if the chain loops or ends at an empty slot.
+
 ## Synergy Artifacts v0.0.68
 
 Seven new Artifacts bring the catalog to 241. Brotherhood and Collective reward larger collections, Harmony rewards filling every slot, and Lone Wolf works alone. Conduit grants +5 Mult per immediate neighbor. Essence Collector counts other Artifacts with Essences, while Divine Connection also counts its own Essence toward the required three.

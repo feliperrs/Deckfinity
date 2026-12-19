@@ -14,7 +14,8 @@ public sealed class PlayEffects
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
     public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
     public int PactCost { get; }
-    public Card Consumed { get; }
+    private readonly HashSet<Card> _consumed = new();
+    public bool IsConsumed(Card card) => _consumed.Contains(card);
 
     public PlayEffects(IEnumerable<Card> scoringCards, Func<int, int> roll, ScoreChallenge challenge = null,
         ActivationPlan plan = null)
@@ -36,11 +37,17 @@ public sealed class PlayEffects
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
                 results.Any(r => r.Breaks)));
         }
-        if (challenge?.Artifacts.Contains(Artifact.SoulEater) == true)
+        int eaters = challenge?.EffectCount(Artifact.SoulEater) ?? 0;
+        if (eaters > 0)
         {
             // Echo repeats scoring, but each physical survivor has only one chance to be consumed.
-            var survivors = _outcomes.Keys.Where(card => !_outcomes[card].Breaks).ToArray();
-            if (survivors.Length > 0) Consumed = survivors[roll(survivors.Length)];
+            var survivors = _outcomes.Keys.Where(card => !_outcomes[card].Breaks).ToList();
+            while (eaters-- > 0 && survivors.Count > 0)
+            {
+                int index = roll(survivors.Count);
+                _consumed.Add(survivors[index]);
+                survivors.RemoveAt(index);
+            }
         }
     }
 
@@ -65,7 +72,7 @@ public partial class ScoreChallenge
         Coins += effects.Coins - effects.PactCost;
         foreach (var card in played)
         {
-            if (effects[card].Breaks || card == effects.Consumed)
+            if (effects[card].Breaks || effects.IsConsumed(card))
             {
                 if (RunCards.Remove(card.RunCopy())) Grow(Artifact.Executioner);
             }
