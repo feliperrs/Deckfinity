@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.133 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.134 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -369,6 +369,8 @@ Only scoring cards trigger these bonuses. Each qualifying group applies independ
 **Support Artifacts (v0.0.60).** Endurance adds plays, Renewal adds discards and Expansion increases hand size. Tiers I, II and III add 1, 2 and 3 respectively and cost 5, 7 and 9 coins provisionally. Different tiers stack. All remaining plays and discards count toward standard victory rewards, Merchant and Recycler.
 
 During battle, selling Endurance removes its bonus immediately and requires at least one play to remain. Selling Renewal removes its bonus down to zero available discards. Selling Expansion preserves all cards in hand. Automatic refill resumes only below the new limit.
+
+**Amplifiers (v0.0.61).** Amplifier I, II and III cost 6, 8 and 10 coins and multiply the current multiplier by 1.25, 1.5 and 2 respectively. Each activates once per nonempty play, in inventory order. Together they multiply by 3.75. For a base multiplier of 1, Prism before all three produces 7.5. Moving Prism to the end produces 4.75.
 
 **Poker hand Artifacts (v0.0.58).** Each of the ten combinations has two new families with three variants each. These 60 additions bring the catalog to 124 Artifacts.
 
@@ -825,3 +827,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.131 | 2026-12-18 | Defined independent coin rolls for each Prospector and Scavenger variant. |
 | 0.1.132 | 2026-12-18 | Added victory bonuses, shop rounding and independent Prospector rolls on Echo. |
 | 0.1.133 | 2026-12-18 | Defined nine stacking Support Artifacts, sale rules and reward interactions. |
+| 0.1.134 | 2026-12-18 | Documented Amplifier prices, cumulative factors and left-to-right scoring. |

@@ -34,6 +34,7 @@ public enum Artifact
     EnduranceI, EnduranceII, EnduranceIII,
     RenewalI, RenewalII, RenewalIII,
     ExpansionI, ExpansionII, ExpansionIII,
+    AmplifierI, AmplifierII, AmplifierIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -104,8 +105,26 @@ public static class ArtifactCatalog
     public static ScoringBonus ScoringEffect(this Artifact item) =>
         (ScoringBonus)item.SuitEffect() ?? RankArtifacts.Bonuses.GetValueOrDefault(item);
 
+    public static bool UsesCompactTitle(this Artifact item) =>
+        item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m;
+
+    public static decimal AmplifierFactor(this Artifact item) => item switch
+    {
+        Artifact.AmplifierI => 1.25m,
+        Artifact.AmplifierII => 1.5m,
+        Artifact.AmplifierIII => 2m,
+        _ => 1m
+    };
+
+    private static ArtifactInfo AmplifierInfo(Artifact item, string tier, int price) =>
+        new($"Amplifier {tier}", price, System.FormattableString.Invariant($"×{item.AmplifierFactor()} Mult"),
+            "×", "50368a");
+
     public static ArtifactInfo Info(this Artifact item) => item switch
     {
+        Artifact.AmplifierI => AmplifierInfo(item, "I", 6),
+        Artifact.AmplifierII => AmplifierInfo(item, "II", 8),
+        Artifact.AmplifierIII => AmplifierInfo(item, "III", 10),
         Artifact.Ember => new("Ember", 5, "+5 hand bonus", "✦", "923d3b"),
         Artifact.Mirror => new("Mirror", 7, "Double hand bonus", "◇", "285a91"),
         Artifact.Prism => new("Prism", 8, "+1 multiplier", "△", "654292"),
@@ -124,6 +143,8 @@ public static class ArtifactCatalog
     public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards,
         IReadOnlySet<string> patterns) => item switch
     {
+        Artifact.AmplifierI or Artifact.AmplifierII or Artifact.AmplifierIII =>
+            score with { Multiplier = score.Multiplier * item.AmplifierFactor() },
         Artifact.Ember => score with { HandBonus = score.HandBonus + 5 },
         Artifact.Mirror => score with { HandBonus = score.HandBonus * 2 },
         Artifact.Prism => score with { Multiplier = score.Multiplier + 1 },

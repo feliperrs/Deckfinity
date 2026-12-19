@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Amplifiers v0.0.61
+
+The catalog now includes 160 Artifacts. Amplifier I, II and III cost 6, 8 and 10 coins and multiply the current multiplier by 1.25, 1.5 and 2 respectively. All three together grant a factor of 3.75.
+
+Artifacts activate from left to right. With a starting multiplier of 1, placing Prism before the three Amplifiers gives 7.5. Moving Prism to the end gives 4.75.
+
 ## Support Artifacts v0.0.60
 
 The nine new Support Artifacts bring the catalog to 157. Endurance adds plays, Renewal adds discards and Expansion increases hand size. Tiers I, II and III grant +1, +2 and +3 respectively and stack within each family. Unused plays and discards also count toward victory rewards, Merchant and Recycler.

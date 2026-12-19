@@ -249,7 +249,7 @@ public partial class Game
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
         var title = face.GetNode<Label>("Name");
-        bool compactTitle = offer.Artifact?.EconomyEffect() != null || offer.Artifact?.SupportEffect() != null;
+        bool compactTitle = offer.Artifact?.UsesCompactTitle() == true;
         title.Text = compactTitle ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
         title.AddThemeFontSizeOverride("font_size", compactTitle ? 11 : 13);
         description.Text = effect.Replace("\n", " ");
