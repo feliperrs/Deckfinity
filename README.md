@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Forbidden Magic expansion v0.0.87
+
+Eleven new Forbidden Magic cards bring the category to 20 and the collection to 434 cards. Dark Resurrection duplicates an Artifact at the cost of all your coins. Shadow Pocket adds two consumable slots and reduces hand size by one. Use the inventory arrows to browse extra slots.
+
 ## Blessings v0.0.86
 
 Ten new Blessings complete the set of 40 and bring the collection to 423 cards. Astral Market adds a Constellation offer to each shop. Ancient Knowledge upgrades the first poker hand played in each battle after scoring. Divine Intervention grants two extra plays once per run if a card survives.

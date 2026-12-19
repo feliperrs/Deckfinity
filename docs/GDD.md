@@ -329,6 +329,17 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Forbidden Magic expansion (v0.0.87).** The collection contains 20 Forbidden Magic cards and 434 cards overall. The base price is 6 coins. Casts resolve immediately. Dark Protection prevents the entire penalty of a protected cast. Permanent changes last for the run.
+
+- Blood Moon adds 4 multiplier and removes one play. Dark Offering adds 50 hand bonus and removes one discard.
+- Soul Harvest grants 25 coins and destroys three random cards. At least one card must survive.
+- Forbidden Library raises all ten hands by two levels and reduces hand size by one.
+- Demonic Pact adds an Artifact slot and removes one play. Shadow Pocket adds two consumable slots and reduces hand size by one. Inventories above three consumables use pages.
+- Chaos Ritual enhances five eligible cards and destroys two others. Runic Curse grants Runes to four cards without Runes and removes one discard.
+- Dark Resurrection copies a random owned Artifact and its Essence into a free slot, then removes all coins. Copies share evolution progress but can be moved, sold and enchanted independently. Older saves migrate type-based Essences to individual slots.
+- Eternal Hunger increases hand size by two and removes one play and one discard.
+- Abyssal Wealth doubles the balance after purchase, up to 50 extra coins, and removes one empty consumable slot. At least one slot must remain.
+
 **Final Blessing group (v0.0.86).** The collection now contains 40 Blessings and 423 cards overall.
 
 - Eternal Fortune (15 coins) waives payment on 10% of affordable card and pack purchases. Rerolls are excluded.

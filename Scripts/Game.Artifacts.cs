@@ -6,7 +6,7 @@ public partial class Game
     private readonly List<ArtifactSlot> _artifactSlots = new();
     private Label _shopCount, _battleCount;
     private ConfirmationDialog _sellDialog;
-    private Artifact _pendingSale;
+    private int _pendingSale;
 
     private void SetupArtifacts()
     {
@@ -16,7 +16,7 @@ public partial class Game
         {
             if (!CanManageInventory() || SaleBlocked(_pendingSale)) return;
             int plays = _challenge.PlayLimit, discards = BattleDiscardLimit;
-            if (_challenge.TrySell(_pendingSale)) RefreshArtifactLimits(plays, discards);
+            if (_challenge.TrySellAt(_pendingSale)) RefreshArtifactLimits(plays, discards);
         };
 
         var shopRow = ShopPanel("Artifacts", 235, 6, 474, 140, "09182cbb", "47778a");
@@ -38,8 +38,8 @@ public partial class Game
     private bool CanManageInventory() => !_animatingHand && _layout.Visible && _replacementPanel == null &&
         _state is ChallengeState.Shopping or ChallengeState.Playing;
 
-    private bool SaleBlocked(Artifact item) => _state == ChallengeState.Playing &&
-        _playsRemaining + _challenge.PlaysAfterSale(item) <= _challenge.PlayLimit;
+    private bool SaleBlocked(int index) => _state == ChallengeState.Playing &&
+        _playsRemaining + _challenge.PlaysAfterSale(index) <= _challenge.PlayLimit;
 
     private int BattleDiscardLimit => _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit);
 
@@ -79,17 +79,17 @@ public partial class Game
         {
             if (!CanManageInventory() || slot.Item is not Artifact item) return;
             ClearShopSelection();
-            _pendingSale = item;
+            _pendingSale = index;
             var info = item.Info();
             _sellDialog.DialogText = $"Sell {info.Name} for {_challenge.SalePrice(info.Resale)} coins?\nYou will lose its effect: {info.Effect}.";
             if (_state == ChallengeState.Playing && _challenge.ResolveEffect(index) is Artifact risk && risk.HasBattlePenalty())
                 _sellDialog.DialogText = $"Sell {info.Name} for {_challenge.SalePrice(info.Resale)} coins?\nThe benefit ends now. The penalty lasts until the battle ends.";
-            if (_challenge.EvolutionLabel(item) is string bonus)
+            if (_challenge.EvolutionLabel(item) is string bonus && _challenge.Artifacts.LastIndexOf(item) == _challenge.Artifacts.IndexOf(item))
                 _sellDialog.DialogText += $"\nCurrent bonus: {bonus}. Selling resets all progress.";
-            var essence = _challenge.EssenceOf(item);
+            var essence = _challenge.EssenceAt(index);
             if (essence != ArtifactEssence.None)
                 _sellDialog.DialogText += $"\nAlso lost: {essence.Description()}";
-            _sellDialog.GetOkButton().Disabled = SaleBlocked(item);
+            _sellDialog.GetOkButton().Disabled = SaleBlocked(index);
             if (_sellDialog.GetOkButton().Disabled)
                 _sellDialog.DialogText = $"Cannot sell {info.Name}. You must keep at least one play.";
             _sellDialog.PopupCentered();
@@ -140,7 +140,7 @@ public partial class Game
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
             var effect = _challenge.ResolveEffect(slot.Index);
             slot.Display(item, item.HasValue ? _challenge.SalePrice(item.Value.Info().Resale) : 0,
-                item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
+                item.HasValue ? _challenge.EssenceAt(slot.Index) : ArtifactEssence.None,
                 bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
                 item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
                 item.HasValue ? _challenge.CopyStatus(slot.Index) : null,

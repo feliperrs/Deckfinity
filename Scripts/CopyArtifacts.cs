@@ -40,15 +40,15 @@ public partial class ScoreChallenge
 
     internal int EffectCount(Artifact item) => ActiveEffects().Count(effect => effect == item);
 
-    internal int PlaysAfterSale(Artifact item)
+    internal int PlaysAfterSale(int index)
     {
         var preview = (ScoreChallenge)MemberwiseClone();
         preview.Artifacts = new(Artifacts);
         preview.SoldPenalties = new(SoldPenalties);
-        preview.ArtifactEssences = new(ArtifactEssences);
+        preview.SlotEssences = new(SlotEssences);
         preview.EvolutionCounts = new(EvolutionCounts);
         preview.DiscardCharges = new(DiscardCharges);
-        preview.TrySell(item);
+        preview.TrySellAt(index);
         return preview.PlayLimit;
     }
 

@@ -189,11 +189,12 @@ public partial class Game
             var artifact = card.Artifact?.Info();
             if (_challenge.ArtifactStatus(card.Artifact) is string status)
                 button.TooltipText = (status + "\n" + button.TooltipText).TrimEnd();
+            string name = artifact?.Name ?? card.Magic?.DisplayName() ?? card.Consumable.Value.DisplayName();
             button.GetNode<Label>("Name").AddThemeFontSizeOverride("font_size",
-                artifact?.Name.Length > 16 ? 14 : artifact?.Name.Length > 13 ? 16 : 20);
+                name.Length > 16 ? 14 : name.Length > 13 ? 16 : 20);
             var magic = card.Magic?.Info();
             button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
-            button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.DisplayName() ?? card.Consumable?.DisplayName();
+            button.GetNode<Label>("Name").Text = name;
             button.GetNode<Label>("Effect").Text = artifact?.Effect ?? magic?.Effect ??
                 _challenge.ConsumableDescription(card.Consumable.Value).Replace("\n", " ");
         }

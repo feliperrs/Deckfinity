@@ -36,15 +36,15 @@ public partial class ScoreChallenge
     {
         if (CurrentShop == null && spell != Consumable.Abyss) return null;
         bool full = Artifacts.Count >= ArtifactSlots;
-        if (Artifacts.Any(a => spell.TargetBlock(EssenceOf(a), true, full) == null)) return null;
-        if (full && spell != Consumable.Abyss && ArtifactEssences.ContainsValue(ArtifactEssence.Abyssal))
+        if (Enumerable.Range(0, Artifacts.Count).Any(i => spell.TargetBlock(EssenceAt(i), true, full) == null)) return null;
+        if (full && spell != Consumable.Abyss && SlotEssences.ContainsValue(ArtifactEssence.Abyssal))
             return "Free an Artifact slot first.";
         return "Requires an eligible Artifact.";
     }
 
     // A null slot means Buy & Use. Validate both the source and target before rolling or charging.
     public bool TryCastEssence(Consumable spell, int? slot, List<Card> hand, List<Card> selected,
-        Card card, Artifact? artifact, bool confirmed)
+        Card card, Artifact? artifact, bool confirmed, int artifactIndex = -1)
     {
         if (!spell.IsEssenceSpell() || (card != null) == artifact.HasValue || CurrentShop?.Opening != null)
             return false;
@@ -58,8 +58,9 @@ public partial class ScoreChallenge
         ArtifactEssence current;
         if (artifact is Artifact item)
         {
-            if (!Artifacts.Contains(item)) return false;
-            current = EssenceOf(item);
+            if (artifactIndex < 0) artifactIndex = Artifacts.IndexOf(item);
+            if (artifactIndex < 0 || artifactIndex >= Artifacts.Count || Artifacts[artifactIndex] != item) return false;
+            current = EssenceAt(artifactIndex);
         }
         else
         {
@@ -78,9 +79,9 @@ public partial class ScoreChallenge
                 e != current && (artifact.HasValue || e != ArtifactEssence.Abyssal)).ToArray();
             result = choices[Random.Shared.Next(choices.Length)];
         }
-        if (artifact is Artifact target)
+        if (artifact.HasValue)
         {
-            if (!TrySetArtifactEssence(target, result.Value)) return false;
+            if (!SetEssenceAt(artifactIndex, result.Value)) return false;
         }
         else
         {

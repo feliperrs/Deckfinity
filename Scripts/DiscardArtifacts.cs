@@ -21,7 +21,7 @@ public static class DiscardArtifacts
     };
 }
 
-internal record DiscardCharge(Artifact Owner, Artifact Effect, int Units);
+internal record DiscardCharge(Artifact Owner, Artifact Effect, int Units, int Slot = -1);
 
 public partial class ScoreChallenge
 {
@@ -60,17 +60,17 @@ public partial class ScoreChallenge
                 Artifact.AceOffering => cards.Count(card => card.Rank == Rank.Ace),
                 _ => 0
             };
-            if (units > 0) DiscardCharges.Add(new(Artifacts[i], effect, units));
+            if (units > 0) DiscardCharges.Add(new(Artifacts[i], effect, units, i));
         }
         return free ? 0 : 1;
     }
 
     // A copy must have earned the bonus itself and still resolve to that effect.
-    private int DiscardUnits(Artifact owner, Artifact effect) => effect == Artifact.Accumulation
+    private int DiscardUnits(int owner, Artifact effect) => effect == Artifact.Accumulation
         ? DiscardActions
-        : DiscardCharges.Where(c => c.Owner == owner && c.Effect == effect).Sum(c => c.Units);
+        : DiscardCharges.Where(c => c.Slot == owner && c.Effect == effect).Sum(c => c.Units);
 
-    private ScorePreview ApplyDiscardBonus(Artifact owner, Artifact effect, ScorePreview score)
+    private ScorePreview ApplyDiscardBonus(int owner, Artifact effect, ScorePreview score)
     {
         int units = DiscardUnits(owner, effect);
         decimal mult = score.Multiplier;
@@ -94,7 +94,7 @@ public partial class ScoreChallenge
         if (ResolveEffect(index) is not Artifact effect || effect.DiscardInfo() == null) return null;
         if (effect == Artifact.Rebirth) return FreeFirstDiscard ? "Ready" : "Used this battle";
         if (effect == Artifact.Accumulation) return $"Current bonus: +{3 * DiscardActions} Mult";
-        var bonus = ApplyDiscardBonus(Artifacts[index], effect, new ScorePreview("", 0, 0, 1));
+        var bonus = ApplyDiscardBonus(index, effect, new ScorePreview("", 0, 0, 1));
         if (bonus.CardPoints > 0) return $"Next play: +{bonus.CardPoints} points";
         if (bonus.Multiplier == 1) return null;
         return effect is Artifact.Sacrifice or Artifact.AceOffering

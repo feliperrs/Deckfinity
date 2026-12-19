@@ -5,6 +5,21 @@ public partial class Game
     private Panel _shopBag, _battleBag;
     private ConfirmationDialog _sellConsumable;
     private int _saleSlot;
+    private int _bagPage;
+    private const int BagPageSize = 3;
+
+    private void TurnBag(int direction)
+    {
+        ClearShopSelection();
+        int pages = (_challenge.ConsumableSlots + BagPageSize - 1) / BagPageSize;
+        _bagPage = (_bagPage + direction + pages) % pages;
+        RefreshConsumables();
+    }
+
+    private void ReturnFromEmptyPage()
+    {
+        if (_bagPage > 0 && _bagPage * BagPageSize >= _challenge.Consumables.Count) _bagPage--;
+    }
 
     private void SetupConsumables()
     {
@@ -13,7 +28,10 @@ public partial class Game
         _sellConsumable.Confirmed += () =>
         {
             if (CanManageInventory() && _challenge.TrySellConsumable(_saleSlot))
+            {
+                ReturnFromEmptyPage();
                 RefreshInventoryScreen();
+            }
         };
         _shopBag = ShopPanel("Consumables", 719, 6, 222, 140, "09182cdd", "659388");
         Box("Consumables", 737, 8, 214, 164, "09182cdd", "659388");
@@ -21,9 +39,16 @@ public partial class Game
         foreach (var bag in new[] { _shopBag, _battleBag })
         {
             ShopText(bag, "Count", "", 0, 5, (int)bag.Size.X);
-            for (int i = 0; i < ConsumableCatalog.Capacity + 1; i++)
+            var previous = ActionButton("Previous", "‹", 4, 2, 26, 24, "125766", bag);
+            var next = ActionButton("Next", "›", (int)bag.Size.X - 30, 2, 26, 24, "125766", bag);
+            previous.AddThemeFontSizeOverride("font_size", 14);
+            next.AddThemeFontSizeOverride("font_size", 14);
+            previous.Pressed += () => TurnBag(-1);
+            next.Pressed += () => TurnBag(1);
+            for (int i = 0; i < BagPageSize; i++)
             {
-                int slot = i;
+                int local = i;
+                int SlotIndex() => _bagPage * BagPageSize + local;
                 var card = Place(new Panel(), $"Slot{i}", 9 + i * 105, 30, 99, 85, bag);
                 card.AddThemeStyleboxOverride("panel", CardStyle("142c40"));
                 ShopText(card, "Title", "", 0, 2, 99, 15);
@@ -35,11 +60,12 @@ public partial class Game
                 if (bag == _shopBag)
                     EnableShopSelection(card, () =>
                     {
-                        if (slot < _challenge.Consumables.Count) ToggleShopCard(card, use, sell);
+                        if (SlotIndex() < _challenge.Consumables.Count) ToggleShopCard(card, use, sell);
                     });
                 use.Pressed += () =>
                 {
-                    if (!CanManageInventory()) return;
+                    int slot = SlotIndex();
+                    if (!CanManageInventory() || slot >= _challenge.Consumables.Count) return;
                     if (_challenge.Consumables[slot].IsEssenceSpell())
                     {
                         ShowEssenceTargets(_challenge.Consumables[slot], slot);
@@ -56,6 +82,7 @@ public partial class Game
                     var previousPlays = _challenge.PlayLimit;
                     var previousDiscards = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit);
                     if (!_challenge.TryUse(slot, _hand, _selectedCards, _deck)) return;
+                    ReturnFromEmptyPage();
                     if (_state == ChallengeState.Playing && item == Consumable.Summon)
                     {
                         RecycleIfEmpty();
@@ -68,7 +95,8 @@ public partial class Game
                 };
                 sell.Pressed += () =>
                 {
-                    if (!CanManageInventory()) return;
+                    int slot = SlotIndex();
+                    if (!CanManageInventory() || slot >= _challenge.Consumables.Count) return;
                     var item = _challenge.Consumables[slot];
                     _saleSlot = slot;
                     _sellConsumable.DialogText = $"Sell {item.DisplayName()} for {_challenge.SalePrice(item.Info().Resale)} coins?";
@@ -84,16 +112,23 @@ public partial class Game
         var bag = shopping ? _shopBag : _battleBag;
         var items = _challenge.Consumables;
         int capacity = _challenge.ConsumableSlots;
-        bag.GetNode<Label>("Count").Text = $"Consumables   {items.Count} / {capacity}";
-        for (int i = 0; i < ConsumableCatalog.Capacity + 1; i++)
+        int pages = (capacity + BagPageSize - 1) / BagPageSize;
+        _bagPage = System.Math.Min(_bagPage, pages - 1);
+        int start = _bagPage * BagPageSize;
+        int visible = System.Math.Min(capacity - start, BagPageSize);
+        bag.GetNode<Button>("Previous").Visible = bag.GetNode<Button>("Next").Visible = pages > 1;
+        var header = bag.GetNode<Label>("Count");
+        header.AddThemeFontSizeOverride("font_size", pages > 1 ? 12 : 15);
+        header.Text = $"Consumables   {items.Count} / {capacity}" + (pages > 1 ? $"   ·   {_bagPage + 1}/{pages}" : "");
+        for (int i = 0; i < BagPageSize; i++)
         {
             var slot = bag.GetNode<Panel>($"Slot{i}");
-            slot.Visible = i < capacity;
+            slot.Visible = i < visible;
             if (!slot.Visible) continue;
             var title = slot.GetNode<Label>("Title");
             var use = slot.GetNode<Button>("Use");
             var sell = slot.GetNode<Button>("Sell");
-            var bounds = InventoryCardBounds(bag, capacity, i);
+            var bounds = InventoryCardBounds(bag, visible, i);
             slot.Position = bounds.Position;
             slot.Size = bounds.Size;
             title.ClipText = true;
@@ -103,21 +138,21 @@ public partial class Game
             use.Position = new Vector2(5, slot.Size.Y - 60);
             sell.Position = new Vector2(5, slot.Size.Y - 30);
             use.Size = sell.Size = new Vector2(slot.Size.X - 10, 24);
-            use.Visible = sell.Visible = !shopping && i < items.Count;
-            if (i >= items.Count)
+            use.Visible = sell.Visible = !shopping && start + i < items.Count;
+            if (start + i >= items.Count)
             {
                 title.Text = "·";
                 slot.TooltipText = "";
                 continue;
             }
-            var item = items[i];
+            var item = items[start + i];
             title.Text = item.DisplayName();
             var font = title.GetThemeFont("font");
             int size = title.GetThemeFontSize("font_size");
             while (size > 10 && font.GetStringSize(title.Text, fontSize: size).X > slot.Size.X - 2) size--;
             title.AddThemeFontSizeOverride("font_size", size);
             slot.TooltipText = _challenge.ConsumableDescription(item);
-            use.Disabled = !_challenge.CanUse(i, _selectedCards);
+            use.Disabled = !_challenge.CanUse(start + i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";
             if (item.IsEssenceSpell())
@@ -143,7 +178,7 @@ public partial class Game
                 else if (item.Spell() == null)
                     use.TooltipText = $"No coins to gain yet.\n{slot.TooltipText}";
             }
-            use.AddThemeFontSizeOverride("font_size", capacity == 3 && item.IsEconomy() ? 11 : 13);
+            use.AddThemeFontSizeOverride("font_size", visible == 3 && item.IsEconomy() ? 11 : 13);
             sell.Text = $"Sell · {_challenge.SalePrice(item.Info().Resale)}";
         }
     }

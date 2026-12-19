@@ -67,10 +67,12 @@ public partial class ScoreChallenge
         return true;
     }
 
-    public bool TrySell(Artifact item)
+    public bool TrySell(Artifact item) => TrySellAt(Artifacts.IndexOf(item));
+
+    internal bool TrySellAt(int index)
     {
-        int index = Artifacts.IndexOf(item);
-        if (index < 0) return false;
+        if (index < 0 || index >= Artifacts.Count) return false;
+        var item = Artifacts[index];
         if (Reward == null && ResolveEffect(index) is Artifact risk && risk.HasBattlePenalty())
         {
             int required = EffectCount(risk) - SoldPenalties.Count(a => a == risk);
@@ -85,10 +87,11 @@ public partial class ScoreChallenge
     {
         var item = Artifacts[index];
         Artifacts.RemoveAt(index);
-        DiscardCharges.RemoveAll(charge => charge.Owner == item || charge.Effect == item);
+        RemapSlots(i => i == index ? -1 : i > index ? i - 1 : i);
+        if (Artifacts.Contains(item)) return;
+        DiscardCharges.RemoveAll(charge => charge.Effect == item);
         if (item == Artifact.Chameleon) ChameleonRank = null;
         EvolutionCounts.Remove(item);
-        ArtifactEssences.Remove(item);
     }
 
     public void MoveArtifact(int from, int to)
@@ -96,7 +99,9 @@ public partial class ScoreChallenge
         if (from < 0 || from >= Artifacts.Count || to < 0 || to >= ArtifactSlots) return;
         var item = Artifacts[from];
         Artifacts.RemoveAt(from);
-        Artifacts.Insert(System.Math.Min(to, Artifacts.Count), item);
+        to = System.Math.Min(to, Artifacts.Count);
+        Artifacts.Insert(to, item);
+        RemapSlots(i => i == from ? to : i > from && i <= to ? i - 1 : i >= to && i < from ? i + 1 : i);
     }
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null,
@@ -136,12 +141,12 @@ public partial class ScoreChallenge
                     : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
                     : item.SynergyInfo() != null ? ApplySynergy(item, score, i)
                     : item.ConditionalInfo() != null ? context.Apply(item, score, cards.Count, Opponent)
-                    : item.DiscardInfo() != null ? ApplyDiscardBonus(Artifacts[i], item, score)
+                    : item.DiscardInfo() != null ? ApplyDiscardBonus(i, item, score)
                     : item.CompositionInfo() != null ? CompositionBonus(item).Apply(score)
                     : item.MagicArtifactInfo() != null ? score with { Multiplier = score.Multiplier + MagicMult(item, combination) }
                     : item.Apply(score, scoringCards, patterns, rules, plan);
             }
-            score = EssenceOf(Artifacts[i]).Apply(score);
+            score = EssenceAt(i).Apply(score);
         }
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)

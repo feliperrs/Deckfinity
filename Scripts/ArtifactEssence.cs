@@ -27,34 +27,48 @@ public static class ArtifactEssenceEffects
 
 public partial class ScoreChallenge
 {
-    // Artifacts are unique in a run. Keying by item keeps the Essence attached when reordered.
-    [JsonInclude] internal Dictionary<Artifact, ArtifactEssence> ArtifactEssences { get; private set; } = new();
+    // Older saves keyed Essences by Artifact type. Copies need independent slots.
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    internal Dictionary<Artifact, ArtifactEssence> ArtifactEssences { get; private set; }
+    [JsonInclude] internal Dictionary<int, ArtifactEssence> SlotEssences { get; private set; } = new();
 
-    public ArtifactEssence EssenceOf(Artifact item) => ArtifactEssences.GetValueOrDefault(item);
+    internal ArtifactEssence EssenceAt(int index) => SlotEssences.GetValueOrDefault(index);
+    public ArtifactEssence EssenceOf(Artifact item) => EssenceAt(Artifacts.IndexOf(item));
 
-    [JsonIgnore] public int ArtifactSlots => ArtifactCatalog.Capacity + Bonus(Blessing.AncientVault)
-        + ArtifactEssences.Values.Count(value => value == ArtifactEssence.Abyssal);
+    private void RemapSlots(Func<int, int> map)
+    {
+        SlotEssences = SlotEssences.Where(pair => map(pair.Key) >= 0)
+            .ToDictionary(pair => map(pair.Key), pair => pair.Value);
+        DiscardCharges = DiscardCharges.Where(c => map(c.Slot) >= 0)
+            .Select(c => c with { Slot = map(c.Slot) }).ToList();
+    }
+
+    [JsonIgnore] public int ArtifactSlots => ArtifactCatalog.Capacity + Bonus(Blessing.AncientVault) + MagicArtifactSlots
+        + SlotEssences.Values.Count(value => value == ArtifactEssence.Abyssal);
 
     internal bool HasValidArtifacts() =>
-        Artifacts != null && ArtifactEssences != null && Artifacts.All(item => Enum.IsDefined(item))
-        && Artifacts.Distinct().Count() == Artifacts.Count
-        && ArtifactEssences.All(pair => Artifacts.Contains(pair.Key)
+        Artifacts != null && SlotEssences != null && Artifacts.All(item => Enum.IsDefined(item))
+        && MagicArtifactSlots >= 0 && ConsumableSlots >= 1
+        && SlotEssences.All(pair => pair.Key >= 0 && pair.Key < Artifacts.Count
             && Enum.IsDefined(pair.Value) && pair.Value != ArtifactEssence.None)
         && Artifacts.Count <= ArtifactSlots && ValidEvolution()
         && SoldPenalties != null && SoldPenalties.All(item => item.HasBattlePenalty())
         && DiscardActions >= 0 && DiscardCharges != null && DiscardCharges.All(charge =>
-            charge != null && charge.Units is >= 1 and <= 5 && Artifacts.Contains(charge.Owner)
+            charge != null && charge.Units is >= 1 and <= 6 && charge.Slot >= 0 && charge.Slot < Artifacts.Count && Artifacts[charge.Slot] == charge.Owner
             && Artifacts.Contains(charge.Effect) && charge.Effect.DiscardInfo() != null)
         && (ChameleonRank == null || (Artifacts.Contains(Artifact.Chameleon) && Enum.IsDefined(ChameleonRank.Value)));
 
-    public bool TrySetArtifactEssence(Artifact item, ArtifactEssence essence)
+    public bool TrySetArtifactEssence(Artifact item, ArtifactEssence essence) =>
+        SetEssenceAt(Artifacts.IndexOf(item), essence);
+
+    internal bool SetEssenceAt(int index, ArtifactEssence essence)
     {
-        if (!Artifacts.Contains(item) || !Enum.IsDefined(essence) || EssenceOf(item) == essence)
+        if (index < 0 || index >= Artifacts.Count || !Enum.IsDefined(essence) || EssenceAt(index) == essence)
             return false;
-        if (EssenceOf(item) == ArtifactEssence.Abyssal && Artifacts.Count >= ArtifactSlots)
+        if (EssenceAt(index) == ArtifactEssence.Abyssal && Artifacts.Count >= ArtifactSlots)
             return false;
-        if (essence == ArtifactEssence.None) ArtifactEssences.Remove(item);
-        else ArtifactEssences[item] = essence;
+        if (essence == ArtifactEssence.None) SlotEssences.Remove(index);
+        else SlotEssences[index] = essence;
         return true;
     }
 }

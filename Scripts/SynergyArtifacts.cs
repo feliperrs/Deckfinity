@@ -27,7 +27,7 @@ public partial class ScoreChallenge
             case Artifact.Collective:
                 return score with { CardPoints = score.CardPoints + 25 * others };
             case Artifact.Harmony when Artifacts.Count == ArtifactSlots:
-            case Artifact.DivineConnection when ArtifactEssences.Count >= 3:
+            case Artifact.DivineConnection when SlotEssences.Count >= 3:
                 mult *= 1.5m;
                 break;
             case Artifact.LoneWolf when others == 0:
@@ -38,7 +38,7 @@ public partial class ScoreChallenge
                 if (index < others) mult += 5;
                 break;
             case Artifact.EssenceCollector:
-                int enchantedOthers = ArtifactEssences.Count - (ArtifactEssences.ContainsKey(Artifacts[index]) ? 1 : 0);
+                int enchantedOthers = SlotEssences.Count - (SlotEssences.ContainsKey(index) ? 1 : 0);
                 mult += 4 * enchantedOthers;
                 break;
         }

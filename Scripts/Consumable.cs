@@ -158,6 +158,15 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             RunCards.AddRange(ExtraCards);
             ExtraCards = null;
         }
+        if (ArtifactEssences != null)
+        {
+            foreach (var pair in ArtifactEssences) SlotEssences[Artifacts.IndexOf(pair.Key)] = pair.Value;
+            ArtifactEssences = null;
+        }
+        if (DiscardCharges != null)
+            for (int i = 0; i < DiscardCharges.Count; i++)
+                if (DiscardCharges[i] is { Slot: < 0 } charge)
+                    DiscardCharges[i] = charge with { Slot = Artifacts.IndexOf(charge.Owner) };
         HandUpgrades ??= new();
         void Import(string hand, int count)
         {

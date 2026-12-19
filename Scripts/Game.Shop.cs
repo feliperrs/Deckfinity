@@ -200,7 +200,7 @@ public partial class Game
         else if (offer.Magic is ForbiddenMagic magic)
         {
             var info = magic.Info();
-            (kind, name, effect, color, price) = ("FORBIDDEN MAGIC", $"{info.Symbol}  {magic.DisplayName()}",
+            (kind, name, effect, color, price) = ($"{info.Symbol} Magic", magic.DisplayName(),
                 info.Effect, "702342", _challenge.CardPrice(MagicCatalog.Price));
             apply.Hide();
             buy.Size = new Vector2(width, 31);
@@ -251,7 +251,13 @@ public partial class Game
         var title = face.GetNode<Label>("Name");
         bool compactTitle = offer.Artifact?.UsesCompactTitle() == true;
         title.Text = compactTitle ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
-        title.AddThemeFontSizeOverride("font_size", compactTitle ? 11 : 13);
+        title.AddThemeFontSizeOverride("font_size", compactTitle || offer.Magic.HasValue ? 11 : 13);
+        title.Position = new Vector2(3, offer.Magic.HasValue ? 23 : 32);
+        title.Size = new Vector2(86, offer.Magic.HasValue ? 43 : 34);
+        if (offer.Magic.HasValue) title.Text = name.Replace(" ", "\n");
+        description.AddThemeConstantOverride("line_spacing", offer.Magic.HasValue ? 0 : 3);
+        description.AddThemeFontSizeOverride("font_size", offer.Magic.HasValue ? 10 : 11);
+        description.MaxLinesVisible = offer.Magic.HasValue ? 4 : 3;
         if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
         if (offer.Artifact == Artifact.HourglassOfEternity) title.Text = "Hourglass\nof Eternity";
         if (offer.Artifact == Artifact.PhilosophersStone) title.Text = "Philosopher's\nStone";

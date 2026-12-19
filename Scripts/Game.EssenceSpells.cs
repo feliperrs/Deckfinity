@@ -25,6 +25,7 @@ public partial class Game
         confirm.Disabled = true;
         Card card = null;
         Artifact? artifact = null;
+        int artifactIndex = -1;
         Button chosen = null;
         bool replacing = false;
         string cost = slot.HasValue ? "" : $" · {_challenge.CardPrice(spell.Info().Price)} coins";
@@ -32,7 +33,7 @@ public partial class Game
         void AddTarget(int index, int count, int y, Card candidate, Artifact? item)
         {
             bool owned = item.HasValue;
-            var current = owned ? _challenge.EssenceOf(item.Value) : (ArtifactEssence)candidate.Essence;
+            var current = owned ? _challenge.EssenceAt(index) : (ArtifactEssence)candidate.Essence;
             string block = spell.TargetBlock(current, owned, _challenge.Artifacts.Count >= _challenge.ArtifactSlots);
             string name = owned ? item.Value.Info().Name : $"{RankLabel(candidate.Rank)} of {candidate.Suit}";
             float step = Mathf.Min(104f, 920f / count);
@@ -61,6 +62,7 @@ public partial class Game
                 chosen.Position += Vector2.Up * 7;
                 card = candidate;
                 artifact = item;
+                artifactIndex = owned ? index : -1;
                 replacing = current != ArtifactEssence.None;
                 var incoming = spell.FixedEssence()?.ToString() ?? "Random Essence";
                 status.Text = block ?? $"{name}    ·    {current}  →  {incoming}";
@@ -83,7 +85,7 @@ public partial class Game
         for (int i = 0; i < items.Count; i++) AddTarget(i, items.Count, top + 28, null, items[i]);
         confirm.Pressed += () =>
         {
-            if (!_challenge.TryCastEssence(spell, slot, _hand, _selectedCards, card, artifact, replacing)) return;
+            if (!_challenge.TryCastEssence(spell, slot, _hand, _selectedCards, card, artifact, replacing, artifactIndex)) return;
             CloseReplacement();
             if (_state == ChallengeState.Shopping) ShowShop();
             else ShowHand();

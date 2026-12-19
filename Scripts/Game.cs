@@ -46,7 +46,10 @@ public partial class Game : CenterContainer
         if (_state == ChallengeState.Shopping)
             _challenge.Advance();
         else if (_state == ChallengeState.GameOver || _state == ChallengeState.Victory)
+        {
             _challenge = new ScoreChallenge();
+            _bagPage = 0;
+        }
 
         ResetDeck();
     }
