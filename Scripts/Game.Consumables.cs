@@ -72,6 +72,11 @@ public partial class Game
                         return;
                     }
                     var item = _challenge.Consumables[slot];
+                    if (item.RequiresChoice())
+                    {
+                        ShowSpellChoice(item, slot);
+                        return;
+                    }
                     if (item.IsBattleSpell())
                     {
                         CastBattleSpell(slot);
@@ -191,7 +196,7 @@ public partial class Game
                 if (!use.Disabled)
                 {
                     var target = _selectedCards.Count == 1 ? _selectedCards[0] : null;
-                    int gain = _challenge.CoinGain(item, target) + _challenge.MerchantCoins();
+                    int gain = _challenge.CoinGain(item, target, count: _selectedCards.Count) + _challenge.MerchantCoins();
                     use.Text = $"Use +{gain}";
                     use.TooltipText += $"\nBalance after use: {_challenge.Coins + gain} coins";
                 }

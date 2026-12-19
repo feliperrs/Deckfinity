@@ -12,7 +12,8 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     BeaconIII, TwinsIII, ScalesIII, TrinityIII, ArrowIII, RiverIII, HearthIII, FortressIII, CometIII, SovereignIII,
     Decline, Descent, Plunge, Mirror, Refashion, Exchange, Rebirth, Impersonate, RoyalBlood, Supremacy,
     SecondWind, FreshStart, Expansion, Overload, Amplify, Surge, Rewind, Foresight, Reshuffle, LastStand,
-    Reinforce, Enchant, Replicate, Reforge, Inscription, Engrave, Rewrite, Reflection, Distortion, Awakening }
+    Reinforce, Enchant, Replicate, Reforge, Inscription, Engrave, Rewrite, Reflection, Distortion, Awakening,
+    Echoes, Divination, Discovery, MidasTouch, BloodRitual, Genesis }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -76,14 +77,19 @@ public static class ConsumableCatalog
         Consumable.Reflection => new(2, Change: CardChange.Reflection, Price: 6),
         Consumable.Distortion => new(1, Change: CardChange.Distortion, Price: 4),
         Consumable.Awakening => new(1, Change: CardChange.Awakening, Price: 8),
+        Consumable.MidasTouch => new(3, Change: CardChange.MidasTouch, Price: 6),
+        Consumable.BloodRitual => new(3, Price: 6),
         _ => null
     };
 
     public static bool IsEconomy(this Consumable item) => item is Consumable.Fortune or
-        Consumable.Treasure or Consumable.Prosperity or Consumable.Sacrifice;
+        Consumable.Treasure or Consumable.Prosperity or Consumable.Sacrifice or Consumable.BloodRitual;
+
+    public static bool RequiresChoice(this Consumable item) =>
+        item is Consumable.Divination or Consumable.Discovery or Consumable.Genesis;
 
     public static bool IsCreation(this Consumable item) => item is Consumable.Orbit or Consumable.Conjure
-        or Consumable.Stargaze or Consumable.Summon or Consumable.Alchemy;
+        or Consumable.Stargaze or Consumable.Summon or Consumable.Alchemy or Consumable.Echoes || item.RequiresChoice();
 
     public static bool IsBattleSpell(this Consumable item) => item is >= Consumable.SecondWind and <= Consumable.LastStand;
     public static bool IsSpell(this Consumable item) => item.IsBattleSpell() || item.IsEssenceSpell() || item.IsCreation() || item.IsEconomy() || item.Spell() != null;
@@ -127,6 +133,8 @@ public static class ConsumableCatalog
     }
 
     public static string DisplayName(this Consumable item) =>
+        item == Consumable.MidasTouch ? "Midas Touch" :
+        item == Consumable.BloodRitual ? "Blood Ritual" :
         item == Consumable.SecondWind ? "Second Wind" :
         item == Consumable.FreshStart ? "Fresh Start" :
         item == Consumable.LastStand ? "Last Stand" :
@@ -143,6 +151,11 @@ public static class ConsumableCatalog
 
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
+        Consumable.Echoes => new(5, "Copy your last Spell\nexcept Echoes."),
+        Consumable.Divination => new(5, "Choose 1 of 3\nConstellations."),
+        Consumable.Discovery => new(7, "Choose 1 of 3 Artifacts."),
+        Consumable.Genesis => new(8, "Create a card of any\nrank and suit."),
+        Consumable.BloodRitual => new(6, "Destroy 1–3 cards.\nGain 5 coins each."),
         Consumable.SecondWind => new(5, "+1 play this battle."),
         Consumable.FreshStart => new(4, "+2 discards this battle."),
         Consumable.Expansion => new(5, "+2 hand size this battle."),
@@ -230,12 +243,13 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             Multiplier = score.Multiplier + MultiplierPerLevel * increases
         };
     }
-    public int CoinGain(Consumable item, Card target = null, bool purchasing = false) => item switch
+    public int CoinGain(Consumable item, Card target = null, bool purchasing = false, int count = 0) => item switch
     {
         Consumable.Fortune => System.Math.Clamp(Coins - (purchasing ? CardPrice(item.Info().Price) : 0), 0, 20),
         Consumable.Treasure => 8,
         Consumable.Prosperity => 3 * Artifacts.Count,
         Consumable.Sacrifice => target?.BasePoints ?? 0,
+        Consumable.BloodRitual => 5 * count,
         _ => 0
     };
 
@@ -257,7 +271,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
 
     public bool TryBuy(Consumable item, bool immediate)
     {
-        if (immediate && item.IsEssenceSpell()) return false; // Requires an explicit target.
+        if (immediate && (item.IsEssenceSpell() || item.RequiresChoice())) return false;
         if (PurchaseBlock(item, immediate) != null) return false;
         PayForPurchase(CardPrice(item.Info().Price));
         if (immediate) FinishCast(item, null);
@@ -289,7 +303,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
-        if (item.IsEssenceSpell()) return false; // Resolved by TryCastEssence.
+        if (item.IsEssenceSpell() || item.RequiresChoice()) return false;
         if (item == Consumable.Duplicate)
         {
             var source = selected[0];
@@ -337,7 +351,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                     hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
                 }
             }
-            if (item == Consumable.Sacrifice) Coins += CoinGain(item, selected[0]);
+            if (item.IsEconomy()) Coins += CoinGain(item, selected[0], count: selected.Count);
             if (spell.Destroys)
             {
                 Grow(Artifact.Executioner, selected.Count);

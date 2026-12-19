@@ -329,6 +329,21 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Final Spell batch (v0.0.92).** The collection now includes 80 Spells and 480 cards overall.
+
+| Spell | Coins | Effect |
+| --- | ---: | --- |
+| Echoes | 5 | Store a copy of the last successfully cast Spell other than Echoes. History persists across battles and saves. Constellations do not overwrite it. |
+| Divination | 5 | Choose one of three distinct Constellations to store. A stored cast frees its own slot. |
+| Discovery | 7 | Choose one of three distinct Artifacts. Requires a free Artifact slot. Owned Artifacts and unsold offers are excluded. |
+| Midas Touch | 6 | Give Golden to 1–3 selected cards. Each needs a free Enhancement slot. |
+| Blood Ritual | 6 | Destroy 1–3 selected cards for the run and earn 5 coins per card. |
+| Genesis | 8 | Choose a rank and suit. Add the exact unmodified card to the run, bypassing acquisition modifiers. In combat it also enters the remaining deck at a random position. |
+
+Midas Touch and Blood Ritual require cards in battle. The others support Buy & Use when eligible. Choice dialogs charge or consume only on confirmation. Cancel and reload preserve the three choices until claimed, replacing only Artifacts that become unavailable. Older saves start with no recorded Spell until the next eligible cast.
+
+Regression check: cancel Genesis in the shop and verify the balance. Confirm it, advance, then use Echoes to obtain Genesis again. Save after canceling Divination and check the same options on resume. Test Blood Ritual with one, two and three cards for 5, 10 and 15 base coins.
+
 **Modifier Spells (v0.0.91).** The collection has 74 Spells and 474 cards overall. Store these Spells and cast them on playing cards in battle. Buy & Use is disabled. Changes persist for the run. Copy effects use the first selected card as the source and preserve it. Cancel or Esc keeps the Spell.
 
 | Spell | Coins | Effect |

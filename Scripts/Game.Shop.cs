@@ -139,6 +139,11 @@ public partial class Game
             if (_state != ChallengeState.Shopping) return;
             var offer = _challenge.CurrentShop.Offers[index];
             if (offer.Sold) return;
+            if (immediate && offer.Consumable is Consumable choice && choice.RequiresChoice())
+            {
+                ShowSpellChoice(choice, null);
+                return;
+            }
             if (immediate && offer.Consumable is Consumable spell && spell.IsEssenceSpell())
             {
                 ShowEssenceTargets(spell, null);

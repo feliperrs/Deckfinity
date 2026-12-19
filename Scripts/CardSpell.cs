@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public enum CardChange
 {
-    Standard, CopyRank, CopySuit, SwapRanks, Reroll, CopyCard, Royal, Ace,
+    Standard, CopyRank, CopySuit, SwapRanks, Reroll, CopyCard, Royal, Ace, MidasTouch,
     Reinforce, Enchant, Replicate, Reforge, Inscription, Engrave, Rewrite, Reflection, Distortion, Awakening
 }
 
@@ -20,6 +20,9 @@ public readonly partial record struct CardSpell(int Limit, Suit? Target = null, 
         if (cards.Count < (UsesSource || Change == CardChange.SwapRanks ? 2 : 1) || cards.Count > Limit)
             return false;
         var first = cards[0];
+        if (Change == CardChange.MidasTouch)
+            foreach (var card in cards)
+                if (card.Enhancements.Full) return false;
         if (IsModifier) return ValidModifiers(cards);
         for (int i = 1; i < cards.Count; i++)
         {
@@ -39,6 +42,7 @@ public readonly partial record struct CardSpell(int Limit, Suit? Target = null, 
         {
             switch (Change)
             {
+                case CardChange.MidasTouch: return "Give Golden to 1–3\ncards with space.";
                 case CardChange.Reinforce: return "+1 Enhancement slot\non 1 card (max 3).";
                 case CardChange.Enchant: return "Random Enhancement on\n1–2 cards with space.";
                 case CardChange.Replicate: return "Copy an Enhancement\nfrom card 1 to card 2.";
@@ -79,6 +83,8 @@ public readonly partial record struct CardSpell(int Limit, Suit? Target = null, 
     public PlayingCard Transform(Card card, int? replacement = null, Card other = null)
     {
         if (Destroys || Duplicates) throw new System.InvalidOperationException();
+        if (Change == CardChange.MidasTouch)
+            return card.RunCopy() with { Enhancements = card.Enhancements.Apply(Enhancement.Golden, null) };
         int offset = card.Rank - Rank.Two;
         var rank = Rank.Two + ((offset + Steps + 13) % 13);
         switch (Change)

@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Spell collection v0.0.92
+
+Six new Spells bring the collection to 80 Spells and 480 cards overall. Genesis lets you choose a new card's rank and suit. Discovery and Divination offer three choices each. Echoes copies the last Spell you cast, excluding Echoes itself.
+
 ## Modifier Spells v0.0.91
 
 Ten new Modifier Spells bring the collection to 74 Spells and 474 cards overall. Replicate lets you choose which Enhancement to copy from the first selected card. Reforge rerolls one Enhancement while preserving the other slots. Changes last for the run.

@@ -43,7 +43,7 @@ public partial class ScoreChallenge
     }
 
     // Called only after a successful cast. Capture ownership before Summon adds a new Artifact.
-    private void FinishCast(Consumable item, int? slot)
+    private void FinishCast(Consumable item, int? slot, ShopOffer choice = null, Deck drawPile = null)
     {
         if (slot.HasValue) Consumables.RemoveAt(slot.Value);
         if (!item.IsSpell())
@@ -60,8 +60,9 @@ public partial class ScoreChallenge
         int merchant = MerchantCoins();
         bool keep = MagicSuccesses(Artifact.ManaSurge) > 0 || RollBlessing(Blessing.ArcaneEcho, 25);
         // Targeted Spells have already resolved, including Sacrifice and Essence changes.
-        if (item.IsCreation()) CreateRewards(item);
+        if (item.IsCreation()) CreateRewards(item, choice, drawPile);
         else if (item.IsEconomy() && item.Spell() == null) Coins += CoinGain(item);
+        if (item != Consumable.Echoes) LastSpell = item;
         Coins += merchant;
         if (keep && Consumables.Count < ConsumableSlots)
             Consumables.Insert(slot ?? Consumables.Count, item);

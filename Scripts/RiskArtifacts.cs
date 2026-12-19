@@ -33,7 +33,8 @@ public partial class ScoreChallenge
     [JsonIgnore] public int PactCost => 2 * Math.Min(Coins / 2, EffectCount(Artifact.BloodPact));
     private int ConstellationLevels(Consumable item) => item.Tier() << EffectCount(Artifact.ForbiddenKnowledge);
 
-    public string ConsumableDescription(Consumable item) => item.IsSpell()
+    public string ConsumableDescription(Consumable item) =>
+        item == Consumable.Echoes && LastSpell is Consumable last ? $"Copy {last.DisplayName()}." : item.IsSpell()
         ? item.Info().Description
         : item.LevelDescription(ConstellationLevels(item));
 
