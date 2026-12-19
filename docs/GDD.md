@@ -329,6 +329,25 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Modifier Spells (v0.0.91).** The collection has 74 Spells and 474 cards overall. Store these Spells and cast them on playing cards in battle. Buy & Use is disabled. Changes persist for the run. Copy effects use the first selected card as the source and preserve it. Cancel or Esc keeps the Spell.
+
+| Spell | Coins | Effect |
+| --- | ---: | --- |
+| Reinforce | 6 | Add one Enhancement slot to a card, up to three total. |
+| Enchant | 4 | Add a random legal Enhancement to each of 1–2 cards with space. |
+| Replicate | 4 | Copy a chosen Enhancement to the second card. Choose a replacement if full. |
+| Reforge | 3 | Reroll one chosen Enhancement in place, even with free slots. |
+| Inscription | 5 | Give each of 1–2 cards without Runes a random Rune. |
+| Engrave | 5 | Copy the first card's Rune to the second. |
+| Rewrite | 3 | Reroll an existing Rune. |
+| Reflection | 6 | Copy the first card's Essence to the second. |
+| Distortion | 4 | Reroll an existing playing card Essence. |
+| Awakening | 8 | Give a card with no modifiers or extra slots a random Enhancement, Rune and Essence. |
+
+Rerolls exclude the current effect. Crystal and Wild are each limited to one per card. Abyssal remains exclusive to Artifacts. Invalid targets block the whole cast.
+
+Regression check: try copying Crystal onto another Crystal card. Choose a legal effect instead, then cancel and verify the Spell remains. Confirm a replacement and resume a saved run to check that other slots, rank and suit are unchanged.
+
 **Battle Spells (v0.0.90).** The collection contains 64 Spells and 464 cards overall. These ten Spells use consumable slots and can only be cast during combat. Buy & Use is disabled. Unused cards carry over. Active effects survive saving and resuming the same battle.
 
 | Spell | Coins | Effect |

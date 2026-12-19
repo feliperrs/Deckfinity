@@ -1,20 +1,26 @@
 using System;
 using System.Collections.Generic;
 
-public enum CardChange { Standard, CopyRank, CopySuit, SwapRanks, Reroll, CopyCard, Royal, Ace }
+public enum CardChange
+{
+    Standard, CopyRank, CopySuit, SwapRanks, Reroll, CopyCard, Royal, Ace,
+    Reinforce, Enchant, Replicate, Reforge, Inscription, Engrave, Rewrite, Reflection, Distortion, Awakening
+}
 
-public readonly record struct CardSpell(int Limit, Suit? Target = null, int Steps = 0, bool Duplicates = false,
+public readonly partial record struct CardSpell(int Limit, Suit? Target = null, int Steps = 0, bool Duplicates = false,
     Enhancement Effect = Enhancement.None, Rune Mark = Rune.None, CardChange Change = CardChange.Standard, int Price = 3)
 {
     public bool Destroys => Change == CardChange.Standard && Mark == Rune.None && Effect == Enhancement.None && !Duplicates && Target == null && Steps == 0;
 
-    public bool UsesSource => Change is CardChange.CopyRank or CardChange.CopySuit or CardChange.CopyCard;
+    public bool UsesSource => Change is CardChange.CopyRank or CardChange.CopySuit or CardChange.CopyCard
+        or CardChange.Replicate or CardChange.Engrave or CardChange.Reflection;
 
     public bool ValidTargets(IReadOnlyList<Card> cards)
     {
         if (cards.Count < (UsesSource || Change == CardChange.SwapRanks ? 2 : 1) || cards.Count > Limit)
             return false;
         var first = cards[0];
+        if (IsModifier) return ValidModifiers(cards);
         for (int i = 1; i < cards.Count; i++)
         {
             if (Change is CardChange.CopyRank or CardChange.SwapRanks && cards[i].Rank == first.Rank) return false;
@@ -33,6 +39,16 @@ public readonly record struct CardSpell(int Limit, Suit? Target = null, int Step
         {
             switch (Change)
             {
+                case CardChange.Reinforce: return "+1 Enhancement slot\non 1 card (max 3).";
+                case CardChange.Enchant: return "Random Enhancement on\n1–2 cards with space.";
+                case CardChange.Replicate: return "Copy an Enhancement\nfrom card 1 to card 2.";
+                case CardChange.Reforge: return "Reroll 1 Enhancement.";
+                case CardChange.Inscription: return "Random Rune on 1–2\ncards without Runes.";
+                case CardChange.Engrave: return "Copy the first card's Rune\nto the second.";
+                case CardChange.Rewrite: return "Reroll 1 Rune.";
+                case CardChange.Reflection: return "Copy the first card's\nEssence to the second.";
+                case CardChange.Distortion: return "Reroll 1 card's Essence.";
+                case CardChange.Awakening: return "Give 1 unmodified card a\nrandom Enhancement,\nRune and Essence.";
                 case CardChange.CopyRank: return "Copy the first card's rank\nto the second.";
                 case CardChange.CopySuit: return "Copy the first card's suit\nto 1–2 others.";
                 case CardChange.SwapRanks: return "Swap the ranks of 2 cards.";

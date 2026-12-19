@@ -11,7 +11,8 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     BeaconII, TwinsII, ScalesII, TrinityII, ArrowII, RiverII, HearthII, FortressII, CometII, SovereignII,
     BeaconIII, TwinsIII, ScalesIII, TrinityIII, ArrowIII, RiverIII, HearthIII, FortressIII, CometIII, SovereignIII,
     Decline, Descent, Plunge, Mirror, Refashion, Exchange, Rebirth, Impersonate, RoyalBlood, Supremacy,
-    SecondWind, FreshStart, Expansion, Overload, Amplify, Surge, Rewind, Foresight, Reshuffle, LastStand }
+    SecondWind, FreshStart, Expansion, Overload, Amplify, Surge, Rewind, Foresight, Reshuffle, LastStand,
+    Reinforce, Enchant, Replicate, Reforge, Inscription, Engrave, Rewrite, Reflection, Distortion, Awakening }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -65,6 +66,16 @@ public static class ConsumableCatalog
         Consumable.Impersonate => new(2, Change: CardChange.CopyCard, Price: 5),
         Consumable.RoyalBlood => new(1, Change: CardChange.Royal, Price: 4),
         Consumable.Supremacy => new(1, Change: CardChange.Ace, Price: 5),
+        Consumable.Reinforce => new(1, Change: CardChange.Reinforce, Price: 6),
+        Consumable.Enchant => new(2, Change: CardChange.Enchant, Price: 4),
+        Consumable.Replicate => new(2, Change: CardChange.Replicate, Price: 4),
+        Consumable.Reforge => new(1, Change: CardChange.Reforge),
+        Consumable.Inscription => new(2, Change: CardChange.Inscription, Price: 5),
+        Consumable.Engrave => new(2, Change: CardChange.Engrave, Price: 5),
+        Consumable.Rewrite => new(1, Change: CardChange.Rewrite),
+        Consumable.Reflection => new(2, Change: CardChange.Reflection, Price: 6),
+        Consumable.Distortion => new(1, Change: CardChange.Distortion, Price: 4),
+        Consumable.Awakening => new(1, Change: CardChange.Awakening, Price: 8),
         _ => null
     };
 
@@ -273,7 +284,8 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         return true;
     }
 
-    public bool TryUse(int slot, List<Card> hand, List<Card> selected, Deck drawPile, int? replacement = null)
+    public bool TryUse(int slot, List<Card> hand, List<Card> selected, Deck drawPile, int? replacement = null,
+        int sourceIndex = 0)
     {
         if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
@@ -288,6 +300,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         }
         else if (item.Spell() is CardSpell spell)
         {
+            if (spell.IsModifier && !spell.ValidChoice(selected, sourceIndex, replacement)) return false;
             if (spell.Mark != Rune.None && replacement != (spell.NeedsReplacement(selected[0]) ? 0 : (int?)null))
                 return false;
             if (spell.Effect != Enhancement.None)
@@ -317,7 +330,9 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                         continue;
                     }
                     var other = spell.Change == CardChange.SwapRanks && i == 0 ? selected[1] : first;
-                    var result = spell.Transform(card, replacement, other);
+                    var result = spell.IsModifier
+                        ? spell.Modify(card.RunCopy(), first, sourceIndex, replacement)
+                        : spell.Transform(card, replacement, other);
                     next.Add(result);
                     hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
                 }

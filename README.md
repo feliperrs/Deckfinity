@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Modifier Spells v0.0.91
+
+Ten new Modifier Spells bring the collection to 74 Spells and 474 cards overall. Replicate lets you choose which Enhancement to copy from the first selected card. Reforge rerolls one Enhancement while preserving the other slots. Changes last for the run.
+
 ## Battle Spells v0.0.90
 
 Ten new Battle Spells bring the collection to 64 Spells and 464 cards overall. Foresight reveals the next five cards in draw order. Rewind returns the last discard to the deck. Next-play bonuses stack and survive saving and resuming the battle.

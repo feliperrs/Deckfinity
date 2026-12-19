@@ -78,6 +78,15 @@ public partial class Game
                         return;
                     }
                     var spell = item.Spell();
+                    if (spell is CardSpell modifier && modifier.IsModifier)
+                    {
+                        if (!_challenge.CanUse(slot, _selectedCards)) return;
+                        if (modifier.UsesSource || modifier.Change == CardChange.Reforge)
+                        {
+                            ShowModifierChoice(slot, modifier);
+                            return;
+                        }
+                    }
                     if (spell is CardSpell upgrade && _selectedCards.Count == 1 &&
                         upgrade.NeedsReplacement(_selectedCards[0]))
                     {
