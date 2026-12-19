@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Philosopher's Stone v0.0.77
+
+Philosopher's Stone is Artifact 298 and costs 15 coins. Its multiplier starts at ×1 and increases by 0.25 for every five coins held. The shop shows the projected bonus after purchase. Each attack uses the balance before the hit.
+
 ## Hourglass of Eternity v0.0.76
 
 Hourglass of Eternity is Artifact 297 and costs 15 coins. If the enemy survives the last play and cards remain available, each unused discard becomes one extra play before Phoenix Heart can activate. The Hourglass stays in the inventory. Extra plays last only for the current battle.

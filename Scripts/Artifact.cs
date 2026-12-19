@@ -61,7 +61,7 @@ public enum Artifact
     Spellbook, ArcaneMastery, ManaSurge, MagicMerchant, Stargazer, CosmicPower, Supernova,
     DarkGrimoire, ForbiddenTreasure, DarkProtection,
     Blacksmith, Arcanist, MidasTouch, FortuneWeaver, Runemaster, MysticForge, Ascendant, Evolution, Replicator, Purifier,
-    PhoenixHeart, HourglassOfEternity,
+    PhoenixHeart, HourglassOfEternity, PhilosophersStone,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -157,7 +157,7 @@ public static class ArtifactCatalog
         item.RuleInfo() != null || item.RetriggerInfo() != null || item.SynergyInfo() != null ||
         item.CopyInfo() != null || item.ConditionalInfo() != null || item.DiscardInfo() != null ||
         item.CompositionInfo() != null || item.MagicArtifactInfo() != null || item.TransformationInfo() != null ||
-        item is Artifact.PhoenixHeart or Artifact.HourglassOfEternity;
+        item is Artifact.PhoenixHeart or Artifact.HourglassOfEternity or Artifact.PhilosophersStone;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -175,6 +175,7 @@ public static class ArtifactCatalog
     {
         Artifact.PhoenixHeart => new("Phoenix Heart", 15, "Win on defeat if enemy HP is 50% or less. Consumed on use.", "♥", "a63d36"),
         Artifact.HourglassOfEternity => new("Hourglass of Eternity", 15, "Out of plays? Convert each remaining discard into 1 play.", "1:1", "85511d"),
+        Artifact.PhilosophersStone => new("Philosopher's Stone", 15, "Starts at ×1 Mult. Add 0.25 per 5 coins held.", "◆", "85511d"),
         Artifact.AmplifierI => AmplifierInfo(item, "I", 6),
         Artifact.AmplifierII => AmplifierInfo(item, "II", 8),
         Artifact.AmplifierIII => AmplifierInfo(item, "III", 10),

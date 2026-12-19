@@ -127,7 +127,8 @@ public partial class ScoreChallenge
             if (ResolveEffect(i) is Artifact item && (item != Artifact.BloodPact || pactBudget >= 2))
             {
                 if (item == Artifact.BloodPact) pactBudget -= 2;
-                score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
+                score = item == Artifact.PhilosophersStone ? score with { Multiplier = score.Multiplier * StoneFactor(Coins) }
+                    : item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
                     : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
                     : item.SynergyInfo() != null ? ApplySynergy(item, score, i)
                     : item.ConditionalInfo() != null ? context.Apply(item, score, cards.Count, Opponent)

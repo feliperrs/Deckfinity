@@ -55,6 +55,19 @@ public static class EconomyArtifacts
 
 public partial class ScoreChallenge
 {
+    // Integer division counts complete groups of five. The Stone never spends coins.
+    private static decimal StoneFactor(int coins) => 1m + (coins / 5) * 0.25m;
+
+    internal string ArtifactStatus(Artifact? item, int purchasePrice = 0)
+    {
+        if (item != Artifact.PhilosophersStone)
+            return CompositionStatus(item) ?? MagicStatus(item);
+
+        if (purchasePrice > 0 && Coins >= purchasePrice)
+            return FormattableString.Invariant($"After purchase: ×{StoneFactor(Coins - purchasePrice):0.##} Mult");
+        return FormattableString.Invariant($"Current bonus: ×{StoneFactor(Coins):0.##} Mult");
+    }
+
     private int EconomyTotal(EconomyFamily family) =>
         ActiveEffects().Sum(item => item.EconomyEffect() is { } bonus && bonus.Family == family ? bonus.Amount : 0);
 

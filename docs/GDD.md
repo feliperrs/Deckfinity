@@ -329,6 +329,10 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Philosopher's Stone (v0.0.77).** Artifact 298 costs 15 coins. Its factor starts at ×1 and rises by 0.25 for every complete group of five coins held. It never spends coins. Each copy applies the same factor at its own position in the Artifact row.
+
+The shop shows the projected factor after paying the current price. Buying at 40 coins for 15 leaves 25 coins and grants ×2.25 Mult. Spending five more drops the factor to ×2. Preview and attack use the balance before the hit. Coins earned or spent during the attack affect the next play.
+
 **Hourglass of Eternity (v0.0.76).** Artifact 297 costs 15 coins and stays in the inventory after activation. If the last play leaves the enemy alive and there are cards in hand or in the draw pile, convert every unused discard into one extra play before checking Phoenix Heart. A winning hit preserves unused discards for the reward. Copies cannot spend the same discard twice.
 
 For example, spending the fourth play with three discards left changes the counters to 3/7 plays and zero discards. Conversion does not discard cards or trigger discard bonuses. Saving preserves the extra plays. They expire at the end of the battle.

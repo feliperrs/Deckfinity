@@ -254,9 +254,10 @@ public partial class Game
         title.AddThemeFontSizeOverride("font_size", compactTitle ? 11 : 13);
         if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
         if (offer.Artifact == Artifact.HourglassOfEternity) title.Text = "Hourglass\nof Eternity";
+        if (offer.Artifact == Artifact.PhilosophersStone) title.Text = "Philosopher's\nStone";
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
-        if ((_challenge.CompositionStatus(offer.Artifact) ?? _challenge.MagicStatus(offer.Artifact)) is string status)
+        if (_challenge.ArtifactStatus(offer.Artifact, offer.Sold ? 0 : price) is string status)
             face.TooltipText += "\n" + status;
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();
         buy.Hide();
