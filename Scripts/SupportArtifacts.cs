@@ -27,7 +27,10 @@ public static class SupportArtifacts
 public partial class ScoreChallenge
 {
     // Save permanent upgrades separately so loading never applies an Artifact twice.
-    [JsonIgnore] public int PlayLimit => MaxPlays + Artifacts.Sum(a => a.SupportEffect()?.Plays ?? 0);
-    [JsonIgnore] public int DiscardLimit => MaxDiscards + Artifacts.Sum(a => a.SupportEffect()?.Discards ?? 0);
-    [JsonIgnore] public int HandLimit => HandSize + Artifacts.Sum(a => a.SupportEffect()?.Cards ?? 0);
+    [JsonIgnore] public int PlayLimit => System.Math.Max(1, MaxPlays + Artifacts.Sum(a => a.SupportEffect()?.Plays ?? 0)
+        - Penalty(Artifact.GlassCannon, 2) - Penalty(Artifact.Overload, 1));
+    [JsonIgnore] public int DiscardLimit => System.Math.Max(0, MaxDiscards + Artifacts.Sum(a => a.SupportEffect()?.Discards ?? 0)
+        - Penalty(Artifact.Greed, 2) - Penalty(Artifact.LastResort, 2));
+    [JsonIgnore] public int HandLimit => System.Math.Max(1, HandSize + Artifacts.Sum(a => a.SupportEffect()?.Cards ?? 0)
+        + (Artifacts.Contains(Artifact.Overload) ? 3 : 0) - Penalty(Artifact.CursedCrown, 2));
 }

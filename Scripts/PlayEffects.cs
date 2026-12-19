@@ -13,9 +13,12 @@ public sealed class PlayEffects
     public CardOutcome this[Card card] => _outcomes.GetValueOrDefault(card);
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
     public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
+    public int PactCost { get; }
+    public Card Consumed { get; }
 
     public PlayEffects(IEnumerable<Card> scoringCards, Func<int, int> roll, ScoreChallenge challenge = null)
     {
+        PactCost = challenge?.PactCost ?? 0;
         foreach (var card in scoringCards)
         {
             var results = new CardOutcome[card.ScoringActivations];
@@ -25,6 +28,12 @@ public sealed class PlayEffects
             // Breakage is resolved only after both activations have scored.
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
                 results.Any(r => r.Breaks)));
+        }
+        if (challenge?.Artifacts.Contains(Artifact.SoulEater) == true)
+        {
+            // Echo repeats scoring, but each physical survivor has only one chance to be consumed.
+            var survivors = _outcomes.Keys.Where(card => !_outcomes[card].Breaks).ToArray();
+            if (survivors.Length > 0) Consumed = survivors[roll(survivors.Length)];
         }
     }
 
@@ -46,10 +55,10 @@ public partial class ScoreChallenge
 {
     public void ApplyPlayEffects(PlayEffects effects, IReadOnlyList<Card> played, List<Card> history)
     {
-        Coins += effects.Coins;
+        Coins += effects.Coins - effects.PactCost;
         foreach (var card in played)
         {
-            if (effects[card].Breaks)
+            if (effects[card].Breaks || card == effects.Consumed)
             {
                 if (RunCards.Remove(card.RunCopy())) Grow(Artifact.Executioner);
             }

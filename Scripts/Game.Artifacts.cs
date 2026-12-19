@@ -65,6 +65,8 @@ public partial class Game
             _pendingSale = item;
             var info = item.Info();
             _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nYou will lose its effect: {info.Effect}.";
+            if (_state == ChallengeState.Playing && item.HasBattlePenalty())
+                _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nThe benefit ends now. The penalty lasts until the battle ends.";
             if (_challenge.EvolutionLabel(item) is string bonus)
                 _sellDialog.DialogText += $"\nCurrent bonus: {bonus}. Selling resets all progress.";
             var essence = _challenge.EssenceOf(item);

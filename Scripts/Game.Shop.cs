@@ -227,7 +227,7 @@ public partial class Game
             kind = spell ? "SPELL" : "CONSTELLATION";
             color = spell ? "155461" : "493676";
             name = item.DisplayName();
-            effect = item.Info().Description;
+            effect = _challenge.ConsumableDescription(item);
             price = _challenge.ShopPrice(item.Info().Price);
             apply.Show();
             buy.Size = new Vector2(compact ? 53 : 90, 31);
@@ -252,6 +252,7 @@ public partial class Game
         bool compactTitle = offer.Artifact?.UsesCompactTitle() == true;
         title.Text = compactTitle ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
         title.AddThemeFontSizeOverride("font_size", compactTitle ? 11 : 13);
+        if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();

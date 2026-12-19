@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Risk & Reward Artifacts v0.0.65
+
+Eight new Artifacts bring the catalog to 216. Glass Cannon, Greed, Overload, Last Resort and Cursed Crown trade battle resources for stronger effects. Selling one during battle removes its benefit immediately. Its resource penalty lasts until the battle ends.
+
+Blood Pact spends two coins for +50 Mult when the starting balance covers the cost. Forbidden Knowledge doubles Constellation levels and raises shop product prices by 25%. Soul Eater grants ×4 Mult and destroys a random scoring card that survived Crystal, if any.
+
 ## Evolving Artifacts v0.0.64
 
 Six evolving Artifacts bring the catalog to 208. Bloodlust grows with each victory, Scholar with each Constellation used, and Hoarder with each pack opened. Executioner rewards card destruction, Divine Favor rewards Blessing purchases, and Survivor rewards victories without discards.

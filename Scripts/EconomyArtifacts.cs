@@ -83,7 +83,12 @@ public partial class ScoreChallenge
     }
 
     // Combine discounts before rounding to the nearest whole coin, with ties up.
-    public int ShopPrice(int price) => Math.Max(1, (price * (100 - EconomyTotal(EconomyFamily.Investor)) + 50) / 100);
+    public int ShopPrice(int price)
+    {
+        int percent = 100 - EconomyTotal(EconomyFamily.Investor);
+        if (Artifacts.Contains(Artifact.ForbiddenKnowledge)) percent += 25;
+        return Math.Max(1, (price * percent + 50) / 100);
+    }
 
     [JsonIgnore] public int EffectiveRerollPrice => Math.Max(0, RerollPrice - EconomyTotal(EconomyFamily.Gambler));
 }

@@ -7,7 +7,7 @@ public partial class Game
     {
         var kept = BeginHandAnimation();
         var effects = new PlayEffects(_scoring, roll ?? Random.Shared.Next, _challenge);
-        var preview = _challenge.ScoreHand(_selectedCards, _hand, effects.Multiplier);
+        var preview = _challenge.ScoreHand(_selectedCards, _hand, effects.Multiplier, _playsRemaining);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;
@@ -88,7 +88,7 @@ public partial class Game
             SetCaption("Score", $"Base Score   {preview.Total}");
             SetCaption("Damage", $"Damage   {hit.Damage}");
             SetCaption("Selection", enemy.Description);
-            if (effects.Coins > 0) SetCaption("Coins", $"Coins   {_challenge.Coins + effects.Coins}");
+            SetCaption("Coins", $"Coins   {_challenge.Coins + effects.Coins - effects.PactCost}");
         })).SetDelay(impact);
         FloatText(timeline, $"-{hit.Damage}", 588, 183, 36, "ff7969", impact, 0.58);
         timeline.TweenMethod(Callable.From<float>(value =>
@@ -102,9 +102,11 @@ public partial class Game
             var button = _cards.GetChild<HandCardButton>(i);
             if (!button.ButtonPressed) continue;
             float x = SlotX(slot++);
-            if (effects[_hand[i]].Breaks)
+            bool consumed = effects.Consumed == _hand[i];
+            if (effects[_hand[i]].Breaks || consumed)
             {
-                FloatText(timeline, "Broken", x, 231, 16, "9befff", impact + 0.38f, 0.65);
+                FloatText(timeline, consumed ? "Consumed" : "Broken", x, 231, 16,
+                    consumed ? "ff9bdc" : "9befff", impact + 0.38f, 0.65);
                 timeline.TweenProperty(button, "scale", Vector2.Zero, 0.28).SetDelay(impact + 0.4);
             }
             timeline.TweenProperty(button, "modulate:a", 0f, 0.17).SetDelay(impact + 0.4);

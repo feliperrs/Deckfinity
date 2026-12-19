@@ -188,12 +188,12 @@ public partial class Game
             if (card.Playing != null) continue;
             var artifact = card.Artifact?.Info();
             button.GetNode<Label>("Name").AddThemeFontSizeOverride("font_size",
-                artifact?.Name.Length > 13 ? 16 : 20);
+                artifact?.Name.Length > 16 ? 14 : artifact?.Name.Length > 13 ? 16 : 20);
             var magic = card.Magic?.Info();
             button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
             button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.DisplayName() ?? card.Consumable?.DisplayName();
             button.GetNode<Label>("Effect").Text = artifact?.Effect ?? magic?.Effect ??
-                card.Consumable.Value.Info().Description.Replace("\n", " ");
+                _challenge.ConsumableDescription(card.Consumable.Value).Replace("\n", " ");
         }
         if (pack.Kind == PackKind.ForbiddenMagic && opening.Claimed > 0 && _challenge.LastEssenceCast != null)
             _packHint.Text = $"{_challenge.LastEssenceCast}     ·     Choose your next card";

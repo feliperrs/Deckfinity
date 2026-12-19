@@ -50,6 +50,7 @@ public enum Artifact
     TempestI, TempestII, TempestIII,
     EmpireI, EmpireII, EmpireIII,
     Bloodlust, Scholar, Hoarder, Executioner, DivineFavor, Survivor,
+    GlassCannon, Greed, Overload, LastResort, BloodPact, CursedCrown, ForbiddenKnowledge, SoulEater,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -140,7 +141,7 @@ public static class ArtifactCatalog
 
     public static bool UsesCompactTitle(this Artifact item) =>
         item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m ||
-        item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null;
+        item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null || item.RiskInfo() != null;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -170,7 +171,7 @@ public static class ArtifactCatalog
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
         _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? item.EconomyEffect()?.Info
-            ?? item.SupportEffect()?.Info ?? item.EvolutionInfo()
+            ?? item.SupportEffect()?.Info ?? item.EvolutionInfo() ?? item.RiskInfo()
             ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 

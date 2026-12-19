@@ -140,7 +140,7 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
-        var preview = _challenge.ScoreHand(_selectedCards, _hand);
+        var preview = _challenge.ScoreHand(_selectedCards, _hand, playsRemaining: _playsRemaining);
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();

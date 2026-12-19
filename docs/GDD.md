@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.140 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.141 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -327,7 +327,20 @@ Refreshing world choices costs resources. Later hand category prestiges require 
 
 Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five distinct card types. Equipment is a separate system planned for a later stage.
 
-**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.64 includes 208 Artifacts. The distribution of the remaining 92 across categories is still open.
+**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.65 includes 216 Artifacts. The distribution of the remaining 84 across categories is still open.
+
+**Risk & Reward Artifacts (v0.0.65).** These eight unique Artifacts have no tiers. Apply scoring effects in inventory order. The minimum battle limits are one play, zero discards and one card in hand. Selling removes the benefit immediately. Penalties to play count, discard count and hand size persist through the current battle, including after saving and loading. Selling Overload preserves excess cards until the hand drops below its new limit.
+
+| Artifact | Coins | Benefit and cost |
+|---|---:|---|
+| Glass Cannon | 8 | ×3 Mult and two fewer plays. |
+| Greed | 8 | Double the entire victory payout, including Golden and Artifact bonuses. Lose two discards. Coins earned during play are unaffected. |
+| Overload | 7 | Gain three hand slots and lose one play. |
+| Last Resort | 8 | ×5 Mult with one play left, even on the first play. Lose two discards. |
+| Blood Pact | 8 | Gain +50 Mult for two coins if the balance before playing covers the cost. Otherwise neither effect applies. |
+| Cursed Crown | 8 | ×2.5 Mult and two fewer hand slots. |
+| Forbidden Knowledge | 9 | Each Constellation grants two levels and triggers Scholar once. Add 25 percentage points to product prices before rounding, combining with Investor. Rerolls are unaffected. |
+| Soul Eater | 9 | ×4 Mult. After scoring, destroy one randomly selected scoring card that survived Crystal, if any. Each destroyed card counts once for Executioner. |
 
 **Evolving Artifacts (v0.0.64).** Each has a unique name, effect and growth rule, with no tier variants. Only qualifying actions taken after acquisition count toward progress. Saving and reordering preserve progress. Selling an Artifact clears its progress. Acquiring it again starts progress at zero.
 
@@ -864,3 +877,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.138 | 2026-12-18 | Defined individual growth rules, optional caps and progress resets for unique evolving Artifacts. |
 | 0.1.139 | 2026-12-18 | Documented growth for the first six planned evolving Artifacts. |
 | 0.1.140 | 2026-12-19 | Added prices, progress persistence and Crystal interactions for six evolving Artifacts. |
+| 0.1.141 | 2026-12-19 | Documented eight Risk & Reward Artifacts and their battle, scoring and shop interactions. |

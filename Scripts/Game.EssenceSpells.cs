@@ -46,7 +46,7 @@ public partial class Game
             {
                 var info = item.Value.Info();
                 ShopText(button, "Symbol", info.Symbol, 0, 20, 92, 32);
-                ShopText(button, "Name", info.Name.Replace("Treasure Chest", "Chest"),
+                ShopText(button, "Name", info.Name.Replace("Treasure Chest", "Chest").Replace("Forbidden Knowledge", "Forbidden\nKnowledge"),
                     0, 72, 92, info.Name.Length > 9 ? 12 : 16);
             }
             else AddCardFace(button, candidate);

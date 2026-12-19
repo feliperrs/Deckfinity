@@ -45,14 +45,25 @@ public partial class Game
                         ShowEssenceTargets(_challenge.Consumables[slot], slot);
                         return;
                     }
-                    var spell = _challenge.Consumables[slot].Spell();
+                    var item = _challenge.Consumables[slot];
+                    var spell = item.Spell();
                     if (spell is CardSpell upgrade && _selectedCards.Count == 1 &&
                         upgrade.NeedsReplacement(_selectedCards[0]))
                     {
                         ShowReplacement(slot, upgrade, _selectedCards[0]);
                         return;
                     }
+                    var previousPlays = _challenge.PlayLimit;
+                    var previousDiscards = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit);
                     if (!_challenge.TryUse(slot, _hand, _selectedCards, _deck)) return;
+                    if (_state == ChallengeState.Playing && item == Consumable.Summon)
+                    {
+                        _playsRemaining = System.Math.Max(1, _playsRemaining + _challenge.PlayLimit - previousPlays);
+                        _discardsRemaining = System.Math.Max(0, _discardsRemaining +
+                            _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit) - previousDiscards);
+                        ShowHand();
+                        return;
+                    }
                     if (spell?.Destroys == true) RefillAfterRemoval();
                     else if (spell != null) ShowHand();
                     else RefreshInventoryScreen();
@@ -107,7 +118,7 @@ public partial class Game
             int size = title.GetThemeFontSize("font_size");
             while (size > 10 && font.GetStringSize(title.Text, fontSize: size).X > slot.Size.X - 2) size--;
             title.AddThemeFontSizeOverride("font_size", size);
-            slot.TooltipText = item.Info().Description;
+            slot.TooltipText = _challenge.ConsumableDescription(item);
             use.Disabled = !_challenge.CanUse(i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";

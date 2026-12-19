@@ -44,10 +44,10 @@ public partial class Game
         Text("Heading", "", 49, 36, "ffdc87");
         Text("Opponent", "", 105, 17, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden" };
+        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Greed" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 150 + i * 26;
+            int y = 149 + i * 22;
             Text(keys[i], "", y, 18, "e2edff", HorizontalAlignment.Left);
             Text(keys[i] + "Value", "", y, 19, "ffda80", HorizontalAlignment.Right);
         }
@@ -88,6 +88,9 @@ public partial class Game
         Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
         _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
         _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
+        Set("Greed", "Greed   (×2)");
+        _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
+        _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
         Set("Wisdom", reward.WisdomCard is Consumable card
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")
@@ -121,5 +124,6 @@ public partial class Game
         Reveal("Discards", reward.DiscardBonus);
         if (reward.ArtifactBonus > 0) Reveal("Artifacts", reward.ArtifactBonus);
         if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
+        if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
     }
 }

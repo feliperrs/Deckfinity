@@ -40,7 +40,8 @@ public partial class ScoreChallenge
         && Artifacts.Distinct().Count() == Artifacts.Count
         && ArtifactEssences.All(pair => Artifacts.Contains(pair.Key)
             && Enum.IsDefined(pair.Value) && pair.Value != ArtifactEssence.None)
-        && Artifacts.Count <= ArtifactSlots && ValidEvolution();
+        && Artifacts.Count <= ArtifactSlots && ValidEvolution()
+        && SoldPenalties != null && SoldPenalties.All(item => item.HasBattlePenalty());
 
     public bool TrySetArtifactEssence(Artifact item, ArtifactEssence essence)
     {

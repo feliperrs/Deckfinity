@@ -66,6 +66,7 @@ public partial class ScoreChallenge
     public bool TrySell(Artifact item)
     {
         if (!Artifacts.Remove(item)) return false;
+        if (Reward == null && item.HasBattlePenalty()) SoldPenalties.Add(item);
         EvolutionCounts.Remove(item);
         ArtifactEssences.Remove(item);
         Coins += item.Info().Resale;
@@ -81,7 +82,7 @@ public partial class ScoreChallenge
     }
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null,
-        int luckyMultiplier = 0)
+        int luckyMultiplier = 0, int? playsRemaining = null)
     {
         var score = BaseHandScore(cards, out var patterns);
         if (cards.Count == 0) return score;
@@ -93,7 +94,8 @@ public partial class ScoreChallenge
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         foreach (var item in Artifacts)
         {
-            score = item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
+            score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
+                : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
                 : item.Apply(score, scoringCards, patterns);
             score = EssenceOf(item).Apply(score);
         }
@@ -120,7 +122,9 @@ public partial class ScoreChallenge
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
         Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
             held, winningHand) with { ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining) };
+        if (Artifacts.Contains(Artifact.Greed)) Reward = Reward with { GreedBonus = Reward.Total };
         Coins += Reward.Total;
+        SoldPenalties.Clear();
         Grow(Artifact.Bloodlust);
         if (!usedDiscard) Grow(Artifact.Survivor);
         if (Number < Count)

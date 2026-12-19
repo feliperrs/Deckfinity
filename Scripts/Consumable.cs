@@ -264,7 +264,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         }
 
         string hand = item.Combination();
-        HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + 1;
+        HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + ConstellationLevels;
         Grow(Artifact.Scholar);
     }
     public bool TrySellConsumable(int slot)
