@@ -1,5 +1,6 @@
 public record ChallengeReward(int BaseReward, int PlaysBonus, int DiscardBonus, int GoldenBonus = 0)
 {
+    public Consumable? Gift { get; init; }
     public Consumable? WisdomCard { get; init; }
     public int WisdomGranted { get; init; }
     public int WisdomTotal { get; init; }

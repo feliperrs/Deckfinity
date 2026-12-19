@@ -166,6 +166,7 @@ public partial class ScoreChallenge
         Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
             held, winningHand) with
         {
+            Gift = GrantVictoryCard(),
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
             BlessingBonus = VictoryBlessingCoins(usedDiscard)
         };

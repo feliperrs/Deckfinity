@@ -77,8 +77,8 @@ public partial class ScoreChallenge
                     break;
                 case Artifact.Replicator when alone && TransformationRoll(100) < 20:
                     // Snapshot the card at this point in the Artifact row, just like Duplicate.
-                    RunCards.Add(result);
-                    drawPile?.InsertRandomly(result.CreateCopy());
+                    var replica = AcquirePlayingCard(result);
+                    drawPile?.InsertRandomly(replica.CreateCopy());
                     break;
             }
         }

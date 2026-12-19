@@ -55,8 +55,9 @@ public partial class Game
         strip.AddThemeStyleboxOverride("panel", CardStyle("15394a"));
         Text("TotalLabel", "Coins earned", 298, 23, "98f4d3", HorizontalAlignment.Left);
         Text("Earned", "", 294, 28, "ffda80", HorizontalAlignment.Right);
-        Text("Balance", "", 363, 21, "fff2d2");
-        Text("Wisdom", "", 395, 15, "89d6ff");
+        Text("Balance", "", 347, 21, "fff2d2");
+        Text("Gift", "", 397, 15, "ffda85");
+        Text("Wisdom", "", 377, 15, "89d6ff");
         _victoryMenu = ActionButton("Menu", "Main Menu", 263, 423, 182, 54, "194764", _victory);
         _next = ActionButton("Next", "Shop", 459, 423, 238, 54, "087759", _victory);
         _victoryMenu.Pressed += OnBackPressed;
@@ -96,6 +97,7 @@ public partial class Game
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
+        Set("Gift", reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
         Set("Wisdom", reward.WisdomCard is Consumable card
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")

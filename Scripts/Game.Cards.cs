@@ -58,6 +58,7 @@ public partial class Game
     {
         string hint = _selectedCards.Count > 0 && _challenge.Artifacts.Contains(Artifact.ChaosOrb)
             ? "   ·   Damage shown before Chaos Orb" : "";
+        if (_selectedCards.Count > PlayCardLimit) hint = "   -   Discard only";
         SetCaption("Selection", $"Selected   {_selectedCards.Count}/{SelectionLimit}{hint}");
         _cardTip.Visible = _hoveredCard != null;
         if (_hoveredCard == null)

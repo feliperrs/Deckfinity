@@ -51,13 +51,14 @@ public partial class ScoreChallenge
             string hand = item.Combination();
             int levels = ConstellationLevels(item) + MagicSuccesses(Artifact.Supernova);
             HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + levels;
+            Resonate(hand);
             Grow(Artifact.Scholar);
             return;
         }
 
         Grow(Artifact.ArcaneMastery);
         int merchant = MerchantCoins();
-        bool keep = MagicSuccesses(Artifact.ManaSurge) > 0;
+        bool keep = MagicSuccesses(Artifact.ManaSurge) > 0 || RollBlessing(Blessing.ArcaneEcho, 25);
         // Targeted Spells have already resolved, including Sacrifice and Essence changes.
         if (item.IsCreation()) CreateRewards(item);
         else if (item.IsEconomy() && item.Spell() == null) Coins += CoinGain(item);

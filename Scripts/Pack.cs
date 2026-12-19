@@ -50,10 +50,15 @@ public record Pack(PackKind Kind, PackTier Tier, int Artwork, bool Sold = false)
     }
 }
 
-public record PackOpening(int Slot, ShopOffer[] Cards, List<int> Selected, int Claimed = 0);
+public record PackOpening(int Slot, ShopOffer[] Cards, List<int> Selected, int Claimed = 0, bool ExtraPick = false);
 
 public partial class ScoreChallenge
 {
+    public int PackSize(Pack pack) => pack.Size + Bonus(Blessing.DivineSelection);
+
+    private int FreePackSlots(Pack pack) => pack.Kind == PackKind.Artifact
+        ? ArtifactSlots - Artifacts.Count : ConsumableSlots - Consumables.Count;
+
     public string PackBlock(int slot)
     {
         if (CurrentShop == null || CurrentShop.Opening != null ||
@@ -62,10 +67,7 @@ public partial class ScoreChallenge
         if (pack.Sold) return "Purchased";
         if (Coins < PackPrice(pack.Price)) return "Not enough coins";
         if (!pack.NeedsSlots) return null;
-        int free = pack.Kind == PackKind.Artifact
-            ? ArtifactSlots - Artifacts.Count
-            : ConsumableSlots - Consumables.Count;
-        if (free < pack.Picks) return $"Free up {pack.Picks} {(pack.Kind == PackKind.Artifact ? "Artifact" : "consumable")} slot(s)";
+        if (FreePackSlots(pack) < pack.Picks) return $"Free up {pack.Picks} {(pack.Kind == PackKind.Artifact ? "Artifact" : "consumable")} slot(s)";
         return null;
     }
 
@@ -76,14 +78,15 @@ public partial class ScoreChallenge
         var pool = pack.Pool(Artifacts);
         if (pack.Kind == PackKind.ForbiddenMagic)
             pool = pool.Where(o => MagicBlock(o.Magic.Value) == null).ToArray();
-        if (pool.Length < pack.Size) return false;
         if (pack.Kind == PackKind.Spell)
             pool = pool.Where(o => o.Consumable.Value.IncludeInRoll()).ToArray();
+        if (pool.Length < PackSize(pack)) return false;
         Random.Shared.Shuffle(pool);
         Coins -= PackPrice(pack.Price);
         CurrentShop.Packs[slot] = pack with { Sold = true };
-        var choices = pool.Take(pack.Size).Select(offer => offer.RollEssence()).ToArray();
-        CurrentShop.Opening = new PackOpening(slot, choices, new List<int>());
+        var choices = pool.Take(PackSize(pack)).Select(offer => offer.RollEssence()).ToArray();
+        bool extra = (!pack.NeedsSlots || FreePackSlots(pack) > pack.Picks) && RollBlessing(Blessing.DoubleFortune, 20);
+        CurrentShop.Opening = new PackOpening(slot, choices, new List<int>(), ExtraPick: extra);
         Grow(Artifact.Hoarder);
         return true;
     }
@@ -114,14 +117,14 @@ public partial class ScoreChallenge
                 if (MagicBlock(magic) != null) return false;
                 ApplyMagic(magic);
             }
-            else if (card.Playing is PlayingCard playing) RunCards.Add(playing);
+            else if (card.Playing is PlayingCard playing) AcquirePlayingCard(playing);
             else Consumables.Add(card.Consumable.Value);
 
             // Save only the remaining options so a confirmed effect cannot run twice.
-            if (opening.Claimed + 1 < pack.Picks)
+            if (opening.Claimed + 1 < pack.Picks + (opening.ExtraPick ? 1 : 0))
             {
                 var remaining = opening.Cards.Where((_, i) => i != index).ToArray();
-                CurrentShop.Opening = new PackOpening(opening.Slot, remaining, new List<int>(), opening.Claimed + 1);
+                CurrentShop.Opening = opening with { Cards = remaining, Selected = new(), Claimed = opening.Claimed + 1 };
                 return true;
             }
         }
@@ -139,11 +142,11 @@ public partial class ScoreChallenge
         if (opening.Slot < 0 || opening.Slot >= packs.Length) return false;
         var pack = packs[opening.Slot];
         var pool = pack.Pool(Artifacts);
-        int free = pack.Kind == PackKind.Artifact ? ArtifactSlots - Artifacts.Count
-            : ConsumableSlots - Consumables.Count;
-        return pack.Sold && opening.Claimed >= 0 && opening.Claimed < pack.Picks &&
-            (!pack.NeedsSlots || free >= pack.Picks - opening.Claimed) &&
-            opening.Cards?.Length == pack.Size - opening.Claimed &&
+        if (opening.ExtraPick && Bonus(Blessing.DoubleFortune) == 0) return false;
+        int picks = pack.Picks + (opening.ExtraPick ? 1 : 0);
+        return pack.Sold && opening.Claimed >= 0 && opening.Claimed < picks &&
+            (!pack.NeedsSlots || FreePackSlots(pack) >= picks - opening.Claimed) &&
+            opening.Cards?.Length == PackSize(pack) - opening.Claimed &&
             opening.Cards.All(o => o != null && !o.Sold && o.IsValid() && pool.Contains(o.BaseOffer())) &&
             opening.Cards.Select(o => o.BaseOffer()).Distinct().Count() == opening.Cards.Length &&
             opening.Selected is { Count: <= 1 } &&

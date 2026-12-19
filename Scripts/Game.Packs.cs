@@ -4,7 +4,7 @@ public partial class Game
 {
     private Control _packScreen;
     private readonly Button[] _wrappers = new Button[Shop.PackCount + 1];
-    private readonly Button[] _choices = new Button[5];
+    private readonly Button[] _choices = new Button[6];
     private Button _claim, _skip;
     private Label _packHeading, _packHint, _packStatus;
 
@@ -141,7 +141,7 @@ public partial class Game
                 ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {_challenge.PackPrice(pack.Price)} coins");
             price.Text = pack.Sold ? "Purchased" : $"{_challenge.PackPrice(pack.Price)} coins";
             button.GetNode<Label>("Symbol").Text = PackSymbol(pack.Kind);
-            details.Text = $"{pack.Size} cards   ·   Take {pack.Picks}";
+            details.Text = $"{_challenge.PackSize(pack)} cards   ·   Take {pack.Picks}";
             button.GetNode<Control>("Foil").QueueRedraw();
             TintCard(button, PackColor(pack.Kind), false);
         }
@@ -212,7 +212,10 @@ public partial class Game
         {
             bool picked = opening.Selected.Contains(i);
             var button = _choices[i];
-            button.Position = new Vector2(385 + (i - (count - 1) / 2f) * 181, picked ? 106 : 126);
+            float scale = count > 5 ? 0.84f : 1f;
+            button.Scale = Vector2.One * scale;
+            button.Position = new Vector2(468 - 83 * scale + (i - (count - 1) / 2f) * 181 * scale,
+                (picked ? 106 : 126) + 114 * (1 - scale));
             TintCard(button, opening.Cards[i].Artifact?.Info().Color ?? PackColor(pack.Kind), picked);
         }
         _claim.Disabled = opening.Selected.Count != 1;
@@ -223,7 +226,7 @@ public partial class Game
             _ => "Take card"
         };
         var currency = _challenge.Coins == 1 ? "coin" : "coins";
-        _packStatus.Text = $"Pick {opening.Claimed + 1} of {pack.Picks}     ·     {_challenge.Coins} {currency} left";
+        _packStatus.Text = $"Pick {opening.Claimed + 1} of {pack.Picks + (opening.ExtraPick ? 1 : 0)}     ·     {_challenge.Coins} {currency} left";
     }
 
     private void FinishPack(bool skip)

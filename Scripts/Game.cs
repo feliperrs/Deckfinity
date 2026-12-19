@@ -4,7 +4,9 @@ using System.Linq;
 
 public partial class Game : CenterContainer
 {
-    private const int SelectionLimit = 5;
+    private const int PlayCardLimit = 5;
+    private int SelectionLimit => CanDiscard ? _challenge.DiscardCardLimit : PlayCardLimit;
+    private bool CanPlaySelection => HasValidSelection() && _selectedCards.Count <= PlayCardLimit;
     private int _playsRemaining;
     private int _damageDealt;
     private ChallengeState _state;
@@ -74,7 +76,7 @@ public partial class Game : CenterContainer
 
     private void OnPlayHandPressed()
     {
-        if (_animatingHand || _state != ChallengeState.Playing || _playsRemaining == 0 || !HasValidSelection())
+        if (_animatingHand || _state != ChallengeState.Playing || _playsRemaining == 0 || !CanPlaySelection)
             return;
 
         AnimateAttack();
@@ -174,12 +176,21 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
-        var preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand,
-            playsRemaining: _playsRemaining, battle: CurrentBattle);
-        _scoring = scoring.ToHashSet();
+        ScorePreview preview;
+        if (_selectedCards.Count > PlayCardLimit)
+        {
+            preview = new ScorePreview("Discard only", 0, 0, 0);
+            _scoring.Clear();
+        }
+        else
+        {
+            preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand,
+                playsRemaining: _playsRemaining, battle: CurrentBattle);
+            _scoring = scoring.ToHashSet();
+        }
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);
-        _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
+        _playHandButton.Disabled = _playsRemaining == 0 || !CanPlaySelection;
         _discardButton.Disabled = !CanDiscard || !HasValidSelection();
         ArrangeCards();
         RefreshConsumables();

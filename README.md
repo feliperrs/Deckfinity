@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Magic and deck Blessings v0.0.85
+
+Ten new Blessings bring the collection to 30 Blessings and 413 cards overall. Star Resonance upgrades a second poker hand when you use a Constellation. Divine Selection adds one option to each pack. Wider Grasp lets you discard up to six cards while keeping the five-card play limit.
+
 ## Constellation tiers v0.0.84
 
 Each of the ten poker hands now has three Constellations. The stars on each card show how many levels it grants. Each level adds 5 bonus points and 1 multiplier. Browse all 30 Constellations in Collection.

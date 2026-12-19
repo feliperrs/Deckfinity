@@ -99,7 +99,7 @@ public partial class ScoreChallenge
         }
         Grow(Artifact.DarkGrimoire);
         Coins += 8 * EffectCount(Artifact.ForbiddenTreasure);
-        bool protectedCast = MagicSuccesses(Artifact.DarkProtection) > 0;
+        bool protectedCast = MagicSuccesses(Artifact.DarkProtection) > 0 || RollBlessing(Blessing.DarkProtection, 50);
         int Change(int amount) => protectedCast ? Math.Max(0, amount) : amount;
         MaxPlays = Math.Max(1, MaxPlays + Change(effect.Plays));
         MaxDiscards = Math.Max(1, MaxDiscards + Change(effect.Discards));

@@ -42,7 +42,7 @@ public partial class ScoreChallenge
         int index = CurrentShop.Find(new ShopOffer(Playing: card));
         if (index < 0) return false;
         Coins -= CardPrice(PlayingCard.Price);
-        RunCards.Add(card);
+        AcquirePlayingCard(card);
         CurrentShop.MarkSold(index);
         return true;
     }

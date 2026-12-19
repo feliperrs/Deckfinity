@@ -329,11 +329,20 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Magic and deck Blessings (v0.0.85).** The collection now has 30 Blessings and 413 cards. Blessings remain exclusive to the world offer.
+
+- Arcane Echo (15 coins) gives a used Spell a 25% chance to stay if space remains after resolving its effect. Mana Surge can also save it, with at most one copy retained.
+- Star Resonance (15 coins) grants one level to a different random poker hand per Constellation used, regardless of tier or level multipliers.
+- Dark Protection (15 coins) has a 50% chance to prevent the penalty of Forbidden Magic. The matching Artifact can also prevent it.
+- Spellbook and Celestial Gift (12 coins each) grant a random Spell or Constellation respectively on victory if space remains after Wisdom.
+- Divine Selection (15 coins) adds one option to each pack without changing its pick count.
+- Double Fortune (15 coins) rolls once when a pack opens for a 20% chance of one extra pick if capacity allows. Each pick is confirmed separately. Saving preserves the roll.
+- Runic Mastery and Enchanted Ink (12 coins each) have a 25% chance to grant a random Rune or Enhancement respectively to new playing cards, including copies. Existing modifiers are preserved.
+- Wider Grasp (10 coins) allows six cards per discard action. Plays remain limited to five.
+
 **Constellation tiers (v0.0.84).** Each of the ten poker hands has three Constellations. Tiers I, II and III grant 1, 2 and 3 levels respectively. Each level adds 5 bonus points and 1 multiplier. Forbidden Knowledge doubles the tier gain before Supernova rolls for extra levels. The collection groups all 30 by hand and marks tiers with stars. There are now 403 cards.
 
 Tier I keeps the original save IDs and prices. Beacon costs 3, 5 or 7 coins. Other families cost 4, 6 or 8. Each tier has equal weight in random draws, including packs. Orbit creates Twins I and Wisdom grants tier I for the winning hand.
-
-Planned Blessing 22: Star Resonance grants one level to a different random poker hand when a Constellation is used.
 
 **Economy Blessings (v0.0.83).** The collection now has 20 Blessings and 383 cards. Victory bonuses apply before Greed. Shop discounts stack additively with other price modifiers and round to the nearest coin, with ties up and a minimum price of one coin.
 
