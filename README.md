@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Battle Blessings v0.0.82
+
+Five new Blessings bring the collection to 375 cards. Second Wind adds a play per battle, Fresh Start adds a discard, and Expanded Mind increases hand size by one. Arcane Knowledge raises every poker hand by one level. Golden Victory awards two extra coins per subsequent win.
+
 ## Collection categories v0.0.81
 
 Browse 370 cards across five tabs in **Collection**. Spells, Constellations, Blessings and Forbidden Magic now join Artifacts. Hover over a card to see its effect and base price.

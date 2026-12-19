@@ -162,7 +162,11 @@ public partial class ScoreChallenge
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
         Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
-            held, winningHand) with { ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining) };
+            held, winningHand) with
+        {
+            ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
+            BlessingBonus = 2 * Bonus(Blessing.GoldenVictory)
+        };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
             Reward = Reward with { GreedBonus = Reward.GreedBonus + Reward.Total };
         Coins += Reward.Total;

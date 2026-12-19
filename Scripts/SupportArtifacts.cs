@@ -28,11 +28,11 @@ public partial class ScoreChallenge
 {
     // Save permanent upgrades separately so loading never applies an Artifact twice.
     [JsonInclude] internal int ConvertedPlays { get; private set; }
-    [JsonIgnore] public int PlayLimit => ConvertedPlays + System.Math.Max(1, MaxPlays + ActiveEffects().Sum(a => a.SupportEffect()?.Plays ?? 0)
+    [JsonIgnore] public int PlayLimit => ConvertedPlays + System.Math.Max(1, MaxPlays + Bonus(Blessing.SecondWind) + ActiveEffects().Sum(a => a.SupportEffect()?.Plays ?? 0)
         - Penalty(Artifact.GlassCannon, 2) - Penalty(Artifact.Overload, 1));
-    [JsonIgnore] public int DiscardLimit => System.Math.Max(0, MaxDiscards + ActiveEffects().Sum(a => a.SupportEffect()?.Discards ?? 0)
+    [JsonIgnore] public int DiscardLimit => System.Math.Max(0, MaxDiscards + Bonus(Blessing.FreshStart) + ActiveEffects().Sum(a => a.SupportEffect()?.Discards ?? 0)
         - Penalty(Artifact.Greed, 2) - Penalty(Artifact.LastResort, 2));
-    [JsonIgnore] public int HandLimit => System.Math.Max(1, HandSize + ActiveEffects().Sum(a => a.SupportEffect()?.Cards ?? 0)
+    [JsonIgnore] public int HandLimit => System.Math.Max(1, HandSize + Bonus(Blessing.ExpandedMind) + ActiveEffects().Sum(a => a.SupportEffect()?.Cards ?? 0)
         + 3 * EffectCount(Artifact.Overload) - Penalty(Artifact.CursedCrown, 2));
 
     internal void ConvertDiscards(int damage, bool hasCards, ref int plays, ref int discards)

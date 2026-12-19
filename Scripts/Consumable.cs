@@ -134,10 +134,11 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         PairUpgrades = HighCardUpgrades = TwoPairUpgrades = FlushUpgrades = StraightUpgrades = 0;
     }
 
-    public int HandLevel(string hand) => StartingLevel + HandUpgrades.GetValueOrDefault(hand);
+    public int HandLevel(string hand) => StartingLevel + Bonus(Blessing.ArcaneKnowledge) + HandUpgrades.GetValueOrDefault(hand);
 
     public ScorePreview WithConstellations(ScorePreview score)
     {
+        if (score.Multiplier == 0) return score;
         int increases = HandLevel(score.Combination) - 1;
         return score with
         {

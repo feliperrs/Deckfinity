@@ -44,12 +44,12 @@ public partial class Game
         Text("Heading", "", 49, 36, "ffdc87");
         Text("Opponent", "", 105, 17, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Greed" };
+        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Greed" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 149 + i * 22;
-            Text(keys[i], "", y, 18, "e2edff", HorizontalAlignment.Left);
-            Text(keys[i] + "Value", "", y, 19, "ffda80", HorizontalAlignment.Right);
+            int y = 148 + i * 19;
+            Text(keys[i], "", y, 16, "e2edff", HorizontalAlignment.Left);
+            Text(keys[i] + "Value", "", y, 16, "ffda80", HorizontalAlignment.Right);
         }
         var strip = Place(new Panel(), "TotalStrip", 262, 287, 436, 58, _victory);
         strip.AddThemeStyleboxOverride("panel", CardStyle("15394a"));
@@ -90,6 +90,9 @@ public partial class Game
         Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
         _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
         _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
+        Set("Blessing", Blessing.GoldenVictory.Info().Name);
+        _victory.GetNode<Label>("Blessing").Visible = reward.BlessingBonus > 0;
+        _victory.GetNode<Label>("BlessingValue").Visible = reward.BlessingBonus > 0;
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
@@ -126,6 +129,7 @@ public partial class Game
         Reveal("Discards", reward.DiscardBonus);
         if (reward.ArtifactBonus > 0) Reveal("Artifacts", reward.ArtifactBonus);
         if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
+        if (reward.BlessingBonus > 0) Reveal("Blessing", reward.BlessingBonus);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
     }
 }

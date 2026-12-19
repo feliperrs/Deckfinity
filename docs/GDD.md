@@ -329,6 +329,14 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Battle Blessings (v0.0.82).** The collection now includes 12 Blessings and 375 cards overall. The shop still offers one random Blessing per world. Once purchased, the effect lasts for the rest of the run and stacks with other modifiers.
+
+- Second Wind (15 coins) adds one play per battle.
+- Fresh Start (10 coins) adds one discard action per battle without changing the card limit.
+- Expanded Mind (15 coins) increases hand size by one.
+- Arcane Knowledge (15 coins) raises all ten poker hands by one level (+5 bonus and +1 multiplier), including hands already upgraded by Constellations.
+- Golden Victory (10 coins) awards two extra coins per subsequent win, including the final boss. Greed doubles the combined payout.
+
 **Collection categories (v0.0.81).** Select a category to start on its first page. The gallery includes 300 Artifacts, 44 Spells, 10 Constellations, 7 Blessings and 9 Forbidden Magic cards. Single-page categories show a card count instead of arrows. Hover details use base prices before run discounts.
 
 **Artifact Collection (v0.0.80).** Open Collection from the main menu to browse all 300 Artifacts in 20 pages of 15 cards. The gallery uses original procedural emblems with shared motifs. Hover over a card to reveal its name, effect, category and price. Moving away hides the panel. Use the on-screen arrows, left and right keys or mouse wheel to cycle through pages. Back or Esc returns to the main menu. Browsing does not change the active run.
