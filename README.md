@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Collection categories v0.0.81
+
+Browse 370 cards across five tabs in **Collection**. Spells, Constellations, Blessings and Forbidden Magic now join Artifacts. Hover over a card to see its effect and base price.
+
 ## Artifact Collection v0.0.80
 
 Open **Collection** from the main menu to browse all 300 Artifacts. Hover over a card to see its name, effect, category and price. Use the arrows or mouse wheel to browse the 20 pages and press Esc to return.

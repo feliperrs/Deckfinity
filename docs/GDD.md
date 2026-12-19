@@ -329,6 +329,8 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Collection categories (v0.0.81).** Select a category to start on its first page. The gallery includes 300 Artifacts, 44 Spells, 10 Constellations, 7 Blessings and 9 Forbidden Magic cards. Single-page categories show a card count instead of arrows. Hover details use base prices before run discounts.
+
 **Artifact Collection (v0.0.80).** Open Collection from the main menu to browse all 300 Artifacts in 20 pages of 15 cards. The gallery uses original procedural emblems with shared motifs. Hover over a card to reveal its name, effect, category and price. Moving away hides the panel. Use the on-screen arrows, left and right keys or mouse wheel to cycle through pages. Back or Esc returns to the main menu. Browsing does not change the active run.
 
 **Infinity Core (v0.0.79).** Artifact 300 costs 20 coins. Whenever the draw pile empties, shuffle all surviving played and discarded cards into a new draw pile. Finish refilling the hand from that pile if necessary. If the last draw filled the hand, the new pile is ready for the next action. There is no activation limit.

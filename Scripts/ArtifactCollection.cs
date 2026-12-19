@@ -1,11 +1,53 @@
 using Godot;
 using System;
+using System.Linq;
+
+public enum AlbumSection { Artifacts, Spells, Constellations, Blessings, ForbiddenMagic }
+public record AlbumEntry(int Id, string Name, string Effect, string Category, int Price, string Color,
+    string Symbol = null, Artifact? Artifact = null);
 
 public partial class ArtifactCollection : Control
 {
     private const int Columns = 5, PageSize = Columns * 3;
-    private static readonly Artifact[] Catalog = Enum.GetValues<Artifact>();
-    private static int Pages => (Catalog.Length + PageSize - 1) / PageSize;
+    private AlbumEntry[] Catalog = [];
+    private Button _previous, _next;
+
+    private static AlbumEntry[] Entries(AlbumSection section)
+    {
+        if (section == AlbumSection.Artifacts)
+            return Enum.GetValues<Artifact>().Select(item =>
+            {
+                var info = item.Info();
+                string extra = item == Artifact.ChaosOrb ? "\n" + PlayEffects.OrbOdds : "";
+                return new AlbumEntry((int)item, info.Name, info.Effect + extra, Category(item),
+                    info.Price, info.Color, Artifact: item);
+            }).ToArray();
+
+        if (section == AlbumSection.Blessings)
+            return Enum.GetValues<Blessing>().Select(item =>
+            {
+                var info = item.Info();
+                return new AlbumEntry((int)item, info.Name, info.Effect, "Blessing", info.Price, "996127");
+            }).ToArray();
+
+        if (section == AlbumSection.ForbiddenMagic)
+            return Enum.GetValues<ForbiddenMagic>().Select(item =>
+                new AlbumEntry((int)item, item.DisplayName(), item.Info().Effect, "Forbidden Magic",
+                    MagicCatalog.Price, "8c2149", item.Info().Symbol)).ToArray();
+
+        bool spells = section == AlbumSection.Spells;
+        return Enum.GetValues<Consumable>().Where(item => item.IsSpell() == spells).Select(item =>
+        {
+            var info = item.Info();
+            string symbol = item.Spell()?.Target switch
+            {
+                Suit.Hearts => "♥", Suit.Clubs => "♣", Suit.Diamonds => "♦", Suit.Spades => "♠", _ => null
+            };
+            return new AlbumEntry((int)item, item.DisplayName(), info.Description, spells ? "Spell" : "Constellation",
+                info.Price, spells ? "127672" : "48328c", symbol);
+        }).ToArray();
+    }
+    private int Pages => (Catalog.Length + PageSize - 1) / PageSize;
     private readonly CollectionCard[] _cards = new CollectionCard[PageSize];
     private int _page, _hover = -1;
     private Panel _tip;
@@ -27,17 +69,14 @@ public partial class ArtifactCollection : Control
         for (int i = 0; i < PageSize; i++)
         {
             int slot = i;
-            int col = i % Columns;
-            var card = Add(new CollectionCard(), $"Card{i}", 228 + col * 104,
-                31 + i / Columns * 131 + (col - 2) * (col - 2), 88, 121);
+            var card = Add(new CollectionCard(), $"Card{i}", 0, 0, 88, 121);
             card.PivotOffset = card.Size / 2;
-            card.RotationDegrees = (col - 2) * 1.25f;
             card.MouseEntered += () => Hover(slot);
             card.MouseExited += () => { if (_hover == slot) Hover(-1); };
             _cards[i] = card;
         }
-        Nav("Previous", "‹", 324, 440, 52, () => Turn(-1));
-        Nav("Next", "›", 584, 440, 52, () => Turn(1));
+        _previous = Nav("Previous", "‹", 324, 440, 52, () => Turn(-1));
+        _next = Nav("Next", "›", 584, 440, 52, () => Turn(1));
         _pageLabel = Caption(this, "Page", 380, 440, 200, 35, 18, "fff1cf");
         Nav("Back", "Back", 216, 483, 528, Back);
 
@@ -51,6 +90,27 @@ public partial class ArtifactCollection : Control
         paper.SetContentMarginAll(6);
         _description.AddThemeStyleboxOverride("normal", paper);
         _footer = Caption(_tip, "Footer", 4, 105, 238, 30, 14, "86e3d4");
+        Caption(this, "Heading", 10, 103, 178, 36, 21, "ffda85").Text = "Collection";
+        var tabs = new ButtonGroup();
+        foreach (var section in Enum.GetValues<AlbumSection>())
+        {
+            string text = section == AlbumSection.ForbiddenMagic ? "Forbidden Magic" : section.ToString();
+            var tab = Nav(section.ToString(), text, 12, 150 + (int)section * 48, 174, () => SelectSection(section));
+            tab.AddThemeFontSizeOverride("font_size", 16);
+            tab.ToggleMode = true;
+            tab.ButtonGroup = tabs;
+            tab.AddThemeStyleboxOverride("pressed", Skin("844224", "ffce70", 8));
+            tab.ButtonPressed = section == AlbumSection.Artifacts;
+        }
+        SelectSection(AlbumSection.Artifacts);
+    }
+
+    private void SelectSection(AlbumSection section)
+    {
+        Hover(-1);
+        Catalog = Entries(section);
+        _page = 0;
+        _previous.Visible = _next.Visible = Pages > 1;
         Turn(0);
     }
 
@@ -83,7 +143,7 @@ public partial class ArtifactCollection : Control
         return label;
     }
 
-    private void Nav(string name, string text, int x, int y, int width, Action action)
+    private Button Nav(string name, string text, int x, int y, int width, Action action)
     {
         bool back = name == "Back";
         var button = Add(new Button { Text = text, FocusMode = FocusModeEnum.None,
@@ -94,17 +154,27 @@ public partial class ArtifactCollection : Control
         button.AddThemeStyleboxOverride("hover", Skin(back ? "b95329" : "167b83", "ffefa2", 8));
         button.AddThemeStyleboxOverride("pressed", Skin("132f44", rim, 8));
         button.Pressed += action;
+        return button;
     }
 
     private void Turn(int delta)
     {
         _page = (_page + delta + Pages) % Pages;
-        _pageLabel.Text = $"Page  {_page + 1} / {Pages}";
+        int count = Math.Min(PageSize, Catalog.Length - _page * PageSize);
+        int rows = (count + Columns - 1) / Columns;
+        _pageLabel.Text = Pages == 1 ? $"{count} cards" : $"Page  {_page + 1} / {Pages}";
         for (int i = 0; i < PageSize; i++)
         {
             int index = _page * PageSize + i;
             _cards[i].Visible = index < Catalog.Length;
-            if (_cards[i].Visible) _cards[i].Display(Catalog[index]);
+            if (!_cards[i].Visible) continue;
+            int row = i / Columns;
+            int width = Math.Min(Columns, count - row * Columns);
+            float offset = i % Columns - (width - 1) / 2f;
+            var card = _cards[i];
+            card.Position = new Vector2(436 + offset * 104, 162 + (row - (rows - 1) / 2f) * 131 + offset * offset);
+            card.RotationDegrees = offset * 1.25f;
+            card.Display(Catalog[index]);
         }
         Hover(_hover >= 0 && _cards[_hover].Visible ? _hover : -1);
     }
@@ -118,10 +188,9 @@ public partial class ArtifactCollection : Control
         var card = _cards[slot];
         card.Highlight(true);
         var item = Catalog[_page * PageSize + slot];
-        var info = item.Info();
-        _title.Text = info.Name;
-        _description.Text = info.Effect + (item == Artifact.ChaosOrb ? "\n" + PlayEffects.OrbOdds : "");
-        _footer.Text = $"{Category(item)}   ·   {info.Price} coins";
+        _title.Text = item.Name;
+        _description.Text = item.Effect;
+        _footer.Text = $"{item.Category}   ·   {item.Price} coins";
         float height = Mathf.Max(52, _description.GetCombinedMinimumSize().Y);
         _description.Size = new Vector2(226, height);
         _footer.Position = new Vector2(4, 35 + height);

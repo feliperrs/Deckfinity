@@ -3,12 +3,12 @@ using Godot;
 // Original, text-free card faces for the collection until individual artwork is available.
 public partial class CollectionCard : Control
 {
-    private Artifact _item;
+    private AlbumEntry _item;
     private bool _lit;
     private static readonly Vector2 Center = new(44, 60);
     private static readonly Color Ink = new("10142c"), Gold = new("ffc065"), Light = new("fff5cf");
 
-    public void Display(Artifact item)
+    public void Display(AlbumEntry item)
     {
         _item = item;
         QueueRedraw();
@@ -52,8 +52,9 @@ public partial class CollectionCard : Control
 
     public override void _Draw()
     {
-        int id = (int)_item;
-        var baseColor = new Color(_item.Info().Color);
+        if (_item == null) return;
+        int id = _item.Id;
+        var baseColor = new Color(_item.Color);
         var bright = Color.FromHsv((baseColor.H + 0.04f * (id % 3)) % 1, 0.68f, 1);
         var accent = Color.FromHsv((baseColor.H + 0.38f + 0.07f * (id % 5)) % 1, 0.58f, 1);
         Frame(0, new Color("010612"), 5);
@@ -109,12 +110,30 @@ public partial class CollectionCard : Control
             DrawString(font, new Vector2(0,y+2), text, HorizontalAlignment.Center, 88, size, bright);
             DrawString(font, new Vector2(0,y), text, HorizontalAlignment.Center, 88, size, Light);
         }
-        if (_item.SuitEffect() is { } suit)
+        if (_item.Category == "Constellation")
+        {
+            Vector2 previous = Center;
+            for (int i = 0; i < 6; i++)
+            {
+                var point = Center + Vector2.Up.Rotated(i * 1.04f + id * 0.63f) * (11 + (id + i * 7) % 10);
+                DrawLine(previous, point, accent, 1.5f, true);
+                Star(point, 4, 4, 1.6f, Light);
+                previous = point;
+            }
+            Star(Center, 4, 9, 3, Gold);
+            return;
+        }
+        if (_item.Symbol != null)
+        {
+            Symbol(_item.Symbol);
+            return;
+        }
+        if (_item.Artifact?.SuitEffect() is { } suit)
         {
             Symbol(suit.Symbol);
             return;
         }
-        int motif = _item switch
+        int motif = _item.Artifact switch
         {
             Artifact.PhoenixHeart => 0, Artifact.HourglassOfEternity => 10,
             Artifact.PhilosophersStone => 2, Artifact.ChaosOrb => 1,
@@ -181,6 +200,6 @@ public partial class CollectionCard : Control
                 DrawRect(new Rect2(46,70,7,5),Gold);
                 break;
         }
-        Color baseDark() => new Color(_item.Info().Color).Darkened(0.52f);
+        Color baseDark() => new Color(_item.Color).Darkened(0.52f);
     }
 }
