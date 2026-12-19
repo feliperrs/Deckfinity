@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.134 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.135 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -371,6 +371,8 @@ Only scoring cards trigger these bonuses. Each qualifying group applies independ
 During battle, selling Endurance removes its bonus immediately and requires at least one play to remain. Selling Renewal removes its bonus down to zero available discards. Selling Expansion preserves all cards in hand. Automatic refill resumes only below the new limit.
 
 **Amplifiers (v0.0.61).** Amplifier I, II and III cost 6, 8 and 10 coins and multiply the current multiplier by 1.25, 1.5 and 2 respectively. Each activates once per nonempty play, in inventory order. Together they multiply by 3.75. For a base multiplier of 1, Prism before all three produces 7.5. Moving Prism to the end produces 4.75.
+
+**Suit multipliers (v0.0.62).** Inferno matches Hearts, Radiance matches Diamonds, Overgrowth matches Clubs and Eclipse matches Spades. Tiers I, II and III cost 5, 7 and 9 coins and multiply the current multiplier by 1.1, 1.2 and 1.3 respectively for each matching scoring activation. Resolve each Artifact in inventory order. Wild matches all four suits. Echo repeats the activation. With Inferno III and Eclipse III, one scoring Wild card with Echo turns a multiplier of 10 into 28.561.
 
 **Poker hand Artifacts (v0.0.58).** Each of the ten combinations has two new families with three variants each. These 60 additions bring the catalog to 124 Artifacts.
 
@@ -828,3 +830,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.132 | 2026-12-18 | Added victory bonuses, shop rounding and independent Prospector rolls on Echo. |
 | 0.1.133 | 2026-12-18 | Defined nine stacking Support Artifacts, sale rules and reward interactions. |
 | 0.1.134 | 2026-12-18 | Documented Amplifier prices, cumulative factors and left-to-right scoring. |
+| 0.1.135 | 2026-12-18 | Added 12 suit multipliers and their interactions with Wild and Echo. |

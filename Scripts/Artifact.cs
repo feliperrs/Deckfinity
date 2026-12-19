@@ -35,19 +35,25 @@ public enum Artifact
     RenewalI, RenewalII, RenewalIII,
     ExpansionI, ExpansionII, ExpansionIII,
     AmplifierI, AmplifierII, AmplifierIII,
+    InfernoI, InfernoII, InfernoIII,
+    RadianceI, RadianceII, RadianceIII,
+    OvergrowthI, OvergrowthII, OvergrowthIII,
+    EclipseI, EclipseII, EclipseIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
-    int Points = 0, int Mult = 0) : ScoringBonus(Name, Symbol, Color, Price, Points, Mult)
+    int Points = 0, int Mult = 0, decimal Factor = 1m) : ScoringBonus(Name, Symbol, Color, Price, Points, Mult, Factor)
 {
     protected override bool Matches(Card card) => card.MatchesSuit(Suit);
 }
 
-public abstract record ScoringBonus(string Name, string Symbol, string Color, int Price, int Points, int Mult)
+public abstract record ScoringBonus(string Name, string Symbol, string Color, int Price, int Points, int Mult,
+    decimal Factor = 1m)
 {
     protected abstract bool Matches(Card card);
     protected virtual string Target => Symbol;
-    public string Amount => Points > 0 ? $"+{Points} pts" : $"+{Mult} Mult";
+    public string Amount => Factor != 1m ? System.FormattableString.Invariant($"×{Factor} Mult")
+        : Points > 0 ? $"+{Points} pts" : $"+{Mult} Mult";
     public ArtifactInfo Info => new(Name, Price, $"{Amount} per scoring {Target}", Symbol, Color);
 
     public ScorePreview Apply(ScorePreview score, IEnumerable<Card> scoringCards)
@@ -55,10 +61,14 @@ public abstract record ScoringBonus(string Name, string Symbol, string Color, in
         int triggers = 0;
         foreach (var card in scoringCards)
             if (Matches(card)) triggers += card.ScoringActivations;
+        decimal multiplier = score.Multiplier + Mult * triggers;
+        if (Factor != 1m)
+            for (int i = 0; i < triggers; i++)
+                multiplier *= Factor;
         return score with
         {
             CardPoints = score.CardPoints + Points * triggers,
-            Multiplier = score.Multiplier + Mult * triggers
+            Multiplier = multiplier
         };
     }
 }
@@ -98,6 +108,18 @@ public static class ArtifactCatalog
         [Artifact.OnyxI] = new("Onyx I", Suit.Spades, "♠", "343760", 5, Points: 20),
         [Artifact.OnyxII] = new("Onyx II", Suit.Spades, "♠", "343760", 7, Points: 35),
         [Artifact.OnyxIII] = new("Onyx III", Suit.Spades, "♠", "343760", 9, Points: 50),
+        [Artifact.InfernoI] = new("Inferno I", Suit.Hearts, "♥", "923450", 5, Factor: 1.1m),
+        [Artifact.InfernoII] = new("Inferno II", Suit.Hearts, "♥", "923450", 7, Factor: 1.2m),
+        [Artifact.InfernoIII] = new("Inferno III", Suit.Hearts, "♥", "923450", 9, Factor: 1.3m),
+        [Artifact.RadianceI] = new("Radiance I", Suit.Diamonds, "♦", "98541e", 5, Factor: 1.1m),
+        [Artifact.RadianceII] = new("Radiance II", Suit.Diamonds, "♦", "98541e", 7, Factor: 1.2m),
+        [Artifact.RadianceIII] = new("Radiance III", Suit.Diamonds, "♦", "98541e", 9, Factor: 1.3m),
+        [Artifact.OvergrowthI] = new("Overgrowth I", Suit.Clubs, "♣", "156348", 5, Factor: 1.1m),
+        [Artifact.OvergrowthII] = new("Overgrowth II", Suit.Clubs, "♣", "156348", 7, Factor: 1.2m),
+        [Artifact.OvergrowthIII] = new("Overgrowth III", Suit.Clubs, "♣", "156348", 9, Factor: 1.3m),
+        [Artifact.EclipseI] = new("Eclipse I", Suit.Spades, "♠", "443672", 5, Factor: 1.1m),
+        [Artifact.EclipseII] = new("Eclipse II", Suit.Spades, "♠", "443672", 7, Factor: 1.2m),
+        [Artifact.EclipseIII] = new("Eclipse III", Suit.Spades, "♠", "443672", 9, Factor: 1.3m),
     };
 
     public static SuitBonus SuitEffect(this Artifact item) => SuitBonuses.GetValueOrDefault(item);
@@ -106,7 +128,8 @@ public static class ArtifactCatalog
         (ScoringBonus)item.SuitEffect() ?? RankArtifacts.Bonuses.GetValueOrDefault(item);
 
     public static bool UsesCompactTitle(this Artifact item) =>
-        item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m;
+        item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m ||
+        item.SuitEffect()?.Factor > 1m;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Suit multipliers v0.0.62
+
+The 12 new suit multipliers bring the catalog to 172 Artifacts. Inferno matches Hearts, Radiance matches Diamonds, Overgrowth matches Clubs and Eclipse matches Spades.
+
+Tiers I, II and III cost 5, 7 and 9 coins and multiply the current multiplier by 1.1, 1.2 and 1.3 respectively for each matching card that scores. Wild matches every suit, and Echo triggers the effect a second time. Artifact order matters.
+
 ## Amplifiers v0.0.61
 
 The catalog now includes 160 Artifacts. Amplifier I, II and III cost 6, 8 and 10 coins and multiply the current multiplier by 1.25, 1.5 and 2 respectively. All three together grant a factor of 3.75.
