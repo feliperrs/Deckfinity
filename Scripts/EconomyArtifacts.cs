@@ -96,13 +96,17 @@ public partial class ScoreChallenge
             Coins += RollCoins(EconomyFamily.Scavenger, roll);
     }
 
+    public int CardPrice(int price) => ShopPrice(price, 25 * Bonus(Blessing.MerchantsCharm));
+    public int PackPrice(int price) => ShopPrice(price, 25 * Bonus(Blessing.TreasureHunter));
+
     // Combine discounts before rounding to the nearest whole coin, with ties up.
-    public int ShopPrice(int price)
+    public int ShopPrice(int price, int discount = 0)
     {
-        int percent = 100 - EconomyTotal(EconomyFamily.Investor);
+        int percent = 100 - discount - EconomyTotal(EconomyFamily.Investor);
         percent += 25 * EffectCount(Artifact.ForbiddenKnowledge);
         return Math.Max(1, (price * percent + 50) / 100);
     }
 
-    [JsonIgnore] public int EffectiveRerollPrice => Math.Max(0, RerollPrice - EconomyTotal(EconomyFamily.Gambler));
+    [JsonIgnore] public int EffectiveRerollPrice => CurrentShop is { HasRerolled: false } && Bonus(Blessing.FreeTrade) > 0
+        ? 0 : Math.Max(0, RerollPrice - EconomyTotal(EconomyFamily.Gambler));
 }

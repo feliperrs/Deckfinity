@@ -38,10 +38,10 @@ public partial class ScoreChallenge
     public bool TryBuyCard(PlayingCard card)
     {
         if (!PlayingCardsUnlocked || CurrentShop == null || CurrentShop.Opening != null ||
-            Coins < ShopPrice(PlayingCard.Price) || !card.IsValid()) return false;
+            Coins < CardPrice(PlayingCard.Price) || !card.IsValid()) return false;
         int index = CurrentShop.Find(new ShopOffer(Playing: card));
         if (index < 0) return false;
-        Coins -= ShopPrice(PlayingCard.Price);
+        Coins -= CardPrice(PlayingCard.Price);
         RunCards.Add(card);
         CurrentShop.MarkSold(index);
         return true;

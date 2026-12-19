@@ -82,6 +82,12 @@ public partial class Game
             }
         }
 
+        if (effects.LuckyCoinBonus > 0)
+        {
+            FloatText(timeline, "Lucky Coin +1", 588, 237, 20, "ffdb75", beat, 0.62);
+            beat += 0.65f;
+        }
+
         foreach (decimal factor in effects.OrbRolls.Values)
         {
             FloatText(timeline, FormattableString.Invariant($"Chaos Orb ×{factor}"), 588, 237, 20,

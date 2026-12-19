@@ -64,13 +64,13 @@ public partial class ScoreChallenge
 
     public bool CanBuyMagic(ForbiddenMagic item) =>
         MagicUnlocked && CurrentShop != null && CurrentShop.Opening == null &&
-        Coins >= ShopPrice(MagicCatalog.Price) && CurrentShop.Find(new ShopOffer(Magic: item)) >= 0 && MagicBlock(item) == null;
+        Coins >= CardPrice(MagicCatalog.Price) && CurrentShop.Find(new ShopOffer(Magic: item)) >= 0 && MagicBlock(item) == null;
 
     public bool TryBuyMagic(ForbiddenMagic item)
     {
         if (!CanBuyMagic(item)) return false;
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Magic: item)));
-        Coins -= ShopPrice(MagicCatalog.Price);
+        Coins -= CardPrice(MagicCatalog.Price);
         ApplyMagic(item);
         return true;
     }

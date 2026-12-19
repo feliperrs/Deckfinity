@@ -9,7 +9,7 @@ public partial class ArtifactSlot : Button
 
     private ArtifactEssence _essence;
 
-    public void Display(Artifact? item, ArtifactEssence essence, bool stacked, string evolution = null,
+    public void Display(Artifact? item, int salePrice, ArtifactEssence essence, bool stacked, string evolution = null,
         string wildRank = null, string copyStatus = null, string effectStatus = null)
     {
         Item = item;
@@ -27,7 +27,7 @@ public partial class ArtifactSlot : Button
         string detail = essence == ArtifactEssence.None ? "" : essence.Description() + "\n";
         if (evolution != null) detail = $"Current bonus: {evolution}\n" + detail;
         TooltipText = info == null ? "" :
-            $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {info.Resale} coins.";
+            $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {salePrice} coins.";
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
         AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null ||
             item?.RuleInfo() != null || item?.RetriggerInfo() != null || item?.SynergyInfo() != null ||

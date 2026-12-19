@@ -329,6 +329,17 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Economy Blessings (v0.0.83).** The collection now has 20 Blessings and 383 cards. Victory bonuses apply before Greed. Shop discounts stack additively with other price modifiers and round to the nearest coin, with ties up and a minimum price of one coin.
+
+- Lucky Coin (10 coins) rolls once per play for a 25% chance to earn one coin, regardless of scoring card count or retriggers.
+- Merchant's Charm (15 coins) discounts individual card offers by 25%.
+- Treasure Hunter (12 coins) discounts packs by 25%.
+- Prosperity (15 coins) pays one coin per five held before the victory payout, capped at five coins.
+- Royal Tribute (12 coins) pays ten extra coins for defeating a boss.
+- Salvager (10 coins) adds one coin to each Artifact or consumable sale.
+- Free Trade (12 coins) makes the first reroll of each shop free if still unused. It advances the normal price progression. Saving preserves the used reroll.
+- Perfect Victory (15 coins) pays five extra coins for winning without discarding. Free discard actions also count as discards.
+
 **Battle Blessings (v0.0.82).** The collection now includes 12 Blessings and 375 cards overall. The shop still offers one random Blessing per world. Once purchased, the effect lasts for the rest of the run and stacks with other modifiers.
 
 - Second Wind (15 coins) adds one play per battle.

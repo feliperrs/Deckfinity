@@ -33,8 +33,10 @@ public partial class ScoreChallenge
     public bool TryReroll()
     {
         if (CurrentShop == null || CurrentShop.Opening != null || Coins < EffectiveRerollPrice) return false;
+        int cost = EffectiveRerollPrice;
         CurrentShop.Roll(this);
-        Coins -= EffectiveRerollPrice;
+        Coins -= cost;
+        CurrentShop.HasRerolled = true;
         RerollPrice++;
         return true;
     }
@@ -43,7 +45,7 @@ public partial class ScoreChallenge
     {
         if (CurrentShop == null || CurrentShop.Opening != null || Artifacts.Contains(item)) return false;
         int index = CurrentShop.FindArtifact(item);
-        return index >= 0 && Coins >= ShopPrice(item.Info().Price) &&
+        return index >= 0 && Coins >= CardPrice(item.Info().Price) &&
             (Artifacts.Count < ArtifactSlots || CurrentShop.Offers[index].Finish == ArtifactEssence.Abyssal);
     }
 
@@ -59,7 +61,7 @@ public partial class ScoreChallenge
     public bool TryBuy(Artifact item)
     {
         if (!CanBuy(item)) return false;
-        Coins -= ShopPrice(item.Info().Price);
+        Coins -= CardPrice(item.Info().Price);
         AcquireArtifact(CurrentShop.Offers[CurrentShop.FindArtifact(item)]);
         return true;
     }
@@ -74,7 +76,7 @@ public partial class ScoreChallenge
             for (int i = 0; i < required; i++) SoldPenalties.Add(risk);
         }
         RemoveArtifactAt(index);
-        Coins += item.Info().Resale;
+        Coins += SalePrice(item.Info().Resale);
         return true;
     }
 
@@ -165,7 +167,7 @@ public partial class ScoreChallenge
             held, winningHand) with
         {
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
-            BlessingBonus = 2 * Bonus(Blessing.GoldenVictory)
+            BlessingBonus = VictoryBlessingCoins(usedDiscard)
         };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
             Reward = Reward with { GreedBonus = Reward.GreedBonus + Reward.Total };

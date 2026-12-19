@@ -58,6 +58,7 @@ public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null
 
 public class Shop
 {
+    [JsonInclude] public bool HasRerolled { get; internal set; }
     public const int SlotCount = 2;
     public const int PackCount = 2;
     [JsonInclude] public Pack[] Packs { get; private set; } = Pack.RandomPair();

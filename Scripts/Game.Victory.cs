@@ -90,7 +90,7 @@ public partial class Game
         Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
         _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
         _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
-        Set("Blessing", Blessing.GoldenVictory.Info().Name);
+        Set("Blessing", _challenge.WorldBlessing.Info().Name);
         _victory.GetNode<Label>("Blessing").Visible = reward.BlessingBonus > 0;
         _victory.GetNode<Label>("BlessingValue").Visible = reward.BlessingBonus > 0;
         Set("Greed", "Greed   (×2)");

@@ -12,7 +12,8 @@ public sealed class PlayEffects
     public CardOutcome Activation(Card card, int index) => _activations[card][index];
     public CardOutcome this[Card card] => _outcomes.GetValueOrDefault(card);
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
-    public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
+    public int LuckyCoinBonus { get; }
+    public int Coins => LuckyCoinBonus + _outcomes.Values.Sum(effect => effect.Coins);
     public int PactCost { get; }
     private readonly Dictionary<int, decimal> _orbRolls = new();
     public IReadOnlyDictionary<int, decimal> OrbRolls => _orbRolls;
@@ -60,6 +61,7 @@ public sealed class PlayEffects
                 if (challenge.ResolveEffect(i) == Artifact.ChaosOrb)
                     _orbRolls[i] = OrbFactor(roll(100));
 
+        if (_outcomes.Count > 0) LuckyCoinBonus = challenge?.RollLuckyCoin(roll) ?? 0;
         int eaters = challenge?.EffectCount(Artifact.SoulEater) ?? 0;
         if (eaters > 0)
         {

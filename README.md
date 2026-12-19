@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Economy Blessings v0.0.83
+
+Eight new Blessings bring the collection to 20 Blessings and 383 cards overall. They offer new ways to earn coins, reduce card and pack prices, increase resale values or get the first reroll free in each shop.
+
 ## Battle Blessings v0.0.82
 
 Five new Blessings bring the collection to 375 cards. Second Wind adds a play per battle, Fresh Start adds a discard, and Expanded Mind increases hand size by one. Arcane Knowledge raises every poker hand by one level. Golden Victory awards two extra coins per subsequent win.

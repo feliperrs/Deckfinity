@@ -27,7 +27,7 @@ public partial class Game
         Artifact? artifact = null;
         Button chosen = null;
         bool replacing = false;
-        string cost = slot.HasValue ? "" : $" · {_challenge.ShopPrice(spell.Info().Price)} coins";
+        string cost = slot.HasValue ? "" : $" · {_challenge.CardPrice(spell.Info().Price)} coins";
 
         void AddTarget(int index, int count, int y, Card candidate, Artifact? item)
         {

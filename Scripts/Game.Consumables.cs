@@ -71,7 +71,7 @@ public partial class Game
                     if (!CanManageInventory()) return;
                     var item = _challenge.Consumables[slot];
                     _saleSlot = slot;
-                    _sellConsumable.DialogText = $"Sell {item.DisplayName()} for {item.Info().Resale} coins?";
+                    _sellConsumable.DialogText = $"Sell {item.DisplayName()} for {_challenge.SalePrice(item.Info().Resale)} coins?";
                     _sellConsumable.PopupCentered();
                 };
             }
@@ -144,7 +144,7 @@ public partial class Game
                     use.TooltipText = $"No coins to gain yet.\n{slot.TooltipText}";
             }
             use.AddThemeFontSizeOverride("font_size", capacity == 3 && item.IsEconomy() ? 11 : 13);
-            sell.Text = $"Sell · {item.Info().Resale}";
+            sell.Text = $"Sell · {_challenge.SalePrice(item.Info().Resale)}";
         }
     }
 }

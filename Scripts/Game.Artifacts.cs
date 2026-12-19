@@ -81,9 +81,9 @@ public partial class Game
             ClearShopSelection();
             _pendingSale = item;
             var info = item.Info();
-            _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nYou will lose its effect: {info.Effect}.";
+            _sellDialog.DialogText = $"Sell {info.Name} for {_challenge.SalePrice(info.Resale)} coins?\nYou will lose its effect: {info.Effect}.";
             if (_state == ChallengeState.Playing && _challenge.ResolveEffect(index) is Artifact risk && risk.HasBattlePenalty())
-                _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nThe benefit ends now. The penalty lasts until the battle ends.";
+                _sellDialog.DialogText = $"Sell {info.Name} for {_challenge.SalePrice(info.Resale)} coins?\nThe benefit ends now. The penalty lasts until the battle ends.";
             if (_challenge.EvolutionLabel(item) is string bonus)
                 _sellDialog.DialogText += $"\nCurrent bonus: {bonus}. Selling resets all progress.";
             var essence = _challenge.EssenceOf(item);
@@ -105,7 +105,7 @@ public partial class Game
         slot.Pressed += () =>
         {
             if (!CanManageInventory() || slot.Item is not Artifact item) return;
-            sell.Text = $"Sell · {item.Info().Resale}";
+            sell.Text = $"Sell · {_challenge.SalePrice(item.Info().Resale)}";
             sell.Position = new Vector2(slot.Position.X + (slot.Size.X - sell.Size.X) / 2,
                 slot.Position.Y + slot.Size.Y - 6);
             sell.ZIndex = 3;
@@ -139,7 +139,8 @@ public partial class Game
             slot.Position = bounds.Position;
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
             var effect = _challenge.ResolveEffect(slot.Index);
-            slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
+            slot.Display(item, item.HasValue ? _challenge.SalePrice(item.Value.Info().Resale) : 0,
+                item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
                 bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
                 item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
                 item.HasValue ? _challenge.CopyStatus(slot.Index) : null,

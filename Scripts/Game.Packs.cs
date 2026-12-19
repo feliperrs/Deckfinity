@@ -138,8 +138,8 @@ public partial class Game
             open.TooltipText = reason ?? "";
             button.Disabled = pack.Sold;
             button.TooltipText = reason ?? (pack.Kind == PackKind.ForbiddenMagic
-                ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {_challenge.ShopPrice(pack.Price)} coins");
-            price.Text = pack.Sold ? "Purchased" : $"{_challenge.ShopPrice(pack.Price)} coins";
+                ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {_challenge.PackPrice(pack.Price)} coins");
+            price.Text = pack.Sold ? "Purchased" : $"{_challenge.PackPrice(pack.Price)} coins";
             button.GetNode<Label>("Symbol").Text = PackSymbol(pack.Kind);
             details.Text = $"{pack.Size} cards   ·   Take {pack.Picks}";
             button.GetNode<Control>("Foil").QueueRedraw();
