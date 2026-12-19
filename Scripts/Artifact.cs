@@ -53,6 +53,7 @@ public enum Artifact
     GlassCannon, Greed, Overload, LastResort, BloodPact, CursedCrown, ForbiddenKnowledge, SoulEater,
     Chromatic, Shortcut, Leapfrog, Duality, RoyalBlood, Wildcard, Infinity, Chameleon,
     Encore, Finale, RoyalEncore, LowTide, HighTide, Resonance, RunicPulse, ArcanePulse, Solitude, Repetition,
+    Brotherhood, Collective, Harmony, LoneWolf, Conduit, EssenceCollector, DivineConnection,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -145,7 +146,7 @@ public static class ArtifactCatalog
     public static bool UsesCompactTitle(this Artifact item) =>
         item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m ||
         item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null || item.RiskInfo() != null ||
-        item.RuleInfo() != null || item.RetriggerInfo() != null;
+        item.RuleInfo() != null || item.RetriggerInfo() != null || item.SynergyInfo() != null;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -176,7 +177,7 @@ public static class ArtifactCatalog
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
         _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? item.EconomyEffect()?.Info
             ?? item.SupportEffect()?.Info ?? item.EvolutionInfo() ?? item.RiskInfo()
-            ?? item.RuleInfo() ?? item.RetriggerInfo()
+            ?? item.RuleInfo() ?? item.RetriggerInfo() ?? item.SynergyInfo()
             ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 

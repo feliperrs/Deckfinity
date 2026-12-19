@@ -110,6 +110,7 @@ public partial class ScoreChallenge
         {
             score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
                 : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
+                : item.SynergyInfo() != null ? ApplySynergy(item, score)
                 : item.Apply(score, scoringCards, patterns, rules, plan);
             score = EssenceOf(item).Apply(score);
         }

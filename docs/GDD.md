@@ -329,6 +329,18 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Synergy Artifacts (v0.0.68).** Resolve each effect once per nonempty play, from left to right, before its own Essence. Both preview and combat use the current Artifact order and capacity. Prices are provisional.
+
+| Artifact | Coins | Effect |
+| --- | ---: | --- |
+| Brotherhood | 6 | +3 Mult per other owned Artifact. |
+| Collective | 6 | +25 card points per other owned Artifact. |
+| Harmony | 8 | ×1.5 Mult when all slots are filled, including extra slots. |
+| Lone Wolf | 7 | ×3 Mult when owned alone. |
+| Conduit | 5 | +5 Mult per immediate neighbor, up to +10. |
+| Essence Collector | 7 | +4 Mult per other Artifact with an Essence. |
+| Divine Connection | 8 | ×1.5 Mult with at least three Artifacts with Essences, including itself if applicable. |
+
 **Retrigger Artifacts (v0.0.67).** Each scoring card starts with one activation. Echo and eligible Artifacts add activations without a fixed cap. Check each Artifact once per scoring card. Repeats cannot trigger further checks. The damage preview includes guaranteed activations only.
 
 | Artifact | Coins | Extra activations |

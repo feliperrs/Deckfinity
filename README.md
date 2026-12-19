@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Synergy Artifacts v0.0.68
+
+Seven new Artifacts bring the catalog to 241. Brotherhood and Collective reward larger collections, Harmony rewards filling every slot, and Lone Wolf works alone. Conduit grants +5 Mult per immediate neighbor. Essence Collector counts other Artifacts with Essences, while Divine Connection also counts its own Essence toward the required three.
+
 ## Retrigger Artifacts v0.0.67
 
 Ten new Artifacts bring the catalog to 234. Extra activations stack with Echo. Encore and Finale follow the visible order of scoring cards. Solitude adds two activations only when exactly one card is played.
