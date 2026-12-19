@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Magic Artifacts v0.0.73
+
+Ten new Artifacts bring the catalog to 285. Spellbook and Stargazer reward stored cards, while Cosmic Power rewards higher hand levels. Arcane Mastery and Dark Grimoire track successful casts from acquisition onward. Saving preserves their progress and selling resets it.
+
 ## Deck Composition Artifacts v0.0.72
 
 Ten new Artifacts bring the catalog to 275. Bonuses use the full deck, including held, played and discarded cards. Enchanter grants +3 Mult per Enhancement, so three Enhancements on one card grant +9 Mult. Tooltips show current bonuses as the deck changes.

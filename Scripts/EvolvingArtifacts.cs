@@ -22,6 +22,8 @@ public static class EvolvingArtifacts
         Artifact.Executioner => new("Executioner", 8, "+1 to +10 Mult per card destroyed", "†", "732749"),
         Artifact.DivineFavor => new("Divine Favor", 8, "×1 plus 0.25 per Blessing bought", "♛", "80571f"),
         Artifact.Survivor => new("Survivor", 7, "+20 pts per win without discards", "✦", "18605d"),
+        Artifact.ArcaneMastery => new("Arcane Mastery", 7, "+2 Mult per Spell used while owned", "+2", "51448b"),
+        Artifact.DarkGrimoire => new("Dark Grimoire", 8, "×1 Mult, rising by 0.25 per Forbidden Magic used while owned", "×", "702342"),
         _ => null
     };
 }
@@ -52,6 +54,8 @@ public partial class ScoreChallenge
             Artifact.Executioner => new(Mult: count <= 10 ? count * (count + 1) / 2 : 55 + (count - 10) * 10),
             Artifact.DivineFavor => new(Factor: 1m + 0.25m * count),
             Artifact.Survivor => new(Points: 20 * count),
+            Artifact.ArcaneMastery => new(Mult: 2 * count),
+            Artifact.DarkGrimoire => new(Factor: 1m + 0.25m * count),
             _ => throw new ArgumentOutOfRangeException(nameof(item))
         };
     }
@@ -62,7 +66,7 @@ public partial class ScoreChallenge
         var bonus = EvolutionOf(item);
         return item switch
         {
-            Artifact.DivineFavor => FormattableString.Invariant($"×{bonus.Factor:0.##} Mult"),
+            Artifact.DivineFavor or Artifact.DarkGrimoire => FormattableString.Invariant($"×{bonus.Factor:0.##} Mult"),
             Artifact.Scholar or Artifact.Survivor => $"+{bonus.Points} pts",
             _ => $"+{bonus.Mult} Mult"
         };

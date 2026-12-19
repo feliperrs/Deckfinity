@@ -135,7 +135,7 @@ public partial class Game
                 if (!use.Disabled)
                 {
                     var target = _selectedCards.Count == 1 ? _selectedCards[0] : null;
-                    int gain = _challenge.CoinGain(item, target);
+                    int gain = _challenge.CoinGain(item, target) + _challenge.MerchantCoins();
                     use.Text = $"Use +{gain}";
                     use.TooltipText += $"\nBalance after use: {_challenge.Coins + gain} coins";
                 }

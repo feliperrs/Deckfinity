@@ -174,7 +174,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (immediate && item.IsEssenceSpell()) return false; // Requires an explicit target.
         if (PurchaseBlock(item, immediate) != null) return false;
         Coins -= ShopPrice(item.Info().Price);
-        if (immediate) ApplyConsumable(item);
+        if (immediate) FinishCast(item, null);
         else Consumables.Add(item);
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: item)));
         return true;
@@ -246,26 +246,8 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             }
             RunCards = next;
         }
-        Consumables.RemoveAt(slot);
-        if (item.Spell() == null) ApplyConsumable(item);
+        FinishCast(item, slot);
         return true;
-    }
-    private void ApplyConsumable(Consumable item)
-    {
-        if (item.IsEconomy())
-        {
-            Coins += CoinGain(item);
-            return;
-        }
-        if (item.IsCreation())
-        {
-            CreateRewards(item);
-            return;
-        }
-
-        string hand = item.Combination();
-        HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + ConstellationLevels;
-        Grow(Artifact.Scholar);
     }
     public bool TrySellConsumable(int slot)
     {

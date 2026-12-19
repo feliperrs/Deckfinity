@@ -240,7 +240,7 @@ public partial class Game
             apply.Disabled = block != null;
             apply.TooltipText = block ?? effect;
             if (block == null && item.IsEconomy())
-                apply.TooltipText += $"\nBalance after purchase and use: {_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true)} coins";
+                apply.TooltipText += $"\nBalance after purchase and use: {_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true) + _challenge.MerchantCoins()} coins";
         }
         string essence = offer.EssenceName();
         var priceLabel = slot.GetNode<Label>("Price");
@@ -255,7 +255,7 @@ public partial class Game
         if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
-        if (_challenge.CompositionStatus(offer.Artifact) is string status)
+        if ((_challenge.CompositionStatus(offer.Artifact) ?? _challenge.MagicStatus(offer.Artifact)) is string status)
             face.TooltipText += "\n" + status;
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();
         buy.Hide();

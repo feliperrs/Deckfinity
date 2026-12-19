@@ -138,12 +138,13 @@ public partial class Game
             var bounds = InventoryCardBounds(slot.GetParent<Panel>(), capacity, slot.Index);
             slot.Position = bounds.Position;
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
+            var effect = _challenge.ResolveEffect(slot.Index);
             slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
                 bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
                 item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
                 item.HasValue ? _challenge.CopyStatus(slot.Index) : null,
                 item.HasValue ? _challenge.DiscardStatus(slot.Index) ??
-                    _challenge.CompositionStatus(_challenge.ResolveEffect(slot.Index)) : null);
+                    _challenge.CompositionStatus(effect) ?? _challenge.MagicStatus(effect) : null);
             slot.Size = bounds.Size;
         }
     }

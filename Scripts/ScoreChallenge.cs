@@ -127,6 +127,7 @@ public partial class ScoreChallenge
                     : item.ConditionalInfo() != null ? context.Apply(item, score, cards.Count, Opponent)
                     : item.DiscardInfo() != null ? ApplyDiscardBonus(Artifacts[i], item, score)
                     : item.CompositionInfo() != null ? CompositionBonus(item).Apply(score)
+                    : item.MagicArtifactInfo() != null ? score with { Multiplier = score.Multiplier + MagicMult(item, combination) }
                     : item.Apply(score, scoringCards, patterns, rules, plan);
             }
             score = EssenceOf(Artifacts[i]).Apply(score);

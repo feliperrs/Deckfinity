@@ -187,7 +187,7 @@ public partial class Game
                 button.GetNode<Label>(label).Visible = card.Playing == null;
             if (card.Playing != null) continue;
             var artifact = card.Artifact?.Info();
-            if (_challenge.CompositionStatus(card.Artifact) is string status)
+            if ((_challenge.CompositionStatus(card.Artifact) ?? _challenge.MagicStatus(card.Artifact)) is string status)
                 button.TooltipText = (status + "\n" + button.TooltipText).TrimEnd();
             button.GetNode<Label>("Name").AddThemeFontSizeOverride("font_size",
                 artifact?.Name.Length > 16 ? 14 : artifact?.Name.Length > 13 ? 16 : 20);

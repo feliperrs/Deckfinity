@@ -90,12 +90,12 @@ public partial class ScoreChallenge
             int selectedIndex = selected.IndexOf(card);
             if (selectedIndex >= 0) selected[selectedIndex] = updated;
         }
-        if (slot.HasValue) Consumables.RemoveAt(slot.Value);
-        else
+        if (!slot.HasValue)
         {
             Coins -= ShopPrice(spell.Info().Price);
             CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: spell)));
         }
+        FinishCast(spell, slot);
         return true;
     }
 }

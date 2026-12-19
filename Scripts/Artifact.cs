@@ -58,6 +58,8 @@ public enum Artifact
     FirstStrike, Finisher, Desperation, Patience, Precision, FullForce, Momentum, Adaptation, Relentless, Underdog,
     Recycling, Fuel, Sacrifice, Focus, RoyalTribute, AceOffering, SecondChance, Fortune, Accumulation, Rebirth,
     Minimalist, Arsenal, RoyalCourt, AceDynasty, Numerology, Runesmith, Enchanter, EssenceMaster, Dominion, Purity,
+    Spellbook, ArcaneMastery, ManaSurge, MagicMerchant, Stargazer, CosmicPower, Supernova,
+    DarkGrimoire, ForbiddenTreasure, DarkProtection,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -152,7 +154,7 @@ public static class ArtifactCatalog
         item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null || item.RiskInfo() != null ||
         item.RuleInfo() != null || item.RetriggerInfo() != null || item.SynergyInfo() != null ||
         item.CopyInfo() != null || item.ConditionalInfo() != null || item.DiscardInfo() != null ||
-        item.CompositionInfo() != null;
+        item.CompositionInfo() != null || item.MagicArtifactInfo() != null;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -185,6 +187,7 @@ public static class ArtifactCatalog
             ?? item.SupportEffect()?.Info ?? item.EvolutionInfo() ?? item.RiskInfo()
             ?? item.RuleInfo() ?? item.RetriggerInfo() ?? item.SynergyInfo() ?? item.CopyInfo()
             ?? item.ConditionalInfo() ?? item.DiscardInfo() ?? item.CompositionInfo()
+            ?? item.MagicArtifactInfo()
             ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 

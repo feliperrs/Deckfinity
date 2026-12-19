@@ -97,9 +97,13 @@ public partial class ScoreChallenge
             TrySetArtifactEssence(target, ArtifactEssence.Abyssal);
             LastEssenceCast = $"Abyssal · {target.Info().Name}";
         }
-        MaxPlays = Math.Max(1, MaxPlays + effect.Plays);
-        MaxDiscards = Math.Max(1, MaxDiscards + effect.Discards);
-        HandSize = Math.Max(1, HandSize + effect.HandSize);
+        Grow(Artifact.DarkGrimoire);
+        Coins += 8 * EffectCount(Artifact.ForbiddenTreasure);
+        bool protectedCast = MagicSuccesses(Artifact.DarkProtection) > 0;
+        int Change(int amount) => protectedCast ? Math.Max(0, amount) : amount;
+        MaxPlays = Math.Max(1, MaxPlays + Change(effect.Plays));
+        MaxDiscards = Math.Max(1, MaxDiscards + Change(effect.Discards));
+        HandSize = Math.Max(1, HandSize + Change(effect.HandSize));
         MagicBonus += effect.Bonus;
         MagicMultiplier += effect.Multiplier;
     }

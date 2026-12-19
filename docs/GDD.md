@@ -329,6 +329,25 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Magic Artifacts (v0.0.73).** Arcane Mastery and Dark Grimoire start fresh on acquisition. Saving preserves progress. Selling resets it. Copies share the target's progress and apply its current bonus in their own slot. Each successful cast advances the original once, regardless of copies.
+
+| Artifact | Coins | Effect |
+| --- | ---: | --- |
+| Spellbook | 6 | +10 Mult per stored Spell. |
+| Arcane Mastery | 7 | +2 Mult per Spell used while owned. |
+| Mana Surge | 8 | 25% chance to retain a Spell after use if space remains. |
+| Magic Merchant | 6 | Gain 2 coins per Spell used. |
+| Stargazer | 6 | +15 Mult per stored Constellation. |
+| Cosmic Power | 7 | +3 Mult per level above 1 of the played combination. |
+| Supernova | 8 | 25% chance to add one extra level when using a Constellation. |
+| Dark Grimoire | 8 | Start at ×1 Mult. Each Forbidden Magic used while owned raises the factor by 0.25. |
+| Forbidden Treasure | 7 | Gain 8 coins per Forbidden Magic used. |
+| Dark Protection | 10 | 25% chance to prevent the penalty while keeping the benefits of Forbidden Magic. |
+
+Storing a card does not count as casting it. Buy & Use charges the normal price. Forbidden Magic triggers on purchase or a confirmed pack pick. Cancelled casts and skipped packs grant nothing. Summon checks ownership before awarding its new Artifact.
+
+Each copy rolls independently. Mana Surge retains at most one Spell after generated rewards take their slots. Dark Protection prevents the penalty once. Each successful Supernova adds one level after Forbidden Knowledge doubles the normal level gain.
+
 **Deck Composition Artifacts (v0.0.72).** Count the full run deck, including held, played and discarded cards. Each physical copy counts separately. Permanent changes update scoring and tooltips. Cards destroyed after scoring affect the next play. Evaluate each Artifact and its copies once per play in slot order.
 
 | Artifact | Coins | Effect |
