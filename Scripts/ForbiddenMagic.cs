@@ -4,7 +4,9 @@ using System.Text.Json.Serialization;
 
 public enum ForbiddenMagic { Frenzy, Oblivion, Eclipse, Tribute, Rift, Radiance, Phantom, Mirage, AbyssalPact,
     BloodMoon, DarkOffering, SoulHarvest, ForbiddenLibrary, DemonicPact, ShadowPocket,
-    ChaosRitual, RunicCurse, DarkResurrection, EternalHunger, AbyssalWealth }
+    ChaosRitual, RunicCurse, DarkResurrection, EternalHunger, AbyssalWealth,
+    BloodContract, VoidExchange, CelestialCollapse, ShadowClone, ForbiddenForge, CursedGold,
+    SoulExchange, AstralSacrifice, EternalDarkness, Apocalypse }
 
 public record MagicInfo(string Symbol, string Effect, int Plays = 0, int Discards = 0,
     int HandSize = 0, int Bonus = 0, int Multiplier = 0, Essence Finish = Essence.None, int Targets = 0);
@@ -39,6 +41,16 @@ public static class MagicCatalog
         ForbiddenMagic.DarkResurrection => new("♜", "Copy 1 random Artifact. Lose all coins."),
         ForbiddenMagic.EternalHunger => new("∞", "+2 hand size, −1 play and −1 discard", HandSize: 2, Plays: -1, Discards: -1),
         ForbiddenMagic.AbyssalWealth => new("♦", "Double coins (max +50). −1 consumable slot."),
+        ForbiddenMagic.BloodContract => new("♦", "+8 multiplier, −2 plays", Plays: -2, Multiplier: 8),
+        ForbiddenMagic.VoidExchange => new("◉", "Gain 2 random Artifacts. Lose 1 owned Artifact."),
+        ForbiddenMagic.CelestialCollapse => new("✦", "+10 levels to 1 hand. Two others lose 1 level."),
+        ForbiddenMagic.ShadowClone => new("♊", "Copy 5 random cards. −1 discard", Discards: -1),
+        ForbiddenMagic.ForbiddenForge => new("♜", "+1 Enhancement slot on 3 cards. −1 hand size", HandSize: -1),
+        ForbiddenMagic.CursedGold => new("☀", "Give 5 cards Golden. −1 play", Plays: -1),
+        ForbiddenMagic.SoulExchange => new("♠", "+40 coins, −1 Artifact slot"),
+        ForbiddenMagic.AstralSacrifice => new("★", "Gain 2 tier III Constellations. Lose half your coins."),
+        ForbiddenMagic.EternalDarkness => new("☾", "+100 hand bonus, −2 discards", Discards: -2, Bonus: 100),
+        ForbiddenMagic.Apocalypse => new("✸", "+10 mult, +100 bonus. −1 play, −1 discard, −2 hand size", Plays: -1, Discards: -1, HandSize: -2, Bonus: 100, Multiplier: 10),
         _ => throw new ArgumentOutOfRangeException(nameof(item))
     };
 }
@@ -72,6 +84,26 @@ public partial class ScoreChallenge
     {
         switch (item)
         {
+            case ForbiddenMagic.VoidExchange:
+                if (Artifacts.Count == 0 || SummonPool().Length < 2)
+                    return "Requires an owned Artifact and two available rewards.";
+                // A protected sacrifice or an Abyssal sacrifice frees no space.
+                bool needsTwo = EffectCount(Artifact.DarkProtection) > 0 || Bonus(Blessing.DarkProtection) > 0
+                    || SlotEssences.ContainsValue(ArtifactEssence.Abyssal);
+                int required = needsTwo ? 2 : 1;
+                if (ArtifactSlots - Artifacts.Count < required)
+                    return needsTwo ? "Requires two free Artifact slots." : "Requires a free Artifact slot.";
+                break;
+            case ForbiddenMagic.ShadowClone when RunCards.Count < 5:
+                return "Requires five cards to copy.";
+            case ForbiddenMagic.ForbiddenForge when RunCards.Count(c => c.Enhancements.Capacity < 3) < 3:
+                return "Requires three cards below the Enhancement slot limit.";
+            case ForbiddenMagic.CursedGold when RunCards.Count(c => !c.Enhancements.Full) < 5:
+                return "Requires five cards with free Enhancement slots.";
+            case ForbiddenMagic.SoulExchange when PermanentArtifactSlots <= 1 || Artifacts.Count >= ArtifactSlots:
+                return "Requires a free slot and at least two permanent Artifact slots.";
+            case ForbiddenMagic.AstralSacrifice when ConsumableSlots - Consumables.Count < 2:
+                return "Requires two free consumable slots.";
             case ForbiddenMagic.SoulHarvest when RunCards.Count < 4:
                 return "Requires 4 cards to leave at least one survivor.";
             case ForbiddenMagic.ChaosRitual when RunCards.Count < 7 || RunCards.Count(c => !c.Enhancements.Full) < 5:
@@ -118,6 +150,37 @@ public partial class ScoreChallenge
         Grow(Artifact.Executioner, count);
     }
 
+    private void ExchangeArtifacts(bool protectedCast)
+    {
+        // Select both rewards before removing anything so the sacrifice cannot return.
+        var pool = SummonPool();
+        Random.Shared.Shuffle(pool);
+        if (!protectedCast)
+        {
+            int index = MagicRoll(Artifacts.Count);
+            LastEssenceCast = $"Lost {Artifacts[index].Info().Name}";
+            RemoveArtifactAt(index);
+        }
+        Artifacts.AddRange(pool.Take(2));
+    }
+
+    private void CollapseStars(bool protectedCast)
+    {
+        var hands = ConsumableCatalog.Constellations().Where(c => c.Tier() == 1)
+            .Select(c => c.Combination()).ToArray();
+        Random.Shared.Shuffle(hands);
+        string winner = hands[0];
+        HandUpgrades.TryGetValue(winner, out int current);
+        HandUpgrades[winner] = current + 10;
+        LastEssenceCast = $"{winner} +10 levels";
+        if (protectedCast) return;
+        foreach (string hand in hands.Skip(1).Where(h => HandLevel(h) > 1).Take(2))
+        {
+            HandUpgrades.TryGetValue(hand, out int previous);
+            HandUpgrades[hand] = previous - 1;
+        }
+    }
+
     private void ApplyMagic(ForbiddenMagic item)
     {
         var effect = item.Info();
@@ -142,6 +205,36 @@ public partial class ScoreChallenge
         bool protectedCast = MagicSuccesses(Artifact.DarkProtection) > 0 || RollBlessing(Blessing.DarkProtection, 50);
         switch (item)
         {
+            case ForbiddenMagic.VoidExchange:
+                ExchangeArtifacts(protectedCast);
+                break;
+            case ForbiddenMagic.CelestialCollapse:
+                CollapseStars(protectedCast);
+                break;
+            case ForbiddenMagic.ShadowClone:
+                foreach (int i in PickCards(_ => true, 5)) AcquirePlayingCard(RunCards[i]);
+                break;
+            case ForbiddenMagic.ForbiddenForge:
+                foreach (int i in PickCards(c => c.Enhancements.Capacity < 3, 3))
+                {
+                    var slots = RunCards[i].Enhancements;
+                    RunCards[i] = RunCards[i] with { Enhancements = slots with { ExtraSlots = slots.ExtraSlots + 1 } };
+                }
+                break;
+            case ForbiddenMagic.CursedGold:
+                foreach (int i in PickCards(c => !c.Enhancements.Full, 5))
+                    RunCards[i] = Enhance(RunCards[i], Enhancement.Golden, 100);
+                break;
+            case ForbiddenMagic.SoulExchange:
+                Coins += 40;
+                if (!protectedCast) MagicArtifactSlots--;
+                break;
+            case ForbiddenMagic.AstralSacrifice:
+                var stars = ConsumableCatalog.Constellations().Where(c => c.Tier() == 3).ToArray();
+                Random.Shared.Shuffle(stars);
+                Consumables.AddRange(stars.Take(2));
+                if (!protectedCast) Coins -= Coins / 2;
+                break;
             case ForbiddenMagic.SoulHarvest:
                 Coins += 25;
                 if (!protectedCast) DestroyRandomCards(3, []);

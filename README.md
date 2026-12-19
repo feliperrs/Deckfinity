@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Forbidden Magic v0.0.88
+
+Ten new Forbidden Magic cards bring the category to 30 and the collection to 444 cards. Celestial Collapse raises one random hand by 10 levels at the expense of up to two others. Astral Sacrifice grants two tier III Constellations in exchange for half your remaining coins.
+
 ## Forbidden Magic expansion v0.0.87
 
 Eleven new Forbidden Magic cards bring the category to 20 and the collection to 434 cards. Dark Resurrection duplicates an Artifact at the cost of all your coins. Shadow Pocket adds two consumable slots and reduces hand size by one. Use the inventory arrows to browse extra slots.

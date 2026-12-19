@@ -43,12 +43,13 @@ public partial class ScoreChallenge
             .Select(c => c with { Slot = map(c.Slot) }).ToList();
     }
 
-    [JsonIgnore] public int ArtifactSlots => ArtifactCatalog.Capacity + Bonus(Blessing.AncientVault) + MagicArtifactSlots
+    private int PermanentArtifactSlots => ArtifactCatalog.Capacity + Bonus(Blessing.AncientVault) + MagicArtifactSlots;
+    [JsonIgnore] public int ArtifactSlots => PermanentArtifactSlots
         + SlotEssences.Values.Count(value => value == ArtifactEssence.Abyssal);
 
     internal bool HasValidArtifacts() =>
         Artifacts != null && SlotEssences != null && Artifacts.All(item => Enum.IsDefined(item))
-        && MagicArtifactSlots >= 0 && ConsumableSlots >= 1
+        && PermanentArtifactSlots >= 1 && ConsumableSlots >= 1
         && SlotEssences.All(pair => pair.Key >= 0 && pair.Key < Artifacts.Count
             && Enum.IsDefined(pair.Value) && pair.Value != ArtifactEssence.None)
         && Artifacts.Count <= ArtifactSlots && ValidEvolution()

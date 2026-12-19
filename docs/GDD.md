@@ -329,6 +329,23 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Forbidden Magic expansion (v0.0.88).** The collection now contains 30 Forbidden Magic cards and 444 cards overall. Each new card costs 6 coins before discounts and resolves immediately. Dark Protection can prevent the penalty. Permanent stat changes last for the run and cannot reduce a stat below 1.
+
+| Card | Effect | Penalty |
+| --- | --- | --- |
+| Blood Contract | +8 multiplier | Lose 2 plays |
+| Void Exchange | Gain 2 random Artifacts | Lose 1 random owned Artifact |
+| Celestial Collapse | Raise a random hand by 10 levels | Lower up to 2 other hands above level 1 by 1 level each |
+| Shadow Clone | Duplicate 5 distinct random cards | Lose 1 discard |
+| Forbidden Forge | Add 1 enhancement slot to 3 random eligible cards | Reduce hand size by 1 |
+| Cursed Gold | Give 5 eligible cards Golden | Lose 1 play |
+| Soul Exchange | Gain 40 coins | Lose 1 permanent Artifact slot |
+| Astral Sacrifice | Gain 2 distinct tier III Constellations | Lose half the remaining coins after purchase, rounded down |
+| Eternal Darkness | +100 hand bonus | Lose 2 discards |
+| Apocalypse | +10 multiplier and +100 hand bonus | Lose 1 play, 1 discard and 2 hand size |
+
+Void Exchange requires an owned Artifact and enough space for both rewards even if protection saves the original or losing an Abyssal Artifact removes a slot. Soul Exchange requires a free slot and at least 2 permanent slots. Astral Sacrifice requires 2 free consumable slots.
+
 **Forbidden Magic expansion (v0.0.87).** The collection contains 20 Forbidden Magic cards and 434 cards overall. The base price is 6 coins. Casts resolve immediately. Dark Protection prevents the entire penalty of a protected cast. Permanent changes last for the run.
 
 - Blood Moon adds 4 multiplier and removes one play. Dark Offering adds 50 hand bonus and removes one discard.
