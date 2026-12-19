@@ -6,7 +6,10 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     Rise, Leap, Ascend, Void, VoidII, VoidIII, Duplicate,
     Fortune, Treasure, Prosperity, Sacrifice, Conjure, Stargaze, Summon, Alchemy, Empower, Infuse, Gild, Forge,
     Crystallize, Charm, Prismatic, Mint, Scribe, Enlighten, Resonate,
-    Transmute, Illuminate, Ascension, Refraction, Abyss }
+    Transmute, Illuminate, Ascension, Refraction, Abyss,
+    // Append new values to preserve the numeric IDs in existing saves.
+    BeaconII, TwinsII, ScalesII, TrinityII, ArrowII, RiverII, HearthII, FortressII, CometII, SovereignII,
+    BeaconIII, TwinsIII, ScalesIII, TrinityIII, ArrowIII, RiverIII, HearthIII, FortressIII, CometIII, SovereignIII }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -61,21 +64,55 @@ public static class ConsumableCatalog
 
     public static bool IsSpell(this Consumable item) => item.IsEssenceSpell() || item.IsCreation() || item.IsEconomy() || item.Spell() != null;
 
-    public static string DisplayName(this Consumable item) => item.ToString().Replace("II", " II");
-    public static string Combination(this Consumable item) => item switch
+    private static readonly (string Hand, Consumable I, Consumable II, Consumable III)[] Families =
+    [
+        ("High Card", Consumable.Beacon, Consumable.BeaconII, Consumable.BeaconIII),
+        ("Pair", Consumable.Twins, Consumable.TwinsII, Consumable.TwinsIII),
+        ("Two Pair", Consumable.Scales, Consumable.ScalesII, Consumable.ScalesIII),
+        ("Three of a Kind", Consumable.Trinity, Consumable.TrinityII, Consumable.TrinityIII),
+        ("Straight", Consumable.Arrow, Consumable.ArrowII, Consumable.ArrowIII),
+        ("Flush", Consumable.River, Consumable.RiverII, Consumable.RiverIII),
+        ("Full House", Consumable.Hearth, Consumable.HearthII, Consumable.HearthIII),
+        ("Four of a Kind", Consumable.Fortress, Consumable.FortressII, Consumable.FortressIII),
+        ("Straight Flush", Consumable.Comet, Consumable.CometII, Consumable.CometIII),
+        ("Royal Flush", Consumable.Sovereign, Consumable.SovereignII, Consumable.SovereignIII),
+    ];
+
+    private static readonly Dictionary<Consumable, (string Hand, Consumable Base, int Tier)> Stars = BuildStars();
+
+    private static Dictionary<Consumable, (string, Consumable, int)> BuildStars()
     {
-        Consumable.Beacon => "High Card",
-        Consumable.Twins => "Pair",
-        Consumable.Scales => "Two Pair",
-        Consumable.Trinity => "Three of a Kind",
-        Consumable.Arrow => "Straight",
-        Consumable.River => "Flush",
-        Consumable.Hearth => "Full House",
-        Consumable.Fortress => "Four of a Kind",
-        Consumable.Comet => "Straight Flush",
-        Consumable.Sovereign => "Royal Flush",
-        _ => throw new System.ArgumentOutOfRangeException(nameof(item))
-    };
+        var stars = new Dictionary<Consumable, (string, Consumable, int)>();
+        foreach (var family in Families)
+        {
+            stars.Add(family.I, (family.Hand, family.I, 1));
+            stars.Add(family.II, (family.Hand, family.I, 2));
+            stars.Add(family.III, (family.Hand, family.I, 3));
+        }
+        return stars;
+    }
+
+    public static IEnumerable<Consumable> Constellations()
+    {
+        foreach (var family in Families)
+        {
+            yield return family.I;
+            yield return family.II;
+            yield return family.III;
+        }
+    }
+
+    public static string DisplayName(this Consumable item) =>
+        Stars.TryGetValue(item, out var star) ? $"{star.Base} {new string('I', star.Tier)}" : item.ToString().Replace("II", " II");
+
+    public static string Combination(this Consumable item) => Stars[item].Hand;
+    public static int Tier(this Consumable item) => Stars[item].Tier;
+    public static Consumable BaseStar(this Consumable item) => Stars[item].Base;
+
+    public static string LevelDescription(this Consumable item, int levels) =>
+        $"{item.Combination()} +{levels} {(levels == 1 ? "level" : "levels")}\n" +
+        $"+{levels * ScoreChallenge.BonusPerLevel} bonus, +{levels * ScoreChallenge.MultiplierPerLevel} multiplier";
+
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
         Consumable.Transmute => new(4, "Random Essence on a card or Artifact."),
@@ -88,13 +125,13 @@ public static class ConsumableCatalog
         Consumable.Prosperity => new(3, "Gain 3 coins per\nowned Artifact."),
         Consumable.Sacrifice => new(3, "Destroy 1 card for coins\nequal to its base points."),
         _ when item.Spell() is CardSpell spell => new(3, spell.Description),
-        Consumable.Orbit => new(4, "Create and store one\nTwins Constellation."),
+        Consumable.Orbit => new(4, "Create and store one\nTwins I Constellation."),
         Consumable.Conjure => new(4, "Create up to 2\nrandom Spells."),
         Consumable.Stargaze => new(4, "Create up to 2 random\nConstellations."),
         Consumable.Summon => new(4, "Create 1 random\nArtifact."),
         Consumable.Alchemy => new(4, "Create 1 Spell and\n1 Constellation."),
-        _ => new(item == Consumable.Beacon ? 3 : 4,
-            $"{item.Combination()} +1 level\n+{ScoreChallenge.BonusPerLevel} bonus, +{ScoreChallenge.MultiplierPerLevel} multiplier")
+        _ => new((item.BaseStar() == Consumable.Beacon ? 3 : 4) + 2 * (item.Tier() - 1),
+            item.LevelDescription(item.Tier()))
     };
 }
 

@@ -80,6 +80,7 @@ public partial class CollectionCard : Control
         }
         foreach (int sign in new[]{-1,1})
         {
+            if (sign > 0 && _item.Tier > 0) continue;
             var at = Center + Vector2.Down * sign * 45;
             DrawLine(at - new Vector2(26,0), at + new Vector2(26,0), Gold);
             Star(at, 4, 9, 5, Ink);
@@ -110,8 +111,15 @@ public partial class CollectionCard : Control
             DrawString(font, new Vector2(0,y+2), text, HorizontalAlignment.Center, 88, size, bright);
             DrawString(font, new Vector2(0,y), text, HorizontalAlignment.Center, 88, size, Light);
         }
-        if (_item.Category == "Constellation")
+        if (_item.Tier > 0)
         {
+            // Keep the same star map for each hand and mark its tier with one to three stars.
+            for (int i = 0; i < _item.Tier; i++)
+            {
+                var at = new Vector2(44 + (2 * i + 1 - _item.Tier) * 9, 104);
+                Star(at, 5, 9, 4, Ink);
+                Star(at, 5, 7, 3, Gold);
+            }
             Vector2 previous = Center;
             for (int i = 0; i < 6; i++)
             {

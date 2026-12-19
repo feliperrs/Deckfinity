@@ -25,7 +25,7 @@ public partial class ScoreChallenge
         int count = held?.Count(card => card.Rune == Rune.Wisdom) ?? 0;
         if (count == 0 || winningHand == null) return reward;
         var constellation = Enum.GetValues<Consumable>().Single(item =>
-            !item.IsSpell() && item.Combination() == winningHand);
+            !item.IsSpell() && item.Tier() == 1 && item.Combination() == winningHand);
         int granted = Math.Min(count, ConsumableSlots - Consumables.Count);
         for (int i = 0; i < granted; i++) Consumables.Add(constellation);
         return reward with { WisdomCard = constellation, WisdomGranted = granted, WisdomTotal = count };

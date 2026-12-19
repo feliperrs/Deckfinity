@@ -49,7 +49,7 @@ public partial class ScoreChallenge
         if (!item.IsSpell())
         {
             string hand = item.Combination();
-            int levels = ConstellationLevels + MagicSuccesses(Artifact.Supernova);
+            int levels = ConstellationLevels(item) + MagicSuccesses(Artifact.Supernova);
             HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + levels;
             Grow(Artifact.Scholar);
             return;

@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Constellation tiers v0.0.84
+
+Each of the ten poker hands now has three Constellations. The stars on each card show how many levels it grants. Each level adds 5 bonus points and 1 multiplier. Browse all 30 Constellations in Collection.
+
 ## Economy Blessings v0.0.83
 
 Eight new Blessings bring the collection to 20 Blessings and 383 cards overall. They offer new ways to earn coins, reduce card and pack prices, increase resale values or get the first reroll free in each shop.

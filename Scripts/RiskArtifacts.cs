@@ -31,11 +31,11 @@ public partial class ScoreChallenge
         amount * Math.Max(EffectCount(item), SoldPenalties.Count(a => a == item));
 
     [JsonIgnore] public int PactCost => 2 * Math.Min(Coins / 2, EffectCount(Artifact.BloodPact));
-    private int ConstellationLevels => 1 << EffectCount(Artifact.ForbiddenKnowledge);
+    private int ConstellationLevels(Consumable item) => item.Tier() << EffectCount(Artifact.ForbiddenKnowledge);
 
-    public string ConsumableDescription(Consumable item) => item.IsSpell() || ConstellationLevels == 1
+    public string ConsumableDescription(Consumable item) => item.IsSpell()
         ? item.Info().Description
-        : $"{item.Combination()} +{ConstellationLevels} levels\n+{ConstellationLevels * BonusPerLevel} bonus, +{ConstellationLevels * MultiplierPerLevel} multiplier";
+        : item.LevelDescription(ConstellationLevels(item));
 
     private ScorePreview ApplyRisk(Artifact item, ScorePreview score, int playsRemaining)
     {

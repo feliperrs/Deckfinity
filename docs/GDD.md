@@ -329,6 +329,12 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Constellation tiers (v0.0.84).** Each of the ten poker hands has three Constellations. Tiers I, II and III grant 1, 2 and 3 levels respectively. Each level adds 5 bonus points and 1 multiplier. Forbidden Knowledge doubles the tier gain before Supernova rolls for extra levels. The collection groups all 30 by hand and marks tiers with stars. There are now 403 cards.
+
+Tier I keeps the original save IDs and prices. Beacon costs 3, 5 or 7 coins. Other families cost 4, 6 or 8. Each tier has equal weight in random draws, including packs. Orbit creates Twins I and Wisdom grants tier I for the winning hand.
+
+Planned Blessing 22: Star Resonance grants one level to a different random poker hand when a Constellation is used.
+
 **Economy Blessings (v0.0.83).** The collection now has 20 Blessings and 383 cards. Victory bonuses apply before Greed. Shop discounts stack additively with other price modifiers and round to the nearest coin, with ties up and a minimum price of one coin.
 
 - Lucky Coin (10 coins) rolls once per play for a 25% chance to earn one coin, regardless of scoring card count or retriggers.
