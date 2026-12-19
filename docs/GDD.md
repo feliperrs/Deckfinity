@@ -329,6 +329,25 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Card manipulation (v0.0.89).** The collection contains 54 Spells and 454 cards overall. These ten Spells require cards in battle. Store them for later when purchasing or opening a pack. Changes last for the run. Selection follows click order even when the hand is sorted. For copy effects, select the source first, then the targets. Each target must change. Invalid selections keep the Spell.
+
+| Spell | Base coins | Effect |
+| --- | ---: | --- |
+| Decline | 3 | Lower 1–2 cards by 1 rank each. |
+| Descent | 4 | Lower 1–2 cards by 2 ranks each. |
+| Plunge | 4 | Lower 1 card by 3 ranks. |
+| Mirror | 4 | Copy the first rank to the second card. |
+| Refashion | 4 | Copy the first suit to 1–2 other cards. |
+| Exchange | 3 | Swap the ranks of 2 cards. |
+| Rebirth | 3 | Give 1–3 cards a different random rank each. |
+| Impersonate | 5 | Replace the second card with an exact copy of the first, including enhancement slots, Rune and Essence. |
+| Royal Blood | 4 | Give 1 selected card a random Jack, Queen or King rank, excluding its current rank. |
+| Supremacy | 5 | Turn 1 non-Ace into an Ace. |
+
+Rank reduction wraps from Two to Ace. For example, Plunge turns a Three into a King. Rank and suit edits preserve the target's own modifiers. Impersonate keeps deck size unchanged.
+
+Regression check: select a lower card before a higher one and cast Mirror. Verify both now have the lower rank. Reverse click order with another pair to verify the source follows selection. Save and resume, then check the full deck. Try Exchange on a pair of equal ranks and confirm Use stays disabled.
+
 **Forbidden Magic expansion (v0.0.88).** The collection now contains 30 Forbidden Magic cards and 444 cards overall. Each new card costs 6 coins before discounts and resolves immediately. Dark Protection can prevent the penalty. Permanent stat changes last for the run and cannot reduce a stat below 1.
 
 | Card | Effect | Penalty |

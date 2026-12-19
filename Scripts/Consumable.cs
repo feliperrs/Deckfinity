@@ -9,7 +9,8 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     Transmute, Illuminate, Ascension, Refraction, Abyss,
     // Append new values to preserve the numeric IDs in existing saves.
     BeaconII, TwinsII, ScalesII, TrinityII, ArrowII, RiverII, HearthII, FortressII, CometII, SovereignII,
-    BeaconIII, TwinsIII, ScalesIII, TrinityIII, ArrowIII, RiverIII, HearthIII, FortressIII, CometIII, SovereignIII }
+    BeaconIII, TwinsIII, ScalesIII, TrinityIII, ArrowIII, RiverIII, HearthIII, FortressIII, CometIII, SovereignIII,
+    Decline, Descent, Plunge, Mirror, Refashion, Exchange, Rebirth, Impersonate, RoyalBlood, Supremacy }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -53,6 +54,16 @@ public static class ConsumableCatalog
         Consumable.Scribe => new(1, Mark: Rune.Mystic),
         Consumable.Enlighten => new(1, Mark: Rune.Wisdom),
         Consumable.Resonate => new(1, Mark: Rune.Echo),
+        Consumable.Decline => new(2, Steps: -1),
+        Consumable.Descent => new(2, Steps: -2, Price: 4),
+        Consumable.Plunge => new(1, Steps: -3, Price: 4),
+        Consumable.Mirror => new(2, Change: CardChange.CopyRank, Price: 4),
+        Consumable.Refashion => new(3, Change: CardChange.CopySuit, Price: 4),
+        Consumable.Exchange => new(2, Change: CardChange.SwapRanks),
+        Consumable.Rebirth => new(3, Change: CardChange.Reroll),
+        Consumable.Impersonate => new(2, Change: CardChange.CopyCard, Price: 5),
+        Consumable.RoyalBlood => new(1, Change: CardChange.Royal, Price: 4),
+        Consumable.Supremacy => new(1, Change: CardChange.Ace, Price: 5),
         _ => null
     };
 
@@ -103,6 +114,7 @@ public static class ConsumableCatalog
     }
 
     public static string DisplayName(this Consumable item) =>
+        item == Consumable.RoyalBlood ? "Royal Blood" :
         Stars.TryGetValue(item, out var star) ? $"{star.Base} {new string('I', star.Tier)}" : item.ToString().Replace("II", " II");
 
     public static string Combination(this Consumable item) => Stars[item].Hand;
@@ -124,7 +136,7 @@ public static class ConsumableCatalog
         Consumable.Treasure => new(3, "Gain 8 coins."),
         Consumable.Prosperity => new(3, "Gain 3 coins per\nowned Artifact."),
         Consumable.Sacrifice => new(3, "Destroy 1 card for coins\nequal to its base points."),
-        _ when item.Spell() is CardSpell spell => new(3, spell.Description),
+        _ when item.Spell() is CardSpell spell => new(spell.Price, spell.Description),
         Consumable.Orbit => new(4, "Create and store one\nTwins I Constellation."),
         Consumable.Conjure => new(4, "Create up to 2\nrandom Spells."),
         Consumable.Stargaze => new(4, "Create up to 2 random\nConstellations."),
@@ -234,7 +246,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (item.IsEssenceSpell()) return EssenceUseBlock(item) == null;
         if (item.IsCreation()) return CreationBlock(item, stored: true) == null;
         if (item.Spell() is not CardSpell spell) return !item.IsEconomy() || CoinGain(item) > 0;
-        if (CurrentShop != null || selected.Count < 1 || selected.Count > spell.Limit) return false;
+        if (CurrentShop != null || !spell.ValidTargets(selected)) return false;
         if (spell.Mark != Rune.None && selected[0].Rune == spell.Mark) return false;
         if (spell.Effect != Enhancement.None && !selected[0].Enhancements.CanReceive(spell.Effect))
             return false;
@@ -270,6 +282,8 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             }
             // Remove all original copies before adding results, even when ranks overlap.
             var next = new List<PlayingCard>(RunCards);
+            // Keep the original selection until both sides of a swap have been read.
+            var first = selected[0];
             foreach (var card in selected)
                 if (!hand.Contains(card) || !next.Remove(card.RunCopy()))
                     return false;
@@ -280,7 +294,13 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                 if (spell.Destroys) hand.Remove(card);
                 else
                 {
-                    var result = spell.Transform(card, replacement);
+                    if (spell.UsesSource && i == 0)
+                    {
+                        next.Add(first.RunCopy());
+                        continue;
+                    }
+                    var other = spell.Change == CardChange.SwapRanks && i == 0 ? selected[1] : first;
+                    var result = spell.Transform(card, replacement, other);
                     next.Add(result);
                     hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
                 }

@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Card manipulation Spells v0.0.89
+
+Ten new Spells bring the collection to 54 Spells and 454 cards overall. In battle, select the source card first for Mirror, Refashion or Impersonate. Rank reductions wrap from Two to Ace. Changes last for the run.
+
 ## Forbidden Magic v0.0.88
 
 Ten new Forbidden Magic cards bring the category to 30 and the collection to 444 cards. Celestial Collapse raises one random hand by 10 levels at the expense of up to two others. Astral Sacrifice grants two tier III Constellations in exchange for half your remaining coins.
