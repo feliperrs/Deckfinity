@@ -139,9 +139,13 @@ public partial class Game : CenterContainer
         UpdateSelection();
     }
 
+    private BattleContext CurrentBattle => new(_damageDealt, _discardsRemaining,
+        _battleHands.Count, _battleHands.LastOrDefault()?.Combination);
+
     private void UpdateSelection()
     {
-        var preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand, playsRemaining: _playsRemaining);
+        var preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand,
+            playsRemaining: _playsRemaining, battle: CurrentBattle);
         _scoring = scoring.ToHashSet();
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);

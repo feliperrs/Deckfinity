@@ -329,6 +329,23 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Conditional Artifacts (v0.0.70).** Evaluate the conditions before the hit, using the same battle state for the preview and the attack. Apply each bonus once at its position in the Artifact row, including copies. Count all played cards, even when only a subset scores.
+
+| Artifact | Coins | Effect |
+| --- | ---: | --- |
+| First Strike | 7 | ×2 Mult on the first play of each battle. |
+| Finisher | 6 | ×1.5 Mult at or below 25% enemy HP before the hit. |
+| Desperation | 7 | ×2 Mult with zero discards remaining. |
+| Patience | 6 | +4 Mult per remaining discard. |
+| Precision | 6 | +20 Mult for exactly two played cards. |
+| Full Force | 5 | +80 points for exactly five played cards. |
+| Momentum | 6 | +5 Mult per previous play in this battle. |
+| Adaptation | 7 | ×1.5 Mult when the combination differs from the previous play. |
+| Relentless | 7 | ×1.5 Mult when the combination matches the previous play. |
+| Underdog | 8 | ×2 Mult against bosses. |
+
+Discarding does not consume First Strike or interrupt a sequence. Adaptation and Relentless require a previous play. Resuming a saved battle preserves its play history. Starting a new battle clears it.
+
 **Copy Artifacts (v0.0.69).** Resolve each occupied slot in order. Follow the arrows until reaching a non-copy Artifact. A missing neighbor, self-reference or cycle leaves the copy inactive. The tooltip identifies the final target. Moving, adding or selling an Artifact updates the chain.
 
 | Artifact | Coins | Target |

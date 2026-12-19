@@ -90,12 +90,12 @@ public partial class ScoreChallenge
     }
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null,
-        int luckyMultiplier = 0, int? playsRemaining = null)
-        => ScoreHand(cards, out _, hand, luckyMultiplier, playsRemaining);
+        int luckyMultiplier = 0, int? playsRemaining = null, BattleContext? battle = null)
+        => ScoreHand(cards, out _, hand, luckyMultiplier, playsRemaining, battle: battle);
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, out Card[] scoringCards,
         IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null,
-        ActivationPlan plan = null)
+        ActivationPlan plan = null, BattleContext? battle = null)
     {
         var rules = Rules;
         string combination = HandEvaluator.Evaluate(cards, rules, out var patterns, out scoringCards);
@@ -114,6 +114,7 @@ public partial class ScoreChallenge
                 for (int i = 0; i < plan.Count(card); i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         int pactBudget = PactCost;
+        var context = battle ?? new BattleContext(0, Opponent.DiscardLimit(DiscardLimit), 0, null);
         for (int i = 0; i < Artifacts.Count; i++)
         {
             if (ResolveEffect(i) is Artifact item && (item != Artifact.BloodPact || pactBudget >= 2))
@@ -122,6 +123,7 @@ public partial class ScoreChallenge
                 score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
                     : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
                     : item.SynergyInfo() != null ? ApplySynergy(item, score, i)
+                    : item.ConditionalInfo() != null ? context.Apply(item, score, cards.Count, Opponent)
                     : item.Apply(score, scoringCards, patterns, rules, plan);
             }
             score = EssenceOf(Artifacts[i]).Apply(score);

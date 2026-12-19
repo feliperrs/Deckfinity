@@ -11,7 +11,8 @@ public partial class Game
         var scoring = _hand.Where(_scoring.Contains).ToArray();
         var plan = new ActivationPlan(scoring, _selectedCards.Count, _challenge, roll);
         var effects = new PlayEffects(scoring, roll, _challenge, plan);
-        var preview = _challenge.ScoreHand(_selectedCards, out _, _hand, effects.Multiplier, _playsRemaining, plan);
+        var preview = _challenge.ScoreHand(_selectedCards, out _, _hand, effects.Multiplier,
+            _playsRemaining, plan, CurrentBattle);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;

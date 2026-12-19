@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Conditional Artifacts v0.0.70
+
+Ten new Artifacts bring the catalog to 255. Their bonuses depend on enemy HP, boss status, remaining discards, cards played, or earlier plays in the same battle. Finisher checks HP before the hit. Discarding preserves First Strike and the previous combination. Copies use the same battle state as their targets.
+
 ## Copy Artifacts v0.0.69
 
 Four new Artifacts bring the catalog to 245. Mimic copies its right neighbor and Reflection copies its left neighbor. Mastermind targets the leftmost Artifact and Doppelganger targets the rightmost. Copies can follow a chain and keep their own Essence. The tooltip shows the final target or marks the copy inactive if the chain loops or ends at an empty slot.
