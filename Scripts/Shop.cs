@@ -7,8 +7,8 @@ public record ShopOffer(Artifact? Artifact = null, Consumable? Consumable = null
     ForbiddenMagic? Magic = null, PlayingCard? Playing = null, ArtifactEssence Finish = ArtifactEssence.None)
 {
     // Each outcome is half a percentage point. Roll once when the offer is created.
-    internal ShopOffer RollEssence() => Artifact.HasValue || Playing.HasValue
-        ? WithRoll(Random.Shared.Next(200)) : this;
+    internal ShopOffer RollEssence(bool doubled = false) => Artifact.HasValue || Playing.HasValue
+        ? WithRoll(Random.Shared.Next(doubled ? 100 : 200)) : this;
 
     internal ShopOffer WithRoll(int roll)
     {
@@ -67,13 +67,13 @@ public class Shop
 
     public void AddPack() => Packs = Packs.Append(Pack.Extra(Packs)).ToArray();
 
-    public void AddOffer(IReadOnlyCollection<Artifact> owned) =>
-        Offers = Offers.Concat(Draw(owned, 1)).ToArray();
+    public void AddOffer(ScoreChallenge run) =>
+        Offers = Offers.Concat(Draw(run.Artifacts, 1, run)).ToArray();
 
     public void Roll(ScoreChallenge run) =>
         Offers = Draw(run.Artifacts, run.OfferSlots, run);
 
-    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, ScoreChallenge run = null)
+    private ShopOffer[] Draw(IReadOnlyCollection<Artifact> owned, int count, ScoreChallenge run)
     {
         var playing = new List<ShopOffer>();
         if (run?.PlayingCardsUnlocked == true)
@@ -101,10 +101,12 @@ public class Shop
         for (int i = 0; i < next.Length; i++)
         {
             var source = pool;
-            if (magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent) source = magic;
+            if (i == next.Length - 1 && run.MarketSpells is bool spells)
+                source = pool.Where(o => o.Consumable is Consumable c && c.IsSpell() == spells).ToList();
+            else if (magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent) source = magic;
             else if (playing.Count > 0 && Random.Shared.Next(100) < PlayingCard.OfferPercent) source = playing;
             int index = Random.Shared.Next(source.Count);
-            next[i] = source[index].RollEssence();
+            next[i] = source[index].RollEssence(run.DoubleEssence);
             source.RemoveAt(index);
         }
         return next;

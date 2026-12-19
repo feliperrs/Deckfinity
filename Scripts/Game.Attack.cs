@@ -133,6 +133,7 @@ public partial class Game
         // Commit once after the hit, including a winning final play.
         timeline.Finished += () =>
         {
+            if (_battleHands.Count == 0) _challenge.LearnOpeningHand(preview.Combination);
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
             _damageDealt = (int)Math.Min(int.MaxValue, _damageDealt + hit.Damage);
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);

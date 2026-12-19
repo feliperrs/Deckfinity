@@ -47,6 +47,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
                 shop.Offers.Any(o => o == null || !o.IsValid() || (o.Magic != null && !run.Challenge.MagicUnlocked) ||
                     (o.Playing != null && !run.Challenge.PlayingCardsUnlocked) ||
                     (!o.Sold && o.Artifact is Artifact item && run.Challenge.Artifacts.Contains(item))) ||
+                (run.Challenge.MarketSpells is bool spells && shop.Offers[^1].Consumable?.IsSpell() != spells) ||
                 shop.Offers.Select(o => o.BaseOffer()).Distinct().Count() != run.Challenge.OfferSlots)
                 throw new InvalidDataException("Invalid shop offers.");
         }

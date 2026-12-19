@@ -239,7 +239,7 @@ public partial class Game
             block = _challenge.PurchaseBlock(item, true);
             apply.Disabled = block != null;
             apply.TooltipText = block ?? effect;
-            if (block == null && item.IsEconomy())
+            if (block == null && item.IsEconomy() && !(_challenge.BlessingPurchased && _challenge.WorldBlessing == Blessing.EternalFortune))
                 apply.TooltipText += $"\nBalance after purchase and use: {_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true) + _challenge.MerchantCoins()} coins";
         }
         string essence = offer.EssenceName();
@@ -255,7 +255,9 @@ public partial class Game
         if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
         if (offer.Artifact == Artifact.HourglassOfEternity) title.Text = "Hourglass\nof Eternity";
         if (offer.Artifact == Artifact.PhilosophersStone) title.Text = "Philosopher's\nStone";
-        description.Text = effect.Replace("\n", " ");
+        description.Text = offer.Consumable is Consumable star && !star.IsSpell()
+            ? effect.Split('\n')[0]
+            : effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
         if (_challenge.ArtifactStatus(offer.Artifact, offer.Sold ? 0 : price) is string status)
             face.TooltipText += "\n" + status;
@@ -279,12 +281,13 @@ public partial class Game
         RefreshPacks();
         RefreshArtifacts();
         RefreshConsumables();
+        _shopScreen.GetNode<Label>("RerollHint").Text = _challenge.LastPurchaseFree ? "Free purchase!" : "Individual cards only";
         _balance.Text = $"{_challenge.Coins} coins";
         _shopScreen.GetNode<Label>("DeckSize").Text = $"Deck   {_challenge.DeckSize} cards";
         var next = _challenge.NextOpponent;
         _opponentName.Text = next.Name;
         _nextPortrait.Texture = EnemyPortrait(_challenge.Number + 1);
-        _shopStats.Text = $"{_challenge.PlayLimit} plays   ·   {next.DiscardLimit(_challenge.DiscardLimit)} discards\n{_challenge.HandLimit} cards in hand";
+        _shopStats.Text = $"{_challenge.PlaysAgainst(next)} plays   ·   {next.DiscardLimit(_challenge.DiscardsAgainst(next))} discards\n{_challenge.HandLimit} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
         if (_challenge.LastEssenceCast != null) _shopStats.Text += $"\n{_challenge.LastEssenceCast}";

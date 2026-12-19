@@ -92,7 +92,7 @@ public partial class ScoreChallenge
         }
         if (!slot.HasValue)
         {
-            Coins -= CardPrice(spell.Info().Price);
+            PayForPurchase(CardPrice(spell.Info().Price));
             CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: spell)));
         }
         FinishCast(spell, slot);

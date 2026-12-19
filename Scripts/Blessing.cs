@@ -7,7 +7,9 @@ public enum Blessing { ExtraPocket, AncientVault, MerchantsFavor, Bargain, DeepP
     SecondWind, FreshStart, ExpandedMind, ArcaneKnowledge, GoldenVictory,
     LuckyCoin, MerchantsCharm, TreasureHunter, Prosperity, RoyalTribute, Salvager, FreeTrade, PerfectVictory,
     ArcaneEcho, StarResonance, DarkProtection, Spellbook, CelestialGift, DivineSelection,
-    DoubleFortune, RunicMastery, EnchantedInk, WiderGrasp }
+    DoubleFortune, RunicMastery, EnchantedInk, WiderGrasp,
+    EternalFortune, DivineIntervention, SacredSeal, AstralMarket, ArcaneMarket, AncientKnowledge,
+    GoldenTouch, PerfectBalance, EssenceMagnet, DivineLegacy }
 
 public record BlessingInfo(string Name, int Price, string Effect);
 
@@ -45,6 +47,16 @@ public static class BlessingCatalog
         Blessing.RunicMastery => new("Runic Mastery", 12, "25% chance for a Rune on new playing cards"),
         Blessing.EnchantedInk => new("Enchanted Ink", 12, "25% chance for an Enhancement on new playing cards"),
         Blessing.WiderGrasp => new("Wider Grasp", 10, "Discard up to 6 cards per action"),
+        Blessing.EternalFortune => new("Eternal Fortune", 15, "10% chance to pay nothing for a card or pack"),
+        Blessing.DivineIntervention => new("Divine Intervention", 20, "Once per run, gain 2 plays instead of losing"),
+        Blessing.SacredSeal => new("Sacred Seal", 12, "New cards with a Rune gain an Enhancement if space allows"),
+        Blessing.AstralMarket => new("Astral Market", 12, "+1 Constellation offer per shop"),
+        Blessing.ArcaneMarket => new("Arcane Market", 12, "+1 Spell offer per shop"),
+        Blessing.AncientKnowledge => new("Ancient Knowledge", 15, "First hand each battle gains 1 level after scoring"),
+        Blessing.GoldenTouch => new("Golden Touch", 12, "10% chance for 1 coin per scoring face card"),
+        Blessing.PerfectBalance => new("Perfect Balance", 15, "+1 play and +1 discard against bosses"),
+        Blessing.EssenceMagnet => new("Essence Magnet", 15, "Double Essence odds in shops and packs"),
+        Blessing.DivineLegacy => new("Divine Legacy", 15, "Gain a random Artifact after a boss if space allows"),
         _ => throw new ArgumentOutOfRangeException(nameof(item))
     };
 }
@@ -58,7 +70,7 @@ public partial class ScoreChallenge
 
     private int Bonus(Blessing item) => BlessingPurchased && WorldBlessing == item ? 1 : 0;
     [JsonIgnore] public int ConsumableSlots => ConsumableCatalog.Capacity + Bonus(Blessing.ExtraPocket);
-    [JsonIgnore] public int OfferSlots => Shop.SlotCount + Bonus(Blessing.MerchantsFavor);
+    [JsonIgnore] public int OfferSlots => Shop.SlotCount + Bonus(Blessing.MerchantsFavor) + (MarketSpells.HasValue ? 1 : 0);
     [JsonIgnore] public int PackSlots => Shop.PackCount + Bonus(Blessing.DeepPockets);
     [JsonIgnore] public int StartingRerollPrice => 5 - 2 * Bonus(Blessing.Bargain);
 
@@ -66,6 +78,55 @@ public partial class ScoreChallenge
 
     private bool RollBlessing(Blessing blessing, int percent) =>
         Bonus(blessing) > 0 && MagicRoll(100) < percent;
+
+    [JsonIgnore] internal bool? MarketSpells => !BlessingPurchased ? null : WorldBlessing switch
+    {
+        Blessing.AstralMarket => false,
+        Blessing.ArcaneMarket => true,
+        _ => null
+    };
+
+    [JsonIgnore] internal bool DoubleEssence => Bonus(Blessing.EssenceMagnet) > 0;
+    [JsonIgnore] public bool LastPurchaseFree { get; private set; }
+    [JsonInclude] public bool InterventionUsed { get; private set; }
+
+    // Only charge validated purchases. Hovering and rerolling never roll Eternal Fortune.
+    private void PayForPurchase(int price)
+    {
+        LastPurchaseFree = RollBlessing(Blessing.EternalFortune, 10);
+        if (!LastPurchaseFree) Coins -= price;
+    }
+
+    internal bool TryIntervene(bool hasSurvivors, ref int plays)
+    {
+        if (InterventionUsed || !hasSurvivors || Bonus(Blessing.DivineIntervention) == 0) return false;
+        InterventionUsed = true;
+        ConvertedPlays += 2;
+        plays += 2;
+        return true;
+    }
+
+    internal void LearnOpeningHand(string hand)
+    {
+        if (Bonus(Blessing.AncientKnowledge) > 0)
+            HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + 1;
+    }
+
+    internal int GoldenTouchCoin(Card card, Func<int, int> roll) =>
+        Bonus(Blessing.GoldenTouch) > 0 && Rules.IsFace(card) && roll(100) < 10 ? 1 : 0;
+
+    private int BossBonus(Enemy enemy) => enemy.Category == "Boss" ? Bonus(Blessing.PerfectBalance) : 0;
+
+    private Artifact? GrantLegacy()
+    {
+        if (Bonus(Blessing.DivineLegacy) == 0 || Opponent.Category != "Boss" || Artifacts.Count >= ArtifactSlots)
+            return null;
+        var pool = SummonPool();
+        if (pool.Length == 0) return null;
+        var gift = pool[MagicRoll(pool.Length)];
+        Artifacts.Add(gift);
+        return gift;
+    }
 
     private Consumable? GrantVictoryCard()
     {
@@ -92,7 +153,8 @@ public partial class ScoreChallenge
     {
         if (card.Rune == Rune.None && RollBlessing(Blessing.RunicMastery, 25))
             card = card with { Rune = (Rune)(1 + MagicRoll(Enum.GetValues<Rune>().Length - 1)) };
-        if (!card.Enhancements.Full && RollBlessing(Blessing.EnchantedInk, 25))
+        if (!card.Enhancements.Full && (RollBlessing(Blessing.EnchantedInk, 25) ||
+            (card.Rune != Rune.None && Bonus(Blessing.SacredSeal) > 0)))
         {
             var choices = Enum.GetValues<Enhancement>().Where(e => e != Enhancement.None && card.Enhancements.CanReceive(e)).ToArray();
             card = card with { Enhancements = card.Enhancements.Apply(choices[MagicRoll(choices.Length)], null) };
@@ -120,11 +182,11 @@ public partial class ScoreChallenge
         if (CurrentShop == null || CurrentShop.Opening != null || BlessingPurchased) return false;
         int price = ShopPrice(WorldBlessing.Info().Price);
         if (Coins < price) return false;
-        Coins -= price;
+        PayForPurchase(price);
         BlessingPurchased = true;
         Grow(Artifact.DivineFavor);
         if (WorldBlessing == Blessing.Bargain) RerollPrice -= 2;
-        if (WorldBlessing == Blessing.MerchantsFavor) CurrentShop.AddOffer(Artifacts);
+        if (OfferSlots > Shop.SlotCount) CurrentShop.AddOffer(this);
         if (WorldBlessing == Blessing.DeepPockets) CurrentShop.AddPack();
         return true;
     }

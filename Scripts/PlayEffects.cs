@@ -50,6 +50,9 @@ public sealed class PlayEffects
             var results = new CardOutcome[plan?.Count(card) ?? card.ScoringActivations];
             for (int i = 0; i < results.Length; i++)
                 results[i] = RollActivation(card, roll, challenge);
+            // Golden Touch rolls once per physical scoring card, even with Echo.
+            if (challenge?.GoldenTouchCoin(card, roll) == 1)
+                results[0] = results[0] with { Coins = results[0].Coins + 1 };
             _activations.Add(card, results);
             // Resolve breakage once after every activation has scored.
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),

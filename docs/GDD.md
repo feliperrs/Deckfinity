@@ -329,6 +329,18 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Final Blessing group (v0.0.86).** The collection now contains 40 Blessings and 423 cards overall.
+
+- Eternal Fortune (15 coins) waives payment on 10% of affordable card and pack purchases. Rerolls are excluded.
+- Divine Intervention (20 coins) grants two extra plays once per run after other defeat prevention effects. If the hand and deck are exhausted, surviving played and discarded cards return to the deck. At least one surviving card is required.
+- Sacred Seal (12 coins) adds a random Enhancement to newly acquired playing cards that already have a Rune and a free Enhancement slot, including copies.
+- Astral Market and Arcane Market (12 coins each) add a dedicated Constellation or Spell offer on purchase, rerolls and later shop visits.
+- Ancient Knowledge (15 coins) permanently raises the level of the first poker hand played in each battle by one after scoring.
+- Golden Touch (12 coins) rolls once per physical scoring face card for a 10% chance to earn one coin.
+- Perfect Balance (15 coins) grants one extra play and discard against bosses.
+- Essence Magnet (15 coins) doubles each eligible Essence chance for new shop and pack rolls.
+- Divine Legacy (15 coins) grants a random unowned Artifact on boss victory if space remains. The current campaign ends after its only boss.
+
 **Magic and deck Blessings (v0.0.85).** The collection now has 30 Blessings and 413 cards. Blessings remain exclusive to the world offer.
 
 - Arcane Echo (15 coins) gives a used Spell a 25% chance to stay if space remains after resolving its effect. Mana Surge can also save it, with at most one copy retained.

@@ -37,6 +37,7 @@ public partial class ScoreChallenge
         CurrentShop.Roll(this);
         Coins -= cost;
         CurrentShop.HasRerolled = true;
+        LastPurchaseFree = false;
         RerollPrice++;
         return true;
     }
@@ -61,7 +62,7 @@ public partial class ScoreChallenge
     public bool TryBuy(Artifact item)
     {
         if (!CanBuy(item)) return false;
-        Coins -= CardPrice(item.Info().Price);
+        PayForPurchase(CardPrice(item.Info().Price));
         AcquireArtifact(CurrentShop.Offers[CurrentShop.FindArtifact(item)]);
         return true;
     }
@@ -181,6 +182,7 @@ public partial class ScoreChallenge
         Grow(Artifact.Bloodlust);
         PurifyDeck();
         if (!usedDiscard) Grow(Artifact.Survivor);
+        if (GrantLegacy() is Artifact legacy) Reward = Reward with { Legacy = legacy };
         if (Number < Count)
         {
             CurrentShop = new Shop();
@@ -194,6 +196,7 @@ public partial class ScoreChallenge
         if (Number < Count && Reward != null && CurrentShop?.Opening == null)
         {
             Number++;
+            LastPurchaseFree = false;
             PhoenixHeartUsed = false;
             LastEssenceCast = null;
             Reward = null;

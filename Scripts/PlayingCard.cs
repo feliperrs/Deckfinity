@@ -41,7 +41,7 @@ public partial class ScoreChallenge
             Coins < CardPrice(PlayingCard.Price) || !card.IsValid()) return false;
         int index = CurrentShop.Find(new ShopOffer(Playing: card));
         if (index < 0) return false;
-        Coins -= CardPrice(PlayingCard.Price);
+        PayForPurchase(CardPrice(PlayingCard.Price));
         AcquirePlayingCard(card);
         CurrentShop.MarkSold(index);
         return true;

@@ -211,7 +211,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (immediate && item.IsEssenceSpell()) return false; // Requires an explicit target.
         if (PurchaseBlock(item, immediate) != null) return false;
-        Coins -= CardPrice(item.Info().Price);
+        PayForPurchase(CardPrice(item.Info().Price));
         if (immediate) FinishCast(item, null);
         else Consumables.Add(item);
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: item)));

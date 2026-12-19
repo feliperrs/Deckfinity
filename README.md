@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Blessings v0.0.86
+
+Ten new Blessings complete the set of 40 and bring the collection to 423 cards. Astral Market adds a Constellation offer to each shop. Ancient Knowledge upgrades the first poker hand played in each battle after scoring. Divine Intervention grants two extra plays once per run if a card survives.
+
 ## Magic and deck Blessings v0.0.85
 
 Ten new Blessings bring the collection to 30 Blessings and 413 cards overall. Star Resonance upgrades a second poker hand when you use a Constellation. Divine Selection adds one option to each pack. Wider Grasp lets you discard up to six cards while keeping the five-card play limit.

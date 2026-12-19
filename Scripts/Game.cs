@@ -94,9 +94,9 @@ public partial class Game : CenterContainer
 
     private int _recycledPlayed, _recycledDiscarded;
 
-    private void RecycleIfEmpty()
+    private void RecycleIfEmpty(bool intervention = false)
     {
-        if (_deck.Cards.Count != 0 || !_challenge.Artifacts.Contains(Artifact.InfinityCore) ||
+        if (_deck.Cards.Count != 0 || (!intervention && !_challenge.Artifacts.Contains(Artifact.InfinityCore)) ||
             (_playedCards.Count == 0 && _discardedCards.Count == 0)) return;
 
         // Only survivors enter these piles. Rebuild from printed suits and permanent upgrades.
@@ -121,6 +121,13 @@ public partial class Game : CenterContainer
         _challenge.ConvertDiscards(_damageDealt, _hand.Count > 0 || _deck.Cards.Count > 0,
             ref _playsRemaining, ref _discardsRemaining);
         _state = _challenge.Evaluate(_damageDealt, _playsRemaining, _hand.Count, _deck.Cards.Count);
+        // Phoenix Heart has already had its chance to win outright.
+        if (_state == ChallengeState.GameOver && _challenge.TryIntervene(
+            _hand.Count + _deck.Cards.Count + _playedCards.Count + _discardedCards.Count > 0, ref _playsRemaining))
+        {
+            if (_hand.Count == 0) RecycleIfEmpty(intervention: true);
+            _state = ChallengeState.Playing;
+        }
         if (_state is ChallengeState.Victory or ChallengeState.GameOver)
             ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)

@@ -70,7 +70,7 @@ public partial class ScoreChallenge
     {
         if (!CanBuyMagic(item)) return false;
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Magic: item)));
-        Coins -= CardPrice(MagicCatalog.Price);
+        PayForPurchase(CardPrice(MagicCatalog.Price));
         ApplyMagic(item);
         return true;
     }
