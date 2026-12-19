@@ -15,7 +15,7 @@ public partial class ArtifactSlot : Button
         _essence = essence;
         var info = item?.Info();
         var amount = item?.ScoringEffect()?.Amount ?? item?.HandEffect()?.Amount;
-        string title = item?.EconomyEffect() == null ? info?.Name :
+        string title = item?.EconomyEffect() == null && item?.SupportEffect() == null ? info?.Name :
             info.Name.Replace("Treasure Chest", "Chest").Replace(" ", "\n");
         Text = info == null ? "·" : stacked ? info.Symbol : amount == null
             ? $"{info.Symbol}\n{title}" : $"{info.Symbol}\n{title}\n{amount}";
@@ -23,7 +23,7 @@ public partial class ArtifactSlot : Button
         TooltipText = info == null ? "" :
             $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {info.Resale} coins.";
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
-        AddThemeFontSizeOverride("font_size", stacked ? 14 : amount == null && item?.EconomyEffect() == null ? 15 : 12);
+        AddThemeFontSizeOverride("font_size", stacked ? 14 : amount == null && item?.EconomyEffect() == null && item?.SupportEffect() == null ? 15 : 12);
         var rim = essence switch
         {
             ArtifactEssence.Radiant => "e2f2ff",

@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.132 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.133 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -365,6 +365,10 @@ Only scoring cards trigger these bonuses. Each qualifying group applies independ
 **Gambler.** Gambler I, II and III reduce each reroll by 1, 2 and 3 coins respectively. Add these discounts to Bargain's 2-coin reduction. The base price starts at 5 coins and increases by 1 after every successful reroll, including free ones. Apply the zero-coin minimum only after subtracting all discounts. With all three Gamblers and Bargain, the first four rerolls are free and the fifth costs 1 coin.
 
 **Prospector and Scavenger.** Prospector rolls for each scoring card. Scavenger rolls for each discarded card. Each owned variant rolls independently at 10% for I, 20% for II and 30% for III. Each success grants 1 coin. All three variants of a family can pay out together for up to 3 coins per trigger. Echo triggers a fresh set of Prospector rolls for its second scoring activation, allowing up to 6 coins per card.
+
+**Support Artifacts (v0.0.60).** Endurance adds plays, Renewal adds discards and Expansion increases hand size. Tiers I, II and III add 1, 2 and 3 respectively and cost 5, 7 and 9 coins provisionally. Different tiers stack. All remaining plays and discards count toward standard victory rewards, Merchant and Recycler.
+
+During battle, selling Endurance removes its bonus immediately and requires at least one play to remain. Selling Renewal removes its bonus down to zero available discards. Selling Expansion preserves all cards in hand. Automatic refill resumes only below the new limit.
 
 **Poker hand Artifacts (v0.0.58).** Each of the ten combinations has two new families with three variants each. These 60 additions bring the catalog to 124 Artifacts.
 
@@ -820,3 +824,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.130 | 2026-12-18 | Allowed Gambler discounts to stack with Bargain and reduce reroll costs to zero. |
 | 0.1.131 | 2026-12-18 | Defined independent coin rolls for each Prospector and Scavenger variant. |
 | 0.1.132 | 2026-12-18 | Added victory bonuses, shop rounding and independent Prospector rolls on Echo. |
+| 0.1.133 | 2026-12-18 | Defined nine stacking Support Artifacts, sale rules and reward interactions. |

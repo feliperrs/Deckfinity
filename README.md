@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Support Artifacts v0.0.60
+
+The nine new Support Artifacts bring the catalog to 157. Endurance adds plays, Renewal adds discards and Expansion increases hand size. Tiers I, II and III grant +1, +2 and +3 respectively and stack within each family. Unused plays and discards also count toward victory rewards, Merchant and Recycler.
+
+During battle, selling Endurance must leave at least one play. Selling Renewal can reduce remaining discards to zero. Selling Expansion keeps every card in hand. The game draws replacements only when the hand falls below its new limit.
+
 ## Economy Artifacts v0.0.59
 
 The catalog now includes 148 Artifacts. The 24 additions span eight families with three tiers each.

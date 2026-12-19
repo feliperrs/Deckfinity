@@ -31,6 +31,9 @@ public enum Artifact
     ScavengerI, ScavengerII, ScavengerIII,
     InvestorI, InvestorII, InvestorIII,
     GamblerI, GamblerII, GamblerIII,
+    EnduranceI, EnduranceII, EnduranceIII,
+    RenewalI, RenewalII, RenewalIII,
+    ExpansionI, ExpansionII, ExpansionIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -114,6 +117,7 @@ public static class ArtifactCatalog
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
         _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? item.EconomyEffect()?.Info
+            ?? item.SupportEffect()?.Info
             ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 

@@ -249,9 +249,9 @@ public partial class Game
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
         var title = face.GetNode<Label>("Name");
-        bool economy = offer.Artifact?.EconomyEffect() != null;
-        title.Text = economy ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
-        title.AddThemeFontSizeOverride("font_size", economy ? 11 : 13);
+        bool compactTitle = offer.Artifact?.EconomyEffect() != null || offer.Artifact?.SupportEffect() != null;
+        title.Text = compactTitle ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
+        title.AddThemeFontSizeOverride("font_size", compactTitle ? 11 : 13);
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();
@@ -278,7 +278,7 @@ public partial class Game
         var next = _challenge.NextOpponent;
         _opponentName.Text = next.Name;
         _nextPortrait.Texture = EnemyPortrait(_challenge.Number + 1);
-        _shopStats.Text = $"{_challenge.MaxPlays} plays   ·   {next.DiscardLimit(_challenge.MaxDiscards)} discards\n{_challenge.HandSize} cards in hand";
+        _shopStats.Text = $"{_challenge.PlayLimit} plays   ·   {next.DiscardLimit(_challenge.DiscardLimit)} discards\n{_challenge.HandLimit} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
         if (_challenge.LastEssenceCast != null) _shopStats.Text += $"\n{_challenge.LastEssenceCast}";

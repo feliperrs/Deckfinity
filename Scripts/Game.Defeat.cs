@@ -83,7 +83,7 @@ public partial class Game
         _defeat.GetNode<TextureRect>("Portrait").Texture = EnemyPortrait(_challenge.Number);
 
         // Earlier saves lack per-play history. Avoid displaying a partial record.
-        bool complete = _battleHands.Count == _challenge.MaxPlays - _playsRemaining;
+        bool complete = _battleHands.Count == _challenge.PlayLimit - _playsRemaining;
         var best = _battleHands.MaxBy(hand => hand.Damage);
         var frequent = _battleHands.GroupBy(hand => hand.Combination).MaxBy(group => group.Count());
         Set("Best", complete && best != null ? $"{best.Combination}  ·  {best.Damage} damage" : "—");

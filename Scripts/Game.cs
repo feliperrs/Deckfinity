@@ -58,10 +58,10 @@ public partial class Game : CenterContainer
         _discardedCards.Clear();
         _deck = _challenge.CreateDeck();
         _deck.Shuffle();
-        _hand = _deck.Deal(_challenge.HandSize);
+        _hand = _deck.Deal(_challenge.HandLimit);
         _damageDealt = 0;
-        _playsRemaining = _challenge.MaxPlays;
-        _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.MaxDiscards);
+        _playsRemaining = _challenge.PlayLimit;
+        _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit);
         _selectedCards.Clear();
         ShowHand();
     }
@@ -102,8 +102,8 @@ public partial class Game : CenterContainer
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand, _battleHands.LastOrDefault()?.Combination);
 
-        if (_state == ChallengeState.Playing)
-            _hand.AddRange(_deck.Deal(_challenge.HandSize - _hand.Count));
+        if (_state == ChallengeState.Playing && _hand.Count < _challenge.HandLimit)
+            _hand.AddRange(_deck.Deal(_challenge.HandLimit - _hand.Count));
         ShowHand(true);
     }
 

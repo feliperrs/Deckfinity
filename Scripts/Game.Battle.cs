@@ -129,8 +129,8 @@ public partial class Game
     {
         RefreshArtifacts();
         SetCaption("BattleNumber", $"Battle {_challenge.Number}/{_challenge.Count}  ·  {enemy.Category}");
-        SetCaption("PlayCount", $"{_playsRemaining}/{_challenge.MaxPlays}");
-        SetCaption("DiscardCount", $"{_discardsRemaining}/{enemy.DiscardLimit(_challenge.MaxDiscards)}");
+        SetCaption("PlayCount", $"{_playsRemaining}/{_challenge.PlayLimit}");
+        SetCaption("DiscardCount", $"{_discardsRemaining}/{enemy.DiscardLimit(_challenge.DiscardLimit)}");
         SetCaption("Coins", $"Coins   {_challenge.Coins}");
         SetCaption("Enemy", enemy.Name);
         _battle.GetNode<Control>("Trait").Show();

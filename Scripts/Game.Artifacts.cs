@@ -14,8 +14,15 @@ public partial class Game
         AddChild(_sellDialog);
         _sellDialog.Confirmed += () =>
         {
-            if (CanManageInventory() && _challenge.TrySell(_pendingSale))
-                RefreshInventoryScreen();
+            if (!CanManageInventory() || SaleBlocked(_pendingSale) || !_challenge.TrySell(_pendingSale)) return;
+            if (_state == ChallengeState.Playing && _pendingSale.SupportEffect() is { } bonus)
+            {
+                _playsRemaining -= bonus.Plays;
+                _discardsRemaining = System.Math.Max(0, _discardsRemaining - bonus.Discards);
+                // Keep excess cards until normal play brings the hand below its new limit.
+                ShowHand();
+            }
+            else RefreshInventoryScreen();
         };
 
         var shopRow = ShopPanel("Artifacts", 235, 6, 474, 140, "09182cbb", "47778a");
@@ -36,6 +43,9 @@ public partial class Game
 
     private bool CanManageInventory() => !_animatingHand && _layout.Visible && _replacementPanel == null &&
         _state is ChallengeState.Shopping or ChallengeState.Playing;
+
+    private bool SaleBlocked(Artifact item) => _state == ChallengeState.Playing &&
+        item.SupportEffect() is { Plays: > 0 } bonus && _playsRemaining <= bonus.Plays;
 
     private void AddSlot(Control row, int index)
     {
@@ -58,6 +68,9 @@ public partial class Game
             var essence = _challenge.EssenceOf(item);
             if (essence != ArtifactEssence.None)
                 _sellDialog.DialogText += $"\nAlso lost: {essence.Description()}";
+            _sellDialog.GetOkButton().Disabled = SaleBlocked(item);
+            if (_sellDialog.GetOkButton().Disabled)
+                _sellDialog.DialogText = $"Cannot sell {info.Name}. You must keep at least one play.";
             _sellDialog.PopupCentered();
         }
         if (row == _battleCount.GetParent())
