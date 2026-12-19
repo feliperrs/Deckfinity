@@ -93,7 +93,7 @@ public partial class ScoreChallenge
         if (slot.HasValue) Consumables.RemoveAt(slot.Value);
         else
         {
-            Coins -= spell.Info().Price;
+            Coins -= ShopPrice(spell.Info().Price);
             CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: spell)));
         }
         return true;

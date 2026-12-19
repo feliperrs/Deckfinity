@@ -60,7 +60,7 @@ public partial class ScoreChallenge
             slot < 0 || slot >= CurrentShop.Packs.Length) return "Unavailable";
         var pack = CurrentShop.Packs[slot];
         if (pack.Sold) return "Purchased";
-        if (Coins < pack.Price) return "Not enough coins";
+        if (Coins < ShopPrice(pack.Price)) return "Not enough coins";
         if (!pack.NeedsSlots) return null;
         int free = pack.Kind == PackKind.Artifact
             ? ArtifactSlots - Artifacts.Count
@@ -80,7 +80,7 @@ public partial class ScoreChallenge
         if (pack.Kind == PackKind.Spell)
             pool = pool.Where(o => o.Consumable.Value.IncludeInRoll()).ToArray();
         Random.Shared.Shuffle(pool);
-        Coins -= pack.Price;
+        Coins -= ShopPrice(pack.Price);
         CurrentShop.Packs[slot] = pack with { Sold = true };
         var choices = pool.Take(pack.Size).Select(offer => offer.RollEssence()).ToArray();
         CurrentShop.Opening = new PackOpening(slot, choices, new List<int>());

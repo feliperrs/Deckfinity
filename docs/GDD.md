@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.127 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.132 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -355,6 +355,16 @@ Each Artifact grants the bonus from its own family. Different variants can stack
 | Prime | 2, 3, 5, 7 | Nova | Flint |
 
 Only scoring cards trigger these bonuses. Each qualifying group applies independently alongside suit bonuses. A 2 triggers Even and Prime, while 3, 5 and 7 trigger Odd and Prime. Wild preserves rank eligibility. Echo repeats each matching bonus.
+
+**Economy Artifacts (v0.0.59).** The 24 new variants cost 5, 7 and 9 coins provisionally. Treasure Chest pays 3, 5 or 8 coins on victory. Merchant and Recycler pay 1, 2 or 3 coins per unused play and discard respectively. Banker uses the balance before the victory reward.
+
+**Banker.** Each complete group of 5 coins earns 1, 2 or 3 coins of interest for Banker I, II or III respectively. Only the first 25 coins of the balance qualify by default. A single Banker therefore pays at most 5, 10 or 15 coins per payout. Players can hold and spend coins above the interest cap.
+
+**Investor.** Investor I, II and III reduce shop product prices by 10%, 20% and 30% respectively. Add the percentages of all owned variants before applying the discount to the original price. Round the discounted price to the nearest coin, rounding halves up. Each product costs at least 1 coin. With all three variants, a 10-coin product costs 4 coins.
+
+**Gambler.** Gambler I, II and III reduce each reroll by 1, 2 and 3 coins respectively. Add these discounts to Bargain's 2-coin reduction. The base price starts at 5 coins and increases by 1 after every successful reroll, including free ones. Apply the zero-coin minimum only after subtracting all discounts. With all three Gamblers and Bargain, the first four rerolls are free and the fifth costs 1 coin.
+
+**Prospector and Scavenger.** Prospector rolls for each scoring card. Scavenger rolls for each discarded card. Each owned variant rolls independently at 10% for I, 20% for II and 30% for III. Each success grants 1 coin. All three variants of a family can pay out together for up to 3 coins per trigger. Echo triggers a fresh set of Prospector rolls for its second scoring activation, allowing up to 6 coins per card.
 
 **Poker hand Artifacts (v0.0.58).** Each of the ten combinations has two new families with three variants each. These 60 additions bring the catalog to 124 Artifacts.
 
@@ -805,3 +815,8 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.125 | 2026-12-18 | Documented 24 suit Artifacts, stacking, scoring interactions and provisional prices in v0.0.56. |
 | 0.1.126 | 2026-12-18 | Documented 30 rank Artifacts and overlapping rank groups in v0.0.57. |
 | 0.1.127 | 2026-12-18 | Documented 60 poker hand Artifacts and combination matching rules in v0.0.58. |
+| 0.1.128 | 2026-12-18 | Set the default balance eligible for Banker interest to 25 coins. |
+| 0.1.129 | 2026-12-18 | Defined additive Investor discounts and a minimum product price of 1 coin. |
+| 0.1.130 | 2026-12-18 | Allowed Gambler discounts to stack with Bargain and reduce reroll costs to zero. |
+| 0.1.131 | 2026-12-18 | Defined independent coin rolls for each Prospector and Scavenger variant. |
+| 0.1.132 | 2026-12-18 | Added victory bonuses, shop rounding and independent Prospector rolls on Echo. |

@@ -23,6 +23,14 @@ public enum Artifact
     FortI, FortII, FortIII, WallI, WallII, WallIII,
     StormI, StormII, StormIII, GaleI, GaleII, GaleIII,
     RegalI, RegalII, RegalIII, ThroneI, ThroneII, ThroneIII,
+    TreasureChestI, TreasureChestII, TreasureChestIII,
+    MerchantI, MerchantII, MerchantIII,
+    RecyclerI, RecyclerII, RecyclerIII,
+    BankerI, BankerII, BankerIII,
+    ProspectorI, ProspectorII, ProspectorIII,
+    ScavengerI, ScavengerII, ScavengerIII,
+    InvestorI, InvestorII, InvestorIII,
+    GamblerI, GamblerII, GamblerIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -105,7 +113,8 @@ public static class ArtifactCatalog
         Artifact.Echo => new("Echo", 5, "Two Pair: +20 bonus", "◈", "793c68"),
         Artifact.Bolt => new("Bolt", 5, "Straight: +2 multiplier", "ϟ", "455399"),
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
-        _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? throw new System.ArgumentOutOfRangeException(nameof(item))
+        _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? item.EconomyEffect()?.Info
+            ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
     public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards,

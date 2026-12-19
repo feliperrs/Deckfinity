@@ -138,8 +138,8 @@ public partial class Game
             open.TooltipText = reason ?? "";
             button.Disabled = pack.Sold;
             button.TooltipText = reason ?? (pack.Kind == PackKind.ForbiddenMagic
-                ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {pack.Price} coins");
-            price.Text = pack.Sold ? "Purchased" : $"{pack.Price} coins";
+                ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {_challenge.ShopPrice(pack.Price)} coins");
+            price.Text = pack.Sold ? "Purchased" : $"{_challenge.ShopPrice(pack.Price)} coins";
             button.GetNode<Label>("Symbol").Text = PackSymbol(pack.Kind);
             details.Text = $"{pack.Size} cards   ·   Take {pack.Picks}";
             button.GetNode<Control>("Foil").QueueRedraw();
@@ -187,6 +187,8 @@ public partial class Game
                 button.GetNode<Label>(label).Visible = card.Playing == null;
             if (card.Playing != null) continue;
             var artifact = card.Artifact?.Info();
+            button.GetNode<Label>("Name").AddThemeFontSizeOverride("font_size",
+                artifact?.Name.Length > 13 ? 16 : 20);
             var magic = card.Magic?.Info();
             button.GetNode<Label>("Symbol").Text = artifact?.Symbol ?? magic?.Symbol ?? PackSymbol(pack.Kind);
             button.GetNode<Label>("Name").Text = artifact?.Name ?? card.Magic?.DisplayName() ?? card.Consumable?.DisplayName();

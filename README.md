@@ -1,5 +1,13 @@
 # Deckfinity
 
+## Economy Artifacts v0.0.59
+
+The catalog now includes 148 Artifacts. The 24 additions span eight families with three tiers each.
+
+- Treasure Chest, Merchant, Recycler and Banker award coins on victory. Banker calculates interest on up to 25 coins before the payout.
+- Prospector rolls once per scoring activation and Scavenger rolls once per discarded card. Each tier rolls independently. Echo gives all three Prospectors a second chance, for up to six coins per card.
+- Investor discounts shop products down to a minimum of one coin. Gambler stacks with Bargain to reduce reroll costs to zero. Even a free reroll increases the next base price by one coin.
+
 ## Poker hand Artifacts v0.0.58
 
 The catalog now includes 124 Artifacts. The 60 new ones reward combinations within a played hand. Each matching hand Artifact triggers once per play. The strongest combination still determines the base score and hand level.

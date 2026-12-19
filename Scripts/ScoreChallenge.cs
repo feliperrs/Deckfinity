@@ -31,9 +31,9 @@ public partial class ScoreChallenge
 
     public bool TryReroll()
     {
-        if (CurrentShop == null || CurrentShop.Opening != null || Coins < RerollPrice) return false;
+        if (CurrentShop == null || CurrentShop.Opening != null || Coins < EffectiveRerollPrice) return false;
         CurrentShop.Roll(this);
-        Coins -= RerollPrice;
+        Coins -= EffectiveRerollPrice;
         RerollPrice++;
         return true;
     }
@@ -42,7 +42,7 @@ public partial class ScoreChallenge
     {
         if (CurrentShop == null || CurrentShop.Opening != null || Artifacts.Contains(item)) return false;
         int index = CurrentShop.FindArtifact(item);
-        return index >= 0 && Coins >= item.Info().Price &&
+        return index >= 0 && Coins >= ShopPrice(item.Info().Price) &&
             (Artifacts.Count < ArtifactSlots || CurrentShop.Offers[index].Finish == ArtifactEssence.Abyssal);
     }
 
@@ -58,7 +58,7 @@ public partial class ScoreChallenge
     public bool TryBuy(Artifact item)
     {
         if (!CanBuy(item)) return false;
-        Coins -= item.Info().Price;
+        Coins -= ShopPrice(item.Info().Price);
         AcquireArtifact(CurrentShop.Offers[CurrentShop.FindArtifact(item)]);
         return true;
     }
@@ -114,7 +114,7 @@ public partial class ScoreChallenge
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
         Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
-            held, winningHand);
+            held, winningHand) with { ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining) };
         Coins += Reward.Total;
         if (Number < Count)
         {

@@ -94,7 +94,7 @@ public partial class Game
     {
         var info = _challenge.WorldBlessing.Info();
         bool active = _challenge.BlessingPurchased;
-        _blessingPrice.Text = active ? "Active for this run" : $"{info.Price} coins";
+        _blessingPrice.Text = active ? "Active for this run" : $"{_challenge.ShopPrice(info.Price)} coins";
         _blessingPrice.Modulate = active ? new Color("8dffdd") : Colors.White;
         _buyBlessing.GetNode<Label>("Name").Text = info.Name;
         var shelf = _buyBlessing.GetParent<Panel>();
@@ -102,7 +102,7 @@ public partial class Game
         var buy = shelf.GetNode<Button>("Purchase");
         buy.Text = active ? "Active" : "Buy";
         _buyBlessing.Disabled = active;
-        buy.Disabled = active || _challenge.Coins < info.Price;
+        buy.Disabled = active || _challenge.Coins < _challenge.ShopPrice(info.Price);
         _buyBlessing.TooltipText = active ? "Already active" :
             buy.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
     }
@@ -190,7 +190,7 @@ public partial class Game
             name = $"{RankLabel(card.Rank)} of {card.Suit}";
             effect = $"{card.BasePoints} points";
             color = "205179";
-            price = PlayingCard.Price;
+            price = _challenge.ShopPrice(PlayingCard.Price);
             apply.Hide();
             buy.Size = new Vector2(width, 31);
             buy.Text = "Buy & Add to Deck";
@@ -201,7 +201,7 @@ public partial class Game
         {
             var info = magic.Info();
             (kind, name, effect, color, price) = ("FORBIDDEN MAGIC", $"{info.Symbol}  {magic.DisplayName()}",
-                info.Effect, "702342", MagicCatalog.Price);
+                info.Effect, "702342", _challenge.ShopPrice(MagicCatalog.Price));
             apply.Hide();
             buy.Size = new Vector2(width, 31);
             buy.Text = "Buy & Cast";
@@ -212,7 +212,7 @@ public partial class Game
         else if (offer.Artifact is Artifact artifact)
         {
             var info = artifact.Info();
-            (kind, name, effect, color, price) = ("ARTIFACT", $"{info.Symbol}  {info.Name}", info.Effect, info.Color, info.Price);
+            (kind, name, effect, color, price) = ("ARTIFACT", $"{info.Symbol}  {info.Name}", info.Effect, info.Color, _challenge.ShopPrice(info.Price));
             apply.Hide();
             buy.Size = new Vector2(width, 31);
             buy.Disabled = !_challenge.CanBuy(artifact);
@@ -228,7 +228,7 @@ public partial class Game
             color = spell ? "155461" : "493676";
             name = item.DisplayName();
             effect = item.Info().Description;
-            price = item.Info().Price;
+            price = _challenge.ShopPrice(item.Info().Price);
             apply.Show();
             buy.Size = new Vector2(compact ? 53 : 90, 31);
             apply.Position = new Vector2(compact ? 59 : 98, 151);
@@ -248,7 +248,10 @@ public partial class Game
         priceLabel.AddThemeFontSizeOverride("font_size", compact && essence != "" ? 13 : 15);
         face.AddThemeStyleboxOverride("panel", CardStyle(offer.Sold ? "233747" : color));
         face.GetNode<Label>("Kind").Text = kind;
-        face.GetNode<Label>("Name").Text = name;
+        var title = face.GetNode<Label>("Name");
+        bool economy = offer.Artifact?.EconomyEffect() != null;
+        title.Text = economy ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
+        title.AddThemeFontSizeOverride("font_size", economy ? 11 : 13);
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();
@@ -279,8 +282,8 @@ public partial class Game
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
         if (_challenge.LastEssenceCast != null) _shopStats.Text += $"\n{_challenge.LastEssenceCast}";
-        _reroll.Text = $"Reroll  ·  {_challenge.RerollPrice} coins";
-        _reroll.Disabled = _challenge.Coins < _challenge.RerollPrice;
+        _reroll.Text = $"Reroll  ·  {_challenge.EffectiveRerollPrice} coins";
+        _reroll.Disabled = _challenge.Coins < _challenge.EffectiveRerollPrice;
         _reroll.TooltipText = _reroll.Disabled ? "Not enough coins" : "Replace both individual cards. The next reroll costs 1 more coin.";
         for (int i = 0; i < _offerSlots.Length; i++) RefreshOffer(i);
         _nextBattle.GrabFocus(hideFocus: true);

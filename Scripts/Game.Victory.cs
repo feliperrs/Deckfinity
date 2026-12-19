@@ -44,10 +44,10 @@ public partial class Game
         Text("Heading", "", 49, 36, "ffdc87");
         Text("Opponent", "", 105, 17, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Golden" };
+        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 155 + i * 31;
+            int y = 150 + i * 26;
             Text(keys[i], "", y, 18, "e2edff", HorizontalAlignment.Left);
             Text(keys[i] + "Value", "", y, 19, "ffda80", HorizontalAlignment.Right);
         }
@@ -82,6 +82,9 @@ public partial class Game
         Set("Base", "Base reward");
         Set("Plays", $"Unused plays   ({_playsRemaining} × 3)");
         Set("Discards", $"Unused discards   ({_discardsRemaining} × 1)");
+        Set("Artifacts", "Artifact bonuses");
+        _victory.GetNode<Label>("Artifacts").Visible = reward.ArtifactBonus > 0;
+        _victory.GetNode<Label>("ArtifactsValue").Visible = reward.ArtifactBonus > 0;
         Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
         _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
         _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
@@ -116,6 +119,7 @@ public partial class Game
         Reveal("Base", reward.BaseReward);
         Reveal("Plays", reward.PlaysBonus);
         Reveal("Discards", reward.DiscardBonus);
+        if (reward.ArtifactBonus > 0) Reveal("Artifacts", reward.ArtifactBonus);
         if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
     }
 }

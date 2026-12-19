@@ -147,7 +147,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     }
     public int CoinGain(Consumable item, Card target = null, bool purchasing = false) => item switch
     {
-        Consumable.Fortune => System.Math.Clamp(Coins - (purchasing ? item.Info().Price : 0), 0, 20),
+        Consumable.Fortune => System.Math.Clamp(Coins - (purchasing ? ShopPrice(item.Info().Price) : 0), 0, 20),
         Consumable.Treasure => 8,
         Consumable.Prosperity => 3 * Artifacts.Count,
         Consumable.Sacrifice => target?.BasePoints ?? 0,
@@ -158,7 +158,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (CurrentShop == null || CurrentShop.Opening != null ||
             CurrentShop.Find(new ShopOffer(Consumable: item)) < 0) return "Unavailable";
-        if (Coins < item.Info().Price) return "Not enough coins";
+        if (Coins < ShopPrice(item.Info().Price)) return "Not enough coins";
         if (immediate && item.IsEssenceSpell()) return EssenceUseBlock(item);
         if (immediate && item.Spell() != null) return "Requires a selected card in battle";
         if (immediate && item.IsEconomy() && CoinGain(item, purchasing: true) == 0)
@@ -173,7 +173,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (immediate && item.IsEssenceSpell()) return false; // Requires an explicit target.
         if (PurchaseBlock(item, immediate) != null) return false;
-        Coins -= item.Info().Price;
+        Coins -= ShopPrice(item.Info().Price);
         if (immediate) ApplyConsumable(item);
         else Consumables.Add(item);
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: item)));

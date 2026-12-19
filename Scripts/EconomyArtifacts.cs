@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
+
+public enum EconomyFamily { TreasureChest, Merchant, Recycler, Banker, Prospector, Scavenger, Investor, Gambler }
+
+public record EconomyBonus(EconomyFamily Family, int Amount, ArtifactInfo Info);
+
+public static class EconomyArtifacts
+{
+    private static readonly Dictionary<Artifact, EconomyBonus> Bonuses = Build();
+
+    public static EconomyBonus EconomyEffect(this Artifact item) => Bonuses.GetValueOrDefault(item);
+
+    private static Dictionary<Artifact, EconomyBonus> Build()
+    {
+        var bonuses = new Dictionary<Artifact, EconomyBonus>();
+        void Add(EconomyFamily family, string name, string symbol, string color,
+            Artifact[] items, int[] amounts, Func<int, string> describe)
+        {
+            string[] tiers = ["I", "II", "III"];
+            for (int i = 0; i < items.Length; i++)
+                bonuses.Add(items[i], new(family, amounts[i],
+                    new($"{name} {tiers[i]}", 5 + 2 * i, describe(amounts[i]), symbol, color)));
+        }
+
+        Add(EconomyFamily.TreasureChest, "Treasure Chest", "★", "875029",
+            [Artifact.TreasureChestI, Artifact.TreasureChestII, Artifact.TreasureChestIII], [3, 5, 8],
+            n => $"+{n} coins on victory");
+        Add(EconomyFamily.Merchant, "Merchant", "M", "245779",
+            [Artifact.MerchantI, Artifact.MerchantII, Artifact.MerchantIII], [1, 2, 3],
+            n => $"Victory: +{n} per unused play");
+        Add(EconomyFamily.Recycler, "Recycler", "↻", "226555",
+            [Artifact.RecyclerI, Artifact.RecyclerII, Artifact.RecyclerIII], [1, 2, 3],
+            n => $"Victory: +{n} per unused discard");
+        Add(EconomyFamily.Banker, "Banker", "$", "764977",
+            [Artifact.BankerI, Artifact.BankerII, Artifact.BankerIII], [1, 2, 3],
+            n => $"Victory: +{n} per 5 coins held (up to 25 held)");
+        Add(EconomyFamily.Prospector, "Prospector", "◆", "735422",
+            [Artifact.ProspectorI, Artifact.ProspectorII, Artifact.ProspectorIII], [10, 20, 30],
+            n => $"{n}% for +1 coin per scoring activation");
+        Add(EconomyFamily.Scavenger, "Scavenger", "S", "77413a",
+            [Artifact.ScavengerI, Artifact.ScavengerII, Artifact.ScavengerIII], [10, 20, 30],
+            n => $"{n}% for +1 coin per card discarded");
+        Add(EconomyFamily.Investor, "Investor", "%", "215965",
+            [Artifact.InvestorI, Artifact.InvestorII, Artifact.InvestorIII], [10, 20, 30],
+            n => $"{n}% off shop products");
+        Add(EconomyFamily.Gambler, "Gambler", "?", "653656",
+            [Artifact.GamblerI, Artifact.GamblerII, Artifact.GamblerIII], [1, 2, 3],
+            n => $"−{n} reroll cost");
+        return bonuses;
+    }
+}
+
+public partial class ScoreChallenge
+{
+    private int EconomyTotal(EconomyFamily family) =>
+        Artifacts.Sum(item => item.EconomyEffect() is { } bonus && bonus.Family == family ? bonus.Amount : 0);
+
+    private int VictoryCoins(int plays, int discards) =>
+        EconomyTotal(EconomyFamily.TreasureChest) +
+        EconomyTotal(EconomyFamily.Merchant) * plays +
+        EconomyTotal(EconomyFamily.Recycler) * discards +
+        EconomyTotal(EconomyFamily.Banker) * (Math.Min(25, Coins) / 5);
+
+    // Each owned variant rolls independently, even if another already paid out.
+    private int RollCoins(EconomyFamily family, Func<int, int> roll)
+    {
+        int coins = 0;
+        foreach (var item in Artifacts)
+            if (item.EconomyEffect() is { } bonus && bonus.Family == family && roll(100) < bonus.Amount)
+                coins++;
+        return coins;
+    }
+
+    internal int ProspectorCoins(Func<int, int> roll) => RollCoins(EconomyFamily.Prospector, roll);
+
+    internal void ApplyScavenger(int discarded, Func<int, int> roll)
+    {
+        for (int i = 0; i < discarded; i++)
+            Coins += RollCoins(EconomyFamily.Scavenger, roll);
+    }
+
+    // Combine discounts before rounding to the nearest whole coin, with ties up.
+    public int ShopPrice(int price) => Math.Max(1, (price * (100 - EconomyTotal(EconomyFamily.Investor)) + 50) / 100);
+
+    [JsonIgnore] public int EffectiveRerollPrice => Math.Max(0, RerollPrice - EconomyTotal(EconomyFamily.Gambler));
+}

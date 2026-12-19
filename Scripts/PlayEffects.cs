@@ -14,13 +14,13 @@ public sealed class PlayEffects
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
     public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
 
-    public PlayEffects(IEnumerable<Card> scoringCards, Func<int, int> roll)
+    public PlayEffects(IEnumerable<Card> scoringCards, Func<int, int> roll, ScoreChallenge challenge = null)
     {
         foreach (var card in scoringCards)
         {
             var results = new CardOutcome[card.ScoringActivations];
             for (int i = 0; i < results.Length; i++)
-                results[i] = RollActivation(card, roll);
+                results[i] = RollActivation(card, roll, challenge);
             _activations.Add(card, results);
             // Breakage is resolved only after both activations have scored.
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
@@ -28,7 +28,7 @@ public sealed class PlayEffects
         }
     }
 
-    private static CardOutcome RollActivation(Card card, Func<int, int> roll)
+    private static CardOutcome RollActivation(Card card, Func<int, int> roll, ScoreChallenge challenge)
     {
         int multiplier = 0, coins = card.Rune == Rune.Wealth ? RuneCatalog.WealthCoins : 0;
         var slots = card.Enhancements;
@@ -38,7 +38,7 @@ public sealed class PlayEffects
             if (roll(100) < 5) coins += 20;
         }
         bool breaks = slots.Copies(Enhancement.Crystal) > 0 && roll(100) < 25;
-        return new(multiplier, coins, breaks);
+        return new(multiplier, coins + (challenge?.ProspectorCoins(roll) ?? 0), breaks);
     }
 }
 

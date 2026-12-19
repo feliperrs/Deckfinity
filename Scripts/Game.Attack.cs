@@ -6,7 +6,7 @@ public partial class Game
     private void AnimateAttack(Func<int, int> roll = null)
     {
         var kept = BeginHandAnimation();
-        var effects = new PlayEffects(_scoring, roll ?? Random.Shared.Next);
+        var effects = new PlayEffects(_scoring, roll ?? Random.Shared.Next, _challenge);
         var preview = _challenge.ScoreHand(_selectedCards, _hand, effects.Multiplier);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);

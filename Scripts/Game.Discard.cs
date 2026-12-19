@@ -22,6 +22,7 @@ public partial class Game
         {
             _discardedCards.AddRange(_selectedCards);
             _challenge.ApplyDiscardRunes(_selectedCards);
+            _challenge.ApplyScavenger(_selectedCards.Count, System.Random.Shared.Next);
             _discardsRemaining--;
             ReplaceAndAnimate(kept);
         };

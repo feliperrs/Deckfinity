@@ -36,7 +36,7 @@ public partial class ScoreChallenge
     public bool TryBuyBlessing()
     {
         if (CurrentShop == null || CurrentShop.Opening != null || BlessingPurchased) return false;
-        int price = WorldBlessing.Info().Price;
+        int price = ShopPrice(WorldBlessing.Info().Price);
         if (Coins < price) return false;
         Coins -= price;
         BlessingPurchased = true;

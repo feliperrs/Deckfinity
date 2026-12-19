@@ -27,7 +27,7 @@ public partial class Game
         Artifact? artifact = null;
         Button chosen = null;
         bool replacing = false;
-        string cost = slot.HasValue ? "" : $" · {spell.Info().Price} coins";
+        string cost = slot.HasValue ? "" : $" · {_challenge.ShopPrice(spell.Info().Price)} coins";
 
         void AddTarget(int index, int count, int y, Card candidate, Artifact? item)
         {
@@ -46,7 +46,8 @@ public partial class Game
             {
                 var info = item.Value.Info();
                 ShopText(button, "Symbol", info.Symbol, 0, 20, 92, 32);
-                ShopText(button, "Name", info.Name, 0, 72, 92, 16);
+                ShopText(button, "Name", info.Name.Replace("Treasure Chest", "Chest"),
+                    0, 72, 92, info.Name.Length > 9 ? 12 : 16);
             }
             else AddCardFace(button, candidate);
             button.TooltipText = block ?? name;
