@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Phoenix Heart v0.0.75
+
+Phoenix Heart brings the catalog to 296 Artifacts. It costs 15 coins and turns a defeat into a victory if the enemy has 50% HP or less, even against the final boss. Activation consumes the Heart and grants normal victory rewards. Copies share its single use. Winning normally preserves the Heart.
+
 ## Transformation Artifacts v0.0.74
 
 Ten new Artifacts bring the catalog to 295. Transformations last for the rest of the run. Scoring cards change after damage resolves, and full Enhancement slots keep their existing effects. Replicator copies the card at its position in the Artifact order. Purifier removes a lowest-rank card on victory and always leaves at least one card.

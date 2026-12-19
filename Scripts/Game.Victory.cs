@@ -78,7 +78,9 @@ public partial class Game
 
         void Set(string name, string text) => _victory.GetNode<Label>(name).Text = text;
         Set("Heading", final ? "Victory!" : "Battle Won!");
-        Set("Opponent", $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");
+        Set("Opponent", _challenge.PhoenixHeartUsed
+            ? $"{_challenge.Opponent.Name}   ·   Phoenix Heart consumed"
+            : $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");
         Set("Base", "Base reward");
         Set("Plays", $"Unused plays   ({_playsRemaining} × 3)");
         Set("Discards", $"Unused discards   ({_discardsRemaining} × 1)");

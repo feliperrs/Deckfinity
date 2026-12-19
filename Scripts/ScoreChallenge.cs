@@ -73,13 +73,19 @@ public partial class ScoreChallenge
             int required = EffectCount(risk) - SoldPenalties.Count(a => a == risk);
             for (int i = 0; i < required; i++) SoldPenalties.Add(risk);
         }
+        RemoveArtifactAt(index);
+        Coins += item.Info().Resale;
+        return true;
+    }
+
+    private void RemoveArtifactAt(int index)
+    {
+        var item = Artifacts[index];
         Artifacts.RemoveAt(index);
         DiscardCharges.RemoveAll(charge => charge.Owner == item || charge.Effect == item);
         if (item == Artifact.Chameleon) ChameleonRank = null;
         EvolutionCounts.Remove(item);
         ArtifactEssences.Remove(item);
-        Coins += item.Info().Resale;
-        return true;
     }
 
     public void MoveArtifact(int from, int to)
@@ -178,21 +184,26 @@ public partial class ScoreChallenge
         if (Number < Count && Reward != null && CurrentShop?.Opening == null)
         {
             Number++;
+            PhoenixHeartUsed = false;
             LastEssenceCast = null;
             Reward = null;
             CurrentShop = null;
         }
     }
 
+    [JsonInclude] public bool PhoenixHeartUsed { get; private set; }
+
     public ChallengeState Evaluate(int damage, int playsRemaining, int handSize, int deckSize)
     {
-        // A winning final play takes priority over both loss conditions.
-        if (damage >= Opponent.MaxHp)
-            return Number == Count ? ChallengeState.Victory : ChallengeState.ChallengeCleared;
+        var victory = Number == Count ? ChallengeState.Victory : ChallengeState.ChallengeCleared;
+        if (damage >= Opponent.MaxHp || PhoenixHeartUsed) return victory;
+        if (playsRemaining > 0 && (handSize > 0 || deckSize > 0)) return ChallengeState.Playing;
 
-        if (playsRemaining == 0 || (handSize == 0 && deckSize == 0))
-            return ChallengeState.GameOver;
-
-        return ChallengeState.Playing;
+        // Consume the original once, without sale proceeds or a second activation from copies.
+        int heart = Artifacts.IndexOf(Artifact.PhoenixHeart);
+        if (heart < 0 || 2L * damage < Opponent.MaxHp) return ChallengeState.GameOver;
+        RemoveArtifactAt(heart);
+        PhoenixHeartUsed = true;
+        return victory;
     }
 }

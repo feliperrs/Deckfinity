@@ -61,6 +61,7 @@ public enum Artifact
     Spellbook, ArcaneMastery, ManaSurge, MagicMerchant, Stargazer, CosmicPower, Supernova,
     DarkGrimoire, ForbiddenTreasure, DarkProtection,
     Blacksmith, Arcanist, MidasTouch, FortuneWeaver, Runemaster, MysticForge, Ascendant, Evolution, Replicator, Purifier,
+    PhoenixHeart,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -155,7 +156,8 @@ public static class ArtifactCatalog
         item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null || item.RiskInfo() != null ||
         item.RuleInfo() != null || item.RetriggerInfo() != null || item.SynergyInfo() != null ||
         item.CopyInfo() != null || item.ConditionalInfo() != null || item.DiscardInfo() != null ||
-        item.CompositionInfo() != null || item.MagicArtifactInfo() != null || item.TransformationInfo() != null;
+        item.CompositionInfo() != null || item.MagicArtifactInfo() != null || item.TransformationInfo() != null ||
+        item == Artifact.PhoenixHeart;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -171,6 +173,7 @@ public static class ArtifactCatalog
 
     public static ArtifactInfo Info(this Artifact item) => item switch
     {
+        Artifact.PhoenixHeart => new("Phoenix Heart", 15, "Win on defeat if enemy HP is 50% or less. Consumed on use.", "♥", "a63d36"),
         Artifact.AmplifierI => AmplifierInfo(item, "I", 6),
         Artifact.AmplifierII => AmplifierInfo(item, "II", 8),
         Artifact.AmplifierIII => AmplifierInfo(item, "III", 10),
