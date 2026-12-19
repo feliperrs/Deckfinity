@@ -47,6 +47,7 @@ public partial class ScoreChallenge
         preview.SoldPenalties = new(SoldPenalties);
         preview.ArtifactEssences = new(ArtifactEssences);
         preview.EvolutionCounts = new(EvolutionCounts);
+        preview.DiscardCharges = new(DiscardCharges);
         preview.TrySell(item);
         return preview.PlayLimit;
     }

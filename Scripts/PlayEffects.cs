@@ -70,6 +70,7 @@ public partial class ScoreChallenge
     public void ApplyPlayEffects(PlayEffects effects, IReadOnlyList<Card> played, List<Card> history)
     {
         Coins += effects.Coins - effects.PactCost;
+        DiscardCharges.Clear();
         foreach (var card in played)
         {
             if (effects[card].Breaks || effects.IsConsumed(card))

@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Discard Artifacts v0.0.71
+
+Ten new Artifacts bring the catalog to 265. Discarding five cards three times gives Fuel +30 Mult for the next play and Accumulation +9 Mult for the rest of the battle. Free discards count toward both bonuses. Saving and resuming preserves pending bonuses and discard history.
+
 ## Conditional Artifacts v0.0.70
 
 Ten new Artifacts bring the catalog to 255. Their bonuses depend on enemy HP, boss status, remaining discards, cards played, or earlier plays in the same battle. Finisher checks HP before the hit. Discarding preserves First Strike and the previous combination. Copies use the same battle state as their targets.

@@ -79,9 +79,11 @@ public partial class Game : CenterContainer
         AnimateAttack();
     }
 
+    private bool CanDiscard => _discardsRemaining > 0 || _challenge.FreeFirstDiscard;
+
     private void OnDiscardPressed()
     {
-        if (_animatingHand || _state != ChallengeState.Playing || _discardsRemaining == 0 || !HasValidSelection())
+        if (_animatingHand || _state != ChallengeState.Playing || !CanDiscard || !HasValidSelection())
             return;
 
         AnimateDiscard();
@@ -150,7 +152,7 @@ public partial class Game : CenterContainer
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
-        _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
+        _discardButton.Disabled = !CanDiscard || !HasValidSelection();
         ArrangeCards();
         RefreshConsumables();
     }

@@ -74,6 +74,7 @@ public partial class ScoreChallenge
             for (int i = 0; i < required; i++) SoldPenalties.Add(risk);
         }
         Artifacts.RemoveAt(index);
+        DiscardCharges.RemoveAll(charge => charge.Owner == item || charge.Effect == item);
         if (item == Artifact.Chameleon) ChameleonRank = null;
         EvolutionCounts.Remove(item);
         ArtifactEssences.Remove(item);
@@ -124,6 +125,7 @@ public partial class ScoreChallenge
                     : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
                     : item.SynergyInfo() != null ? ApplySynergy(item, score, i)
                     : item.ConditionalInfo() != null ? context.Apply(item, score, cards.Count, Opponent)
+                    : item.DiscardInfo() != null ? ApplyDiscardBonus(Artifacts[i], item, score)
                     : item.Apply(score, scoringCards, patterns, rules, plan);
             }
             score = EssenceOf(Artifacts[i]).Apply(score);
@@ -155,6 +157,8 @@ public partial class ScoreChallenge
             Reward = Reward with { GreedBonus = Reward.GreedBonus + Reward.Total };
         Coins += Reward.Total;
         SoldPenalties.Clear();
+        DiscardActions = 0;
+        DiscardCharges.Clear();
         ExcessDiscards = 0;
         Grow(Artifact.Bloodlust);
         if (!usedDiscard) Grow(Artifact.Survivor);

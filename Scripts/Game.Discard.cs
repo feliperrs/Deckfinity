@@ -21,9 +21,7 @@ public partial class Game
         outgoing.Finished += () =>
         {
             _discardedCards.AddRange(_selectedCards);
-            _challenge.ApplyDiscardRunes(_selectedCards);
-            _challenge.ApplyScavenger(_selectedCards.Count, System.Random.Shared.Next);
-            _discardsRemaining--;
+            _discardsRemaining -= _challenge.ResolveDiscard(_selectedCards, System.Random.Shared.Next);
             ReplaceAndAnimate(kept);
         };
     }

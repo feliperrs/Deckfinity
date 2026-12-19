@@ -329,6 +329,25 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Discard Artifacts (v0.0.71).** Each discard is one action, including free discards. The first six effects stack until the next play. Additive bonuses sum and each ×1.5 trigger multiplies separately. Previewing a hand preserves every bonus. Playing it clears temporary bonuses. Starting a new battle resets the action count.
+
+| Artifact | Coins | Effect |
+| --- | ---: | --- |
+| Recycling | 5 | +10 points per discarded card on the next play. |
+| Fuel | 6 | +2 Mult per discarded card on the next play. |
+| Sacrifice | 7 | ×1.5 Mult on the next play for each five-card discard. |
+| Focus | 6 | +15 Mult on the next play for each single-card discard. |
+| Royal Tribute | 7 | +5 Mult on the next play per discarded face card. Royal Blood extends this to all ranks. |
+| Ace Offering | 8 | ×1.5 Mult on the next play per discarded Ace. |
+| Second Chance | 8 | Each instance independently rolls a 25% chance to waive the discard cost. |
+| Fortune | 7 | Gain 2 coins per discarded hand ranked Pair or better under current hand rules. |
+| Accumulation | 7 | +3 Mult per discard action in this battle, including earlier actions. |
+| Rebirth | 8 | The first discard of the battle is free, even at zero remaining discards. |
+
+Free effects never refund extra actions. Rebirth copies share the same first discard. Each copy earns its own temporary bonuses and must still target that effect when scoring. Selling the source or copy removes the associated charges. Saving preserves pending bonuses and the action count. When an older save contains discarded cards but lacks an action count, the battle resumes with one prior discard action.
+
+Example: three consecutive five-card discards grant +30 Mult from Fuel for one play and +9 Mult from Accumulation for the rest of the battle.
+
 **Conditional Artifacts (v0.0.70).** Evaluate the conditions before the hit, using the same battle state for the preview and the attack. Apply each bonus once at its position in the Artifact row, including copies. Count all played cards, even when only a subset scores.
 
 | Artifact | Coins | Effect |

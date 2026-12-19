@@ -141,7 +141,8 @@ public partial class Game
             slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
                 bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
                 item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
-                item.HasValue ? _challenge.CopyStatus(slot.Index) : null);
+                item.HasValue ? _challenge.CopyStatus(slot.Index) : null,
+                item.HasValue ? _challenge.DiscardStatus(slot.Index) : null);
             slot.Size = bounds.Size;
         }
     }
