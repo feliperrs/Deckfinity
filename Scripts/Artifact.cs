@@ -39,6 +39,16 @@ public enum Artifact
     RadianceI, RadianceII, RadianceIII,
     OvergrowthI, OvergrowthII, OvergrowthIII,
     EclipseI, EclipseII, EclipseIII,
+    ApexI, ApexII, ApexIII,
+    OathI, OathII, OathIII,
+    WeaveI, WeaveII, WeaveIII,
+    SpireI, SpireII, SpireIII,
+    StrideI, StrideII, StrideIII,
+    SurgeI, SurgeII, SurgeIII,
+    VaultI, VaultII, VaultIII,
+    BastionI, BastionII, BastionIII,
+    TempestI, TempestII, TempestIII,
+    EmpireI, EmpireII, EmpireIII,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,

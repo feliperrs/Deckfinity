@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.135 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.136 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -373,6 +373,21 @@ During battle, selling Endurance removes its bonus immediately and requires at l
 **Amplifiers (v0.0.61).** Amplifier I, II and III cost 6, 8 and 10 coins and multiply the current multiplier by 1.25, 1.5 and 2 respectively. Each activates once per nonempty play, in inventory order. Together they multiply by 3.75. For a base multiplier of 1, Prism before all three produces 7.5. Moving Prism to the end produces 4.75.
 
 **Suit multipliers (v0.0.62).** Inferno matches Hearts, Radiance matches Diamonds, Overgrowth matches Clubs and Eclipse matches Spades. Tiers I, II and III cost 5, 7 and 9 coins and multiply the current multiplier by 1.1, 1.2 and 1.3 respectively for each matching scoring activation. Resolve each Artifact in inventory order. Wild matches all four suits. Echo repeats the activation. With Inferno III and Eclipse III, one scoring Wild card with Echo turns a multiplier of 10 into 28.561.
+
+**Poker hand multipliers (v0.0.63).** Each Artifact multiplies the current multiplier once if the played hand contains its combination. Resolve Artifacts from left to right. Multiple pairs and repeated card activations from Echo do not trigger the same Artifact again. A Full House triggers Apex, Oath, Weave, Spire and Vault.
+
+| Hand | Family | I | II | III | Prices in coins (I / II / III) |
+|---|---|---:|---:|---:|---|
+| High Card | Apex | ×1.1 | ×1.2 | ×1.3 | 5 / 7 / 9 |
+| Pair | Oath | ×1.2 | ×1.4 | ×1.6 | 5 / 7 / 9 |
+| Two Pair | Weave | ×1.3 | ×1.6 | ×2 | 5 / 7 / 9 |
+| Three of a Kind | Spire | ×1.4 | ×1.8 | ×2.2 | 5 / 7 / 9 |
+| Straight | Stride | ×1.5 | ×2 | ×2.5 | 6 / 8 / 10 |
+| Flush | Surge | ×1.5 | ×2 | ×2.5 | 6 / 8 / 10 |
+| Full House | Vault | ×1.75 | ×2.25 | ×3 | 6 / 8 / 10 |
+| Four of a Kind | Bastion | ×2 | ×2.5 | ×3.5 | 7 / 9 / 11 |
+| Straight Flush | Tempest | ×2.5 | ×3 | ×4 | 7 / 9 / 11 |
+| Royal Flush | Empire | ×3 | ×4 | ×5 | 8 / 10 / 12 |
 
 **Poker hand Artifacts (v0.0.58).** Each of the ten combinations has two new families with three variants each. These 60 additions bring the catalog to 124 Artifacts.
 
@@ -831,3 +846,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.133 | 2026-12-18 | Defined nine stacking Support Artifacts, sale rules and reward interactions. |
 | 0.1.134 | 2026-12-18 | Documented Amplifier prices, cumulative factors and left-to-right scoring. |
 | 0.1.135 | 2026-12-18 | Added 12 suit multipliers and their interactions with Wild and Echo. |
+| 0.1.136 | 2026-12-18 | Added 30 poker hand multipliers with variable prices and one activation per matching Artifact. |

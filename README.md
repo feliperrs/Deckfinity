@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Poker hand multipliers v0.0.63
+
+The 30 new poker hand multipliers bring the catalog to 202 Artifacts. Each of the ten hand types has three tiers. Prices range from 5 to 12 coins.
+
+Each matching Artifact activates once per play, from left to right. A Full House triggers Apex, Oath, Weave, Spire and Vault. With all five at tier III, a level 1 Full House goes from ×5 to ×137.28. Echo does not repeat these hand bonuses.
+
 ## Suit multipliers v0.0.62
 
 The 12 new suit multipliers bring the catalog to 172 Artifacts. Inferno matches Hearts, Radiance matches Diamonds, Overgrowth matches Clubs and Eclipse matches Spades.
