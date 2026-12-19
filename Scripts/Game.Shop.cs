@@ -255,6 +255,8 @@ public partial class Game
         if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
+        if (_challenge.CompositionStatus(offer.Artifact) is string status)
+            face.TooltipText += "\n" + status;
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();
         buy.Hide();
         apply.Hide();

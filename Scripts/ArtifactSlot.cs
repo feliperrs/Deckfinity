@@ -10,13 +10,13 @@ public partial class ArtifactSlot : Button
     private ArtifactEssence _essence;
 
     public void Display(Artifact? item, ArtifactEssence essence, bool stacked, string evolution = null,
-        string wildRank = null, string copyStatus = null, string discardStatus = null)
+        string wildRank = null, string copyStatus = null, string effectStatus = null)
     {
         Item = item;
         _essence = essence;
         var info = item?.Info();
         if (copyStatus != null) info = info with { Effect = $"{info.Effect}\n{copyStatus}" };
-        if (discardStatus != null) info = info with { Effect = $"{info.Effect}\n{discardStatus}" };
+        if (effectStatus != null) info = info with { Effect = $"{info.Effect}\n{effectStatus}" };
         if (wildRank != null) info = info with { Symbol = wildRank, Effect = $"Rank {wildRank} matches every suit" };
         var amount = evolution ?? item?.ScoringEffect()?.Amount ?? item?.HandEffect()?.Amount;
         if (item?.AmplifierFactor() > 1m) amount = info.Effect;
@@ -31,7 +31,8 @@ public partial class ArtifactSlot : Button
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
         AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null ||
             item?.RuleInfo() != null || item?.RetriggerInfo() != null || item?.SynergyInfo() != null ||
-            copyStatus != null || item?.ConditionalInfo() != null || item?.DiscardInfo() != null
+            copyStatus != null || item?.ConditionalInfo() != null || item?.DiscardInfo() != null ||
+            item?.CompositionInfo() != null
             ? 11 : amount == null && !compact ? 15 : 12);
         var rim = essence switch
         {

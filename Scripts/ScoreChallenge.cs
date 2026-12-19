@@ -126,6 +126,7 @@ public partial class ScoreChallenge
                     : item.SynergyInfo() != null ? ApplySynergy(item, score, i)
                     : item.ConditionalInfo() != null ? context.Apply(item, score, cards.Count, Opponent)
                     : item.DiscardInfo() != null ? ApplyDiscardBonus(Artifacts[i], item, score)
+                    : item.CompositionInfo() != null ? CompositionBonus(item).Apply(score)
                     : item.Apply(score, scoringCards, patterns, rules, plan);
             }
             score = EssenceOf(Artifacts[i]).Apply(score);

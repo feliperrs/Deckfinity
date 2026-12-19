@@ -329,6 +329,23 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Deck Composition Artifacts (v0.0.72).** Count the full run deck, including held, played and discarded cards. Each physical copy counts separately. Permanent changes update scoring and tooltips. Cards destroyed after scoring affect the next play. Evaluate each Artifact and its copies once per play in slot order.
+
+| Artifact | Coins | Effect |
+| --- | ---: | --- |
+| Minimalist | 7 | +5 Mult per card below 52. |
+| Arsenal | 7 | +4 Mult per card above 52. |
+| Royal Court | 7 | +2 Mult per printed Jack, Queen or King. |
+| Ace Dynasty | 7 | +5 Mult per Ace. |
+| Numerology | 6 | +5 points per rank 2 through 10. |
+| Runesmith | 7 | +4 Mult per playing card with a Rune. |
+| Enchanter | 7 | +3 Mult per individual Enhancement, including duplicates. Empty slots add nothing. |
+| Essence Master | 8 | +5 Mult per playing card with an Essence. Artifact Essences do not count. |
+| Dominion | 8 | ×2 Mult when at least half the deck shares one printed suit. |
+| Purity | 10 | ×3 Mult when all cards share one printed suit. |
+
+Three Enhancements on one card grant Enchanter +9 Mult. A second copy of that card raises the total to +18. Wild and other temporary matching rules do not change printed suits. A nonempty single-suit deck activates both Dominion and Purity for a combined ×6 when adjacent.
+
 **Discard Artifacts (v0.0.71).** Each discard is one action, including free discards. The first six effects stack until the next play. Additive bonuses sum and each ×1.5 trigger multiplies separately. Previewing a hand preserves every bonus. Playing it clears temporary bonuses. Starting a new battle resets the action count.
 
 | Artifact | Coins | Effect |

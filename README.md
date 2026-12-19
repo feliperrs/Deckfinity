@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Deck Composition Artifacts v0.0.72
+
+Ten new Artifacts bring the catalog to 275. Bonuses use the full deck, including held, played and discarded cards. Enchanter grants +3 Mult per Enhancement, so three Enhancements on one card grant +9 Mult. Tooltips show current bonuses as the deck changes.
+
 ## Discard Artifacts v0.0.71
 
 Ten new Artifacts bring the catalog to 265. Discarding five cards three times gives Fuel +30 Mult for the next play and Accumulation +9 Mult for the rest of the battle. Free discards count toward both bonuses. Saving and resuming preserves pending bonuses and discard history.

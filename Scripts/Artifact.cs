@@ -57,6 +57,7 @@ public enum Artifact
     Mimic, Reflection, Mastermind, Doppelganger,
     FirstStrike, Finisher, Desperation, Patience, Precision, FullForce, Momentum, Adaptation, Relentless, Underdog,
     Recycling, Fuel, Sacrifice, Focus, RoyalTribute, AceOffering, SecondChance, Fortune, Accumulation, Rebirth,
+    Minimalist, Arsenal, RoyalCourt, AceDynasty, Numerology, Runesmith, Enchanter, EssenceMaster, Dominion, Purity,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -150,7 +151,8 @@ public static class ArtifactCatalog
         item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m ||
         item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null || item.RiskInfo() != null ||
         item.RuleInfo() != null || item.RetriggerInfo() != null || item.SynergyInfo() != null ||
-        item.CopyInfo() != null || item.ConditionalInfo() != null || item.DiscardInfo() != null;
+        item.CopyInfo() != null || item.ConditionalInfo() != null || item.DiscardInfo() != null ||
+        item.CompositionInfo() != null;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -182,7 +184,7 @@ public static class ArtifactCatalog
         _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? item.EconomyEffect()?.Info
             ?? item.SupportEffect()?.Info ?? item.EvolutionInfo() ?? item.RiskInfo()
             ?? item.RuleInfo() ?? item.RetriggerInfo() ?? item.SynergyInfo() ?? item.CopyInfo()
-            ?? item.ConditionalInfo() ?? item.DiscardInfo()
+            ?? item.ConditionalInfo() ?? item.DiscardInfo() ?? item.CompositionInfo()
             ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
