@@ -14,6 +14,20 @@ public sealed class PlayEffects
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
     public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
     public int PactCost { get; }
+    private readonly Dictionary<int, decimal> _orbRolls = new();
+    public IReadOnlyDictionary<int, decimal> OrbRolls => _orbRolls;
+
+    public const string OrbOdds = "×0.5 · 10%    ×1 · 25%    ×2 · 30%\n×3 · 20%    ×5 · 10%    ×10 · 5%";
+
+    private static decimal OrbFactor(int roll) => roll switch
+    {
+        < 10 => 0.5m,
+        < 35 => 1m,
+        < 65 => 2m,
+        < 85 => 3m,
+        < 95 => 5m,
+        _ => 10m
+    };
     public Card FirstScoringCard { get; }
     public bool Scored(Card card) => _outcomes.ContainsKey(card);
     private readonly HashSet<Card> _consumed = new();
@@ -40,6 +54,12 @@ public sealed class PlayEffects
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
                 results.Any(r => r.Breaks)));
         }
+        // Roll once per resolved slot, outside the card and retrigger loops.
+        if (challenge != null && _outcomes.Count > 0)
+            for (int i = 0; i < challenge.Artifacts.Count; i++)
+                if (challenge.ResolveEffect(i) == Artifact.ChaosOrb)
+                    _orbRolls[i] = OrbFactor(roll(100));
+
         int eaters = challenge?.EffectCount(Artifact.SoulEater) ?? 0;
         if (eaters > 0)
         {

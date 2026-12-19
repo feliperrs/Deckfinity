@@ -60,6 +60,7 @@ public partial class ScoreChallenge
 
     internal string ArtifactStatus(Artifact? item, int purchasePrice = 0)
     {
+        if (item == Artifact.ChaosOrb) return PlayEffects.OrbOdds;
         if (item != Artifact.PhilosophersStone)
             return CompositionStatus(item) ?? MagicStatus(item);
 

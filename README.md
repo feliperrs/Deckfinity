@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Chaos Orb v0.0.78
+
+Chaos Orb is Artifact 299 and costs 15 coins. Each Orb rolls independently when you confirm a play. The damage preview excludes these rolls. The attack shows each multiplier, ranging from ×0.5 to ×10. Repeated card activations keep the same roll.
+
 ## Philosopher's Stone v0.0.77
 
 Philosopher's Stone is Artifact 298 and costs 15 coins. Its multiplier starts at ×1 and increases by 0.25 for every five coins held. The shop shows the projected bonus after purchase. Each attack uses the balance before the hit.

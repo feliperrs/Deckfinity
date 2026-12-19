@@ -102,7 +102,7 @@ public partial class ScoreChallenge
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, out Card[] scoringCards,
         IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null,
-        ActivationPlan plan = null, BattleContext? battle = null)
+        ActivationPlan plan = null, BattleContext? battle = null, PlayEffects effects = null)
     {
         var rules = Rules;
         string combination = HandEvaluator.Evaluate(cards, rules, out var patterns, out scoringCards);
@@ -127,7 +127,8 @@ public partial class ScoreChallenge
             if (ResolveEffect(i) is Artifact item && (item != Artifact.BloodPact || pactBudget >= 2))
             {
                 if (item == Artifact.BloodPact) pactBudget -= 2;
-                score = item == Artifact.PhilosophersStone ? score with { Multiplier = score.Multiplier * StoneFactor(Coins) }
+                score = item == Artifact.ChaosOrb ? score with { Multiplier = score.Multiplier * (effects?.OrbRolls[i] ?? 1m) }
+                    : item == Artifact.PhilosophersStone ? score with { Multiplier = score.Multiplier * StoneFactor(Coins) }
                     : item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
                     : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
                     : item.SynergyInfo() != null ? ApplySynergy(item, score, i)

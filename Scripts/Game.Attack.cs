@@ -12,7 +12,7 @@ public partial class Game
         var plan = new ActivationPlan(scoring, _selectedCards.Count, _challenge, roll);
         var effects = new PlayEffects(scoring, roll, _challenge, plan);
         var preview = _challenge.ScoreHand(_selectedCards, out _, _hand, effects.Multiplier,
-            _playsRemaining, plan, CurrentBattle);
+            _playsRemaining, plan, CurrentBattle, effects);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;
@@ -80,6 +80,13 @@ public partial class Game
                 }
                 beat += 0.18f;
             }
+        }
+
+        foreach (decimal factor in effects.OrbRolls.Values)
+        {
+            FloatText(timeline, FormattableString.Invariant($"Chaos Orb ×{factor}"), 588, 237, 20,
+                factor < 1 ? "ff9686" : "e4b4ff", beat, 0.62);
+            beat += 0.65f;
         }
 
         timeline.TweenCallback(Callable.From(() =>

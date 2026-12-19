@@ -56,7 +56,9 @@ public partial class Game
 
     private void ShowCardInfo()
     {
-        SetCaption("Selection", $"Selected   {_selectedCards.Count}/{SelectionLimit}");
+        string hint = _selectedCards.Count > 0 && _challenge.Artifacts.Contains(Artifact.ChaosOrb)
+            ? "   ·   Damage shown before Chaos Orb" : "";
+        SetCaption("Selection", $"Selected   {_selectedCards.Count}/{SelectionLimit}{hint}");
         _cardTip.Visible = _hoveredCard != null;
         if (_hoveredCard == null)
         {

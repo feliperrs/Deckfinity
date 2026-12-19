@@ -329,6 +329,17 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Chaos Orb (v0.0.78).** Artifact 299 costs 15 coins and stays in the inventory. Each confirmed play rolls once per Orb, including independent copies. Apply the factor at the corresponding slot in the Artifact row. Scoring repeats do not roll again. The damage preview excludes random Orb factors. The attack displays each result before damage resolves.
+
+| Roll (0–99) | Factor | Chance |
+| --- | ---: | ---: |
+| 0–9 | ×0.5 | 10% |
+| 10–34 | ×1 | 25% |
+| 35–64 | ×2 | 30% |
+| 65–84 | ×3 | 20% |
+| 85–94 | ×5 | 10% |
+| 95–99 | ×10 | 5% |
+
 **Philosopher's Stone (v0.0.77).** Artifact 298 costs 15 coins. Its factor starts at ×1 and rises by 0.25 for every complete group of five coins held. It never spends coins. Each copy applies the same factor at its own position in the Artifact row.
 
 The shop shows the projected factor after paying the current price. Buying at 40 coins for 15 leaves 25 coins and grants ×2.25 Mult. Spending five more drops the factor to ×2. Preview and attack use the balance before the hit. Coins earned or spent during the attack affect the next play.
