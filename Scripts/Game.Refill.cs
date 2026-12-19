@@ -1,6 +1,5 @@
 using Godot;
 using System.Collections.Generic;
-using System.Linq;
 
 public partial class Game
 {
@@ -26,9 +25,8 @@ public partial class Game
 
     private void ReplaceAndAnimate(Dictionary<Card, (Vector2 Position, float Angle, Vector2 Scale)> kept)
     {
-        int before = _deck.Cards.Count;
-        var drawOrder = _deck.Cards.Take(_selectedCards.Count).ToList();
-        ReplaceSelectedCards();
+        var draws = new List<(Card Card, int Before)>();
+        ReplaceSelectedCards(draws);
         if (_state != ChallengeState.Playing)
         {
             _animatingHand = false;
@@ -36,7 +34,7 @@ public partial class Game
         }
 
         // The model has already dealt and sorted the hand. Animate to those exact slots.
-        ShowPile(before);
+        if (draws.Count > 0) ShowPile(draws[0].Before);
         var incoming = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         for (int i = 0; i < _hand.Count; i++)
         {
@@ -53,8 +51,9 @@ public partial class Game
             }
             else
             {
-                int index = drawOrder.IndexOf(_hand[i]);
-                int count = before - index;
+                int index = draws.FindIndex(draw => draw.Card == _hand[i]);
+                int count = draws[index].Before;
+                int after = index + 1 < draws.Count ? draws[index + 1].Before : _deck.Cards.Count;
                 start = 0.06f + index * 0.065f;
                 button.Position = PileCenter(count) - button.PivotOffset;
                 button.RotationDegrees = 0;
@@ -62,7 +61,7 @@ public partial class Game
                 button.Hide();
                 incoming.TweenCallback(Callable.From(() =>
                 {
-                    ShowPile(count - 1);
+                    ShowPile(after);
                     button.Show();
                 })).SetDelay(start);
             }

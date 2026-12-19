@@ -329,6 +329,12 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Infinity Core (v0.0.79).** Artifact 300 costs 20 coins. Whenever the draw pile empties, shuffle all surviving played and discarded cards into a new draw pile. Finish refilling the hand from that pile if necessary. If the last draw filled the hand, the new pile is ready for the next action. There is no activation limit.
+
+Held cards stay in hand. Destroyed cards never return. Each physical card keeps its permanent changes, including Enhancements, Rune and Essence. Copies share the same piles and cannot duplicate cards. If there is nothing to recycle, stop drawing.
+
+Recycling preserves battle statistics and discard history across saves. It grants no plays or discards. Resolve recycling before Hourglass of Eternity and Phoenix Heart. Without Infinity Core, the usual exhaustion rules apply.
+
 **Chaos Orb (v0.0.78).** Artifact 299 costs 15 coins and stays in the inventory. Each confirmed play rolls once per Orb, including independent copies. Apply the factor at the corresponding slot in the Artifact row. Scoring repeats do not roll again. The damage preview excludes random Orb factors. The attack displays each result before damage resolves.
 
 | Roll (0–99) | Factor | Chance |

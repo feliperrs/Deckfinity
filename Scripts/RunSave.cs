@@ -6,7 +6,8 @@ using Godot;
 
 public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     int Plays, int Discards, Card[] Deck, Card[] Hand, int[] Selected,
-    Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null)
+    Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
+    int RecycledPlayed = 0, int RecycledDiscarded = 0)
 {
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);

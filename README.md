@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Infinity Core v0.0.79
+
+Infinity Core completes the catalog of 300 Artifacts. It costs 20 coins and shuffles surviving played and discarded cards back into the draw pile whenever it empties. Cards in hand stay put, and permanent upgrades carry over. The effect can trigger repeatedly without granting extra plays or discards.
+
 ## Chaos Orb v0.0.78
 
 Chaos Orb is Artifact 299 and costs 15 coins. Each Orb rolls independently when you confirm a play. The damage preview excludes these rolls. The attack shows each multiplier, ranging from ×0.5 to ×10. Repeated card activations keep the same roll.

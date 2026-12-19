@@ -58,6 +58,7 @@ public partial class Game
                     if (!_challenge.TryUse(slot, _hand, _selectedCards, _deck)) return;
                     if (_state == ChallengeState.Playing && item == Consumable.Summon)
                     {
+                        RecycleIfEmpty();
                         RefreshArtifactLimits(previousPlays, previousDiscards);
                         return;
                     }

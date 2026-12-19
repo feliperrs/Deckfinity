@@ -56,6 +56,7 @@ public partial class Game : CenterContainer
         _battleHands.Clear();
         _playedCards.Clear();
         _discardedCards.Clear();
+        _recycledPlayed = _recycledDiscarded = 0;
         _deck = _challenge.CreateDeck();
         _deck.Shuffle();
         _hand = _deck.Deal(_challenge.HandLimit);
@@ -89,15 +90,32 @@ public partial class Game : CenterContainer
         AnimateDiscard();
     }
 
-    private void ReplaceSelectedCards()
+    private int _recycledPlayed, _recycledDiscarded;
+
+    private void RecycleIfEmpty()
+    {
+        if (_deck.Cards.Count != 0 || !_challenge.Artifacts.Contains(Artifact.InfinityCore) ||
+            (_playedCards.Count == 0 && _discardedCards.Count == 0)) return;
+
+        // Only survivors enter these piles. Rebuild from printed suits and permanent upgrades.
+        _deck = new Deck(_playedCards.Concat(_discardedCards).Select(card => card.RunCopy().CreateCopy()));
+        _deck.Shuffle();
+        _recycledPlayed += _playedCards.Count;
+        _recycledDiscarded += _discardedCards.Count;
+        _playedCards.Clear();
+        _discardedCards.Clear();
+    }
+
+    private void ReplaceSelectedCards(List<(Card Card, int Before)> draws)
     {
         _hand.RemoveAll(card => _selectedCards.Contains(card));
         _selectedCards.Clear();
-        RefillAfterRemoval();
+        RefillAfterRemoval(draws);
     }
 
-    private void RefillAfterRemoval()
+    private void RefillAfterRemoval(List<(Card Card, int Before)> draws = null)
     {
+        RecycleIfEmpty();
         _challenge.ConvertDiscards(_damageDealt, _hand.Count > 0 || _deck.Cards.Count > 0,
             ref _playsRemaining, ref _discardsRemaining);
         _state = _challenge.Evaluate(_damageDealt, _playsRemaining, _hand.Count, _deck.Cards.Count);
@@ -105,10 +123,18 @@ public partial class Game : CenterContainer
             ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand,
-                _battleHands.LastOrDefault()?.Combination, usedDiscard: _discardedCards.Count > 0);
+                _battleHands.LastOrDefault()?.Combination, usedDiscard: _recycledDiscarded + _discardedCards.Count > 0);
 
-        if (_state == ChallengeState.Playing && _hand.Count < _challenge.HandLimit)
-            _hand.AddRange(_deck.Deal(_challenge.HandLimit - _hand.Count));
+        while (_state == ChallengeState.Playing && _hand.Count < _challenge.HandLimit && _deck.Cards.Count > 0)
+        {
+            int before = _deck.Cards.Count;
+            foreach (var card in _deck.Deal(_challenge.HandLimit - _hand.Count))
+            {
+                draws?.Add((card, before--));
+                _hand.Add(card);
+            }
+            RecycleIfEmpty();
+        }
         ShowHand(true);
     }
 

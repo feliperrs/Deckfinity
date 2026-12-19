@@ -61,7 +61,7 @@ public enum Artifact
     Spellbook, ArcaneMastery, ManaSurge, MagicMerchant, Stargazer, CosmicPower, Supernova,
     DarkGrimoire, ForbiddenTreasure, DarkProtection,
     Blacksmith, Arcanist, MidasTouch, FortuneWeaver, Runemaster, MysticForge, Ascendant, Evolution, Replicator, Purifier,
-    PhoenixHeart, HourglassOfEternity, PhilosophersStone, ChaosOrb,
+    PhoenixHeart, HourglassOfEternity, PhilosophersStone, ChaosOrb, InfinityCore,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -157,7 +157,8 @@ public static class ArtifactCatalog
         item.RuleInfo() != null || item.RetriggerInfo() != null || item.SynergyInfo() != null ||
         item.CopyInfo() != null || item.ConditionalInfo() != null || item.DiscardInfo() != null ||
         item.CompositionInfo() != null || item.MagicArtifactInfo() != null || item.TransformationInfo() != null ||
-        item is Artifact.PhoenixHeart or Artifact.HourglassOfEternity or Artifact.PhilosophersStone or Artifact.ChaosOrb;
+        item is Artifact.PhoenixHeart or Artifact.HourglassOfEternity or Artifact.PhilosophersStone or Artifact.ChaosOrb
+            or Artifact.InfinityCore;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -177,6 +178,7 @@ public static class ArtifactCatalog
         Artifact.HourglassOfEternity => new("Hourglass of Eternity", 15, "Out of plays? Convert each remaining discard into 1 play.", "1:1", "85511d"),
         Artifact.PhilosophersStone => new("Philosopher's Stone", 15, "Starts at ×1 Mult. Add 0.25 per 5 coins held.", "◆", "85511d"),
         Artifact.ChaosOrb => new("Chaos Orb", 15, "Random ×0.5 to ×10 Mult per play", "?", "69388c"),
+        Artifact.InfinityCore => new("Infinity Core", 20, "Shuffle played and discarded cards back whenever the deck runs out.", "∞", "51448b"),
         Artifact.AmplifierI => AmplifierInfo(item, "I", 6),
         Artifact.AmplifierII => AmplifierInfo(item, "II", 8),
         Artifact.AmplifierIII => AmplifierInfo(item, "III", 10),

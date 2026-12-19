@@ -77,8 +77,8 @@ public partial class Game
         Set("Battle", $"{_challenge.Number} / {_challenge.Count}");
         Set("Damage", _damageDealt.ToString());
         Set("HP", $"{enemy.MaxHp - _damageDealt} / {enemy.MaxHp}");
-        Set("Played", _playedCards.Count.ToString());
-        Set("Discarded", _discardedCards.Count.ToString());
+        Set("Played", (_recycledPlayed + _playedCards.Count).ToString());
+        Set("Discarded", (_recycledDiscarded + _discardedCards.Count).ToString());
         Set("Name", enemy.Name);
         _defeat.GetNode<TextureRect>("Portrait").Texture = EnemyPortrait(_challenge.Number);
 
