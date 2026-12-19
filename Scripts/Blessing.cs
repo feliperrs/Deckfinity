@@ -40,6 +40,7 @@ public partial class ScoreChallenge
         if (Coins < price) return false;
         Coins -= price;
         BlessingPurchased = true;
+        Grow(Artifact.DivineFavor);
         if (WorldBlessing == Blessing.Bargain) RerollPrice -= 2;
         if (WorldBlessing == Blessing.MerchantsFavor) CurrentShop.AddOffer(Artifacts);
         if (WorldBlessing == Blessing.DeepPockets) CurrentShop.AddPack();

@@ -65,6 +65,8 @@ public partial class Game
             _pendingSale = item;
             var info = item.Info();
             _sellDialog.DialogText = $"Sell {info.Name} for {info.Resale} coins?\nYou will lose its effect: {info.Effect}.";
+            if (_challenge.EvolutionLabel(item) is string bonus)
+                _sellDialog.DialogText += $"\nCurrent bonus: {bonus}. Selling resets all progress.";
             var essence = _challenge.EssenceOf(item);
             if (essence != ArtifactEssence.None)
                 _sellDialog.DialogText += $"\nAlso lost: {essence.Description()}";
@@ -117,7 +119,8 @@ public partial class Game
             var bounds = InventoryCardBounds(slot.GetParent<Panel>(), capacity, slot.Index);
             slot.Position = bounds.Position;
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
-            slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None, bounds.Size.X < 58);
+            slot.Display(item, item.HasValue ? _challenge.EssenceOf(item.Value) : ArtifactEssence.None,
+                bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null);
             slot.Size = bounds.Size;
         }
     }

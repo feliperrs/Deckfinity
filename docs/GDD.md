@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.136 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.140 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -326,6 +326,19 @@ Refreshing world choices costs resources. Later hand category prestiges require 
 ### Progression systems
 
 Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five distinct card types. Equipment is a separate system planned for a later stage.
+
+**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.64 includes 208 Artifacts. The distribution of the remaining 92 across categories is still open.
+
+**Evolving Artifacts (v0.0.64).** Each has a unique name, effect and growth rule, with no tier variants. Only qualifying actions taken after acquisition count toward progress. Saving and reordering preserve progress. Selling an Artifact clears its progress. Acquiring it again starts progress at zero.
+
+| Artifact | Coins | Growth while owned |
+|---|---:|---|
+| Bloodlust | 6 | Gain +2 Mult per enemy defeated. |
+| Scholar | 6 | Gain +10 hand bonus points per Constellation used. |
+| Hoarder | 6 | Gain +1 Mult per pack opened, even if the player skips the choices. |
+| Executioner | 8 | Gain +1 Mult for the first card destroyed, +2 for the second and so on. Each destruction from the tenth onward grants +10 Mult. Broken Crystal cards count once each. The total has no cap. |
+| Divine Favor | 8 | Start at ×1 and add 0.25 to the factor per Blessing acquired. |
+| Survivor | 7 | Gain +20 hand bonus points for each battle won without using a discard. The total has no cap. |
 
 **Suit Artifacts (v0.0.56).** Each suit has two families with three variants each, bringing the catalog to 34 Artifacts. Family names and prices are provisional.
 
@@ -847,3 +860,7 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.134 | 2026-12-18 | Documented Amplifier prices, cumulative factors and left-to-right scoring. |
 | 0.1.135 | 2026-12-18 | Added 12 suit multipliers and their interactions with Wild and Echo. |
 | 0.1.136 | 2026-12-18 | Added 30 poker hand multipliers with variable prices and one activation per matching Artifact. |
+| 0.1.137 | 2026-12-18 | Set the v1.0 launch goal at 300 Artifacts. |
+| 0.1.138 | 2026-12-18 | Defined individual growth rules, optional caps and progress resets for unique evolving Artifacts. |
+| 0.1.139 | 2026-12-18 | Documented growth for the first six planned evolving Artifacts. |
+| 0.1.140 | 2026-12-19 | Added prices, progress persistence and Crystal interactions for six evolving Artifacts. |

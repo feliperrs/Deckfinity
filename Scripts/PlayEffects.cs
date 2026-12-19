@@ -50,7 +50,9 @@ public partial class ScoreChallenge
         foreach (var card in played)
         {
             if (effects[card].Breaks)
-                RunCards.Remove(card.RunCopy());
+            {
+                if (RunCards.Remove(card.RunCopy())) Grow(Artifact.Executioner);
+            }
             else
                 history.Add(card);
         }

@@ -239,7 +239,11 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                 }
             }
             if (item == Consumable.Sacrifice) Coins += CoinGain(item, selected[0]);
-            if (spell.Destroys) selected.Clear();
+            if (spell.Destroys)
+            {
+                Grow(Artifact.Executioner, selected.Count);
+                selected.Clear();
+            }
             RunCards = next;
         }
         Consumables.RemoveAt(slot);
@@ -261,6 +265,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
 
         string hand = item.Combination();
         HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + 1;
+        Grow(Artifact.Scholar);
     }
     public bool TrySellConsumable(int slot)
     {

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Evolving Artifacts v0.0.64
+
+Six evolving Artifacts bring the catalog to 208. Bloodlust grows with each victory, Scholar with each Constellation used, and Hoarder with each pack opened. Executioner rewards card destruction, Divine Favor rewards Blessing purchases, and Survivor rewards victories without discards.
+
+Each card displays its current bonus. Only actions taken after acquisition count. Saving and reordering preserve progress. Selling resets it, even if you buy the same Artifact again.
+
 ## Poker hand multipliers v0.0.63
 
 The 30 new poker hand multipliers bring the catalog to 202 Artifacts. Each of the ten hand types has three tiers. Prices range from 5 to 12 coins.

@@ -84,6 +84,7 @@ public partial class ScoreChallenge
         CurrentShop.Packs[slot] = pack with { Sold = true };
         var choices = pool.Take(pack.Size).Select(offer => offer.RollEssence()).ToArray();
         CurrentShop.Opening = new PackOpening(slot, choices, new List<int>());
+        Grow(Artifact.Hoarder);
         return true;
     }
 
