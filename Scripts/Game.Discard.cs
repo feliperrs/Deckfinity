@@ -20,8 +20,8 @@ public partial class Game
 
         outgoing.Finished += () =>
         {
-            _discardedCards.AddRange(_selectedCards);
             _discardsRemaining -= _challenge.ResolveDiscard(_selectedCards, System.Random.Shared.Next);
+            _discardedCards.AddRange(_selectedCards.ConvertAll(_challenge.TransformDiscardedCard));
             ReplaceAndAnimate(kept);
         };
     }

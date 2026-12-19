@@ -32,7 +32,7 @@ public partial class ArtifactSlot : Button
         AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null ||
             item?.RuleInfo() != null || item?.RetriggerInfo() != null || item?.SynergyInfo() != null ||
             copyStatus != null || item?.ConditionalInfo() != null || item?.DiscardInfo() != null ||
-            item?.CompositionInfo() != null || item?.MagicArtifactInfo() != null
+            item?.CompositionInfo() != null || item?.MagicArtifactInfo() != null || item?.TransformationInfo() != null
             ? 11 : amount == null && !compact ? 15 : 12);
         var rim = essence switch
         {

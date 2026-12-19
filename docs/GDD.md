@@ -329,6 +329,23 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Transformation Artifacts (v0.0.74).** Changes persist for the rest of the run. Resolve damage first. Broken and consumed cards leave the deck before transformations. Each surviving scoring card gets one check per applicable Artifact in slot order, including copies. Echo and other scoring repeats do not add checks.
+
+| Artifact | Coins | Effect |
+| --- | ---: | --- |
+| Blacksmith | 7 | 15% per scoring card to add Empowered. |
+| Arcanist | 7 | 15% per scoring card to add Arcane. |
+| Midas Touch | 8 | 10% per discarded card to add Golden. |
+| Fortune Weaver | 7 | 15% per scoring card to add Lucky. |
+| Runemaster | 9 | 10% per scoring card without a Rune to add a random Rune. |
+| Mystic Forge | 10 | 5% per scoring card without an Essence to add a random playing card Essence. |
+| Ascendant | 8 | 20% per scoring card to raise its rank by one, wrapping Ace to 2. |
+| Evolution | 8 | Add one random eligible Enhancement to the leftmost scoring card of the first play in each battle. |
+| Replicator | 9 | 20% when playing one card to add a permanent copy to the run deck and insert it into the current draw pile. |
+| Purifier | 7 | On victory, destroy a random card among the lowest remaining ranks. Always leave at least one card. |
+
+Full Enhancement slots skip the effect without replacing anything. Evolution never changes targets. Replicator copies the card as it is at that point in the Artifact row, including earlier transformations and its permanent suit. Purifier copies recalculate the lowest rank after each removal. Each removal advances Executioner.
+
 **Magic Artifacts (v0.0.73).** Arcane Mastery and Dark Grimoire start fresh on acquisition. Saving preserves progress. Selling resets it. Copies share the target's progress and apply its current bonus in their own slot. Each successful cast advances the original once, regardless of copies.
 
 | Artifact | Coins | Effect |

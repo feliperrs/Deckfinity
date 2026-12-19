@@ -14,6 +14,8 @@ public sealed class PlayEffects
     public int Multiplier => _outcomes.Values.Sum(effect => effect.Multiplier);
     public int Coins => _outcomes.Values.Sum(effect => effect.Coins);
     public int PactCost { get; }
+    public Card FirstScoringCard { get; }
+    public bool Scored(Card card) => _outcomes.ContainsKey(card);
     private readonly HashSet<Card> _consumed = new();
     public bool IsConsumed(Card card) => _consumed.Contains(card);
 
@@ -29,6 +31,7 @@ public sealed class PlayEffects
         }
         foreach (var card in scoringCards)
         {
+            FirstScoringCard ??= card;
             var results = new CardOutcome[plan?.Count(card) ?? card.ScoringActivations];
             for (int i = 0; i < results.Length; i++)
                 results[i] = RollActivation(card, roll, challenge);
@@ -67,7 +70,8 @@ public sealed class PlayEffects
 
 public partial class ScoreChallenge
 {
-    public void ApplyPlayEffects(PlayEffects effects, IReadOnlyList<Card> played, List<Card> history)
+    public void ApplyPlayEffects(PlayEffects effects, IReadOnlyList<Card> played, List<Card> history,
+        Deck drawPile = null, bool firstPlay = false)
     {
         Coins += effects.Coins - effects.PactCost;
         DiscardCharges.Clear();
@@ -77,8 +81,10 @@ public partial class ScoreChallenge
             {
                 if (RunCards.Remove(card.RunCopy())) Grow(Artifact.Executioner);
             }
-            else
-                history.Add(card);
+            else if (effects.Scored(card))
+                history.Add(TransformScoringCard(card, firstPlay && card == effects.FirstScoringCard,
+                    played.Count == 1, drawPile));
+            else history.Add(card);
         }
     }
 }

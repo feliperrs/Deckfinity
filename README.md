@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Transformation Artifacts v0.0.74
+
+Ten new Artifacts bring the catalog to 295. Transformations last for the rest of the run. Scoring cards change after damage resolves, and full Enhancement slots keep their existing effects. Replicator copies the card at its position in the Artifact order. Purifier removes a lowest-rank card on victory and always leaves at least one card.
+
 ## Magic Artifacts v0.0.73
 
 Ten new Artifacts bring the catalog to 285. Spellbook and Stargazer reward stored cards, while Cosmic Power rewards higher hand levels. Arcane Mastery and Dark Grimoire track successful casts from acquisition onward. Saving preserves their progress and selling resets it.
