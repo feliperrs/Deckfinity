@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 
-public record BattleHand(string Combination, int Damage);
+public record BattleHand(string Combination, decimal Damage);
 
 public partial class Game
 {

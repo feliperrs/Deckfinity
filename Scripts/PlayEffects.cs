@@ -16,16 +16,23 @@ public sealed class PlayEffects
     public int PactCost { get; }
     public Card Consumed { get; }
 
-    public PlayEffects(IEnumerable<Card> scoringCards, Func<int, int> roll, ScoreChallenge challenge = null)
+    public PlayEffects(IEnumerable<Card> scoringCards, Func<int, int> roll, ScoreChallenge challenge = null,
+        ActivationPlan plan = null)
     {
         PactCost = challenge?.PactCost ?? 0;
+        if (challenge != null && plan == null)
+        {
+            var scoring = scoringCards.ToArray();
+            plan = new ActivationPlan(scoring, scoring.Length, challenge, roll);
+            scoringCards = scoring;
+        }
         foreach (var card in scoringCards)
         {
-            var results = new CardOutcome[card.ScoringActivations];
+            var results = new CardOutcome[plan?.Count(card) ?? card.ScoringActivations];
             for (int i = 0; i < results.Length; i++)
                 results[i] = RollActivation(card, roll, challenge);
             _activations.Add(card, results);
-            // Breakage is resolved only after both activations have scored.
+            // Resolve breakage once after every activation has scored.
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
                 results.Any(r => r.Breaks)));
         }

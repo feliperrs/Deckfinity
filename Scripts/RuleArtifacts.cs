@@ -41,6 +41,8 @@ public readonly record struct HandRules(bool Chromatic, bool Shortcut, bool Leap
 {
     private static bool IsRed(Suit suit) => suit is Suit.Hearts or Suit.Diamonds;
 
+    public bool IsFace(Card card) => RoyalBlood || card.Rank is Rank.Jack or Rank.Queen or Rank.King;
+
     public bool MatchesSuit(Card card, Suit suit) =>
         card.MatchesSuit(suit) || card.Rank == ChameleonRank ||
         (Wildcard && card.Rank == Rank.Ace) || (Duality && IsRed(card.Suit) == IsRed(suit));

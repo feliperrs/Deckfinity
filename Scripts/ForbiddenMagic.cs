@@ -43,8 +43,13 @@ public partial class ScoreChallenge
     internal ScorePreview BaseHandScore(System.Collections.Generic.IReadOnlyList<Card> cards,
         HandRules rules, out System.Collections.Generic.HashSet<string> patterns, out Card[] scoringCards)
     {
-        var score = WithConstellations(ScoreCalculator.Calculate(cards, rules, out patterns, out scoringCards));
-        if (cards.Count == 0) return score;
+        return ApplyHandUpgrades(ScoreCalculator.Calculate(cards, rules, out patterns, out scoringCards));
+    }
+
+    private ScorePreview ApplyHandUpgrades(ScorePreview score)
+    {
+        score = WithConstellations(score);
+        if (score.Multiplier == 0) return score;
         return score with { HandBonus = score.HandBonus + MagicBonus, Multiplier = score.Multiplier + MagicMultiplier };
     }
 

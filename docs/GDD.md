@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.142 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.143 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -327,7 +327,24 @@ Refreshing world choices costs resources. Later hand category prestiges require 
 
 Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five distinct card types. Equipment is a separate system planned for a later stage.
 
-**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.66 includes 224 Artifacts. The distribution of the remaining 76 across categories is still open.
+**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
+
+**Retrigger Artifacts (v0.0.67).** Each scoring card starts with one activation. Echo and eligible Artifacts add activations without a fixed cap. Check each Artifact once per scoring card. Repeats cannot trigger further checks. The damage preview includes guaranteed activations only.
+
+| Artifact | Coins | Extra activations |
+|---|---:|---|
+| Encore | 7 | One for the leftmost scoring card in the hand. |
+| Finale | 7 | One for the rightmost scoring card. The same card can trigger both. |
+| Royal Encore | 9 | One per scoring face card. Royal Blood makes all scoring cards eligible. |
+| Low Tide | 8 | One per scoring card ranked 2 through 5. |
+| High Tide | 8 | One per scoring card ranked 6 through 10. |
+| Resonance | 8 | One per scoring Ace. |
+| Runic Pulse | 9 | One per scoring card with a Rune. |
+| Arcane Pulse | 10 | One per Enhancement on a scoring card, including duplicates. |
+| Solitude | 8 | Two if the player plays exactly one card. |
+| Repetition | 7 | One independent 25% chance per scoring card to repeat once. |
+
+Each activation repeats the card's points, scoring enhancements, scoring Rune, Essence and applicable suit and rank bonuses. Lucky, Prospector and Crystal roll independently on each activation. Resolve any Crystal break once after all activations. Hand bonuses and effects on held cards still resolve once per play.
 
 **Rule Modifier Artifacts (v0.0.66).** These eight unique Artifacts apply while owned. Suit rules affect hand recognition and scoring bonuses without changing the printed suit or using enhancement slots.
 
@@ -894,3 +911,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.140 | 2026-12-19 | Added prices, progress persistence and Crystal interactions for six evolving Artifacts. |
 | 0.1.141 | 2026-12-19 | Documented eight Risk & Reward Artifacts and their battle, scoring and shop interactions. |
 | 0.1.142 | 2026-12-19 | Documented eight Rule Modifier Artifacts, scoring subsets and Chameleon rank selection. |
+| 0.1.143 | 2026-12-19 | Documented ten Retrigger Artifacts, activation order, preview and independent roll rules. |

@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Retrigger Artifacts v0.0.67
+
+Ten new Artifacts bring the catalog to 234. Extra activations stack with Echo. Encore and Finale follow the visible order of scoring cards. Solitude adds two activations only when exactly one card is played.
+
+The damage preview includes guaranteed activations only. Repetition has a 25% chance to repeat each scoring card once. Each activation rolls Lucky, Prospector and Crystal independently. Hand bonuses apply once per play.
+
 ## Rule Modifier Artifacts v0.0.66
 
 Eight new Artifacts bring the catalog to 224. Chromatic and Shortcut reduce the Flush and Straight requirements to four cards. Leapfrog allows gaps, Infinity allows sequences to wrap past Ace, and Duality groups suits by color. Royal Blood extends face card bonuses to all ranks. Wildcard makes Aces match every suit, while Chameleon lets you choose a rank when you acquire it.

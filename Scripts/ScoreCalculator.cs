@@ -3,7 +3,7 @@ using System.Linq;
 
 public record ScorePreview(string Combination, int CardPoints, int HandBonus, decimal Multiplier)
 {
-    public int Total => (int)((CardPoints + HandBonus) * Multiplier);
+    public decimal Total => decimal.Truncate((CardPoints + HandBonus) * Multiplier);
 }
 
 public static class ScoreCalculator
@@ -15,7 +15,12 @@ public static class ScoreCalculator
         out HashSet<string> patterns, out Card[] scoringCards)
     {
         string combination = HandEvaluator.Evaluate(cards, rules, out patterns, out scoringCards);
-        if (cards.Count == 0)
+        return Calculate(combination, scoringCards);
+    }
+
+    internal static ScorePreview Calculate(string combination, Card[] scoringCards, ActivationPlan plan = null)
+    {
+        if (scoringCards.Length == 0)
             return new ScorePreview(combination, 0, 0, 0);
 
         var (bonus, multiplier) = combination switch
@@ -36,8 +41,9 @@ public static class ScoreCalculator
         int points = 0;
         foreach (var card in scoringCards)
         {
-            points += card.ScoringPoints * card.ScoringActivations;
-            multiplier += card.BonusMultiplier * card.ScoringActivations;
+            int count = plan?.Count(card) ?? card.ScoringActivations;
+            points += card.ScoringPoints * count;
+            multiplier += card.BonusMultiplier * count;
         }
         return new ScorePreview(combination, points, bonus, multiplier);
     }

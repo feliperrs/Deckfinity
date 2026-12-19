@@ -1,13 +1,17 @@
 using Godot;
 using System;
+using System.Linq;
 
 public partial class Game
 {
     private void AnimateAttack(Func<int, int> roll = null)
     {
         var kept = BeginHandAnimation();
-        var effects = new PlayEffects(_scoring, roll ?? Random.Shared.Next, _challenge);
-        var preview = _challenge.ScoreHand(_selectedCards, _hand, effects.Multiplier, _playsRemaining);
+        roll ??= Random.Shared.Next;
+        var scoring = _hand.Where(_scoring.Contains).ToArray();
+        var plan = new ActivationPlan(scoring, _selectedCards.Count, _challenge, roll);
+        var effects = new PlayEffects(scoring, roll, _challenge, plan);
+        var preview = _challenge.ScoreHand(_selectedCards, out _, _hand, effects.Multiplier, _playsRemaining, plan);
         var enemy = _challenge.Opponent;
         var hit = enemy.Resolve(preview);
         int hp = enemy.MaxHp - _damageDealt;
@@ -40,12 +44,12 @@ public partial class Game
                 timeline.TweenProperty(button, "modulate:a", 0.55f, 0.2);
                 continue;
             }
-            for (int activation = 0; activation < card.ScoringActivations; activation++)
+            for (int activation = 0; activation < plan.Count(card); activation++)
             {
                 if (activation > 0)
                 {
                     beat += 0.3f;
-                    FloatText(timeline, "Echo", x, 222, 19, "ff9ba6", beat, 0.46);
+                    FloatText(timeline, plan.Source(card, activation), x, 222, 17, "ff9ba6", beat, 0.46);
                     beat += 0.23f;
                 }
                 points += card.ScoringPoints;
@@ -116,7 +120,7 @@ public partial class Game
         timeline.Finished += () =>
         {
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
-            _damageDealt += hit.Damage;
+            _damageDealt = (int)Math.Min(int.MaxValue, _damageDealt + hit.Damage);
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards);
             _playsRemaining--;
             ReplaceAndAnimate(kept);

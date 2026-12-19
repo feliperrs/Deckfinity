@@ -152,7 +152,7 @@ public partial class Game
             _cards.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled)?.GrabFocus(hideFocus: true);
     }
 
-    private void RenderPreview(ScorePreview preview, (decimal Multiplier, int Damage) hit)
+    private void RenderPreview(ScorePreview preview, (decimal Multiplier, decimal Damage) hit)
     {
         SetCaption("Combination", preview.Multiplier == 0 ? preview.Combination
             : $"{preview.Combination}  Lv.{_challenge.HandLevel(preview.Combination)}");

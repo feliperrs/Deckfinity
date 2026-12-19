@@ -27,7 +27,8 @@ public partial class ArtifactSlot : Button
         TooltipText = info == null ? "" :
             $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {info.Resale} coins.";
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
-        AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null || item?.RuleInfo() != null
+        AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null ||
+            item?.RuleInfo() != null || item?.RetriggerInfo() != null
             ? 11 : amount == null && !compact ? 15 : 12);
         var rim = essence switch
         {

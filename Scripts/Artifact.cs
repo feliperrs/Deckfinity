@@ -52,6 +52,7 @@ public enum Artifact
     Bloodlust, Scholar, Hoarder, Executioner, DivineFavor, Survivor,
     GlassCannon, Greed, Overload, LastResort, BloodPact, CursedCrown, ForbiddenKnowledge, SoulEater,
     Chromatic, Shortcut, Leapfrog, Duality, RoyalBlood, Wildcard, Infinity, Chameleon,
+    Encore, Finale, RoyalEncore, LowTide, HighTide, Resonance, RunicPulse, ArcanePulse, Solitude, Repetition,
 }
 
 public record SuitBonus(string Name, Suit Suit, string Symbol, string Color, int Price,
@@ -69,11 +70,12 @@ public abstract record ScoringBonus(string Name, string Symbol, string Color, in
         : Points > 0 ? $"+{Points} pts" : $"+{Mult} Mult";
     public ArtifactInfo Info => new(Name, Price, $"{Amount} per scoring {Target}", Symbol, Color);
 
-    public ScorePreview Apply(ScorePreview score, IEnumerable<Card> scoringCards, HandRules rules = default)
+    public ScorePreview Apply(ScorePreview score, IEnumerable<Card> scoringCards, HandRules rules = default,
+        ActivationPlan plan = null)
     {
         int triggers = 0;
         foreach (var card in scoringCards)
-            if (Matches(card, rules)) triggers += card.ScoringActivations;
+            if (Matches(card, rules)) triggers += plan?.Count(card) ?? card.ScoringActivations;
         decimal multiplier = score.Multiplier + Mult * triggers;
         if (Factor != 1m)
             for (int i = 0; i < triggers; i++)
@@ -143,7 +145,7 @@ public static class ArtifactCatalog
     public static bool UsesCompactTitle(this Artifact item) =>
         item.EconomyEffect() != null || item.SupportEffect() != null || item.AmplifierFactor() > 1m ||
         item.SuitEffect()?.Factor > 1m || item.EvolutionInfo() != null || item.RiskInfo() != null ||
-        item.RuleInfo() != null;
+        item.RuleInfo() != null || item.RetriggerInfo() != null;
 
     public static decimal AmplifierFactor(this Artifact item) => item switch
     {
@@ -174,12 +176,12 @@ public static class ArtifactCatalog
         Artifact.Lens => new("Lens", 5, "Three of a Kind: +20 bonus", "◎", "30647a"),
         _ => item.ScoringEffect()?.Info ?? item.HandEffect()?.Info ?? item.EconomyEffect()?.Info
             ?? item.SupportEffect()?.Info ?? item.EvolutionInfo() ?? item.RiskInfo()
-            ?? item.RuleInfo()
+            ?? item.RuleInfo() ?? item.RetriggerInfo()
             ?? throw new System.ArgumentOutOfRangeException(nameof(item))
     };
 
     public static ScorePreview Apply(this Artifact item, ScorePreview score, IEnumerable<Card> scoringCards,
-        IReadOnlySet<string> patterns, HandRules rules = default) => item switch
+        IReadOnlySet<string> patterns, HandRules rules = default, ActivationPlan plan = null) => item switch
     {
         Artifact.AmplifierI or Artifact.AmplifierII or Artifact.AmplifierIII =>
             score with { Multiplier = score.Multiplier * item.AmplifierFactor() },
@@ -193,6 +195,6 @@ public static class ArtifactCatalog
         Artifact.Echo when patterns.Contains("Two Pair") => score with { HandBonus = score.HandBonus + 20 },
         Artifact.Bolt when patterns.Contains("Straight") => score with { Multiplier = score.Multiplier + 2 },
         Artifact.Lens when patterns.Contains("Three of a Kind") => score with { HandBonus = score.HandBonus + 20 },
-        _ => item.ScoringEffect()?.Apply(score, scoringCards, rules) ?? item.HandEffect()?.Apply(score, patterns) ?? score
+        _ => item.ScoringEffect()?.Apply(score, scoringCards, rules, plan) ?? item.HandEffect()?.Apply(score, patterns) ?? score
     };
 }

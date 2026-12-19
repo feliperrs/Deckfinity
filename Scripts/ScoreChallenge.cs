@@ -87,27 +87,36 @@ public partial class ScoreChallenge
         => ScoreHand(cards, out _, hand, luckyMultiplier, playsRemaining);
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, out Card[] scoringCards,
-        IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null)
+        IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null,
+        ActivationPlan plan = null)
     {
         var rules = Rules;
-        var score = BaseHandScore(cards, rules, out var patterns, out scoringCards);
+        string combination = HandEvaluator.Evaluate(cards, rules, out var patterns, out scoringCards);
+        if (hand != null)
+        {
+            // Selection order can differ from the visible hand, including tied ranks.
+            var positions = hand.ToList();
+            scoringCards = scoringCards.OrderBy(card => positions.IndexOf(card)).ToArray();
+        }
+        plan ??= new ActivationPlan(scoringCards, cards.Count, this);
+        var score = ApplyHandUpgrades(ScoreCalculator.Calculate(combination, scoringCards, plan));
         if (cards.Count == 0) return score;
         score = score with { Multiplier = score.Multiplier + luckyMultiplier };
         foreach (var card in scoringCards)
             if (card.Essence == Essence.Iridescent)
-                for (int i = 0; i < card.ScoringActivations; i++)
+                for (int i = 0; i < plan.Count(card); i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         foreach (var item in Artifacts)
         {
             score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
                 : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
-                : item.Apply(score, scoringCards, patterns, rules);
+                : item.Apply(score, scoringCards, patterns, rules, plan);
             score = EssenceOf(item).Apply(score);
         }
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)
             if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
-                multiplier *= card.ScoringActivations == 2 ? 4 : 2;
+                for (int i = 0; i < plan.Count(card); i++) multiplier *= 2;
         foreach (var card in hand ?? cards)
         {
             // Even a non-scoring card leaves the hand when played.
