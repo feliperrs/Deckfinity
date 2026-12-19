@@ -57,6 +57,7 @@ public partial class ScoreChallenge
         if (Artifacts[index].CopyInfo() == null) return null;
         if (ResolveEffect(index) is not Artifact target) return "Inactive: no valid target";
         if (target == Artifact.PhoenixHeart) return "Phoenix Heart has one shared use";
+        if (target == Artifact.HourglassOfEternity) return "Hourglass of Eternity converts each discard only once";
         var info = target.Info();
         return $"Copying {info.Name} · {info.Effect}";
     }

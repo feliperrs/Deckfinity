@@ -253,6 +253,7 @@ public partial class Game
         title.Text = compactTitle ? offer.Artifact.Value.Info().Name.Replace("Treasure Chest", "Treasure\nChest") : name;
         title.AddThemeFontSizeOverride("font_size", compactTitle ? 11 : 13);
         if (offer.Artifact == Artifact.ForbiddenKnowledge) title.Text = "Forbidden\nKnowledge";
+        if (offer.Artifact == Artifact.HourglassOfEternity) title.Text = "Hourglass\nof Eternity";
         description.Text = effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
         if ((_challenge.CompositionStatus(offer.Artifact) ?? _challenge.MagicStatus(offer.Artifact)) is string status)

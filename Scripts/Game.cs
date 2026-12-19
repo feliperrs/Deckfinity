@@ -98,6 +98,8 @@ public partial class Game : CenterContainer
 
     private void RefillAfterRemoval()
     {
+        _challenge.ConvertDiscards(_damageDealt, _hand.Count > 0 || _deck.Cards.Count > 0,
+            ref _playsRemaining, ref _discardsRemaining);
         _state = _challenge.Evaluate(_damageDealt, _playsRemaining, _hand.Count, _deck.Cards.Count);
         if (_state is ChallengeState.Victory or ChallengeState.GameOver)
             ClearSavedRun();

@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Hourglass of Eternity v0.0.76
+
+Hourglass of Eternity is Artifact 297 and costs 15 coins. If the enemy survives the last play and cards remain available, each unused discard becomes one extra play before Phoenix Heart can activate. The Hourglass stays in the inventory. Extra plays last only for the current battle.
+
 ## Phoenix Heart v0.0.75
 
 Phoenix Heart brings the catalog to 296 Artifacts. It costs 15 coins and turns a defeat into a victory if the enemy has 50% HP or less, even against the final boss. Activation consumes the Heart and grants normal victory rewards. Copies share its single use. Winning normally preserves the Heart.

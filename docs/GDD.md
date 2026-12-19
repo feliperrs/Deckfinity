@@ -329,6 +329,10 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Hourglass of Eternity (v0.0.76).** Artifact 297 costs 15 coins and stays in the inventory after activation. If the last play leaves the enemy alive and there are cards in hand or in the draw pile, convert every unused discard into one extra play before checking Phoenix Heart. A winning hit preserves unused discards for the reward. Copies cannot spend the same discard twice.
+
+For example, spending the fourth play with three discards left changes the counters to 3/7 plays and zero discards. Conversion does not discard cards or trigger discard bonuses. Saving preserves the extra plays. They expire at the end of the battle.
+
 **Phoenix Heart (v0.0.75).** Artifact 296 costs 15 coins. On defeat from running out of plays or exhausting both the hand and draw pile, automatically win if the enemy has at most half its HP left. This includes the final boss. An ordinary win always preserves the Heart. Reaching half HP while play can continue does not trigger it.
 
 Activation consumes the original and its Essence without resale proceeds. Copies share the single use. The battle awards normal victory rewards once and records actual damage dealt. The victory screen identifies the consumed Heart.

@@ -168,6 +168,7 @@ public partial class ScoreChallenge
         DiscardActions = 0;
         DiscardCharges.Clear();
         ExcessDiscards = 0;
+        ConvertedPlays = 0;
         Grow(Artifact.Bloodlust);
         PurifyDeck();
         if (!usedDiscard) Grow(Artifact.Survivor);
