@@ -8,7 +8,7 @@ public partial class Game
     private ColorRect _health;
 
     // Embedded textures also work on a fresh checkout before the editor imports assets.
-    private static Texture2D BattleTexture(string name, bool mipmaps = false)
+    internal static Texture2D BattleTexture(string name, bool mipmaps = false)
     {
         using var stream = typeof(Game).Assembly.GetManifestResourceStream($"Deckfinity.Assets.Battle.{name}.png");
         var bytes = new byte[stream.Length];

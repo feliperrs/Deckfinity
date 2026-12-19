@@ -32,6 +32,12 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Continue"
 
+[node name="CollectionButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Collection"
+
 [node name="QuitButton" type="Button" parent="Layout"]
 custom_minimum_size = Vector2(160, 44)
 layout_mode = 2

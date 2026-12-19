@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Artifact Collection v0.0.80
+
+Open **Collection** from the main menu to browse all 300 Artifacts. Hover over a card to see its name, effect, category and price. Use the arrows or mouse wheel to browse the 20 pages and press Esc to return.
+
 ## Infinity Core v0.0.79
 
 Infinity Core completes the catalog of 300 Artifacts. It costs 20 coins and shuffles surviving played and discarded cards back into the draw pile whenever it empties. Cards in hand stay put, and permanent upgrades carry over. The effect can trigger repeatedly without granting extra plays or discards.

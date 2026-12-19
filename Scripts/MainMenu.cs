@@ -11,6 +11,8 @@ public partial class MainMenu : CenterContainer
         _message = GetNode<Label>("Layout/Message");
         GetNode<Button>("Layout/PlayButton").Pressed += OnPlayPressed;
         GetNode<Button>("Layout/ContinueButton").Pressed += OpenGame;
+        GetNode<Button>("Layout/CollectionButton").Pressed += () =>
+            GetTree().ChangeSceneToFile("res://Scenes/ArtifactCollection.tscn");
         GetNode<Button>("Layout/QuitButton").Pressed += OnQuitPressed;
         _confirmation.GetNode<Button>("Cancel").Pressed += ShowMainMenu;
         _confirmation.GetNode<Button>("NewRun").Pressed += StartNewRun;
@@ -25,6 +27,7 @@ public partial class MainMenu : CenterContainer
         var resume = GetNode<Button>("Layout/ContinueButton");
         play.Show();
         resume.Visible = RunSave.Exists;
+        GetNode<Button>("Layout/CollectionButton").Show();
         GetNode<Button>("Layout/QuitButton").Show();
         (resume.Visible ? resume : play).GrabFocus();
     }
@@ -48,6 +51,7 @@ public partial class MainMenu : CenterContainer
 
         GetNode<Button>("Layout/PlayButton").Hide();
         GetNode<Button>("Layout/ContinueButton").Hide();
+        GetNode<Button>("Layout/CollectionButton").Hide();
         GetNode<Button>("Layout/QuitButton").Hide();
         _message.Text = "Start a new run? This will delete your saved run.";
         _message.Show();
