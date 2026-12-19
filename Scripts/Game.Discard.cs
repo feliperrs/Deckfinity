@@ -22,6 +22,7 @@ public partial class Game
         {
             _discardsRemaining -= _challenge.ResolveDiscard(_selectedCards, System.Random.Shared.Next);
             _discardedCards.AddRange(_selectedCards.ConvertAll(_challenge.TransformDiscardedCard));
+            _challenge.BattleSpells.LastDiscard = _selectedCards.Count;
             ReplaceAndAnimate(kept);
         };
     }

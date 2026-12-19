@@ -10,7 +10,8 @@ public enum Consumable { Rose, Orbit, Twins, Beacon, Clover, Ruby, Shade, Scales
     // Append new values to preserve the numeric IDs in existing saves.
     BeaconII, TwinsII, ScalesII, TrinityII, ArrowII, RiverII, HearthII, FortressII, CometII, SovereignII,
     BeaconIII, TwinsIII, ScalesIII, TrinityIII, ArrowIII, RiverIII, HearthIII, FortressIII, CometIII, SovereignIII,
-    Decline, Descent, Plunge, Mirror, Refashion, Exchange, Rebirth, Impersonate, RoyalBlood, Supremacy }
+    Decline, Descent, Plunge, Mirror, Refashion, Exchange, Rebirth, Impersonate, RoyalBlood, Supremacy,
+    SecondWind, FreshStart, Expansion, Overload, Amplify, Surge, Rewind, Foresight, Reshuffle, LastStand }
 
 public record ConsumableInfo(int Price, string Description)
 {
@@ -73,7 +74,8 @@ public static class ConsumableCatalog
     public static bool IsCreation(this Consumable item) => item is Consumable.Orbit or Consumable.Conjure
         or Consumable.Stargaze or Consumable.Summon or Consumable.Alchemy;
 
-    public static bool IsSpell(this Consumable item) => item.IsEssenceSpell() || item.IsCreation() || item.IsEconomy() || item.Spell() != null;
+    public static bool IsBattleSpell(this Consumable item) => item is >= Consumable.SecondWind and <= Consumable.LastStand;
+    public static bool IsSpell(this Consumable item) => item.IsBattleSpell() || item.IsEssenceSpell() || item.IsCreation() || item.IsEconomy() || item.Spell() != null;
 
     private static readonly (string Hand, Consumable I, Consumable II, Consumable III)[] Families =
     [
@@ -114,6 +116,9 @@ public static class ConsumableCatalog
     }
 
     public static string DisplayName(this Consumable item) =>
+        item == Consumable.SecondWind ? "Second Wind" :
+        item == Consumable.FreshStart ? "Fresh Start" :
+        item == Consumable.LastStand ? "Last Stand" :
         item == Consumable.RoyalBlood ? "Royal Blood" :
         Stars.TryGetValue(item, out var star) ? $"{star.Base} {new string('I', star.Tier)}" : item.ToString().Replace("II", " II");
 
@@ -127,6 +132,16 @@ public static class ConsumableCatalog
 
     public static ConsumableInfo Info(this Consumable item) => item switch
     {
+        Consumable.SecondWind => new(5, "+1 play this battle."),
+        Consumable.FreshStart => new(4, "+2 discards this battle."),
+        Consumable.Expansion => new(5, "+2 hand size this battle."),
+        Consumable.Overload => new(3, "+100 points next play."),
+        Consumable.Amplify => new(3, "+10 Mult next play."),
+        Consumable.Surge => new(5, "×2 Mult next play."),
+        Consumable.Rewind => new(3, "Return the last discard to the deck."),
+        Consumable.Foresight => new(2, "Reveal the next 5 cards."),
+        Consumable.Reshuffle => new(2, "Shuffle the remaining deck."),
+        Consumable.LastStand => new(5, "×3 Mult next play. Requires 1 play left."),
         Consumable.Transmute => new(4, "Random Essence on a card or Artifact."),
         Consumable.Illuminate => new(6, "Radiant · +50 points on a card or Artifact."),
         Consumable.Ascension => new(7, "Ethereal · +10 mult on a card or Artifact."),
@@ -218,6 +233,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (CurrentShop == null || CurrentShop.Opening != null ||
             CurrentShop.Find(new ShopOffer(Consumable: item)) < 0) return "Unavailable";
         if (Coins < CardPrice(item.Info().Price)) return "Not enough coins";
+        if (immediate && item.IsBattleSpell()) return "Use in battle only";
         if (immediate && item.IsEssenceSpell()) return EssenceUseBlock(item);
         if (immediate && item.Spell() != null) return "Requires a selected card in battle";
         if (immediate && item.IsEconomy() && CoinGain(item, purchasing: true) == 0)
@@ -243,6 +259,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (slot < 0 || slot >= Consumables.Count) return false;
         var item = Consumables[slot];
+        if (item.IsBattleSpell()) return false; // Requires live battle counters and piles.
         if (item.IsEssenceSpell()) return EssenceUseBlock(item) == null;
         if (item.IsCreation()) return CreationBlock(item, stored: true) == null;
         if (item.Spell() is not CardSpell spell) return !item.IsEconomy() || CoinGain(item) > 0;

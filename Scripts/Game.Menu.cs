@@ -121,7 +121,7 @@ public partial class Game
             // Previous saves stored accumulated points in the same field.
             _damageDealt = run.Score;
             _playsRemaining = run.Plays;
-            _discardsRemaining = Math.Min(run.Discards, _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit));
+            _discardsRemaining = Math.Min(run.Discards, BattleDiscardLimit + _challenge.BattleSpells.Discards);
             _deck = new Deck(run.Deck);
             _hand = run.Hand.ToList();
             _playedCards.AddRange(run.Played ?? Array.Empty<Card>());

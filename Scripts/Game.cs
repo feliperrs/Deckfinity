@@ -59,6 +59,7 @@ public partial class Game : CenterContainer
         ClearShopSelection();
         _state = ChallengeState.Playing;
         _battleHands.Clear();
+        _challenge.BattleSpells = new();
         _playedCards.Clear();
         _discardedCards.Clear();
         _recycledPlayed = _recycledDiscarded = 0;
@@ -107,6 +108,7 @@ public partial class Game : CenterContainer
         _deck.Shuffle();
         _recycledPlayed += _playedCards.Count;
         _recycledDiscarded += _discardedCards.Count;
+        _challenge.BattleSpells.LastDiscard = 0;
         _playedCards.Clear();
         _discardedCards.Clear();
     }
@@ -137,10 +139,12 @@ public partial class Game : CenterContainer
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand,
                 _battleHands.LastOrDefault()?.Combination, usedDiscard: _recycledDiscarded + _discardedCards.Count > 0);
 
-        while (_state == ChallengeState.Playing && _hand.Count < _challenge.HandLimit && _deck.Cards.Count > 0)
+        if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
+            _challenge.BattleSpells = new();
+        while (_state == ChallengeState.Playing && _hand.Count < BattleHandLimit && _deck.Cards.Count > 0)
         {
             int before = _deck.Cards.Count;
-            foreach (var card in _deck.Deal(_challenge.HandLimit - _hand.Count))
+            foreach (var card in _deck.Deal(BattleHandLimit - _hand.Count))
             {
                 draws?.Add((card, before--));
                 _hand.Add(card);

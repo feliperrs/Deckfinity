@@ -159,7 +159,11 @@ public partial class ScoreChallenge
             for (int i = 0; i < card.Enhancements.Copies(Enhancement.Steel); i++)
                 multiplier *= 1.5m;
         }
-        return score with { Multiplier = multiplier };
+        return score with
+        {
+            HandBonus = score.HandBonus + BattleSpells.Points,
+            Multiplier = (multiplier + BattleSpells.Mult) * BattleSpells.Factor
+        };
     }
 
     public void AwardVictory(int playsRemaining, int discardsRemaining, IReadOnlyList<Card> held = null,

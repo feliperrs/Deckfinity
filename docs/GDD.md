@@ -329,6 +329,25 @@ Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five disti
 
 **Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.67 includes 234 Artifacts. The distribution of the remaining 66 across categories is still open.
 
+**Battle Spells (v0.0.90).** The collection contains 64 Spells and 464 cards overall. These ten Spells use consumable slots and can only be cast during combat. Buy & Use is disabled. Unused cards carry over. Active effects survive saving and resuming the same battle.
+
+| Spell | Coins | Effect |
+| --- | ---: | --- |
+| Second Wind | 5 | Add 1 play this battle. |
+| Fresh Start | 4 | Add 2 discards this battle. |
+| Expansion | 5 | Raise hand capacity by 2 this battle and immediately refill from the deck. |
+| Overload | 3 | Add 100 points to the next hand bonus. |
+| Amplify | 3 | Add 10 Mult on the next play. |
+| Surge | 5 | Multiply the next play's Mult by 2. |
+| Rewind | 3 | Insert the most recent discard batch at random positions in the remaining deck. No refund or repeat. Recycling the pile removes eligibility. |
+| Foresight | 2 | Reveal up to 5 remaining cards in draw order without moving them. |
+| Reshuffle | 2 | Shuffle the remaining deck. Requires at least 2 cards. |
+| Last Stand | 5 | Multiply the next play's Mult by 3. Cast only with exactly 1 play remaining. |
+
+Next-play bonuses survive selection changes and discards. After card and Artifact effects, add flat Spell bonuses, then multiply all Spell factors before enemy resolution. The preview shows the combined result. Only a committed attack consumes the bonuses. Rewind preserves discard statistics and does not trigger another discard.
+
+Regression check: save with 6 discards after Fresh Start, resume and verify 6 remain. Cast Surge and make a low-scoring play. Verify the next hand loses the factor. Discard twice and cast Rewind to recover only the second batch. Compare Foresight with the next refill. Confirm extra capacity and actions expire before the next fight.
+
 **Card manipulation (v0.0.89).** The collection contains 54 Spells and 454 cards overall. These ten Spells require cards in battle. Store them for later when purchasing or opening a pack. Changes last for the run. Selection follows click order even when the hand is sorted. For copy effects, select the source first, then the targets. Each target must change. Invalid selections keep the Spell.
 
 | Spell | Base coins | Effect |

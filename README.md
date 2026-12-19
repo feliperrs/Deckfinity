@@ -1,5 +1,9 @@
 # Deckfinity
 
+## Battle Spells v0.0.90
+
+Ten new Battle Spells bring the collection to 64 Spells and 464 cards overall. Foresight reveals the next five cards in draw order. Rewind returns the last discard to the deck. Next-play bonuses stack and survive saving and resuming the battle.
+
 ## Card manipulation Spells v0.0.89
 
 Ten new Spells bring the collection to 54 Spells and 454 cards overall. In battle, select the source card first for Mirror, Refashion or Impersonate. Rank reductions wrap from Two to Ace. Changes last for the run.

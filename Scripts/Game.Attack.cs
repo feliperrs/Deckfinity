@@ -138,6 +138,7 @@ public partial class Game
             _damageDealt = (int)Math.Min(int.MaxValue, _damageDealt + hit.Damage);
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);
             _playsRemaining--;
+            _challenge.BattleSpells.ClearNextPlay();
             ReplaceAndAnimate(kept);
         };
     }

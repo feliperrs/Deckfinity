@@ -129,8 +129,8 @@ public partial class Game
     {
         RefreshArtifacts();
         SetCaption("BattleNumber", $"Battle {_challenge.Number}/{_challenge.Count}  ·  {enemy.Category}");
-        SetCaption("PlayCount", $"{_playsRemaining}/{_challenge.PlayLimit}");
-        SetCaption("DiscardCount", $"{_discardsRemaining}/{enemy.DiscardLimit(_challenge.DiscardLimit)}");
+        SetCaption("PlayCount", $"{_playsRemaining}/{BattlePlayLimit}");
+        SetCaption("DiscardCount", $"{_discardsRemaining}/{BattleDiscardLimit + _challenge.BattleSpells.Discards}");
         _discardButton.Text = _challenge.FreeFirstDiscard ? "Discard (Free)" : "Discard";
         SetCaption("Coins", $"Coins   {_challenge.Coins}");
         SetCaption("Enemy", enemy.Name);
