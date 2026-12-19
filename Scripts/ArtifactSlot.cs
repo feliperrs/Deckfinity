@@ -9,11 +9,13 @@ public partial class ArtifactSlot : Button
 
     private ArtifactEssence _essence;
 
-    public void Display(Artifact? item, ArtifactEssence essence, bool stacked, string evolution = null)
+    public void Display(Artifact? item, ArtifactEssence essence, bool stacked, string evolution = null,
+        string wildRank = null)
     {
         Item = item;
         _essence = essence;
         var info = item?.Info();
+        if (wildRank != null) info = info with { Symbol = wildRank, Effect = $"Rank {wildRank} matches every suit" };
         var amount = evolution ?? item?.ScoringEffect()?.Amount ?? item?.HandEffect()?.Amount;
         if (item?.AmplifierFactor() > 1m) amount = info.Effect;
         bool compact = item?.UsesCompactTitle() == true;
@@ -25,7 +27,7 @@ public partial class ArtifactSlot : Button
         TooltipText = info == null ? "" :
             $"{info.Name}  ·  {info.Effect}\n{detail}Drag to reorder. Click to sell for {info.Resale} coins.";
         FocusMode = info == null ? FocusModeEnum.None : FocusModeEnum.All;
-        AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null
+        AddThemeFontSizeOverride("font_size", stacked ? 14 : evolution != null || item?.RiskInfo() != null || item?.RuleInfo() != null
             ? 11 : amount == null && !compact ? 15 : 12);
         var rim = essence switch
         {

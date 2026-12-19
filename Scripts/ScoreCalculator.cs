@@ -9,8 +9,12 @@ public record ScorePreview(string Combination, int CardPoints, int HandBonus, de
 public static class ScoreCalculator
 {
     public static ScorePreview Calculate(IReadOnlyList<Card> cards, out HashSet<string> patterns)
+        => Calculate(cards, default, out patterns, out _);
+
+    public static ScorePreview Calculate(IReadOnlyList<Card> cards, HandRules rules,
+        out HashSet<string> patterns, out Card[] scoringCards)
     {
-        string combination = HandEvaluator.Evaluate(cards, out patterns);
+        string combination = HandEvaluator.Evaluate(cards, rules, out patterns, out scoringCards);
         if (cards.Count == 0)
             return new ScorePreview(combination, 0, 0, 0);
 
@@ -29,7 +33,6 @@ public static class ScoreCalculator
             _ => throw new System.InvalidOperationException($"Unknown combination: {combination}")
         };
 
-        var scoringCards = HandEvaluator.GetScoringCards(cards, combination);
         int points = 0;
         foreach (var card in scoringCards)
         {

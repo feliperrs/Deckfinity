@@ -110,6 +110,7 @@ public partial class Game : CenterContainer
 
     private void ShowHand(bool animateReward = false)
     {
+        if (_state == ChallengeState.Playing && ShowChameleonChoice()) return;
         bool won = _state is ChallengeState.ChallengeCleared or ChallengeState.Victory;
         bool lost = _state == ChallengeState.GameOver;
         SetScreen(_state == ChallengeState.Playing || lost, won);
@@ -140,12 +141,13 @@ public partial class Game : CenterContainer
 
     private void UpdateSelection()
     {
-        var preview = _challenge.ScoreHand(_selectedCards, _hand, playsRemaining: _playsRemaining);
+        var preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand, playsRemaining: _playsRemaining);
+        _scoring = scoring.ToHashSet();
         var hit = _challenge.Opponent.Resolve(preview);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !HasValidSelection();
         _discardButton.Disabled = _discardsRemaining == 0 || !HasValidSelection();
-        ArrangeCards(preview.Combination);
+        ArrangeCards();
         RefreshConsumables();
     }
 

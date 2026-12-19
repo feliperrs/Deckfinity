@@ -264,6 +264,7 @@ public partial class Game
     {
         ClearShopSelection();
         _state = ChallengeState.Shopping;
+        if (ShowChameleonChoice()) return;
         SetScreen(false, false);
         if (_challenge.CurrentShop.Opening != null)
         {

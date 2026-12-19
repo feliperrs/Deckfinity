@@ -66,6 +66,7 @@ public partial class ScoreChallenge
     public bool TrySell(Artifact item)
     {
         if (!Artifacts.Remove(item)) return false;
+        if (item == Artifact.Chameleon) ChameleonRank = null;
         if (Reward == null && item.HasBattlePenalty()) SoldPenalties.Add(item);
         EvolutionCounts.Remove(item);
         ArtifactEssences.Remove(item);
@@ -83,11 +84,15 @@ public partial class ScoreChallenge
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, IReadOnlyList<Card> hand = null,
         int luckyMultiplier = 0, int? playsRemaining = null)
+        => ScoreHand(cards, out _, hand, luckyMultiplier, playsRemaining);
+
+    public ScorePreview ScoreHand(IReadOnlyList<Card> cards, out Card[] scoringCards,
+        IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null)
     {
-        var score = BaseHandScore(cards, out var patterns);
+        var rules = Rules;
+        var score = BaseHandScore(cards, rules, out var patterns, out scoringCards);
         if (cards.Count == 0) return score;
         score = score with { Multiplier = score.Multiplier + luckyMultiplier };
-        var scoringCards = HandEvaluator.GetScoringCards(cards, score.Combination).ToArray();
         foreach (var card in scoringCards)
             if (card.Essence == Essence.Iridescent)
                 for (int i = 0; i < card.ScoringActivations; i++)
@@ -96,7 +101,7 @@ public partial class ScoreChallenge
         {
             score = item.RiskInfo() != null ? ApplyRisk(item, score, playsRemaining ?? PlayLimit)
                 : item.EvolutionInfo() != null ? EvolutionOf(item).Apply(score)
-                : item.Apply(score, scoringCards, patterns);
+                : item.Apply(score, scoringCards, patterns, rules);
             score = EssenceOf(item).Apply(score);
         }
         decimal multiplier = score.Multiplier;

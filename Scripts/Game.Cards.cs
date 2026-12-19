@@ -203,9 +203,8 @@ public partial class Game
         _cards.AddChild(button);
     }
 
-    private void ArrangeCards(string combination)
+    private void ArrangeCards()
     {
-        _scoring = HandEvaluator.GetScoringCards(_selectedCards, combination).ToHashSet();
         ShowCardInfo();
         int count = _cards.GetChildCount();
         float scale = Mathf.Min(1f, 8f / Mathf.Max(1, count));

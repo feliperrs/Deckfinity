@@ -33,10 +33,10 @@ public partial class Game
         foreach (string heading in new[] { "Combination", "Example", "Level", "Card points", "Base bonus", "Multiplier", "Total" })
             AddGuideCell(grid, heading, "8bcaff");
 
-        // Use the same evaluator and scoring rules as a real play.
+        // Keep one example per hand even when active Artifacts change its classification.
         void AddExample(params Card[] cards)
         {
-            var score = _challenge.BaseHandScore(cards);
+            var score = _challenge.BaseHandScore(cards, default, out _, out _);
             AddGuideCell(grid, score.Combination);
             AddGuideCell(grid, string.Join("  ", cards.Select(GetCardText)));
             AddGuideCell(grid, _challenge.HandLevel(score.Combination).ToString(), "81ffcf");

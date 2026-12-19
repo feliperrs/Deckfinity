@@ -41,7 +41,8 @@ public partial class ScoreChallenge
         && ArtifactEssences.All(pair => Artifacts.Contains(pair.Key)
             && Enum.IsDefined(pair.Value) && pair.Value != ArtifactEssence.None)
         && Artifacts.Count <= ArtifactSlots && ValidEvolution()
-        && SoldPenalties != null && SoldPenalties.All(item => item.HasBattlePenalty());
+        && SoldPenalties != null && SoldPenalties.All(item => item.HasBattlePenalty())
+        && (ChameleonRank == null || (Artifacts.Contains(Artifact.Chameleon) && Enum.IsDefined(ChameleonRank.Value)));
 
     public bool TrySetArtifactEssence(Artifact item, ArtifactEssence essence)
     {

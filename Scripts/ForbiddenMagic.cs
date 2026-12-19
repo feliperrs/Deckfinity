@@ -38,12 +38,12 @@ public partial class ScoreChallenge
     [JsonIgnore] public string LastEssenceCast { get; private set; }
 
     public ScorePreview BaseHandScore(System.Collections.Generic.IReadOnlyList<Card> cards)
-        => BaseHandScore(cards, out _);
+        => BaseHandScore(cards, Rules, out _, out _);
 
-    private ScorePreview BaseHandScore(System.Collections.Generic.IReadOnlyList<Card> cards,
-        out System.Collections.Generic.HashSet<string> patterns)
+    internal ScorePreview BaseHandScore(System.Collections.Generic.IReadOnlyList<Card> cards,
+        HandRules rules, out System.Collections.Generic.HashSet<string> patterns, out Card[] scoringCards)
     {
-        var score = WithConstellations(ScoreCalculator.Calculate(cards, out patterns));
+        var score = WithConstellations(ScoreCalculator.Calculate(cards, rules, out patterns, out scoringCards));
         if (cards.Count == 0) return score;
         return score with { HandBonus = score.HandBonus + MagicBonus, Multiplier = score.Multiplier + MagicMultiplier };
     }

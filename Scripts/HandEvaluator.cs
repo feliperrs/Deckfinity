@@ -32,8 +32,30 @@ public static class HandEvaluator
     public static string Evaluate(IReadOnlyList<Card> cards) => Evaluate(cards, out _);
 
     public static string Evaluate(IReadOnlyList<Card> cards, out HashSet<string> patterns)
+        => Evaluate(cards, default, out patterns, out _);
+
+    private static bool IsStraight(int[] sorted, HandRules rules)
+    {
+        int step = rules.Leapfrog ? 2 : 1;
+        int gaps = 0;
+        for (int i = 1; i < sorted.Length; i++)
+        {
+            int distance = sorted[i] - sorted[i - 1];
+            if (distance == 0) return false;
+            if (distance > step) gaps++;
+        }
+        if (gaps == 0) return true;
+        // A circular run may leave one gap outside the sequence. Without Infinity,
+        // only an Ace at the low end can bridge the end of the rank list.
+        if (gaps != 1 || sorted[0] + 13 - sorted[^1] > step) return false;
+        return rules.Infinity || (sorted[^1] == 14 && sorted[^1] - sorted[^2] > step);
+    }
+
+    public static string Evaluate(IReadOnlyList<Card> cards, HandRules rules,
+        out HashSet<string> patterns, out Card[] scoring)
     {
         patterns = new HashSet<string>();
+        scoring = [];
         if (cards.Count == 0)
             return "Select cards";
 
@@ -41,16 +63,31 @@ public static class HandEvaluator
         int largestGroup = groups.Max(group => group.Count());
         int pairedRanks = groups.Count(group => group.Count() >= 2);
 
-        // All five cards must share one possible suit, even if the first card is Wild.
-        bool flush = cards.Count == 5 && Suits.Any(suit => cards.All(card => card.MatchesSuit(suit)));
-        bool straight = false;
+        Card[] flush = null, straight = null, straightFlush = null;
         bool royal = false;
-        if (groups.Count == 5)
+        void Inspect(Card[] subset)
         {
-            var ranks = groups.Select(group => (int)group.Key).Order().ToArray();
-            // An ace can also be low in A-2-3-4-5.
-            straight = ranks[4] - ranks[0] == 4 || ranks.SequenceEqual(new[] { 2, 3, 4, 5, 14 });
-            royal = straight && flush && ranks[0] == 10;
+            bool suited = (subset.Length == 5 || rules.Chromatic) &&
+                Suits.Any(suit => subset.All(card => rules.MatchesSuit(card, suit)));
+            var ranks = subset.Select(card => (int)card.Rank).Order().ToArray();
+            bool consecutive = (subset.Length == 5 || rules.Shortcut) && IsStraight(ranks, rules);
+            if (suited) flush ??= subset;
+            if (consecutive) straight ??= subset;
+            if (suited && consecutive)
+            {
+                straightFlush ??= subset;
+                royal |= ranks.SequenceEqual(new[] { 10, 11, 12, 13, 14 });
+            }
+        }
+
+        // Prefer five cards. For competing four-card subsets, omit the lowest rank first.
+        if (cards.Count == 5) Inspect(cards.ToArray());
+        if (rules.Chromatic || rules.Shortcut)
+        {
+            if (cards.Count == 4) Inspect(cards.ToArray());
+            if (cards.Count == 5 && straightFlush == null)
+                foreach (int skip in Enumerable.Range(0, 5).OrderBy(i => cards[i].Rank))
+                    Inspect(cards.Where((_, i) => i != skip).ToArray());
         }
 
         // A pattern triggers once per play, even if several subsets qualify.
@@ -58,12 +95,20 @@ public static class HandEvaluator
         if (largestGroup >= 2) patterns.Add("Pair");
         if (pairedRanks >= 2) patterns.Add("Two Pair");
         if (largestGroup >= 3) patterns.Add("Three of a Kind");
-        if (straight) patterns.Add("Straight");
-        if (flush) patterns.Add("Flush");
+        if (straight != null) patterns.Add("Straight");
+        if (flush != null) patterns.Add("Flush");
         if (largestGroup >= 3 && pairedRanks >= 2) patterns.Add("Full House");
         if (largestGroup >= 4) patterns.Add("Four of a Kind");
-        if (straight && flush) patterns.Add("Straight Flush");
+        if (straightFlush != null) patterns.Add("Straight Flush");
         if (royal) patterns.Add("Royal Flush");
-        return StrongestFirst.First(patterns.Contains);
+        string result = StrongestFirst.First(patterns.Contains);
+        scoring = result switch
+        {
+            "Royal Flush" or "Straight Flush" => straightFlush,
+            "Straight" => straight,
+            "Flush" => flush,
+            _ => GetScoringCards(cards, result).ToArray()
+        };
+        return result;
     }
 }

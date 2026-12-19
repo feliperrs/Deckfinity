@@ -4,7 +4,9 @@ public record RankBonus(string Name, string Symbol, string Color, int Price, int
     string Description, Rank[] Ranks) : ScoringBonus(Name, Symbol, Color, Price, Points, Mult)
 {
     protected override string Target => Description;
-    protected override bool Matches(Card card) => System.Array.IndexOf(Ranks, card.Rank) >= 0;
+    protected override bool Matches(Card card, HandRules rules) =>
+        (rules.RoyalBlood && Ranks is [Rank.Jack, Rank.Queen, Rank.King]) ||
+        System.Array.IndexOf(Ranks, card.Rank) >= 0;
 }
 
 public static class RankArtifacts

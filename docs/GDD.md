@@ -1,6 +1,6 @@
 # Deckfinity — Game Design Document
 
-**Version** 0.1.141 · **Started** 2026-12-17 · **Phase** Pre-production
+**Version** 0.1.142 · **Started** 2026-12-17 · **Phase** Pre-production
 
 Working tagline — *52 Cards. Infinite Possibilities.*
 
@@ -327,7 +327,22 @@ Refreshing world choices costs resources. Later hand category prestiges require 
 
 Artifacts, Spells, Blessings, Forbidden Magic, and Constellations are five distinct card types. Equipment is a separate system planned for a later stage.
 
-**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.65 includes 216 Artifacts. The distribution of the remaining 84 across categories is still open.
+**Artifact target for v1.0.** The launch goal is 300 Artifacts, counting each tier separately. Version 0.0.66 includes 224 Artifacts. The distribution of the remaining 76 across categories is still open.
+
+**Rule Modifier Artifacts (v0.0.66).** These eight unique Artifacts apply while owned. Suit rules affect hand recognition and scoring bonuses without changing the printed suit or using enhancement slots.
+
+| Artifact | Coins | Rule |
+|---|---:|---|
+| Chromatic | 8 | Four cards sharing a suit can form a Flush. |
+| Shortcut | 8 | Four distinct ranks in sequence can form a Straight. |
+| Leapfrog | 9 | Each step in a Straight can skip one rank. Multiple skips are allowed. |
+| Duality | 10 | Hearts and Diamonds count as both red suits. Clubs and Spades count as both black suits. |
+| Royal Blood | 9 | All cards qualify for face card bonuses and retain their original ranks and bonuses. |
+| Wildcard | 9 | Aces match every suit. |
+| Infinity | 9 | Straights can wrap past Ace. With Leapfrog, a King can connect directly to a Two. |
+| Chameleon | 8 | Choose one rank on acquisition to match every suit. Saving preserves the choice. Selling clears it. |
+
+A Straight Flush requires the same cards to satisfy both conditions. Four cards require both Chromatic and Shortcut. A Royal Flush always requires 10, J, Q, K and A sharing a suit under the active rules. For the winning combination, prefer five qualifying cards over four. If several four-card subsets qualify, omit the lowest possible rank. Extra played cards leave the hand without scoring.
 
 **Risk & Reward Artifacts (v0.0.65).** These eight unique Artifacts have no tiers. Apply scoring effects in inventory order. The minimum battle limits are one play, zero discards and one card in hand. Selling removes the benefit immediately. Penalties to play count, discard count and hand size persist through the current battle, including after saving and loading. Selling Overload preserves excess cards until the hand drops below its new limit.
 
@@ -878,3 +893,4 @@ The original topic numbers identify areas for review. A proposed feature can sti
 | 0.1.139 | 2026-12-18 | Documented growth for the first six planned evolving Artifacts. |
 | 0.1.140 | 2026-12-19 | Added prices, progress persistence and Crystal interactions for six evolving Artifacts. |
 | 0.1.141 | 2026-12-19 | Documented eight Risk & Reward Artifacts and their battle, scoring and shop interactions. |
+| 0.1.142 | 2026-12-19 | Documented eight Rule Modifier Artifacts, scoring subsets and Chameleon rank selection. |

@@ -26,6 +26,7 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
+        if (_rankChoice != null) return;
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
             DismissOutsideShopCard();
         if (_animatingHand)

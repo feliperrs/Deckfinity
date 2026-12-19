@@ -1,5 +1,11 @@
 # Deckfinity
 
+## Rule Modifier Artifacts v0.0.66
+
+Eight new Artifacts bring the catalog to 224. Chromatic and Shortcut reduce the Flush and Straight requirements to four cards. Leapfrog allows gaps, Infinity allows sequences to wrap past Ace, and Duality groups suits by color. Royal Blood extends face card bonuses to all ranks. Wildcard makes Aces match every suit, while Chameleon lets you choose a rank when you acquire it.
+
+Only cards in the winning combination score. A four-card Straight Flush requires both Chromatic and Shortcut. A Royal Flush still requires 10, J, Q, K and A in a shared suit under the active rules.
+
 ## Risk & Reward Artifacts v0.0.65
 
 Eight new Artifacts bring the catalog to 216. Glass Cannon, Greed, Overload, Last Resort and Cursed Crown trade battle resources for stronger effects. Selling one during battle removes its benefit immediately. Its resource penalty lasts until the battle ends.
