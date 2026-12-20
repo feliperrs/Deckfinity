@@ -340,7 +340,7 @@ public partial class BestiaryView : VBoxContainer
         }
         lines.Add("\nASSOCIATED EVENTS");
         foreach (var kind in biome.Events) lines.Add($"{CampaignEvents.Info(kind).Name} — {CampaignEvents.Info(kind).Description}");
-        lines.Add("Endless worlds after III draw events from all twelve event types.");
+        lines.Add("Expanded Endless worlds after III draw from all 36 event types; earlier generators retain their original pools.");
         _details.Text = string.Join("\n", lines);
     }
 

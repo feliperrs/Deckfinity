@@ -148,9 +148,9 @@ public partial class Game
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
-        int campaignBonus = ScoreMath.ClampCoins((long)reward.DifficultyBonus + reward.EndlessBonus);
-        Set("Difficulty", _challenge.IsEndless ? "Difficulty / Endless bonuses" : $"Difficulty bonus (+{CampaignDifficulty.CoinPercent(_challenge.Difficulty)}%)");
-        _victory.GetNode<Label>("Difficulty").TooltipText = $"Difficulty: +{reward.DifficultyBonus} | Endless: +{reward.EndlessBonus}";
+        int campaignBonus = ScoreMath.ClampCoins((long)reward.DifficultyBonus + reward.EndlessBonus + reward.EventBonus);
+        Set("Difficulty", reward.EventBonus > 0 ? "Event / campaign bonuses" : _challenge.IsEndless ? "Difficulty / Endless bonuses" : $"Difficulty bonus (+{CampaignDifficulty.CoinPercent(_challenge.Difficulty)}%)");
+        _victory.GetNode<Label>("Difficulty").TooltipText = $"Event: +{reward.EventBonus} | Difficulty: +{reward.DifficultyBonus} | Endless: +{reward.EndlessBonus}";
         _victory.GetNode<Label>("Difficulty").Visible = campaignBonus > 0;
         _victory.GetNode<Label>("DifficultyValue").Visible = campaignBonus > 0;
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :

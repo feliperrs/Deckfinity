@@ -15,7 +15,7 @@ public sealed record BestiaryEnemy(string Id, string Name, string Category, int 
 
 public sealed record BestiaryBiome(string Name, int Group, string Affinity, string[] EnemyIds)
 {
-    public CampaignEventKind[] Events => Enumerable.Range((Group - 1) * 4, 4).Select(i => (CampaignEventKind)i).ToArray();
+    public CampaignEventKind[] Events => CampaignEvents.WorldPool(Group, CampaignEvents.Version);
 }
 
 public static class BestiaryCatalog
@@ -39,12 +39,12 @@ public static class BestiaryCatalog
                     enemy.MaxHp, enemy.MaxHp, new[] { biome }, new[] { enemy.Ability }));
             }
             var definitions = ProceduralCampaign.BiomeDefinitions.Where(entry => entry.Group == group).Select(entry => entry.Biome).ToArray();
-            foreach (var definition in definitions)
-            {
-                foreach (var normal in definition.Normal) AddModel(normal, "Normal", 0, 5);
-                foreach (var elite in definition.Elite) AddModel(elite, "Elite", 5, 2);
-                foreach (var boss in definition.Boss) AddModel(boss, "Boss", 7, 1);
-            }
+            foreach (var normal in definitions.SelectMany(definition => definition.Normal).DistinctBy(model => model.Name))
+                AddModel(normal, "Normal", 0, 5);
+            foreach (var elite in definitions.SelectMany(definition => definition.Elite).DistinctBy(model => model.Name))
+                AddModel(elite, "Elite", 5, 2);
+            foreach (var boss in definitions.SelectMany(definition => definition.Boss).DistinctBy(model => model.Name))
+                AddModel(boss, "Boss", 7, 1);
 
             void AddModel(ProceduralCampaign.EnemyModel model, string category, int start, int count)
             {

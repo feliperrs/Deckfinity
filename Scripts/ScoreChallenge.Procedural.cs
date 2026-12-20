@@ -26,12 +26,14 @@ public partial class ScoreChallenge
         IsEndless = mode == CampaignMode.Endless;
         CampaignSeed = mode != CampaignMode.Classic ? seed ?? Guid.NewGuid() : null;
         GeneratorVersion = CampaignSeed.HasValue ? version : 0;
+        EventVersion = version >= ProceduralCampaign.BiomeVersion ? CampaignEvents.Version : CampaignEvents.LegacyVersion;
         _generatedWorlds.Clear();
     }
 
     internal bool HasValidCampaign(int saveVersion) => CampaignSeed.HasValue
         ? saveVersion >= (IsEndless ? 24 : 23) && CampaignSeed != Guid.Empty && ProceduralCampaign.IsSupportedVersion(GeneratorVersion) &&
-            (GeneratorVersion == ProceduralCampaign.LegacyVersion || saveVersion >= 27) &&
+            (GeneratorVersion == ProceduralCampaign.LegacyVersion || GeneratorVersion == ProceduralCampaign.RosterVersion && saveVersion >= 27 ||
+                GeneratorVersion == ProceduralCampaign.BiomeVersion && saveVersion >= 28) &&
             LegacyEncounterCount == 0 && PreBalanceEncounterCount == 0
         : GeneratorVersion == 0 && !IsEndless;
 

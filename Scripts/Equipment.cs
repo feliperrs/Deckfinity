@@ -183,9 +183,9 @@ public static class EquipmentCatalog
         return Roll(id, RandomFor(id), MaximumRarity(EndlessCampaign.RewardWorld(Campaign.WorldNumber(completedBattle + 1)), false));
     }
 
-    public static EquipmentItem EventReward(Guid id, int world, EquipmentRarity minimum)
+    public static EquipmentItem EventReward(Guid id, int world, EquipmentRarity minimum, EquipmentRarity? maximum = null)
     {
-        int first = (int)minimum, last = (int)MaximumRarity(world, false);
+        int first = (int)minimum, last = Math.Min((int)(maximum ?? EquipmentRarity.Transcendent), (int)MaximumRarity(world, false));
         if (first < 0 || first > last) throw new ArgumentOutOfRangeException(nameof(minimum));
         var random = RandomFor(id);
         int roll = random.Next(Weights.Skip(first).Take(last - first + 1).Sum());

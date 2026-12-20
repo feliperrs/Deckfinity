@@ -304,6 +304,9 @@ public partial class ScoreChallenge
         Reward = Reward with { DeckBonus = ScoreMath.ClampCoins((long)Reward.DeckBonus + DeckSkillTree.VictoryCoinBonus(ActiveDeck.Skills, Reward.Total)) };
         Reward = Reward with { ActiveSkillBonus = ScoreMath.ClampCoins((long)Reward.ActiveSkillBonus + ActiveSkills.VictoryPercentage(Reward.Total)) };
         Reward = Reward with { PassiveSkillBonus = ScoreMath.ClampCoins((long)Reward.PassiveSkillBonus + PassiveSkillTree.VictoryCoinBonus(PassiveSkills, Reward.Total)) };
+        Reward = Reward with { EventBonus = CurrentEventBonus.BonusCoins(Reward.Total) };
+        if (Reward.EventBonus > 0 && EventHistory.Find(entry => entry.Battle == Number) is CampaignEventResolution source)
+            AddStat("Events", source.Kind, "Victory coins granted", Reward.EventBonus);
         Reward = Reward with { DifficultyBonus = CampaignDifficulty.CoinBonus(Reward.Total, Difficulty) };
         if (IsEndless) Reward = Reward with { EndlessBonus = EndlessCampaign.CoinBonus(Reward.Total, WorldNumber) };
         AddCoins(Reward.Total);

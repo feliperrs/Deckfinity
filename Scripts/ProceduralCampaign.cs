@@ -7,7 +7,9 @@ public enum CampaignMode { Classic, Procedural, Endless }
 public static class ProceduralCampaign
 {
     public const int LegacyVersion = 1;
-    public const int Version = 2;
+    public const int RosterVersion = 2;
+    public const int BiomeVersion = 3;
+    public const int Version = BiomeVersion;
 
     public sealed record EnemyModel(string Name, int Portrait);
     public sealed record Biome(string Name, string Affinity, EnemyModel[] Normal, EnemyModel[] Elite, EnemyModel[] Boss);
@@ -39,9 +41,31 @@ public static class ProceduralCampaign
         }
     };
 
-    public static IEnumerable<(int Group, Biome Biome)> BiomeDefinitions => Biomes.SelectMany((group, index) => group.Select(biome => (index + 1, biome)));
+    // The new biomes reuse the established group roster. Their local selections and affinities
+    // change the opening encounters without adding duplicate enemy-model identities.
+    private static readonly Biome[][] ExpandedBiomes =
+    {
+        Extend(Biomes[0], ("Mystic Meadow", "Meadow", 1, 0), ("Sunken Village", "Sunken", 2, 0),
+            ("Moonlit Woods", "Moonlit", 1, 2), ("Old Mine", "Mineral", 3, 0)),
+        Extend(Biomes[1], ("Thunder Peaks", "Thunder", 1, 2), ("Haunted Library", "Haunted", 0, 1),
+            ("Ember Wasteland", "Ember", 3, 2), ("Sunken Temple", "Tidal", 3, 0)),
+        Extend(Biomes[2], ("Crimson Realm", "Crimson", 1, 0), ("Astral Ruins", "Stellar", 3, 2),
+            ("Eternal Night", "Nocturnal", 2, 0), ("Chaos Nexus", "Chaotic", 0, 3))
+    };
 
-    public static IEnumerable<string> BiomeNames => Biomes.SelectMany(group => group).Select(biome => biome.Name);
+    private static Biome[] Extend(Biome[] group, params (string Name, string Affinity, int First, int Second)[] definitions) =>
+        group.Concat(definitions.Select(definition =>
+        {
+            var first = group[definition.First];
+            var second = group[definition.Second];
+            return new Biome(definition.Name, definition.Affinity,
+                first.Normal.Take(2).Concat(second.Normal.Skip(2)).ToArray(),
+                new[] { first.Elite[0], second.Elite[1] }, new[] { first.Boss[0], second.Boss[1] });
+        })).ToArray();
+
+    public static IEnumerable<(int Group, Biome Biome)> BiomeDefinitions => ExpandedBiomes.SelectMany((group, index) => group.Select(biome => (index + 1, biome)));
+
+    public static IEnumerable<string> BiomeNames => ExpandedBiomes.SelectMany(group => group).Select(biome => biome.Name);
     public static IEnumerable<string> EnemyModelNames => Biomes.SelectMany(group => group)
         .SelectMany(biome => biome.Normal.Concat(biome.Elite).Concat(biome.Boss)).Select(model => model.Name);
 
@@ -50,28 +74,30 @@ public static class ProceduralCampaign
         if (!IsSupportedVersion(version) || seed == Guid.Empty || world < 1 || (!endless && world > Campaign.WorldCount))
             throw new ArgumentException("Invalid procedural world.");
         var random = new Random(BitConverter.ToInt32(EquipmentCatalog.StableId($"{seed:N}:procedural-v{version}:{world}").ToByteArray(), 0));
+        var catalog = version >= BiomeVersion ? ExpandedBiomes : Biomes;
         Biome[] group;
         Biome biome;
         int passiveWorld;
         if (world <= Campaign.WorldCount)
         {
-            group = Biomes[world - 1];
+            group = catalog[world - 1];
             biome = group[random.Next(group.Length)];
             passiveWorld = world;
         }
         else
         {
-            int biomeIndex = random.Next(12);
-            passiveWorld = biomeIndex / 4 + 1;
-            group = Biomes[passiveWorld - 1];
-            biome = group[biomeIndex % 4];
+            int perGroup = catalog[0].Length;
+            int biomeIndex = random.Next(catalog.Length * perGroup);
+            passiveWorld = biomeIndex / perGroup + 1;
+            group = catalog[passiveWorld - 1];
+            biome = group[biomeIndex % perGroup];
         }
         var encounters = GenerateEncounters(EndlessCampaign.RewardWorld(world), passiveWorld, group, biome, random, version);
         var connections = GenerateConnections(random);
         return new World(biome.Name, encounters, connections);
     }
 
-    public static bool IsSupportedVersion(int version) => version is LegacyVersion or Version;
+    public static bool IsSupportedVersion(int version) => version is LegacyVersion or RosterVersion or Version;
 
     public static string FormatSeed(Guid seed, int version) => $"v{version}:{seed:N}";
 
@@ -129,12 +155,12 @@ public static class ProceduralCampaign
         else
         {
             var local = Shuffled(biome.Normal, random).Take(2).ToArray();
-            normal = local.Concat(Shuffled(group.SelectMany(entry => entry.Normal).Except(local), random)).ToArray();
+            normal = local.Concat(Shuffled(group.SelectMany(entry => entry.Normal).Distinct().Except(local), random)).ToArray();
             var localElite = biome.Elite[random.Next(biome.Elite.Length)];
-            var otherElite = Shuffled(group.SelectMany(entry => entry.Elite).Where(model => model != localElite), random)[0];
+            var otherElite = Shuffled(group.SelectMany(entry => entry.Elite).Distinct().Where(model => model != localElite), random)[0];
             elite = new[] { localElite, otherElite };
             if (random.Next(2) == 0) (elite[0], elite[1]) = (elite[1], elite[0]);
-            bosses = group.SelectMany(entry => entry.Boss).ToArray();
+            bosses = group.SelectMany(entry => entry.Boss).Distinct().ToArray();
         }
         var encounters = new Campaign.Encounter[Campaign.NodesPerWorld];
         for (int node = 0; node < encounters.Length; node++)

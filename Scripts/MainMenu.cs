@@ -170,7 +170,7 @@ public partial class MainMenu : CenterContainer
             modeRow.AddChild(modePicker);
             var seedInput = new LineEdit { PlaceholderText = "Seed (blank = expanded generator)", Text = _selectedSeed,
                 CustomMinimumSize = new Vector2(345, 30), Editable = _selectedMode != CampaignMode.Classic };
-            seedInput.TooltipText = "Blank starts the expanded generator. Paste v2:GUID for the expanded generator or a previous bare GUID / v1:GUID for the original generation.";
+            seedInput.TooltipText = "Blank starts generator V3 with 24 biomes and 36 events. V2:GUID, V1:GUID and previously shared bare GUIDs preserve earlier generation.";
             seedInput.TextChanged += value => _selectedSeed = value;
             modeRow.AddChild(seedInput);
             var randomSeed = new Button { Text = "Random Seed", Disabled = _selectedMode == CampaignMode.Classic };
@@ -359,7 +359,7 @@ public partial class MainMenu : CenterContainer
             if (!ProceduralCampaign.TryParseSeed(_selectedSeed, out var parsed, out generatorVersion))
             {
                 if (!_deckScroll.Visible) OnPlayPressed();
-                var dialog = new AcceptDialog { Title = "Invalid Seed", DialogText = "Enter a valid GUID or a versioned seed (v1:GUID or v2:GUID), or leave the field blank." };
+                var dialog = new AcceptDialog { Title = "Invalid Seed", DialogText = "Enter a valid GUID or a versioned seed (v1:GUID, v2:GUID or v3:GUID), or leave the field blank." };
                 _deckSelection.AddChild(dialog);
                 dialog.PopupCentered();
                 return;

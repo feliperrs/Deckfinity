@@ -75,7 +75,7 @@ public partial class Game
                 _eventChoices[i].Show();
                 _eventChoices[i].Disabled = !available;
                 _eventChoices[i].TooltipText = available ? "Choose this option" : previous && prior.Choice != i
-                    ? "A different choice was already recorded for this event." : "Insufficient coins or inventory capacity.";
+                    ? "A different choice was already recorded for this event." : "Requires enough coins, inventory space, or an eligible card.";
             }
             if (previous) _eventStatus.Text = "Previously recorded choice · select it to recover the same reward.";
             var first = _eventChoices.FirstOrDefault(button => !button.Disabled);
@@ -114,7 +114,7 @@ public partial class Game
             if (!_challenge.TryApplyEvent(claimed)) throw new InvalidOperationException("Could not apply recorded event choice.");
             _state = ChallengeState.Shopping;
             _eventTitle.Text = CampaignEvents.Info(claimed.Kind).Name;
-            _eventDescription.Text = claimed.Outcome.Description();
+            _eventDescription.Text = _challenge.EventResultDescription(claimed);
             foreach (var button in _eventChoices) button.Hide();
             _eventRetry.Hide();
             _eventContinue.Show();
@@ -151,7 +151,7 @@ public partial class Game
         _eventHistoryText.Text = _challenge.EventHistory.Count == 0 ? "No events encountered yet." :
             string.Join("\n\n", _challenge.EventHistory.Select(entry =>
                 $"World {Campaign.WorldNumber(entry.Battle)} · Before battle {entry.Battle}: {CampaignEvents.Info(entry.Kind).Name}\n" +
-                $"{(entry.Choice == 0 ? CampaignEvents.Info(entry.Kind).FirstChoice : CampaignEvents.Info(entry.Kind).SecondChoice)}\n{entry.Outcome.Description()}"));
+                $"{(entry.Choice == 0 ? CampaignEvents.Info(entry.Kind).FirstChoice : CampaignEvents.Info(entry.Kind).SecondChoice)}\n{_challenge.EventResultDescription(entry)}"));
         _eventHistoryDialog.PopupCentered();
     }
 }
