@@ -35,6 +35,7 @@ public sealed class ActivationPlan
             var repeats = new List<string>();
             _repeats.Add(card, repeats);
             if (card.Rune == Rune.Echo) repeats.Add("Echo");
+            if (run.ActiveSkills.RepeatReady && card == scoring[0]) repeats.Add("Repeat Card");
             foreach (var item in run.ActiveEffects())
             {
                 int count = item switch

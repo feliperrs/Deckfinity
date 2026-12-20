@@ -12,7 +12,7 @@ script = ExtResource("1_script")
 
 [node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Layout"]
 layout_mode = 2
@@ -55,6 +55,12 @@ custom_minimum_size = Vector2(210, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Artifact Progression"
+
+[node name="ActiveSkillsButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Active Skills"
 
 [node name="EquipmentDemoButton" type="Button" parent="Layout"]
 visible = false

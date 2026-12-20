@@ -8,6 +8,7 @@ public partial class Game
     private Dictionary<Card, (Vector2 Position, float Angle, Vector2 Scale)> BeginHandAnimation()
     {
         _animatingHand = true;
+        RefreshActiveSkillButtons();
         _hoveredButton = null;
         _hoveredCard = null;
         ShowCardInfo();
@@ -72,6 +73,7 @@ public partial class Game
         incoming.Finished += () =>
         {
             _animatingHand = false;
+            RefreshActiveSkillButtons();
             _cards.GetChild<HandCardButton>(0).GrabFocus(hideFocus: true);
             if (GetViewport().GuiGetHoveredControl() is HandCardButton hovered && hovered.GetParent() == _cards)
             {

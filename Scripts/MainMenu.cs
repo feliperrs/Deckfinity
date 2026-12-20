@@ -9,6 +9,7 @@ public partial class MainMenu : CenterContainer
     private DeckSkillsView _deckSkillsView;
     private CardProgressionView _cardProgressionView;
     private ArtifactProgressionView _artifactProgressionView;
+    private ActiveSkillsView _activeSkillsView;
 
     public override void _Ready()
     {
@@ -21,6 +22,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/EquipmentButton").Pressed += OpenEquipment;
         GetNode<Button>("Layout/CardProgressionButton").Pressed += OpenCardProgression;
         GetNode<Button>("Layout/ArtifactProgressionButton").Pressed += OpenArtifactProgression;
+        GetNode<Button>("Layout/ActiveSkillsButton").Pressed += OpenActiveSkills;
         GetNode<Button>("Layout/EquipmentDemoButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/EquipmentDemo.tscn");
         GetNode<Button>("Layout/QuitButton").Pressed += OnQuitPressed;
@@ -43,6 +45,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/EquipmentButton").Show();
         GetNode<Button>("Layout/CardProgressionButton").Show();
         GetNode<Button>("Layout/ArtifactProgressionButton").Show();
+        GetNode<Button>("Layout/ActiveSkillsButton").Show();
         GetNode<Button>("Layout/EquipmentDemoButton").Visible = OS.IsDebugBuild();
         GetNode<Button>("Layout/QuitButton").Show();
         (resume.Visible ? resume : play).GrabFocus();
@@ -179,6 +182,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/EquipmentButton").Hide();
         GetNode<Button>("Layout/CardProgressionButton").Hide();
         GetNode<Button>("Layout/ArtifactProgressionButton").Hide();
+        GetNode<Button>("Layout/ActiveSkillsButton").Hide();
         GetNode<Button>("Layout/EquipmentDemoButton").Hide();
         GetNode<Button>("Layout/QuitButton").Hide();
         _message.Text = "Start a new run? This will delete your saved run.";
@@ -272,6 +276,21 @@ public partial class MainMenu : CenterContainer
         _artifactProgressionView.QueueFree();
         _artifactProgressionView = null;
         ShowMainMenu();
+    }
+
+    private void OpenActiveSkills()
+    {
+        if (_activeSkillsView != null) return;
+        GetNode<Control>("Layout").Hide();
+        _activeSkillsView = new ActiveSkillsView();
+        _activeSkillsView.Closed += () =>
+        {
+            _activeSkillsView.Hide();
+            _activeSkillsView.QueueFree();
+            _activeSkillsView = null;
+            ShowMainMenu();
+        };
+        AddChild(_activeSkillsView);
     }
 
     private void OnQuitPressed()

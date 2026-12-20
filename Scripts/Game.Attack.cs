@@ -143,6 +143,7 @@ public partial class Game
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);
             _playsRemaining--;
             _challenge.BattleSpells.ClearNextPlay();
+            _challenge.ActiveSkills.ConsumeAttack();
             ReplaceAndAnimate(kept);
         };
     }

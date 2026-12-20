@@ -226,13 +226,13 @@ public partial class ScoreChallenge
         var gear = GearStats + Equipment.AttackSpecializations(context, cards.Count, scoringCards.Length);
         return score with
         {
-            DeckFactor = ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
-                1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)),
-            CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, gear.CardPoints), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded)),
+            DeckFactor = ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
+                1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)), ActiveSkills.DamageFactor),
+            CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, gear.CardPoints), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded) + ActiveSkills.Points),
             HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
                 ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills))),
             Multiplier = ScoreMath.Add(ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier),
-                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills), ArtifactLevelMultiplier))
+                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills) + ActiveSkills.Mult, ArtifactLevelMultiplier))
         };
     }
 
@@ -252,11 +252,13 @@ public partial class ScoreChallenge
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
             BlessingBonus = VictoryBlessingCoins(usedDiscard),
             EquipmentBonus = ScoreMath.ClampCoins((long)GearStats.VictoryCoins + Equipment.VictorySpecializations(Opponent.Category)),
-            DeckBonus = DeckSkillTree.VictoryCoins(ActiveDeck.Skills, Opponent.Category)
+            DeckBonus = DeckSkillTree.VictoryCoins(ActiveDeck.Skills, Opponent.Category),
+            ActiveSkillBonus = ActiveSkills.FlatVictoryCoins
         };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
             Reward = Reward with { GreedBonus = ScoreMath.ClampCoins((long)Reward.GreedBonus + Reward.Total) };
         Reward = Reward with { DeckBonus = ScoreMath.ClampCoins((long)Reward.DeckBonus + DeckSkillTree.VictoryCoinBonus(ActiveDeck.Skills, Reward.Total)) };
+        Reward = Reward with { ActiveSkillBonus = ScoreMath.ClampCoins((long)Reward.ActiveSkillBonus + ActiveSkills.VictoryPercentage(Reward.Total)) };
         AddCoins(Reward.Total);
         SoldPenalties.Clear();
         DiscardActions = 0;
@@ -283,6 +285,7 @@ public partial class ScoreChallenge
             Number++;
             ClearScoredCards();
             VictoryArtifacts.Clear();
+            SetActiveSkills(ActiveSkills.Slots);
             LastPurchaseFree = false;
             PhoenixHeartUsed = false;
             LastEssenceCast = null;

@@ -28,7 +28,7 @@ public partial class ScoreChallenge
 public partial class Game
 {
     private int BattleHandLimit => _challenge.HandLimit + _challenge.BattleSpells.HandSize;
-    private int BattlePlayLimit => _challenge.PlayLimit + _challenge.BattleSpells.Plays;
+    private int BattlePlayLimit => _challenge.PlayLimit + _challenge.BattleSpells.Plays + _challenge.ActiveSkills.AddedPlays;
 
     private string BattleSpellBlock(Consumable item)
     {

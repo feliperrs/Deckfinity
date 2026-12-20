@@ -79,7 +79,11 @@ public partial class Game : CenterContainer
     private void ResetDeck()
     {
         ClearShopSelection();
-        if (_state != ChallengeState.Playing) SyncEquipment();
+        if (_state != ChallengeState.Playing)
+        {
+            SyncEquipment();
+            SyncActiveSkillLoadout();
+        }
         _state = ChallengeState.Playing;
         _battleHands.Clear();
         _challenge.ClearScoredCards();
@@ -91,8 +95,8 @@ public partial class Game : CenterContainer
         _deck.Shuffle();
         _hand = _deck.Deal(_challenge.HandLimit);
         _damageDealt = 0;
-        _playsRemaining = _challenge.PlayLimit;
-        _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit);
+        _playsRemaining = _challenge.PlayLimit + _challenge.ActiveSkills.AddedPlays;
+        _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit) + _challenge.ActiveSkills.AddedDiscards;
         _selectedCards.Clear();
         ShowHand();
     }
@@ -110,7 +114,7 @@ public partial class Game : CenterContainer
         AnimateAttack();
     }
 
-    private bool CanDiscard => _discardsRemaining > 0 || _challenge.FreeFirstDiscard;
+    private bool CanDiscard => _discardsRemaining > 0 || _challenge.FreeFirstDiscard || _challenge.ActiveSkills.FreeDiscardReady;
 
     private void OnDiscardPressed()
     {
@@ -236,6 +240,7 @@ public partial class Game : CenterContainer
         _discardButton.Disabled = !CanDiscard || !HasValidSelection();
         ArrangeCards();
         RefreshConsumables();
+        RefreshActiveSkillButtons();
     }
 
     private static StyleBoxFlat CardStyle(string color)

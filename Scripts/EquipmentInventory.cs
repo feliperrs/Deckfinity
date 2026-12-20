@@ -24,6 +24,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public HashSet<Guid> ClaimedStones { get; private set; } = new();
     [JsonInclude] public List<StoneAttachment> StoneAttachments { get; private set; } = new();
     [JsonInclude] public int Credits { get; private set; }
+    [JsonInclude] public PlayerActiveSkills PlayerSkills { get; private set; } = new();
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
     public EquipmentItem At(EquipmentSlot slot) => Equipped.TryGetValue(slot, out var id) ? Find(id) : null;
@@ -50,7 +51,18 @@ public sealed class EquipmentInventory
         CardProgression.ValidCollection(Cards) && CardExperienceClaims != null &&
         CardExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         ArtifactProgression.ValidCollection(ArtifactLevels) && ArtifactExperienceClaims != null &&
-        ArtifactExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+        ArtifactExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
+        PlayerSkills != null && PlayerSkills.IsValid();
+
+    public bool TryResetActiveSkills()
+    {
+        if (PlayerSkills.Spent == 0 || Credits < ActiveSkillTree.ResetPrice) return false;
+        PlayerSkills.Reset();
+        Credits -= ActiveSkillTree.ResetPrice;
+        return true;
+    }
+
+    public bool TryAwardActiveSkillPoint(Guid receiptId, string category) => category == "Boss" && PlayerSkills.TryAward(receiptId);
 
     public ArtifactProgress ArtifactAt(Artifact identity) => ArtifactLevels.Find(artifact => artifact.Identity == identity) ?? new ArtifactProgress(identity);
 

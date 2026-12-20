@@ -111,6 +111,7 @@ public partial class Game
         Caption("Selection", 228, 438, 614, 15);
         _playHandButton = ActionButton("PlayHandButton", "Play Hand", 336, 469, 190, 54, "087759");
         _discardButton = ActionButton("DiscardButton", "Discard", 544, 469, 190, 54, "b73642");
+        SetupActiveSkillButtons();
     }
 
     private void SetCaption(string name, string text) => _battle.GetNode<Label>(name).Text = text;
@@ -134,8 +135,8 @@ public partial class Game
         RefreshArtifacts();
         SetCaption("BattleNumber", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · {enemy.Category}");
         SetCaption("PlayCount", $"{_playsRemaining}/{BattlePlayLimit}");
-        SetCaption("DiscardCount", $"{_discardsRemaining}/{BattleDiscardLimit + _challenge.BattleSpells.Discards}");
-        _discardButton.Text = _challenge.FreeFirstDiscard ? "Discard (Free)" : "Discard";
+        SetCaption("DiscardCount", $"{_discardsRemaining}/{BattleDiscardLimit + _challenge.BattleSpells.Discards + _challenge.ActiveSkills.AddedDiscards}");
+        _discardButton.Text = _challenge.FreeFirstDiscard || _challenge.ActiveSkills.FreeDiscardReady ? "Discard (Free)" : "Discard";
         SetCaption("Coins", $"Coins   {_challenge.Coins}");
         SetCaption("Enemy", enemy.Name);
         _battle.GetNode<Control>("Trait").Show();

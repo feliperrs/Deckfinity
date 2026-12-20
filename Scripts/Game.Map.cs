@@ -60,7 +60,10 @@ public partial class Game
         _mapDetail = ShopText(sidebar, "Details", "", 14, 292, 192, 14);
         _mapDetail.Size = new Vector2(192, 168);
         _mapDetail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        ActionButton("Menu", "Menu (Esc)", 18, 470, 184, 46, "194764", sidebar).Pressed += OpenMenu;
+        var skills = ActionButton("ActiveSkills", "Active Skills", 18, 470, 96, 46, "294268", sidebar);
+        skills.AddThemeFontSizeOverride("font_size", 13);
+        skills.Pressed += OpenActiveSkills;
+        ActionButton("Menu", "Menu", 120, 470, 82, 46, "194764", sidebar).Pressed += OpenMenu;
 
         _mapHeading = ShopText(_mapScreen, "Heading", "", 220, 15, 740, 28, "ffda85");
         _mapHint = ShopText(_mapScreen, "Hint", "", 220, 505, 740, 15, "e2edff");

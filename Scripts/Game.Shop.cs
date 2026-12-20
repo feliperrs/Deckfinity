@@ -50,10 +50,16 @@ public partial class Game
             "Portrait", 18, 235, 180, 105, sidebar);
         _opponentName = ShopText(sidebar, "Name", "", 0, 344, 216, 21);
         _shopStats = ShopText(sidebar, "Stats", "", 0, 376, 216, 14, "c3dfeb");
-        var gear = ActionButton("Equipment", "Equipment", 16, 470, 108, 46, "194764", sidebar);
-        gear.AddThemeFontSizeOverride("font_size", 14);
+        var gear = ActionButton("Equipment", "Equipment", 16, 470, 74, 46, "194764", sidebar);
+        gear.AddThemeFontSizeOverride("font_size", 12);
         gear.Pressed += OpenEquipment;
-        ActionButton("Menu", "Menu", 130, 470, 70, 46, "194764", sidebar).Pressed += OnBackPressed;
+        var skills = ActionButton("ActiveSkills", "Skills", 94, 470, 50, 46, "294268", sidebar);
+        skills.AddThemeFontSizeOverride("font_size", 12);
+        skills.TooltipText = "Active Skills";
+        skills.Pressed += OpenActiveSkills;
+        var menu = ActionButton("Menu", "Menu", 148, 470, 52, 46, "194764", sidebar);
+        menu.AddThemeFontSizeOverride("font_size", 12);
+        menu.Pressed += OnBackPressed;
 
         SetupArtifacts();
         SetupConsumables();

@@ -26,7 +26,7 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
-        if (_equipmentView != null || _experienceDialog?.Visible == true) return;
+        if (_equipmentView != null || _activeSkillsView != null || _experienceDialog?.Visible == true) return;
         if (_rankChoice != null) return;
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
             DismissOutsideShopCard();
@@ -122,7 +122,7 @@ public partial class Game
             // Previous saves stored accumulated points in the same field.
             _damageDealt = run.Score;
             _playsRemaining = run.Plays;
-            _discardsRemaining = Math.Min(run.Discards, BattleDiscardLimit + _challenge.BattleSpells.Discards);
+            _discardsRemaining = Math.Min(run.Discards, BattleDiscardLimit + _challenge.BattleSpells.Discards + _challenge.ActiveSkills.AddedDiscards);
             _deck = new Deck(run.Deck);
             _hand = run.Hand.ToList();
             _playedCards.AddRange(run.Played ?? Array.Empty<Card>());

@@ -62,7 +62,7 @@ public partial class ScoreChallenge
             };
             if (units > 0) DiscardCharges.Add(new(Artifacts[i], effect, units, i));
         }
-        return free ? 0 : 1;
+        return free || ActiveSkills.ConsumeFreeDiscard() ? 0 : 1;
     }
 
     // A copy must have earned the bonus itself and still resolve to that effect.
