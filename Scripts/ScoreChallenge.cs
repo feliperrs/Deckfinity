@@ -9,16 +9,19 @@ public enum ChallengeState
 
 public partial class ScoreChallenge
 {
-    private static readonly Enemy[] Battles =
-    {
-        new("Slime", "Normal", 300, Passive.DamageResistance),
-        new("Goblin", "Normal", 500, Passive.FewerDiscards),
-        new("Skeleton King", "Boss", 800, Passive.LowerMultiplier)
-    };
     [JsonInclude] public int Number { get; private set; } = 1;
-    public int Count => Battles.Length;
-    [JsonIgnore] public Enemy Opponent => Battles[Number - 1];
-    [JsonIgnore] public Enemy NextOpponent => Number < Count ? Battles[Number] : null;
+    public int Count => Campaign.BattleCount;
+    [JsonIgnore] public int WorldNumber => Campaign.WorldNumber(Number);
+    [JsonIgnore] public int BattleInWorld => Campaign.BattleInWorld(Number);
+    [JsonIgnore] public bool IsWorldBoss => BattleInWorld == Campaign.BattlesPerWorld;
+    [JsonIgnore] public Enemy Opponent => Campaign.OpponentAt(Number);
+    [JsonIgnore] public Enemy NextOpponent => Number < Count ? Campaign.OpponentAt(Number + 1) : null;
+
+    internal void MigrateLegacyCampaign()
+    {
+        // A legacy run at the Skeleton King resumes at the same enemy and HP.
+        if (Number == 3) Number = 4;
+    }
     [JsonInclude] public int Coins { get; private set; }
     [JsonInclude] public int MaxPlays { get; private set; } = 4;
     [JsonInclude] public int MaxDiscards { get; private set; } = 4;

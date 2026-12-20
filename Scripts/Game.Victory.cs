@@ -43,6 +43,7 @@ public partial class Game
 
         Text("Heading", "", 49, 36, "ffdc87");
         Text("Opponent", "", 105, 17, "93e9dc");
+        Text("Progress", "", 125, 14, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
         string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Greed" };
         for (int i = 0; i < keys.Length; i++)
@@ -78,7 +79,8 @@ public partial class Game
         _next.GrabFocus(hideFocus: true);
 
         void Set(string name, string text) => _victory.GetNode<Label>(name).Text = text;
-        Set("Heading", final ? "Victory!" : "Battle Won!");
+        Set("Heading", final ? "Campaign Victory!" : _challenge.IsWorldBoss ? "World Cleared!" : "Battle Won!");
+        Set("Progress", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld}");
         Set("Opponent", _challenge.PhoenixHeartUsed
             ? $"{_challenge.Opponent.Name}   ·   Phoenix Heart consumed"
             : $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");

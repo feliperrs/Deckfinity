@@ -80,7 +80,7 @@ public partial class Game
         Box("Life", 12, 33, 192, 26, "231323", "ffcc77");
         _health = Place(new ColorRect { Color = new Color("d43c53") }, "Health", 15, 36, 186, 20);
         Caption("HP", 12, 35, 192, 15);
-        Caption("BattleNumber", 0, 61, 216, 14);
+        Caption("BattleNumber", 0, 61, 216, 13);
         Box("Resources", 12, 85, 192, 100, "12253c", "345673");
         Caption("Plays", 14, 92, 90, 15, "Plays");
         Caption("Discards", 104, 92, 96, 15, "Discards");
@@ -120,15 +120,15 @@ public partial class Game
 
     private AtlasTexture EnemyPortrait(int battleNumber)
     {
-        float width = _enemies.GetWidth() / (float)_challenge.Count;
+        float width = _enemies.GetWidth() / (float)Campaign.PortraitCount;
         return new AtlasTexture { Atlas = _enemies,
-            Region = new Rect2((battleNumber - 1) * width, 0, width, _enemies.GetHeight()) };
+            Region = new Rect2(Campaign.PortraitAt(battleNumber) * width, 0, width, _enemies.GetHeight()) };
     }
 
     private void RenderBattle(Enemy enemy, int remaining)
     {
         RefreshArtifacts();
-        SetCaption("BattleNumber", $"Battle {_challenge.Number}/{_challenge.Count}  ·  {enemy.Category}");
+        SetCaption("BattleNumber", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · {enemy.Category}");
         SetCaption("PlayCount", $"{_playsRemaining}/{BattlePlayLimit}");
         SetCaption("DiscardCount", $"{_discardsRemaining}/{BattleDiscardLimit + _challenge.BattleSpells.Discards}");
         _discardButton.Text = _challenge.FreeFirstDiscard ? "Discard (Free)" : "Discard";

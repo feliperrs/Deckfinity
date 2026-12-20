@@ -7,8 +7,9 @@ using Godot;
 public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     int Plays, int Discards, Card[] Deck, Card[] Hand, int[] Selected,
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
-    int RecycledPlayed = 0, int RecycledDiscarded = 0)
+    int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
+    private const int CurrentCampaignVersion = 1;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -16,7 +17,9 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     {
         var run = JsonSerializer.Deserialize<RunSave>(File.ReadAllText(SavePath));
         if (run?.Challenge == null || run.Hand == null || run.Deck == null || run.Selected == null
-            || run.Challenge.Number < 1 || run.Challenge.Number > run.Challenge.Count
+            || run.CampaignVersion is < 0 or > CurrentCampaignVersion
+            || run.Challenge.Number < 1 || run.Challenge.Number >
+                (run.CampaignVersion == 0 ? 3 : run.Challenge.Count)
             || run.State is not (ChallengeState.Playing or ChallengeState.ChallengeCleared or ChallengeState.Shopping)
             || (run.State != ChallengeState.Playing && run.Challenge.CurrentShop == null)
             || run.Selected.Any(i => i < 0 || i >= run.Hand.Length)
@@ -25,6 +28,8 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
                     !Enum.IsDefined(c.Suit) || !c.Enhancements.IsValid() || !Enum.IsDefined(c.Rune)
                     || !Enum.IsDefined(c.Essence)))
             throw new InvalidDataException("Invalid run data.");
+        if (run.CampaignVersion == 0)
+            run.Challenge.MigrateLegacyCampaign();
         if (run.Challenge.RunCards == null || run.Challenge.RunCards.Any(card => !card.IsValid()))
             throw new InvalidDataException("Invalid playing card.");
         if (!Enum.IsDefined(run.Challenge.WorldBlessing) ||
@@ -51,13 +56,13 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
                 shop.Offers.Select(o => o.BaseOffer()).Distinct().Count() != run.Challenge.OfferSlots)
                 throw new InvalidDataException("Invalid shop offers.");
         }
-        return run;
+        return run with { CampaignVersion = CurrentCampaignVersion };
     }
 
     public void Write()
     {
         string temporary = SavePath + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(this));
+        File.WriteAllText(temporary, JsonSerializer.Serialize(this with { CampaignVersion = CurrentCampaignVersion }));
         File.Move(temporary, SavePath, true);
     }
 

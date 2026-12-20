@@ -44,9 +44,10 @@ public partial class Game
         var wallet = ShopPanel("Wallet", 15, 108, 186, 60, "182c40", "37546a");
         _balance = ShopText(wallet, "Balance", "", 0, 12, 186, 24, "ffda85");
         ShopText(sidebar, "UpNext", "NEXT OPPONENT", 0, 196, 216, 14, "8ddace");
+        ShopText(sidebar, "Progress", "", 0, 212, 216, 13, "c3dfeb");
         _nextPortrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest },
-            "Portrait", 18, 224, 180, 116, sidebar);
+            "Portrait", 18, 235, 180, 105, sidebar);
         _opponentName = ShopText(sidebar, "Name", "", 0, 344, 216, 21);
         _shopStats = ShopText(sidebar, "Stats", "", 0, 376, 216, 14, "c3dfeb");
         ActionButton("Menu", "Menu (Esc)", 18, 470, 180, 46, "194764", sidebar).Pressed += OnBackPressed;
@@ -296,8 +297,12 @@ public partial class Game
         _balance.Text = $"{_challenge.Coins} coins";
         _shopScreen.GetNode<Label>("DeckSize").Text = $"Deck   {_challenge.DeckSize} cards";
         var next = _challenge.NextOpponent;
+        int nextBattle = _challenge.Number + 1;
+        _shopScreen.GetNode<Label>("Sidebar/Progress").Text =
+            $"World {Campaign.WorldNumber(nextBattle)}/{Campaign.WorldCount} · Battle {Campaign.BattleInWorld(nextBattle)}/{Campaign.BattlesPerWorld} · {next.Category}";
+        _nextBattle.Text = _challenge.IsWorldBoss ? "Next World" : "Next Battle";
         _opponentName.Text = next.Name;
-        _nextPortrait.Texture = EnemyPortrait(_challenge.Number + 1);
+        _nextPortrait.Texture = EnemyPortrait(nextBattle);
         _shopStats.Text = $"{_challenge.PlaysAgainst(next)} plays   ·   {next.DiscardLimit(_challenge.DiscardsAgainst(next))} discards\n{_challenge.HandLimit} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";

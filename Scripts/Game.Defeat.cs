@@ -73,7 +73,8 @@ public partial class Game
     {
         void Set(string name, string value) => _defeat.GetNode<Label>(name).Text = value;
         var enemy = _challenge.Opponent;
-        Set("Reason", _playsRemaining == 0 ? "No plays left" : "No cards left");
+        Set("Reason", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · " +
+            (_playsRemaining == 0 ? "No plays left" : "No cards left"));
         Set("Battle", $"{_challenge.Number} / {_challenge.Count}");
         Set("Damage", _damageDealt.ToString());
         Set("HP", $"{enemy.MaxHp - _damageDealt} / {enemy.MaxHp}");
