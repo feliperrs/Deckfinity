@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Linq;
 
 public partial class Game
@@ -7,7 +8,9 @@ public partial class Game
     private Button _next, _victoryMenu, _victoryGear;
     private Button _experienceButton;
     private AcceptDialog _experienceDialog;
+    private RichTextLabel _experienceDetails;
     private EquipmentExperienceReceipt _experienceReceipt;
+    private StoneExperienceReceipt _stoneExperienceReceipt;
     private Tween _payout;
 
     private void SetScreen(bool playing, bool won)
@@ -72,7 +75,13 @@ public partial class Game
         _experienceButton = ActionButton("Experience", "", 280, 425, 400, 23, "194764", _victory);
         _experienceButton.AddThemeFontSizeOverride("font_size", 12);
         _experienceButton.Pressed += ShowEquipmentExperience;
-        _experienceDialog = new AcceptDialog { Title = "Equipment Experience" };
+        _experienceDialog = new AcceptDialog { Title = "Victory Experience" };
+        _experienceDetails = new RichTextLabel
+        {
+            CustomMinimumSize = new Vector2(760, 340),
+            ScrollActive = true, FitContent = false
+        };
+        _experienceDialog.AddChild(_experienceDetails);
         AddChild(_experienceDialog);
         _victoryMenu = ActionButton("Menu", "Main Menu", 263, 451, 132, 50, "194764", _victory);
         _victoryGear = ActionButton("Gear", "Equipment", 403, 451, 132, 50, "194764", _victory);
@@ -133,6 +142,7 @@ public partial class Game
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")
             : "");
         _experienceReceipt = null;
+        _stoneExperienceReceipt = null;
         EnsureEquipmentExperience();
         string lootText = $"{CollectEquipmentDrop()}  ·  {CollectStoneDrop()}";
         Set("Loot", lootText);
@@ -142,9 +152,9 @@ public partial class Game
         int previous = _challenge.Coins - reward.Total;
         void Count(float value)
         {
-            int earned = Mathf.RoundToInt(value);
+            int earned = (int)Math.Clamp(Math.Round((double)value), 0, reward.Total);
             Set("Earned", $"+{earned}");
-            Set("Balance", $"Coin balance    {previous + earned}");
+            Set("Balance", $"Coin balance    {ScoreMath.ClampCoins((long)previous + earned)}");
         }
 
         _payout?.Kill();
@@ -158,8 +168,9 @@ public partial class Game
             label.Modulate = animate ? Colors.Transparent : Colors.White;
             if (!animate) return;
             _payout.TweenProperty(label, "modulate", Colors.White, 0.12);
-            _payout.TweenMethod(Callable.From<float>(Count), (float)subtotal, (float)(subtotal + amount), 0.28);
-            subtotal += amount;
+            int next = ScoreMath.ClampCoins((long)subtotal + amount);
+            _payout.TweenMethod(Callable.From<float>(Count), (float)subtotal, (float)next, 0.28);
+            subtotal = next;
         }
         Reveal("Base", reward.BaseReward);
         Reveal("Plays", reward.PlaysBonus);
@@ -173,20 +184,23 @@ public partial class Game
 
     private bool EnsureEquipmentExperience()
     {
-        _experienceReceipt ??= CollectEquipmentExperience();
-        if (_experienceReceipt == null)
+        if (_experienceReceipt == null || _stoneExperienceReceipt == null)
+            (_experienceReceipt, _stoneExperienceReceipt) = CollectProgressionExperience();
+        if (_experienceReceipt == null || _stoneExperienceReceipt == null)
         {
-            _experienceButton.Text = "Equipment XP save failed · click to retry";
-            _experienceButton.TooltipText = "Retry saving equipment experience.";
+            _experienceButton.Text = "XP save failed · click to retry";
+            _experienceButton.TooltipText = "Retry saving equipment and stone experience.";
             return false;
         }
 
         int earned = _experienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
         int leveled = _experienceReceipt.Gains.Count(gain => gain.LeveledUp);
-        _experienceButton.Text = earned == 0
-            ? "No equipment XP earned · details"
-            : $"Equipment XP +{_experienceReceipt.ExperiencePerItem}/item · {earned} items · {leveled} level-ups";
-        _experienceButton.TooltipText = "View experience gained and equipment level-ups.";
+        int stonesEarned = _stoneExperienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
+        int stonesLeveled = _stoneExperienceReceipt.Gains.Count(gain => gain.LeveledUp);
+        _experienceButton.Text = earned + stonesEarned == 0
+            ? "No equipment or stone XP earned · details"
+            : $"XP +{_experienceReceipt.ExperiencePerItem}/item · Gear {earned} ({leveled} ↑) · Stones {stonesEarned} ({stonesLeveled} ↑)";
+        _experienceButton.TooltipText = "View experience gained and level-ups for equipment and stones.";
         if (_state == ChallengeState.Victory && RunSave.Exists) ClearSavedRun();
         return true;
     }
@@ -194,7 +208,7 @@ public partial class Game
     private void ShowEquipmentExperience()
     {
         if (!EnsureEquipmentExperience()) return;
-        _experienceDialog.DialogText = _experienceReceipt.Gains.Count == 0
+        string equipment = _experienceReceipt.Gains.Count == 0
             ? "No owned equipment was used in this battle."
             : string.Join("\n", _experienceReceipt.Gains.Select(gain =>
             {
@@ -203,6 +217,16 @@ public partial class Game
                 return $"{EquipmentCatalog.SlotName(gain.Slot)} · {gain.Name}: " +
                     $"Lv. {gain.PreviousLevel} → {gain.Level} (+{gain.AppliedExperience} XP) · {progress}";
             }));
+        string stones = _stoneExperienceReceipt.Gains.Count == 0
+            ? "No owned socketed stones were used in this battle."
+            : string.Join("\n", _stoneExperienceReceipt.Gains.Select(gain =>
+            {
+                string progress = gain.Level == StoneProgression.MaxLevel ? "Max level · prestige available" :
+                    $"{gain.Experience}/{StoneProgression.RequiredExperience(gain.Level)} XP";
+                return $"{EquipmentCatalog.SlotName(gain.Slot)} #{gain.SocketIndex + 1} · {gain.Kind} P{gain.Prestige}: " +
+                    $"Lv. {gain.PreviousLevel} → {gain.Level} (+{gain.AppliedExperience} XP) · {progress}";
+            }));
+        _experienceDetails.Text = $"EQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();
     }
 }

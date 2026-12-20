@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using System.Text.Json.Serialization;
 
 public enum StoneKind { Ruby, Sapphire, Emerald, Topaz, Amethyst, Quartz, Amber, Diamond }
 
-public sealed record EquipmentStone(Guid Id, StoneKind Kind, int Level = 1, int Prestige = 0)
+public sealed record EquipmentStone(Guid Id, StoneKind Kind, int Level = 1,
+    [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default, int Experience = 0)
 {
-    public bool IsValid() => Id != Guid.Empty && Enum.IsDefined(Kind) && Level >= 1 && Prestige >= 0;
+    public bool IsValid() => Id != Guid.Empty && Enum.IsDefined(Kind) &&
+        StoneProgression.ValidExperience(Level, Experience) && Prestige.Sign >= 0;
 }
 
 public sealed record StoneAttachment(Guid EquipmentId, int Index, Guid StoneId);
@@ -46,7 +50,7 @@ public static class StoneCatalog
 
     public static EquipmentStats Stats(EquipmentStone stone, bool secondaryWeapon = false)
     {
-        decimal potency = secondaryWeapon ? 0.5m : 1m;
+        decimal potency = StoneProgression.Potency(stone) * (secondaryWeapon ? 0.5m : 1m);
         return stone.Kind switch
         {
             StoneKind.Ruby => new(DamageBonus: 0.01m * potency),
@@ -55,8 +59,8 @@ public static class StoneCatalog
             StoneKind.Topaz => new(HandBonus: 2 * potency),
             StoneKind.Amethyst => new(DiscardBonus: 2 * potency),
             StoneKind.Quartz => new(CardPoints: potency, HandBonus: potency),
-            StoneKind.Amber => new(VictoryCoins: 1), // Left Foot only.
-            StoneKind.Diamond => new(ShieldResistance: 0.02m), // Shield only.
+            StoneKind.Amber => new(VictoryCoins: (int)Math.Min(int.MaxValue, Math.Round(potency, MidpointRounding.AwayFromZero))),
+            StoneKind.Diamond => new(ShieldResistance: 0.02m * potency),
             _ => default
         };
     }

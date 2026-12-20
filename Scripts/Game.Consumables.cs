@@ -198,7 +198,7 @@ public partial class Game
                     var target = _selectedCards.Count == 1 ? _selectedCards[0] : null;
                     int gain = _challenge.CoinGain(item, target, count: _selectedCards.Count) + _challenge.MerchantCoins();
                     use.Text = $"Use +{gain}";
-                    use.TooltipText += $"\nBalance after use: {_challenge.Coins + gain} coins";
+                    use.TooltipText += $"\nBalance after use: {ScoreMath.ClampCoins((long)_challenge.Coins + gain)} coins";
                 }
                 else if (item.Spell() == null)
                     use.TooltipText = $"No coins to gain yet.\n{slot.TooltipText}";

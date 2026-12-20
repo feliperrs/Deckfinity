@@ -93,7 +93,7 @@ public partial class ScoreChallenge
     internal void ApplyScavenger(int discarded, Func<int, int> roll)
     {
         for (int i = 0; i < discarded; i++)
-            Coins += RollCoins(EconomyFamily.Scavenger, roll);
+            AddCoins(RollCoins(EconomyFamily.Scavenger, roll));
     }
 
     public int CardPrice(int price) => ShopPrice(price, 25 * Bonus(Blessing.MerchantsCharm));

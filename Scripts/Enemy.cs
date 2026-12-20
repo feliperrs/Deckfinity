@@ -67,6 +67,7 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
         if (hand.Multiplier == 0)
             return default;
 
+        shieldResistance = Math.Clamp(shieldResistance, 0m, 1m);
         bool repeated = battle.PreviousCombination != null && battle.PreviousCombination == hand.Combination;
         bool highHealth = 2L * (MaxHp - (long)battle.DamageDealt) > MaxHp;
         decimal reducedFactor = Math.Min(1, 0.8m + shieldResistance);
@@ -103,7 +104,8 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
             _ => 1m
         };
         if (factor < 1) factor = Math.Min(1, factor + shieldResistance);
-        return new EnemyHit(cardPoints, handBonus, multiplier,
-            decimal.Truncate((cardPoints + handBonus) * multiplier * (1 + damageBonus) * factor));
+        decimal damage = ScoreMath.Multiply(cardPoints + handBonus, multiplier);
+        damage = ScoreMath.Multiply(damage, 1 + damageBonus);
+        return new EnemyHit(cardPoints, handBonus, multiplier, decimal.Truncate(ScoreMath.Multiply(damage, factor)));
     }
 }

@@ -98,7 +98,7 @@ public partial class ScoreChallenge
     public void ApplyPlayEffects(PlayEffects effects, IReadOnlyList<Card> played, List<Card> history,
         Deck drawPile = null, bool firstPlay = false)
     {
-        Coins += effects.Coins - effects.PactCost;
+        AddCoins((long)effects.Coins - effects.PactCost);
         DiscardCharges.Clear();
         foreach (var card in played)
         {

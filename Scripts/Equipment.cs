@@ -34,7 +34,7 @@ public readonly record struct EquipmentStats(decimal CardPoints = 0, decimal Han
     public static EquipmentStats operator +(EquipmentStats a, EquipmentStats b) => new(
         a.CardPoints + b.CardPoints, a.HandBonus + b.HandBonus, a.Multiplier + b.Multiplier,
         a.DiscardBonus + b.DiscardBonus, a.Plays + b.Plays, a.Discards + b.Discards,
-        a.HandSize + b.HandSize, a.VictoryCoins + b.VictoryCoins,
+        a.HandSize + b.HandSize, ScoreMath.ClampCoins((long)a.VictoryCoins + b.VictoryCoins),
         a.DamageBonus + b.DamageBonus, a.ShieldResistance + b.ShieldResistance);
 }
 

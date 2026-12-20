@@ -353,7 +353,8 @@ public partial class EquipmentInventoryView : Control
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (Visible && !_confirmSale.Visible && _confirmStoneSale?.Visible != true && input.IsActionPressed("ui_cancel"))
+        if (Visible && !_confirmSale.Visible && _confirmStoneSale?.Visible != true &&
+            _confirmStonePrestige?.Visible != true && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
             if (_stoneScreen?.Visible == true) CloseStoneScreen();

@@ -61,9 +61,9 @@ public partial class ScoreChallenge
         bool keep = MagicSuccesses(Artifact.ManaSurge) > 0 || RollBlessing(Blessing.ArcaneEcho, 25);
         // Targeted Spells have already resolved, including Sacrifice and Essence changes.
         if (item.IsCreation()) CreateRewards(item, choice, drawPile);
-        else if (item.IsEconomy() && item.Spell() == null) Coins += CoinGain(item);
+        else if (item.IsEconomy() && item.Spell() == null) AddCoins(CoinGain(item));
         if (item != Consumable.Echoes) LastSpell = item;
-        Coins += merchant;
+        AddCoins(merchant);
         if (keep && Consumables.Count < ConsumableSlots)
             Consumables.Insert(slot ?? Consumables.Count, item);
     }

@@ -29,7 +29,15 @@ public partial class EquipmentDemo : CenterContainer
         foreach (var kind in Enum.GetValues<StoneKind>())
         {
             for (int i = 0; i < 3; i++)
-                inventory.TryGrantStone(new EquipmentStone(EquipmentCatalog.StableId($"demo:stone:{kind}:{i}"), kind));
+            {
+                int level = i == 0 ? (kind is StoneKind.Ruby or StoneKind.Diamond ? 100 : 10 + (int)kind * 10) :
+                    i == 1 && kind == StoneKind.Ruby ? 100 : 1;
+                int prestige = i == 0 && kind == StoneKind.Ruby ? 10 :
+                    i == 0 && kind == StoneKind.Diamond ? 100 : i == 1 && kind == StoneKind.Ruby ? 1000 : 0;
+                int experience = level == StoneProgression.MaxLevel ? 0 : StoneProgression.RequiredExperience(level) - 10;
+                inventory.TryGrantStone(new EquipmentStone(EquipmentCatalog.StableId($"demo:stone:{kind}:{i}"), kind,
+                    level, prestige, experience));
+            }
             var creditSample = new EquipmentStone(EquipmentCatalog.StableId($"demo:stone:credits:{kind}"), kind);
             inventory.TryGrantStone(creditSample);
             inventory.TrySellStone(creditSample.Id);

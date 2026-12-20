@@ -13,6 +13,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public Dictionary<EquipmentSlot, Guid> Equipped { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> Claimed { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, EquipmentExperienceReceipt> ExperienceClaims { get; private set; } = new();
+    [JsonInclude] public Dictionary<Guid, StoneExperienceReceipt> StoneExperienceClaims { get; private set; } = new();
     [JsonInclude] public List<EquipmentStone> Stones { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> ClaimedStones { get; private set; } = new();
     [JsonInclude] public List<StoneAttachment> StoneAttachments { get; private set; } = new();
@@ -31,11 +32,13 @@ public sealed class EquipmentInventory
     public SocketedStone[] SocketsFor(Guid equipmentId) => StoneAttachments.Where(attachment => attachment.EquipmentId == equipmentId)
         .OrderBy(attachment => attachment.Index).Select(attachment => new SocketedStone(attachment.Index, FindStone(attachment.StoneId))).ToArray();
 
-    public bool IsValid() => Items != null && Equipped != null && Claimed != null && ExperienceClaims != null && Credits >= 0 &&
+    public bool IsValid() => Items != null && Equipped != null && Claimed != null && ExperienceClaims != null &&
+        StoneExperienceClaims != null && Credits >= 0 &&
         Items.Count <= Capacity && Items.All(item => item != null && item.IsValid() && Claimed.Contains(item.Id)) &&
         Items.Select(item => item.Id).Distinct().Count() == Items.Count &&
         !Claimed.Contains(Guid.Empty) && HasValidStones() && Snapshot().IsValid() &&
-        ExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+        ExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
+        StoneExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
 
     private bool HasValidStones() => Stones != null && ClaimedStones != null && StoneAttachments != null &&
         Stones.Count <= StoneCatalog.Capacity &&
@@ -110,6 +113,35 @@ public sealed class EquipmentInventory
                 before.Level, after.Level, after.Experience, applied));
         }
         ExperienceClaims.Add(receiptId, new EquipmentExperienceReceipt(experience, gains));
+        return true;
+    }
+
+    public bool TryAwardStoneExperience(Guid receiptId, EquipmentLoadout battleLoadout, int experience)
+    {
+        if (receiptId == Guid.Empty || StoneExperienceClaims.ContainsKey(receiptId) ||
+            battleLoadout == null || !battleLoadout.IsValid() || experience <= 0) return false;
+
+        var gains = new List<StoneExperienceGain>();
+        foreach (var equipped in battleLoadout.Entries)
+            foreach (var socket in equipped.Stones ?? Array.Empty<SocketedStone>())
+            {
+                int index = Stones.FindIndex(stone => stone.Id == socket.Stone.Id);
+                if (index < 0) continue;
+                var before = Stones[index];
+                var after = StoneProgression.AddExperience(before, experience, out int applied);
+                Stones[index] = after;
+                gains.Add(new StoneExperienceGain(before.Id, before.Kind, equipped.Slot, socket.Index,
+                    before.Prestige, before.Level, after.Level, after.Experience, applied));
+            }
+        StoneExperienceClaims.Add(receiptId, new StoneExperienceReceipt(experience, gains));
+        return true;
+    }
+
+    public bool TryPrestigeStone(Guid stoneId)
+    {
+        int index = Stones.FindIndex(stone => stone.Id == stoneId);
+        if (index < 0 || Stones[index].Level != StoneProgression.MaxLevel) return false;
+        Stones[index] = StoneProgression.Prestige(Stones[index]);
         return true;
     }
 

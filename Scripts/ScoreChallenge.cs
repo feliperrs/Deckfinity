@@ -82,6 +82,7 @@ public partial class ScoreChallenge
             Route.Count == Number + (state == ChallengeState.Shopping ? 1 : 0);
     }
     [JsonInclude] public int Coins { get; private set; }
+    private void AddCoins(long amount) => Coins = ScoreMath.ClampCoins((long)Coins + amount);
     [JsonInclude] public int MaxPlays { get; private set; } = 4;
     [JsonInclude] public int MaxDiscards { get; private set; } = 4;
     [JsonInclude] public int HandSize { get; private set; } = 8;
@@ -141,7 +142,7 @@ public partial class ScoreChallenge
             for (int i = 0; i < required; i++) SoldPenalties.Add(risk);
         }
         RemoveArtifactAt(index);
-        Coins += SalePrice(item.Info().Resale);
+        AddCoins(SalePrice(item.Info().Resale));
         return true;
     }
 
@@ -247,8 +248,8 @@ public partial class ScoreChallenge
             EquipmentBonus = GearStats.VictoryCoins
         };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
-            Reward = Reward with { GreedBonus = Reward.GreedBonus + Reward.Total };
-        Coins += Reward.Total;
+            Reward = Reward with { GreedBonus = ScoreMath.ClampCoins((long)Reward.GreedBonus + Reward.Total) };
+        AddCoins(Reward.Total);
         SoldPenalties.Clear();
         DiscardActions = 0;
         DiscardCharges.Clear();

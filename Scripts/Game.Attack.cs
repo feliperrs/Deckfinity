@@ -107,7 +107,7 @@ public partial class Game
             SetCaption("Score", $"Base Score   {preview.Total}");
             SetCaption("Damage", $"Damage   {hit.Damage}");
             SetCaption("Selection", enemy.Description);
-            SetCaption("Coins", $"Coins   {_challenge.Coins + effects.Coins - effects.PactCost}");
+            SetCaption("Coins", $"Coins   {ScoreMath.ClampCoins((long)_challenge.Coins + effects.Coins - effects.PactCost)}");
         })).SetDelay(impact);
         FloatText(timeline, $"-{hit.Damage}", 588, 183, 36, "ff7969", impact, 0.58);
         timeline.TweenMethod(Callable.From<float>(value =>
@@ -136,7 +136,7 @@ public partial class Game
         {
             if (_battleHands.Count == 0) _challenge.LearnOpeningHand(preview.Combination);
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
-            _damageDealt = (int)Math.Min(int.MaxValue, _damageDealt + hit.Damage);
+            _damageDealt = (int)Math.Min(int.MaxValue, (long)_damageDealt + (int)Math.Clamp(hit.Damage, 0, int.MaxValue));
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);
             _playsRemaining--;
             _challenge.BattleSpells.ClearNextPlay();

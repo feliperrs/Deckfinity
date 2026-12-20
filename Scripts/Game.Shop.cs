@@ -249,7 +249,7 @@ public partial class Game
             apply.Disabled = block != null;
             apply.TooltipText = block ?? effect;
             if (block == null && item.IsEconomy() && !(_challenge.BlessingPurchased && _challenge.WorldBlessing == Blessing.EternalFortune))
-                apply.TooltipText += $"\nBalance after purchase and use: {_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true) + _challenge.MerchantCoins()} coins";
+                apply.TooltipText += $"\nBalance after purchase and use: {ScoreMath.ClampCoins((long)_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true) + _challenge.MerchantCoins())} coins";
         }
         string essence = offer.EssenceName();
         var priceLabel = slot.GetNode<Label>("Price");

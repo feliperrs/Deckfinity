@@ -201,7 +201,7 @@ public partial class ScoreChallenge
             LastEssenceCast = $"Abyssal · {Artifacts[target].Info().Name}";
         }
         Grow(Artifact.DarkGrimoire);
-        Coins += 8 * EffectCount(Artifact.ForbiddenTreasure);
+        AddCoins(8L * EffectCount(Artifact.ForbiddenTreasure));
         bool protectedCast = MagicSuccesses(Artifact.DarkProtection) > 0 || RollBlessing(Blessing.DarkProtection, 50);
         switch (item)
         {
@@ -226,7 +226,7 @@ public partial class ScoreChallenge
                     RunCards[i] = Enhance(RunCards[i], Enhancement.Golden, 100);
                 break;
             case ForbiddenMagic.SoulExchange:
-                Coins += 40;
+                AddCoins(40);
                 if (!protectedCast) MagicArtifactSlots--;
                 break;
             case ForbiddenMagic.AstralSacrifice:
@@ -236,7 +236,7 @@ public partial class ScoreChallenge
                 if (!protectedCast) Coins -= Coins / 2;
                 break;
             case ForbiddenMagic.SoulHarvest:
-                Coins += 25;
+                AddCoins(25);
                 if (!protectedCast) DestroyRandomCards(3, []);
                 break;
             case ForbiddenMagic.ForbiddenLibrary:
@@ -271,7 +271,7 @@ public partial class ScoreChallenge
                 if (!protectedCast) Coins = 0;
                 break;
             case ForbiddenMagic.AbyssalWealth:
-                Coins += Math.Min(Coins, 50);
+                AddCoins(Math.Min(Coins, 50));
                 if (!protectedCast) MagicConsumableSlots--;
                 break;
         }

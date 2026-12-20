@@ -50,7 +50,7 @@ public partial class ScoreChallenge
         {
             if (ResolveEffect(i) is not Artifact effect) continue;
             if (effect == Artifact.SecondChance) free |= roll(100) < 25;
-            if (effect == Artifact.Fortune && pays) Coins += 2;
+            if (effect == Artifact.Fortune && pays) AddCoins(2);
             int units = effect switch
             {
                 Artifact.Recycling or Artifact.Fuel => cards.Count,

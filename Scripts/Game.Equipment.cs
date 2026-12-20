@@ -5,23 +5,28 @@ public partial class Game
 {
     private EquipmentInventoryView _equipmentView;
 
-    private EquipmentExperienceReceipt CollectEquipmentExperience()
+    private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones) CollectProgressionExperience()
     {
         int experience = EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
-        if (_challenge.Equipment.Entries.Count == 0)
-            return new EquipmentExperienceReceipt(experience, new());
-
+        int stoneExperience = StoneProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
         var receiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:equipment-xp");
+        var stoneReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:stone-xp");
         try
         {
-            EquipmentStore.Update(inventory => inventory.TryAwardExperience(receiptId, _challenge.Equipment, experience),
-                out var inventory);
-            return inventory.ExperienceClaims.TryGetValue(receiptId, out var receipt) ? receipt : null;
+            EquipmentStore.Update(inventory =>
+            {
+                bool equipmentChanged = inventory.TryAwardExperience(receiptId, _challenge.Equipment, experience);
+                bool stonesChanged = inventory.TryAwardStoneExperience(stoneReceiptId, _challenge.Equipment, stoneExperience);
+                return equipmentChanged || stonesChanged;
+            }, out var inventory);
+            inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
+            inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);
+            return (equipmentReceipt, stonesReceipt);
         }
         catch (Exception error)
         {
-            GD.PushError($"Could not save equipment experience: {error.Message}");
-            return null;
+            GD.PushError($"Could not save equipment or stone experience: {error.Message}");
+            return (null, null);
         }
     }
 

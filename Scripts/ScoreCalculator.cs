@@ -1,9 +1,24 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 public record ScorePreview(string Combination, decimal CardPoints, decimal HandBonus, decimal Multiplier)
 {
-    public decimal Total => decimal.Truncate((CardPoints + HandBonus) * Multiplier);
+    public decimal Total => decimal.Truncate(ScoreMath.Multiply(CardPoints + HandBonus, Multiplier));
+}
+
+internal static class ScoreMath
+{
+    public static int ClampCoins(long value) => (int)Math.Clamp(value, 0, int.MaxValue);
+
+    public static decimal Multiply(decimal left, decimal right)
+    {
+        try { return left * right; }
+        catch (OverflowException)
+        {
+            return Math.Sign(left) == Math.Sign(right) ? decimal.MaxValue : decimal.MinValue;
+        }
+    }
 }
 
 public static class ScoreCalculator

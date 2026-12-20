@@ -351,7 +351,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
                     hand[hand.IndexOf(card)] = selected[i] = result.CreateCopy();
                 }
             }
-            if (item.IsEconomy()) Coins += CoinGain(item, selected[0], count: selected.Count);
+            if (item.IsEconomy()) AddCoins(CoinGain(item, selected[0], count: selected.Count));
             if (spell.Destroys)
             {
                 Grow(Artifact.Executioner, selected.Count);
@@ -365,7 +365,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     public bool TrySellConsumable(int slot)
     {
         if (slot < 0 || slot >= Consumables.Count) return false;
-        Coins += SalePrice(Consumables[slot].Info().Resale);
+        AddCoins(SalePrice(Consumables[slot].Info().Resale));
         Consumables.RemoveAt(slot);
         return true;
     }
