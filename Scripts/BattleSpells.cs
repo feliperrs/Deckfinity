@@ -77,6 +77,14 @@ public partial class Game
             case Consumable.Foresight: break;
             default: return;
         }
+        switch (item)
+        {
+            case Consumable.SecondWind: _challenge.AddStat("Spells", item, "Plays granted", 1); break;
+            case Consumable.FreshStart: _challenge.AddStat("Spells", item, "Discards granted", 2); break;
+            case Consumable.Expansion: _challenge.AddStat("Spells", item, "Hand size granted", 2); break;
+            case Consumable.Overload: _challenge.AddStat("Spells", item, "Points granted", 100); break;
+            case Consumable.Amplify: _challenge.AddStat("Spells", item, "Multiplier granted", 10); break;
+        }
         _challenge.FinishBattleSpell(slot);
         ReturnFromEmptyPage();
         if (item == Consumable.Expansion) RefillAfterRemoval();

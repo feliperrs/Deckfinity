@@ -39,7 +39,10 @@ public partial class ScoreChallenge
     private void Grow(Artifact item, int count = 1)
     {
         if (count > 0 && Artifacts.Contains(item))
+        {
             EvolutionCounts[item] = EvolutionCounts.GetValueOrDefault(item) + count;
+            AddStat("Artifacts", item, "Evolution events", count);
+        }
     }
 
     public EvolutionBonus EvolutionOf(Artifact item)

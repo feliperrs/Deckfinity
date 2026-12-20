@@ -274,6 +274,7 @@ public partial class ScoreChallenge : IJsonOnDeserialized
         if (immediate && (item.IsEssenceSpell() || item.RequiresChoice())) return false;
         if (PurchaseBlock(item, immediate) != null) return false;
         PayForPurchase(CardPrice(item.Info().Price));
+        CountConsumable(item, "Purchased");
         if (immediate) FinishCast(item, null);
         else Consumables.Add(item);
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: item)));
@@ -303,6 +304,8 @@ public partial class ScoreChallenge : IJsonOnDeserialized
     {
         if (!CanUse(slot, selected)) return false;
         var item = Consumables[slot];
+        int initialTargetCount = selected.Count;
+        int beforeTargetCoins = Coins;
         if (item.IsEssenceSpell() || item.RequiresChoice()) return false;
         if (item == Consumable.Duplicate)
         {
@@ -359,12 +362,15 @@ public partial class ScoreChallenge : IJsonOnDeserialized
             }
             RunCards = next;
         }
+        AddStat("Spells", item, "Cards targeted", initialTargetCount);
+        AddStat("Spells", item, "Target coins gained", System.Math.Max(0, Coins - beforeTargetCoins));
         FinishCast(item, slot);
         return true;
     }
     public bool TrySellConsumable(int slot)
     {
         if (slot < 0 || slot >= Consumables.Count) return false;
+        CountConsumable(Consumables[slot], "Sold");
         AddCoins(SalePrice(Consumables[slot].Info().Resale));
         Consumables.RemoveAt(slot);
         return true;

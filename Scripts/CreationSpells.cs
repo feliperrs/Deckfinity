@@ -72,6 +72,7 @@ public partial class ScoreChallenge
         {
             int offer = CurrentShop.Find(new ShopOffer(Consumable: item));
             PayForPurchase(CardPrice(item.Info().Price));
+            CountConsumable(item, "Purchased");
             CurrentShop.MarkSold(offer);
         }
         FinishCast(item, slot, choice, drawPile);

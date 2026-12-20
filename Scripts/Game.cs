@@ -63,6 +63,7 @@ public partial class Game : CenterContainer
 
     private void OnResetPressed()
     {
+        if (!FlushStatistics(true)) return;
         if (_state == ChallengeState.ChallengeCleared)
         {
             ShowMap();
@@ -94,6 +95,8 @@ public partial class Game : CenterContainer
 
     private void StartRun()
     {
+        _challenge.BeginStatistics();
+        StartStatisticsClock();
         SyncEquipment();
         _deck = new Deck(System.Array.Empty<Card>());
         _hand = new List<Card>();
@@ -125,6 +128,8 @@ public partial class Game : CenterContainer
         _deck = _challenge.CreateDeck();
         _deck.Shuffle();
         _hand = _deck.Deal(_challenge.HandLimit);
+        _challenge.RecordBattleStart();
+        foreach (var card in _hand) _challenge.RecordDraw(card);
         _damageDealt = 0;
         _playsRemaining = _challenge.PlayLimit + _challenge.ActiveSkills.AddedPlays;
         _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit) + _challenge.ActiveSkills.AddedDiscards;
@@ -193,7 +198,7 @@ public partial class Game : CenterContainer
             _state = ChallengeState.Playing;
         }
         if (_state == ChallengeState.GameOver)
-            ClearSavedRun();
+            _challenge.RecordBattleResult(false);
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand,
                 _battleHands.LastOrDefault()?.Combination, usedDiscard: _recycledDiscarded + _discardedCards.Count > 0);
@@ -207,6 +212,7 @@ public partial class Game : CenterContainer
             {
                 draws?.Add((card, before--));
                 _hand.Add(card);
+                _challenge.RecordDraw(card);
             }
             RecycleIfEmpty();
         }

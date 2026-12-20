@@ -71,6 +71,7 @@ public partial class ScoreChallenge
     {
         if (PendingEvent != null || !AvailableEncounters().Contains(node)) return false;
         Route.Add(node);
+        CountStat("General", "Campaign", "Route choices");
         return true;
     }
 
@@ -99,7 +100,12 @@ public partial class ScoreChallenge
             Route.Count == Number + (state == ChallengeState.Shopping ? 1 : 0);
     }
     [JsonInclude] public int Coins { get; private set; }
-    private void AddCoins(long amount) => Coins = ScoreMath.ClampCoins((long)Coins + amount);
+    private void AddCoins(long amount)
+    {
+        int before = Coins;
+        Coins = ScoreMath.ClampCoins((long)Coins + amount);
+        RecordCoinChange(before);
+    }
     [JsonInclude] public int MaxPlays { get; private set; } = 4;
     [JsonInclude] public int MaxDiscards { get; private set; } = 4;
     [JsonInclude] public int HandSize { get; private set; } = 8;
@@ -115,7 +121,8 @@ public partial class ScoreChallenge
         if (CurrentShop == null || CurrentShop.Opening != null || Coins < EffectiveRerollPrice) return false;
         int cost = EffectiveRerollPrice;
         CurrentShop.Roll(this);
-        Coins -= cost;
+        AddCoins(-cost);
+        CountStat("Economy", "Shop", "Rerolls");
         CurrentShop.HasRerolled = true;
         LastPurchaseFree = false;
         RerollPrice++;
@@ -134,6 +141,7 @@ public partial class ScoreChallenge
     {
         var item = offer.Artifact.Value;
         Artifacts.Add(item);
+        CountStat("Artifacts", item, "Shop or pack acquisitions");
         if (offer.Finish != ArtifactEssence.None) TrySetArtifactEssence(item, offer.Finish);
         int matching = CurrentShop.FindArtifact(item);
         if (matching >= 0) CurrentShop.MarkSold(matching);
@@ -143,6 +151,7 @@ public partial class ScoreChallenge
     {
         if (!CanBuy(item)) return false;
         PayForPurchase(CardPrice(item.Info().Price));
+        CountStat("Artifacts", item, "Purchased");
         AcquireArtifact(CurrentShop.Offers[CurrentShop.FindArtifact(item)]);
         return true;
     }
@@ -158,6 +167,7 @@ public partial class ScoreChallenge
             int required = EffectCount(risk) - SoldPenalties.Count(a => a == risk);
             for (int i = 0; i < required; i++) SoldPenalties.Add(risk);
         }
+        CountStat("Artifacts", item, "Sold");
         RemoveArtifactAt(index);
         AddCoins(SalePrice(item.Info().Resale));
         return true;
@@ -190,7 +200,7 @@ public partial class ScoreChallenge
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, out Card[] scoringCards,
         IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null,
-        ActivationPlan plan = null, BattleContext? battle = null, PlayEffects effects = null)
+        ActivationPlan plan = null, BattleContext? battle = null, PlayEffects effects = null, List<ArtifactEffectStatistic> statisticEffects = null)
     {
         var rules = Rules;
         string combination = HandEvaluator.Evaluate(cards, rules, out var patterns, out scoringCards);
@@ -215,6 +225,7 @@ public partial class ScoreChallenge
         {
             if (ResolveEffect(i) is Artifact item && (item != Artifact.BloodPact || pactBudget >= 2))
             {
+                var beforeEffect = score;
                 if (item == Artifact.BloodPact) pactBudget -= 2;
                 score = item == Artifact.ChaosOrb ? score with { Multiplier = score.Multiplier * (effects?.OrbRolls[i] ?? 1m) }
                     : item == Artifact.PhilosophersStone ? score with { Multiplier = score.Multiplier * StoneFactor(Coins) }
@@ -226,6 +237,13 @@ public partial class ScoreChallenge
                     : item.CompositionInfo() != null ? CompositionBonus(item).Apply(score)
                     : item.MagicArtifactInfo() != null ? score with { Multiplier = score.Multiplier + MagicMult(item, combination) }
                     : item.Apply(score, scoringCards, patterns, rules, plan);
+                if (statisticEffects != null && score != beforeEffect)
+                {
+                    var points = StatisticsScale.Hundredths(score.CardPoints) + StatisticsScale.Hundredths(score.HandBonus) -
+                        StatisticsScale.Hundredths(beforeEffect.CardPoints) - StatisticsScale.Hundredths(beforeEffect.HandBonus);
+                    var mult = StatisticsScale.Hundredths(score.Multiplier) - StatisticsScale.Hundredths(beforeEffect.Multiplier);
+                    statisticEffects.Add(new(item, points, mult, Artifacts[i]));
+                }
             }
             score = EssenceAt(i).Apply(score);
         }
@@ -266,6 +284,7 @@ public partial class ScoreChallenge
         if (Reward != null || Route.Count != Number)
             return;
 
+        RecordBattleResult(true, winningHand);
         VictoryArtifacts = Artifacts.ToHashSet();
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
@@ -288,6 +307,19 @@ public partial class ScoreChallenge
         Reward = Reward with { DifficultyBonus = CampaignDifficulty.CoinBonus(Reward.Total, Difficulty) };
         if (IsEndless) Reward = Reward with { EndlessBonus = EndlessCampaign.CoinBonus(Reward.Total, WorldNumber) };
         AddCoins(Reward.Total);
+        RecordGearVictory();
+        if (Reward.BlessingBonus > 0) AddStat("Blessings", WorldBlessing, "Coins", Reward.BlessingBonus);
+        if (Reward.GoldenBonus > 0)
+        {
+            Statistics?.Use("Enhancements", Enhancement.Golden.ToString(), Number);
+            AddStat("Enhancements", Enhancement.Golden, "Coins", Reward.GoldenBonus);
+            AddStat("Enhancements", Enhancement.Golden, "Activations", golden);
+        }
+        if (Reward.WisdomGranted > 0)
+        {
+            Statistics?.Use("Runes", Rune.Wisdom.ToString(), Number);
+            AddStat("Runes", Rune.Wisdom, "Rewards granted", Reward.WisdomGranted);
+        }
         SoldPenalties.Clear();
         DiscardActions = 0;
         DiscardCharges.Clear();
@@ -333,6 +365,7 @@ public partial class ScoreChallenge
         // Consume the original once, without sale proceeds or a second activation from copies.
         int heart = Artifacts.IndexOf(Artifact.PhoenixHeart);
         if (heart < 0 || 2 * damage < Opponent.Health) return ChallengeState.GameOver;
+        CountStat("Artifacts", Artifact.PhoenixHeart, "Activations");
         RemoveArtifactAt(heart);
         PhoenixHeartUsed = true;
         return victory;

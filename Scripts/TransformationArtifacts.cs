@@ -51,7 +51,11 @@ public partial class ScoreChallenge
         if (!Artifacts.Contains(Artifact.MidasTouch)) return card;
         var result = card.RunCopy();
         for (int i = EffectCount(Artifact.MidasTouch); i > 0; i--)
+        {
+            var before = result;
             result = Enhance(result, Enhancement.Golden, 10);
+            if (result != before) CountStat("Artifacts", Artifact.MidasTouch, "Activations");
+        }
         return StoreTransformation(card, result);
     }
 
@@ -60,6 +64,7 @@ public partial class ScoreChallenge
         var result = card.RunCopy();
         foreach (var effect in ActiveEffects())
         {
+            var before = result;
             switch (effect)
             {
                 case Artifact.Blacksmith: result = Enhance(result, Enhancement.Empowered, 15); break;
@@ -79,8 +84,10 @@ public partial class ScoreChallenge
                     // Snapshot the card at this point in the Artifact row, just like Duplicate.
                     var replica = AcquirePlayingCard(result);
                     drawPile?.InsertRandomly(replica.CreateCopy());
+                    CountStat("Artifacts", effect, "Activations");
                     break;
             }
+            if (result != before) CountStat("Artifacts", effect, "Activations");
         }
         return StoreTransformation(card, result);
     }
@@ -92,6 +99,7 @@ public partial class ScoreChallenge
             var lowest = RunCards.Min(c => c.Rank);
             var choices = RunCards.Where(c => c.Rank == lowest).ToArray();
             RunCards.Remove(choices[TransformationRoll(choices.Length)]);
+            CountStat("Artifacts", Artifact.Purifier, "Activations");
             Grow(Artifact.Executioner);
         }
     }

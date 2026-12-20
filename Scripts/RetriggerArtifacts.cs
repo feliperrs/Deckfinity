@@ -23,8 +23,10 @@ public static class RetriggerArtifacts
 public sealed class ActivationPlan
 {
     private readonly Dictionary<Card, List<string>> _repeats = new();
+    private readonly Dictionary<Card, List<Artifact?>> _artifactSources = new();
     public int Count(Card card) => 1 + _repeats[card].Count;
     public string Source(Card card, int activation) => _repeats[card][activation - 1];
+    public Artifact? ArtifactSource(Card card, int activation) => _artifactSources[card][activation - 1];
 
     public ActivationPlan(IReadOnlyList<Card> scoring, int playedCount, ScoreChallenge run,
         Func<int, int> roll = null)
@@ -34,8 +36,10 @@ public sealed class ActivationPlan
         {
             var repeats = new List<string>();
             _repeats.Add(card, repeats);
-            if (card.Rune == Rune.Echo) repeats.Add("Echo");
-            if (run.ActiveSkills.RepeatReady && card == scoring[0]) repeats.Add("Repeat Card");
+            var sources = new List<Artifact?>();
+            _artifactSources.Add(card, sources);
+            if (card.Rune == Rune.Echo) { repeats.Add("Echo"); sources.Add(null); }
+            if (run.ActiveSkills.RepeatReady && card == scoring[0]) { repeats.Add("Repeat Card"); sources.Add(null); }
             foreach (var item in run.ActiveEffects())
             {
                 int count = item switch
@@ -52,7 +56,7 @@ public sealed class ActivationPlan
                     Artifact.Repetition when roll != null && roll(100) < 25 => 1,
                     _ => 0
                 };
-                for (int i = 0; i < count; i++) repeats.Add(item.Info().Name);
+                for (int i = 0; i < count; i++) { repeats.Add(item.Info().Name); sources.Add(item); }
             }
         }
     }

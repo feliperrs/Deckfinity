@@ -116,6 +116,11 @@ public partial class Game
         try
         {
             bool granted = EquipmentStore.Update(inventory => inventory.TryGrant(item), out var inventory);
+            if (inventory.Claimed.Contains(item.Id) && _challenge.Statistics?.ClaimFact(item.Id) == true)
+            {
+                _challenge.CountStat("Equipment", StatisticsIdentity.Equipment(item), "Battle drops");
+                _challenge.CountStat("Equipment instances", StatisticsIdentity.EquipmentInstance(item.Kind, item.Rarity, item.Id), "Battle drops");
+            }
             return granted || inventory.Claimed.Contains(item.Id)
                 ? $"Gear: {EquipmentCatalog.Name(item)}"
                 : $"Gear inventory full: {EquipmentCatalog.Name(item)}";
@@ -134,6 +139,11 @@ public partial class Game
         try
         {
             bool granted = EquipmentStore.Update(inventory => inventory.TryGrantStone(stone), out var inventory);
+            if (inventory.ClaimedStones.Contains(stone.Id) && _challenge.Statistics?.ClaimFact(stone.Id) == true)
+            {
+                _challenge.CountStat("Stones", stone.Kind, "Battle drops");
+                _challenge.CountStat("Stone instances", StatisticsIdentity.StoneInstance(stone.Kind, stone.Id), "Battle drops");
+            }
             return granted || inventory.ClaimedStones.Contains(stone.Id)
                 ? $"Stone: {stone.Kind}"
                 : $"Stone inventory full: {stone.Kind}";

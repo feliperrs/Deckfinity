@@ -19,6 +19,7 @@ public readonly record struct EnemyHit(decimal CardPoints, decimal HandBonus, de
 
 public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
 {
+    public string ModelName { get; init; }
     public System.Numerics.BigInteger? ExtendedHealth { get; init; }
     public System.Numerics.BigInteger Health => ExtendedHealth ?? MaxHp;
 

@@ -131,6 +131,7 @@ public partial class ScoreChallenge
         if (!CanBuyMagic(item)) return false;
         CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Magic: item)));
         PayForPurchase(CardPrice(MagicCatalog.Price));
+        CountStat("Forbidden Magic", item, "Purchased");
         ApplyMagic(item);
         return true;
     }
@@ -183,6 +184,12 @@ public partial class ScoreChallenge
 
     private void ApplyMagic(ForbiddenMagic item)
     {
+        Statistics?.Use("Forbidden Magic", item.ToString(), Number);
+        CountStat("Forbidden Magic", item, "Activations");
+        int coinsBefore = Coins;
+        int cardsBefore = RunCards.Count, artifactsBefore = Artifacts.Count, itemsBefore = Consumables.Count;
+        int playsBefore = MaxPlays, discardsBefore = MaxDiscards, handBefore = HandSize;
+        int levelsBefore = HandUpgrades.Values.Sum();
         var effect = item.Info();
         LastEssenceCast = null;
         if (effect.Targets > 0)
@@ -201,8 +208,12 @@ public partial class ScoreChallenge
             LastEssenceCast = $"Abyssal · {Artifacts[target].Info().Name}";
         }
         Grow(Artifact.DarkGrimoire);
-        AddCoins(8L * EffectCount(Artifact.ForbiddenTreasure));
+        int treasure = 8 * EffectCount(Artifact.ForbiddenTreasure);
+        AddCoins(treasure);
+        AddStat("Artifacts", Artifact.ForbiddenTreasure, "Coins", treasure);
         bool protectedCast = MagicSuccesses(Artifact.DarkProtection) > 0 || RollBlessing(Blessing.DarkProtection, 50);
+        if (protectedCast) CountStat("Forbidden Magic", item, "Protected casts");
+        if (effect.Targets > 0) AddStat("Forbidden Magic", item, "Cards targeted", effect.Targets);
         switch (item)
         {
             case ForbiddenMagic.VoidExchange:
@@ -233,7 +244,7 @@ public partial class ScoreChallenge
                 var stars = ConsumableCatalog.Constellations().Where(c => c.Tier() == 3).ToArray();
                 Random.Shared.Shuffle(stars);
                 Consumables.AddRange(stars.Take(2));
-                if (!protectedCast) Coins -= Coins / 2;
+                if (!protectedCast) AddCoins(-(Coins / 2));
                 break;
             case ForbiddenMagic.SoulHarvest:
                 AddCoins(25);
@@ -268,7 +279,7 @@ public partial class ScoreChallenge
                 Artifacts.Add(copy);
                 if (EssenceAt(source) != ArtifactEssence.None) SetEssenceAt(Artifacts.Count - 1, EssenceAt(source));
                 LastEssenceCast = $"Duplicated {copy.Info().Name}";
-                if (!protectedCast) Coins = 0;
+                if (!protectedCast) AddCoins(-Coins);
                 break;
             case ForbiddenMagic.AbyssalWealth:
                 AddCoins(Math.Min(Coins, 50));
@@ -281,5 +292,21 @@ public partial class ScoreChallenge
         HandSize = Math.Max(1, HandSize + Change(effect.HandSize));
         MagicBonus += effect.Bonus;
         MagicMultiplier += effect.Multiplier;
+        AddStat("Forbidden Magic", item, "Points granted", new System.Numerics.BigInteger(Math.Max(0, effect.Bonus)));
+        AddStat("Forbidden Magic", item, "Coins gained", Math.Max(0, Coins - coinsBefore));
+        AddStat("Forbidden Magic", item, "Coins lost", Math.Max(0, coinsBefore - Coins));
+        void Delta(string label, int value)
+        {
+            if (value > 0) AddStat("Forbidden Magic", item, $"{label} gained", value);
+            else if (value < 0) AddStat("Forbidden Magic", item, $"{label} lost", -(long)value);
+        }
+        Delta("Cards", RunCards.Count - cardsBefore);
+        Delta("Artifacts", Artifacts.Count - artifactsBefore);
+        Delta("Consumables", Consumables.Count - itemsBefore);
+        Delta("Plays", MaxPlays - playsBefore);
+        Delta("Discards", MaxDiscards - discardsBefore);
+        Delta("Hand size", HandSize - handBefore);
+        Delta("Hand levels", HandUpgrades.Values.Sum() - levelsBefore);
+        TrackStatisticsInventory();
     }
 }

@@ -76,8 +76,12 @@ public partial class ScoreChallenge
 
     [JsonIgnore] public int DiscardCardLimit => 5 + Bonus(Blessing.WiderGrasp);
 
-    private bool RollBlessing(Blessing blessing, int percent) =>
-        Bonus(blessing) > 0 && MagicRoll(100) < percent;
+    private bool RollBlessing(Blessing blessing, int percent)
+    {
+        bool success = Bonus(blessing) > 0 && MagicRoll(100) < percent;
+        if (success) CountStat("Blessings", blessing, "Activations");
+        return success;
+    }
 
     [JsonIgnore] internal bool? MarketSpells => !BlessingPurchased ? null : WorldBlessing switch
     {
@@ -94,13 +98,15 @@ public partial class ScoreChallenge
     private void PayForPurchase(int price)
     {
         LastPurchaseFree = RollBlessing(Blessing.EternalFortune, 10);
-        if (!LastPurchaseFree) Coins -= price;
+        if (!LastPurchaseFree) AddCoins(-price);
+        else AddStat("Blessings", Blessing.EternalFortune, "Coins saved", price);
     }
 
     internal bool TryIntervene(bool hasSurvivors, ref int plays)
     {
         if (InterventionUsed || !hasSurvivors || Bonus(Blessing.DivineIntervention) == 0) return false;
         InterventionUsed = true;
+        CountStat("Blessings", Blessing.DivineIntervention, "Activations");
         ConvertedPlays += 2;
         plays += 2;
         return true;
@@ -184,6 +190,7 @@ public partial class ScoreChallenge
         if (Coins < price) return false;
         PayForPurchase(price);
         BlessingPurchased = true;
+        CountStat("Blessings", WorldBlessing, "Purchased");
         Grow(Artifact.DivineFavor);
         if (WorldBlessing == Blessing.Bargain) RerollPrice -= 2;
         if (OfferSlots > Shop.SlotCount) CurrentShop.AddOffer(this);

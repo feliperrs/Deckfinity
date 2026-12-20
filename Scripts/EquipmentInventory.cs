@@ -33,6 +33,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public int HighestDifficultyUnlocked { get; private set; } = 1;
     [JsonInclude] public Dictionary<Guid, int> DifficultyCompletions { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> CompletedCampaigns { get; private set; } = new();
+    [JsonInclude] public StatisticsProfile Statistics { get; private set; } = new();
     [JsonInclude] public List<EndlessRecord> EndlessRecords { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, CampaignEventResolution> CampaignEventClaims { get; private set; } = new();
 
@@ -71,6 +72,7 @@ public sealed class EquipmentInventory
         CampaignDifficulty.IsValid(HighestDifficultyUnlocked) && DifficultyCompletions != null &&
         DifficultyCompletions.All(pair => CompletedCampaigns.Contains(pair.Key) && CampaignDifficulty.IsValid(pair.Value) &&
             HighestDifficultyUnlocked >= Math.Min(CampaignDifficulty.MaxLevel, pair.Value + 1)) &&
+        Statistics != null && Statistics.IsValid() &&
         EndlessRecords != null && EndlessRecords.All(record => record != null && record.IsValid() &&
             IsDeckUnlocked(record.Deck) && IsDifficultyUnlocked(record.Difficulty)) &&
         EndlessRecords.Select(record => (record.Deck, record.Difficulty)).Distinct().Count() == EndlessRecords.Count &&
@@ -171,6 +173,7 @@ public sealed class EquipmentInventory
     {
         if (!Player.IsValid() || Player.Level != PlayerProgression.MaxLevel) return false;
         Player = PlayerProgression.Prestige(Player);
+        Statistics.Career.Count("Player", "Player", "Prestiges");
         return true;
     }
 
@@ -179,6 +182,7 @@ public sealed class EquipmentInventory
         if (PlayerPassives.Ranks.Spent == 0 || Credits < PassiveSkillTree.ResetPrice) return false;
         PlayerPassives.Reset();
         Credits -= PassiveSkillTree.ResetPrice;
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", PassiveSkillTree.ResetPrice);
         return true;
     }
 
@@ -189,6 +193,7 @@ public sealed class EquipmentInventory
         if (PlayerSkills.Spent == 0 || Credits < ActiveSkillTree.ResetPrice) return false;
         PlayerSkills.Reset();
         Credits -= ActiveSkillTree.ResetPrice;
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", ActiveSkillTree.ResetPrice);
         return true;
     }
 
@@ -201,6 +206,7 @@ public sealed class EquipmentInventory
         int index = ArtifactLevels.FindIndex(artifact => artifact.Identity == identity);
         if (index < 0 || ArtifactLevels[index].Level != ArtifactProgression.MaxLevel) return false;
         ArtifactLevels[index] = ArtifactProgression.Prestige(ArtifactLevels[index]);
+        Statistics.Career.Count("Artifacts", identity.ToString(), "Prestiges");
         return true;
     }
 
@@ -230,6 +236,7 @@ public sealed class EquipmentInventory
         int index = Cards.FindIndex(card => card.Identity == identity);
         if (index < 0 || Cards[index].Level != CardProgression.MaxLevel) return false;
         Cards[index] = CardProgression.Prestige(Cards[index]);
+        Statistics.Career.Count("Cards", StatisticsIdentity.Card(identity), "Prestiges");
         return true;
     }
 
@@ -260,6 +267,7 @@ public sealed class EquipmentInventory
         var deck = DeckAt(kind);
         if (!DeckSkillTree.CanLearn(deck, branch)) return false;
         Decks[kind] = deck with { Skills = deck.Skills.WithRank(branch, DeckSkillTree.NextCost(deck, branch)) };
+        Statistics.Career.Count("Deck skills", $"{kind} / {branch} {Decks[kind].Skills.Rank(branch)}", "Learned");
         return true;
     }
 
@@ -270,6 +278,7 @@ public sealed class EquipmentInventory
         if (!deck.IsValid() || deck.Skills.Spent == 0 || Credits < DeckSkillTree.ResetPrice) return false;
         Decks[kind] = deck with { Skills = default };
         Credits -= DeckSkillTree.ResetPrice;
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", DeckSkillTree.ResetPrice);
         return true;
     }
 
@@ -279,6 +288,7 @@ public sealed class EquipmentInventory
         var deck = DeckAt(kind);
         if (!deck.IsValid() || deck.Level != DeckProgression.MaxLevel) return false;
         Decks[kind] = DeckProgression.Prestige(deck);
+        Statistics.Career.Count("Decks", kind.ToString(), "Prestiges");
         return true;
     }
 
@@ -307,6 +317,8 @@ public sealed class EquipmentInventory
         if (stone == null || !stone.IsValid() || Stones.Count >= StoneCatalog.Capacity ||
             ClaimedStones.Contains(stone.Id) || Claimed.Contains(stone.Id)) return false;
         Stones.Add(stone);
+        Statistics.Career.Count("Stones", stone.Kind.ToString(), "Acquired");
+        Statistics.Career.Count("Stone instances", StatisticsIdentity.StoneInstance(stone.Kind, stone.Id), "Acquired");
         ClaimedStones.Add(stone.Id);
         return true;
     }
@@ -315,6 +327,8 @@ public sealed class EquipmentInventory
     {
         if (Credits < StoneCatalog.Price || !TryGrantStone(stone)) return false;
         Credits -= StoneCatalog.Price;
+        Statistics.Career.Count("Stones", stone.Kind.ToString(), "Purchased");
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", StoneCatalog.Price);
         return true;
     }
 
@@ -324,6 +338,9 @@ public sealed class EquipmentInventory
         if (stone == null || AttachmentOf(stoneId) != null || Credits > int.MaxValue - StoneCatalog.Resale) return false;
         Stones.Remove(stone);
         Credits += StoneCatalog.Resale;
+        Statistics.Career.Count("Stones", stone.Kind.ToString(), "Sold");
+        Statistics.Career.Count("Stone instances", StatisticsIdentity.StoneInstance(stone.Kind, stone.Id), "Sold");
+        Statistics.Career.Add("Economy", "Equipment credits", "Received", StoneCatalog.Resale);
         return true;
     }
 
@@ -343,11 +360,19 @@ public sealed class EquipmentInventory
         TryRemoveStone(equipmentId, index);
         StoneAttachments.Add(new StoneAttachment(equipmentId, index, stoneId));
         Credits -= StoneCatalog.SocketPrice;
+        Statistics.Career.Count("Stones", FindStone(stoneId).Kind.ToString(), "Inserted");
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", StoneCatalog.SocketPrice);
         return true;
     }
 
-    public bool TryRemoveStone(Guid equipmentId, int index) =>
-        StoneAttachments.RemoveAll(attachment => attachment.EquipmentId == equipmentId && attachment.Index == index) > 0;
+    public bool TryRemoveStone(Guid equipmentId, int index)
+    {
+        var attachment = StoneAttachments.FirstOrDefault(entry => entry.EquipmentId == equipmentId && entry.Index == index);
+        if (attachment == null) return false;
+        Statistics.Career.Count("Stones", FindStone(attachment.StoneId).Kind.ToString(), "Removed");
+        StoneAttachments.Remove(attachment);
+        return true;
+    }
 
     public bool TryAwardExperience(Guid receiptId, EquipmentLoadout battleLoadout, int experience)
     {
@@ -395,6 +420,8 @@ public sealed class EquipmentInventory
         int index = Stones.FindIndex(stone => stone.Id == stoneId);
         if (index < 0 || Stones[index].Level != StoneProgression.MaxLevel) return false;
         Stones[index] = StoneProgression.Prestige(Stones[index]);
+        Statistics.Career.Count("Stones", Stones[index].Kind.ToString(), "Prestiges");
+        Statistics.Career.Count("Stone instances", StatisticsIdentity.StoneInstance(Stones[index].Kind, Stones[index].Id), "Prestiges");
         return true;
     }
 
@@ -406,6 +433,7 @@ public sealed class EquipmentInventory
         int next = EquipmentSkillTree.NextCost(item, branch);
         if (next > EquipmentSkillTree.MaxRank || EquipmentSkillTree.AvailablePoints(item) < next) return false;
         Items[index] = item with { Skills = item.Skills.WithRank(branch, next) };
+        Statistics.Career.Count("Equipment skills", $"{item.Kind} / {branch} {next}", "Learned");
         return true;
     }
 
@@ -415,6 +443,7 @@ public sealed class EquipmentInventory
         if (index < 0 || Items[index].Skills.Spent == 0 || Credits < EquipmentSkillTree.ResetPrice) return false;
         Items[index] = Items[index] with { Skills = default };
         Credits -= EquipmentSkillTree.ResetPrice;
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", EquipmentSkillTree.ResetPrice);
         return true;
     }
 
@@ -423,6 +452,8 @@ public sealed class EquipmentInventory
         int index = Items.FindIndex(item => item.Id == id);
         if (index < 0 || Items[index].Level != EquipmentProgression.MaxLevel) return false;
         Items[index] = EquipmentProgression.Prestige(Items[index]);
+        Statistics.Career.Count("Equipment", StatisticsIdentity.Equipment(Items[index]), "Prestiges");
+        Statistics.Career.Count("Equipment instances", StatisticsIdentity.EquipmentInstance(Items[index].Kind, Items[index].Rarity, Items[index].Id), "Prestiges");
         return true;
     }
 
@@ -430,6 +461,8 @@ public sealed class EquipmentInventory
     {
         if (item == null || !item.IsValid() || Items.Count >= Capacity || Claimed.Contains(item.Id) || ClaimedStones.Contains(item.Id)) return false;
         Items.Add(item);
+        Statistics.Career.Count("Equipment", StatisticsIdentity.Equipment(item), "Acquired");
+        Statistics.Career.Count("Equipment instances", StatisticsIdentity.EquipmentInstance(item.Kind, item.Rarity, item.Id), "Acquired");
         Claimed.Add(item.Id);
         return true;
     }
@@ -439,6 +472,8 @@ public sealed class EquipmentInventory
         if (item == null || !item.IsValid() || Credits < EquipmentCatalog.Price(item.Rarity) || !TryGrant(item))
             return false;
         Credits -= EquipmentCatalog.Price(item.Rarity);
+        Statistics.Career.Count("Equipment", StatisticsIdentity.Equipment(item), "Purchased");
+        Statistics.Career.Add("Economy", "Equipment credits", "Spent", EquipmentCatalog.Price(item.Rarity));
         return true;
     }
 
@@ -446,12 +481,20 @@ public sealed class EquipmentInventory
     {
         var item = Find(id);
         if (item == null || !Enum.IsDefined(slot) || !EquipmentCatalog.Fits(item.Kind, slot)) return false;
+        if (SlotOf(id) == slot) return true;
         if (SlotOf(id) is EquipmentSlot previous) Equipped.Remove(previous);
         Equipped[slot] = id;
+        Statistics.Career.Count("Equipment", StatisticsIdentity.Equipment(item), "Equipped");
         return true;
     }
 
-    public bool TryUnequip(EquipmentSlot slot) => Equipped.Remove(slot);
+    public bool TryUnequip(EquipmentSlot slot)
+    {
+        var item = At(slot);
+        if (item == null || !Equipped.Remove(slot)) return false;
+        Statistics.Career.Count("Equipment", StatisticsIdentity.Equipment(item), "Unequipped");
+        return true;
+    }
 
     public bool TrySell(Guid id)
     {
@@ -460,9 +503,14 @@ public sealed class EquipmentInventory
         int resale = EquipmentCatalog.Resale(item.Rarity);
         if (Credits > int.MaxValue - resale) return false;
         if (SlotOf(id) is EquipmentSlot slot) Equipped.Remove(slot);
+        foreach (var socket in SocketsFor(id))
+            Statistics.Career.Count("Stones", socket.Stone.Kind.ToString(), "Removed");
         StoneAttachments.RemoveAll(attachment => attachment.EquipmentId == id);
         Items.Remove(item);
         Credits += resale;
+        Statistics.Career.Count("Equipment", StatisticsIdentity.Equipment(item), "Sold");
+        Statistics.Career.Count("Equipment instances", StatisticsIdentity.EquipmentInstance(item.Kind, item.Rarity, item.Id), "Sold");
+        Statistics.Career.Add("Economy", "Equipment credits", "Received", resale);
         // Retain the claim ID after sale so a saved encounter cannot award a duplicate.
         return true;
     }
@@ -483,7 +531,17 @@ public static class EquipmentStore
         lock (Gate)
         {
             inventory = LoadFrom(ProfilePath);
+            var learned = inventory.PlayerSkills.Learned.ToHashSet();
+            var passiveRanks = inventory.PlayerPassives.Ranks;
             bool changed = change(inventory);
+            if (changed)
+            {
+                foreach (var skill in inventory.PlayerSkills.Learned.Except(learned))
+                    inventory.Statistics.Career.Count("Active skills", skill.ToString(), "Learned");
+                foreach (var branch in Enum.GetValues<PassiveSkillBranch>())
+                    for (int rank = passiveRanks.Rank(branch) + 1; rank <= inventory.PlayerPassives.Ranks.Rank(branch); rank++)
+                        inventory.Statistics.Career.Count("Passive skills", $"{branch} {rank}", "Learned");
+            }
             bool unlocked = inventory.RefreshDeckUnlocks();
             bool difficultyUnlocked = inventory.RefreshDifficultyUnlocks();
             if (!changed && !unlocked && !difficultyUnlocked) return false;

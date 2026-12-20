@@ -12,8 +12,9 @@ public partial class Game
         var plan = new ActivationPlan(scoring, _selectedCards.Count, _challenge, roll);
         var effects = new PlayEffects(scoring, roll, _challenge, plan);
         var battle = CurrentBattle;
+        var statisticEffects = new System.Collections.Generic.List<ArtifactEffectStatistic>();
         var preview = _challenge.ScoreHand(_selectedCards, out var scoringCards, _hand, effects.Multiplier,
-            _playsRemaining, plan, battle, effects);
+            _playsRemaining, plan, battle, effects, statisticEffects);
         var enemy = _challenge.Opponent;
         var hit = _challenge.ResolveHit(preview, battle, _selectedCards.Count, scoringCards.Length);
         var hp = System.Numerics.BigInteger.Max(0, enemy.Health - _damageDealt);
@@ -141,6 +142,8 @@ public partial class Game
             if (_battleHands.Count == 0) _challenge.LearnOpeningHand(preview.Combination);
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage, damage));
             _challenge.RecordScoringCards(scoringCards);
+            _challenge.RecordAttack(_selectedCards, scoringCards, plan, effects, preview.Combination, damage, statisticEffects);
+            _challenge.RecordGearAttack(battle, _selectedCards.Count, scoringCards.Length);
             _damageDealt += damage;
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);
             _playsRemaining--;

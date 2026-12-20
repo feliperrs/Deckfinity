@@ -94,8 +94,10 @@ public partial class ScoreChallenge
         if (!slot.HasValue)
         {
             PayForPurchase(CardPrice(spell.Info().Price));
+            CountConsumable(spell, "Purchased");
             CurrentShop.MarkSold(CurrentShop.Find(new ShopOffer(Consumable: spell)));
         }
+        CountStat("Spells", spell, artifact.HasValue ? "Artifacts targeted" : "Cards targeted");
         FinishCast(spell, slot);
         return true;
     }

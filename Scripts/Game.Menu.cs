@@ -98,6 +98,7 @@ public partial class Game
     {
         try
         {
+            if (!FlushStatistics(true)) throw new InvalidOperationException("Could not save statistics.");
             WriteCurrentRun();
             GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
         }
@@ -123,7 +124,22 @@ public partial class Game
         {
             var run = RunSave.Load();
             _challenge = run.Challenge;
+            _challenge.BeginStatistics(partial: true);
+            var profile = EquipmentStore.Load();
+            if (profile.Statistics.Runs.TryGetValue(_challenge.RunId, out var recorded))
+            {
+                if (recorded.Result != RunResult.Active)
+                {
+                    RunSave.Clear();
+                    GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
+                    return;
+                }
+                if (recorded.Revision > _challenge.Statistics.Revision)
+                    throw new InvalidOperationException("The saved run is older than its confirmed statistics checkpoint.");
+            }
+            StartStatisticsClock();
             _state = run.State;
+            if (_state == ChallengeState.Playing) _challenge.RecordBattleStart();
             // Previous saves stored accumulated points in the same field.
             _damageDealt = run.Score;
             _playsRemaining = run.Plays;
@@ -169,6 +185,7 @@ public partial class Game
 
     private void ReturnToMainMenu()
     {
+        if (!_loadFailed && !FlushStatistics(true, abandon: !RunEnded)) return;
         if (ClearSavedRun())
             GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
     }

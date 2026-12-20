@@ -63,7 +63,12 @@ public partial class Game
         {
             case ActiveSkill.ExtraDiscard: _discardsRemaining++; break;
             case ActiveSkill.ExtraPlay: _playsRemaining++; break;
-            case ActiveSkill.DrawTwo: _hand.AddRange(_deck.Deal(2)); break;
+            case ActiveSkill.DrawTwo:
+                var drawn = _deck.Deal(2);
+                _hand.AddRange(drawn);
+                foreach (var card in drawn) _challenge.RecordDraw(card);
+                _challenge.AddStat("Active skills", skill, "Cards drawn", drawn.Count);
+                break;
         }
         ShowHand();
     }

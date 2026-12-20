@@ -4,6 +4,7 @@ using System.Linq;
 public partial class MainMenu : CenterContainer
 {
     private VBoxContainer _confirmation;
+    private StatisticsView _statisticsView;
     private Label _message;
     private EquipmentInventoryView _equipmentView;
     private VBoxContainer _deckSelection;
@@ -25,6 +26,7 @@ public partial class MainMenu : CenterContainer
         _message = GetNode<Label>("Layout/Message");
         GetNode<Button>("Layout/PlayButton").Pressed += OnPlayPressed;
         GetNode<Button>("Layout/ContinueButton").Pressed += OpenGame;
+        GetNode<Button>("Layout/StatisticsButton").Pressed += OpenStatistics;
         GetNode<Button>("Layout/CollectionButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/ArtifactCollection.tscn");
         GetNode<Button>("Layout/EquipmentButton").Pressed += OpenEquipment;
@@ -52,6 +54,7 @@ public partial class MainMenu : CenterContainer
         play.Show();
         resume.Visible = RunSave.Exists;
         GetNode<Button>("Layout/CollectionButton").Show();
+        GetNode<Button>("Layout/StatisticsButton").Show();
         GetNode<Button>("Layout/EquipmentButton").Show();
         GetNode<Button>("Layout/CardProgressionButton").Show();
         GetNode<Button>("Layout/ArtifactProgressionButton").Show();
@@ -65,6 +68,12 @@ public partial class MainMenu : CenterContainer
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (_statisticsView != null && input.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            CloseStatistics();
+            return;
+        }
         if (_artifactProgressionView != null && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
@@ -299,6 +308,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/PlayButton").Hide();
         GetNode<Button>("Layout/ContinueButton").Hide();
         GetNode<Button>("Layout/CollectionButton").Hide();
+        GetNode<Button>("Layout/StatisticsButton").Hide();
         GetNode<Button>("Layout/EquipmentButton").Hide();
         GetNode<Button>("Layout/CardProgressionButton").Hide();
         GetNode<Button>("Layout/ArtifactProgressionButton").Hide();
@@ -351,6 +361,22 @@ public partial class MainMenu : CenterContainer
             if (!profile.IsDeckUnlocked(_selectedDeckKind) || !profile.IsDifficultyUnlocked(_selectedDifficulty) ||
                 (_selectedMode == CampaignMode.Endless && !profile.IsEndlessUnlocked()))
                 throw new System.InvalidOperationException("The selected deck or difficulty is locked.");
+            if (RunSave.Exists)
+            {
+                try
+                {
+                    var abandoned = RunSave.Load().Challenge;
+                    abandoned.BeginStatistics(partial: true);
+                    EquipmentStore.Update(inventory =>
+                    {
+                        bool updated = inventory.Statistics.Update(abandoned.Statistics);
+                        bool closed = inventory.Statistics.Abandon(abandoned.RunId);
+                        return updated || closed;
+                    }, out _);
+                }
+                catch (System.IO.InvalidDataException) { }
+                catch (System.Text.Json.JsonException) { }
+            }
             RunSave.Clear();
         }
         catch (System.Exception error)
@@ -373,6 +399,23 @@ public partial class MainMenu : CenterContainer
     private void OpenGame()
     {
         GetTree().ChangeSceneToFile("res://Scenes/Game.tscn");
+    }
+
+    private void OpenStatistics()
+    {
+        GetNode<Control>("Layout").Hide();
+        _statisticsView = new StatisticsView();
+        _statisticsView.Closed += CloseStatistics;
+        AddChild(_statisticsView);
+    }
+
+    private void CloseStatistics()
+    {
+        if (_statisticsView == null) return;
+        _statisticsView.Hide();
+        _statisticsView.QueueFree();
+        _statisticsView = null;
+        ShowMainMenu();
     }
 
     private void OpenEquipment()

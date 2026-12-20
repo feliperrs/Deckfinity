@@ -38,6 +38,10 @@ public static class ProceduralCampaign
         }
     };
 
+    public static IEnumerable<string> BiomeNames => Biomes.SelectMany(group => group).Select(biome => biome.Name);
+    public static IEnumerable<string> EnemyModelNames => Biomes.SelectMany(group => group)
+        .SelectMany(biome => biome.Normal.Append(biome.Elite).Append(biome.Boss)).Select(model => model.Name);
+
     public static World Generate(Guid seed, int world, bool endless = false)
     {
         if (seed == Guid.Empty || world < 1 || (!endless && world > Campaign.WorldCount))
@@ -86,7 +90,7 @@ public static class ProceduralCampaign
             int hp = node == 7 ? baseline.MaxHp :
                 (int)Math.Round(baseline.MaxHp * (100 + random.Next(-10, 11)) / 100m, MidpointRounding.AwayFromZero);
             string name = model.Name.StartsWith(biome.Affinity + " ", StringComparison.Ordinal) ? model.Name : $"{biome.Affinity} {model.Name}";
-            encounters[node] = new(new(name, baseline.Category, hp, ability), model.Portrait);
+            encounters[node] = new(new Enemy(name, baseline.Category, hp, ability) { ModelName = model.Name }, model.Portrait);
         }
         return encounters;
     }

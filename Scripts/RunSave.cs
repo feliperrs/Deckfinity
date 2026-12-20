@@ -9,7 +9,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, [property:
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 24;
+    private const int CurrentCampaignVersion = 25;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -56,6 +56,11 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, [property:
             throw new InvalidDataException("Invalid passive skill ranks.");
         if (run.Challenge.ActivePlayer == null || !run.Challenge.ActivePlayer.IsValid())
             throw new InvalidDataException("Invalid player progression.");
+        if (run.Challenge.Statistics is RunStatistics stats &&
+            (!stats.IsValid() || stats.Result != RunResult.Active || stats.RunId != run.Challenge.RunId || stats.Mode != run.Challenge.Mode ||
+            stats.Deck != run.Challenge.ActiveDeck.Kind || stats.Difficulty != run.Challenge.Difficulty || stats.Seed != run.Challenge.CampaignSeed ||
+            stats.LastStartedBattle > run.Challenge.Number || stats.LastResolvedBattle > run.Challenge.Number || stats.LastXpBattle > run.Challenge.Number))
+            throw new InvalidDataException("Invalid run statistics.");
         if (!run.Challenge.HasValidCampaign(run.CampaignVersion))
             throw new InvalidDataException("Invalid procedural campaign.");
         if (!run.Challenge.HasValidRoute(run.State))

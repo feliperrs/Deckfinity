@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public readonly record struct CardOutcome(int Multiplier, int Coins, bool Breaks);
+public readonly record struct CardOutcome(int Multiplier, int Coins, bool Breaks, int LuckyCoins = 0, int LuckyMultiplier = 0, int GoldenTouchCoins = 0);
 
 // Roll once per scoring activation. The preview never creates this object.
 public sealed class PlayEffects
@@ -52,11 +52,11 @@ public sealed class PlayEffects
                 results[i] = RollActivation(card, roll, challenge);
             // Golden Touch rolls once per physical scoring card, even with Echo.
             if (challenge?.GoldenTouchCoin(card, roll) == 1)
-                results[0] = results[0] with { Coins = results[0].Coins + 1 };
+                results[0] = results[0] with { Coins = results[0].Coins + 1, GoldenTouchCoins = 1 };
             _activations.Add(card, results);
             // Resolve breakage once after every activation has scored.
             _outcomes.Add(card, new(results.Sum(r => r.Multiplier), results.Sum(r => r.Coins),
-                results.Any(r => r.Breaks)));
+                results.Any(r => r.Breaks), results.Sum(r => r.LuckyCoins), results.Sum(r => r.LuckyMultiplier), results.Sum(r => r.GoldenTouchCoins)));
         }
         // Roll once per resolved slot, outside the card and retrigger loops.
         if (challenge != null && _outcomes.Count > 0)
@@ -81,15 +81,15 @@ public sealed class PlayEffects
 
     private static CardOutcome RollActivation(Card card, Func<int, int> roll, ScoreChallenge challenge)
     {
-        int multiplier = 0, coins = card.Rune == Rune.Wealth ? RuneCatalog.WealthCoins : 0;
+        int multiplier = 0, luckyCoins = 0, coins = card.Rune == Rune.Wealth ? RuneCatalog.WealthCoins : 0;
         var slots = card.Enhancements;
         for (int i = 0; i < slots.Copies(Enhancement.Lucky); i++)
         {
             if (roll(100) < 20) multiplier += 20;
-            if (roll(100) < 5) coins += 20;
+            if (roll(100) < 5) luckyCoins += 20;
         }
         bool breaks = slots.Copies(Enhancement.Crystal) > 0 && roll(100) < 25;
-        return new(multiplier, coins + (challenge?.ProspectorCoins(roll) ?? 0), breaks);
+        return new(multiplier, coins + luckyCoins + (challenge?.ProspectorCoins(roll) ?? 0), breaks, luckyCoins, multiplier);
     }
 }
 

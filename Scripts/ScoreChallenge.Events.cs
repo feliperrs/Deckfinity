@@ -24,6 +24,8 @@ public partial class ScoreChallenge
         if (EventAt(Campaign.WorldNumber(battle), node) is CampaignEventKind kind)
         {
             PendingEvent = new(battle, node, kind);
+            Statistics?.Use("Events", kind.ToString(), battle);
+            CountStat("Events", kind, "Encountered");
             return true;
         }
         return TryChooseEncounter(node);
@@ -43,6 +45,19 @@ public partial class ScoreChallenge
     public bool TryApplyEvent(CampaignEventResolution resolution)
     {
         if (!CanApplyEvent(resolution)) return false;
+        if (Statistics != null && Statistics.Book.At("Events", resolution.Kind.ToString()).LastBattle < resolution.Battle)
+            Statistics.Use("Events", resolution.Kind.ToString(), resolution.Battle);
+        CountStat("Events", resolution.Kind, "Resolved");
+        var eventInfo = CampaignEvents.Info(resolution.Kind);
+        CountStat("Events", resolution.Kind, $"Choice {resolution.Choice + 1}: {(resolution.Choice == 0 ? eventInfo.FirstChoice : eventInfo.SecondChoice)}");
+        var bonus = resolution.Outcome.Bonus;
+        AddStat("Events", resolution.Kind, "Plays granted", bonus.Plays);
+        AddStat("Events", resolution.Kind, "Discards granted", bonus.Discards);
+        AddStat("Events", resolution.Kind, "Hand size granted", bonus.HandSize);
+        AddStat("Events", resolution.Kind, "Damage percentage points granted", bonus.DamagePercent);
+        AddStat("Events", resolution.Kind, "XP percentage points granted", bonus.ExperiencePercent);
+        AddStat("Events", resolution.Kind, "Coins gained", Math.Max(0, resolution.Outcome.Coins));
+        AddStat("Events", resolution.Kind, "Coins spent", Math.Max(0, -resolution.Outcome.Coins));
         AddCoins(resolution.Outcome.Coins);
         if (resolution.Outcome.Consumable is Consumable card) Consumables.Add(card);
         EventHistory.Add(resolution);

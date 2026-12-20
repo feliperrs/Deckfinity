@@ -83,6 +83,7 @@ public partial class ScoreChallenge
         if (pool.Length < PackSize(pack)) return false;
         Random.Shared.Shuffle(pool);
         PayForPurchase(PackPrice(pack.Price));
+        CountStat("Packs", $"{pack.Kind} / {pack.Tier}", "Opened");
         CurrentShop.Packs[slot] = pack with { Sold = true };
         var choices = pool.Take(PackSize(pack)).Select(offer => offer.RollEssence(DoubleEssence)).ToArray();
         bool extra = (!pack.NeedsSlots || FreePackSlots(pack) > pack.Picks) && RollBlessing(Blessing.DoubleFortune, 20);
@@ -111,6 +112,7 @@ public partial class ScoreChallenge
             if (opening.Selected.Count != 1 || !ValidPacks()) return false;
             int index = opening.Selected[0];
             var card = opening.Cards[index];
+            CountStat("Packs", $"{pack.Kind} / {pack.Tier}", "Rewards selected");
             if (card.Artifact.HasValue) AcquireArtifact(card);
             else if (card.Magic is ForbiddenMagic magic)
             {
@@ -125,10 +127,13 @@ public partial class ScoreChallenge
             {
                 var remaining = opening.Cards.Where((_, i) => i != index).ToArray();
                 CurrentShop.Opening = opening with { Cards = remaining, Selected = new(), Claimed = opening.Claimed + 1 };
+                TrackStatisticsInventory();
                 return true;
             }
         }
+        if (skip) CountStat("Packs", $"{CurrentShop.Packs[opening.Slot].Kind} / {CurrentShop.Packs[opening.Slot].Tier}", "Skipped");
         CurrentShop.Opening = null;
+        TrackStatisticsInventory();
         return true;
     }
 

@@ -21,68 +21,74 @@ text = "Deckfinity"
 horizontal_alignment = 1
 
 [node name="PlayButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(160, 39)
+custom_minimum_size = Vector2(160, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Play"
 
 [node name="ContinueButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(160, 39)
+custom_minimum_size = Vector2(160, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Continue"
 
 [node name="CollectionButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(160, 39)
+custom_minimum_size = Vector2(160, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Collection"
 
 [node name="EquipmentButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(160, 39)
+custom_minimum_size = Vector2(160, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Equipment"
 
 [node name="CardProgressionButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 39)
+custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Card Progression"
 
 [node name="ArtifactProgressionButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 39)
+custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Artifact Progression"
 
 [node name="ActiveSkillsButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 39)
+custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Active Skills"
 
 [node name="PassiveSkillsButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 39)
+custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Passive Skills"
 
 [node name="PlayerProgressionButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 39)
+custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Player Progression"
 
 [node name="EquipmentDemoButton" type="Button" parent="Layout"]
 visible = false
-custom_minimum_size = Vector2(210, 39)
+custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Equipment Demo (Test)"
 
+[node name="StatisticsButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(160, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Statistics"
+
 [node name="QuitButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(160, 39)
+custom_minimum_size = Vector2(160, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Quit"

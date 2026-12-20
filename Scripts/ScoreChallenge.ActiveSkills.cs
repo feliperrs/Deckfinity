@@ -10,7 +10,11 @@ public partial class ScoreChallenge
     public bool TryActivateSkill(ActiveSkill skill, int cardsInDeck)
     {
         if (Reward != null || Route.Count != Number || !ActiveSkills.TryActivate(skill, cardsInDeck)) return false;
-        if (skill == ActiveSkill.QuickCoins) AddCoins(3);
+        Statistics?.Use("Active skills", skill.ToString(), Number);
+        CountStat("Active skills", skill, "Activations");
+        if (skill == ActiveSkill.ExtraDiscard) CountStat("Active skills", skill, "Discards granted");
+        if (skill == ActiveSkill.ExtraPlay) CountStat("Active skills", skill, "Plays granted");
+        if (skill == ActiveSkill.QuickCoins) { AddCoins(3); AddStat("Active skills", skill, "Coins", 3); }
         return true;
     }
 }

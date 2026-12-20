@@ -42,6 +42,7 @@ public partial class ScoreChallenge
         ApplyDiscardRunes(cards);
         ApplyScavenger(cards.Count, roll);
         bool free = FreeFirstDiscard;
+        if (free) CountStat("Artifacts", Artifact.Rebirth, "Activations");
         DiscardActions++;
         var rules = Rules;
         bool pays = Artifacts.Contains(Artifact.Fortune) &&
@@ -49,8 +50,18 @@ public partial class ScoreChallenge
         for (int i = 0; i < Artifacts.Count; i++)
         {
             if (ResolveEffect(i) is not Artifact effect) continue;
-            if (effect == Artifact.SecondChance) free |= roll(100) < 25;
-            if (effect == Artifact.Fortune && pays) AddCoins(2);
+            if (effect == Artifact.SecondChance)
+            {
+                bool granted = roll(100) < 25;
+                free |= granted;
+                if (granted) CountStat("Artifacts", effect, "Activations");
+            }
+            if (effect == Artifact.Fortune && pays)
+            {
+                AddCoins(2);
+                CountStat("Artifacts", effect, "Activations");
+                AddStat("Artifacts", effect, "Coins", 2);
+            }
             int units = effect switch
             {
                 Artifact.Recycling or Artifact.Fuel => cards.Count,
@@ -60,7 +71,7 @@ public partial class ScoreChallenge
                 Artifact.AceOffering => cards.Count(card => card.Rank == Rank.Ace),
                 _ => 0
             };
-            if (units > 0) DiscardCharges.Add(new(Artifacts[i], effect, units, i));
+            if (units > 0) { DiscardCharges.Add(new(Artifacts[i], effect, units, i)); AddStat("Artifacts", effect, "Discard charges", units); }
         }
         return free || ActiveSkills.ConsumeFreeDiscard() ? 0 : 1;
     }

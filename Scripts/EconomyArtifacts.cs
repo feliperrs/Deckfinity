@@ -72,11 +72,25 @@ public partial class ScoreChallenge
     private int EconomyTotal(EconomyFamily family) =>
         ActiveEffects().Sum(item => item.EconomyEffect() is { } bonus && bonus.Family == family ? bonus.Amount : 0);
 
-    private int VictoryCoins(int plays, int discards) =>
-        EconomyTotal(EconomyFamily.TreasureChest) +
-        EconomyTotal(EconomyFamily.Merchant) * plays +
-        EconomyTotal(EconomyFamily.Recycler) * discards +
-        EconomyTotal(EconomyFamily.Banker) * (Math.Min(25, Coins) / 5);
+    private int VictoryCoins(int plays, int discards)
+    {
+        int total = 0;
+        foreach (var item in ActiveEffects())
+        {
+            if (item.EconomyEffect() is not { } bonus) continue;
+            int amount = bonus.Family switch
+            {
+                EconomyFamily.TreasureChest => bonus.Amount,
+                EconomyFamily.Merchant => bonus.Amount * plays,
+                EconomyFamily.Recycler => bonus.Amount * discards,
+                EconomyFamily.Banker => bonus.Amount * (Math.Min(25, Coins) / 5),
+                _ => 0
+            };
+            total += amount;
+            if (amount > 0) { CountStat("Artifacts", item, "Activations"); AddStat("Artifacts", item, "Coins", amount); }
+        }
+        return total;
+    }
 
     // Each owned variant rolls independently, even if another already paid out.
     private int RollCoins(EconomyFamily family, Func<int, int> roll)
@@ -84,7 +98,7 @@ public partial class ScoreChallenge
         int coins = 0;
         foreach (var item in ActiveEffects())
             if (item.EconomyEffect() is { } bonus && bonus.Family == family && roll(100) < bonus.Amount)
-                coins++;
+                { coins++; CountStat("Artifacts", item, "Activations"); CountStat("Artifacts", item, "Coins"); }
         return coins;
     }
 

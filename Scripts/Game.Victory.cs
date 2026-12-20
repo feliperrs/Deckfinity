@@ -240,7 +240,7 @@ public partial class Game
         _experienceButton.Text = $"Player +{_playerExperienceReceipt.AppliedExperience} XP · Lv.{_playerExperienceReceipt.After.Level}" +
             (points.Length > 0 ? points : $" · Deck +{_deckExperienceReceipt.AppliedExperience} XP · Details");
         _experienceButton.TooltipText = $"Artifacts: {artifactsEarned} gained XP ({artifactsLeveled} ↑) · Cards: {cardsEarned} ({cardsLeveled} ↑) · Gear: {earned} ({leveled} ↑) · Stones: {stonesEarned} ({stonesLeveled} ↑). Click for details.";
-        if (_state == ChallengeState.Victory && RunSave.Exists) ClearSavedRun();
+        RecordVictoryExperience();
         return true;
     }
 

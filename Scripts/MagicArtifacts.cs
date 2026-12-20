@@ -22,8 +22,12 @@ public partial class ScoreChallenge
 {
     internal Func<int, int> MagicRoll { get; set; } = Random.Shared.Next;
 
-    private int MagicSuccesses(Artifact item) =>
-        ActiveEffects().Count(effect => effect == item && MagicRoll(100) < 25);
+    private int MagicSuccesses(Artifact item)
+    {
+        int successes = ActiveEffects().Count(effect => effect == item && MagicRoll(100) < 25);
+        AddStat("Artifacts", item, "Activations", successes);
+        return successes;
+    }
 
     internal int MerchantCoins() => 2 * EffectCount(Artifact.MagicMerchant);
 
@@ -45,26 +49,41 @@ public partial class ScoreChallenge
     // Called only after a successful cast. Capture ownership before Summon adds a new Artifact.
     private void FinishCast(Consumable item, int? slot, ShopOffer choice = null, Deck drawPile = null)
     {
+        Statistics?.Use(StatisticsIdentity.ConsumableCategory(item), item.ToString(), Number);
+        CountConsumable(item, "Activations");
+        int previousCoins = Coins;
+        int previousDeckSize = RunCards.Count;
+        int previousArtifacts = Artifacts.Count;
+        int previousConsumables = Consumables.Count - (slot.HasValue ? 1 : 0);
         if (slot.HasValue) Consumables.RemoveAt(slot.Value);
         if (!item.IsSpell())
         {
             string hand = item.Combination();
             int levels = ConstellationLevels(item) + MagicSuccesses(Artifact.Supernova);
             HandUpgrades[hand] = HandUpgrades.GetValueOrDefault(hand) + levels;
+            AddStat("Constellations", item, "Hand levels granted", levels);
+            CountStat("Constellations", item, $"Hand: {hand}");
             Resonate(hand);
             Grow(Artifact.Scholar);
+            TrackStatisticsInventory();
             return;
         }
 
         Grow(Artifact.ArcaneMastery);
         int merchant = MerchantCoins();
+        AddStat("Artifacts", Artifact.MagicMerchant, "Coins", merchant);
         bool keep = MagicSuccesses(Artifact.ManaSurge) > 0 || RollBlessing(Blessing.ArcaneEcho, 25);
         // Targeted Spells have already resolved, including Sacrifice and Essence changes.
         if (item.IsCreation()) CreateRewards(item, choice, drawPile);
         else if (item.IsEconomy() && item.Spell() == null) AddCoins(CoinGain(item));
         if (item != Consumable.Echoes) LastSpell = item;
         AddCoins(merchant);
+        AddStat("Spells", item, "Coins gained", Math.Max(0, Coins - previousCoins));
         if (keep && Consumables.Count < ConsumableSlots)
             Consumables.Insert(slot ?? Consumables.Count, item);
+        AddStat("Spells", item, "Cards generated", Math.Max(0, RunCards.Count - previousDeckSize));
+        AddStat("Spells", item, "Artifacts generated", Math.Max(0, Artifacts.Count - previousArtifacts));
+        AddStat("Spells", item, "Consumables generated / retained", Math.Max(0, Consumables.Count - previousConsumables));
+        TrackStatisticsInventory();
     }
 }
