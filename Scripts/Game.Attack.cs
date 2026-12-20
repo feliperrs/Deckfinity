@@ -11,10 +11,11 @@ public partial class Game
         var scoring = _hand.Where(_scoring.Contains).ToArray();
         var plan = new ActivationPlan(scoring, _selectedCards.Count, _challenge, roll);
         var effects = new PlayEffects(scoring, roll, _challenge, plan);
-        var preview = _challenge.ScoreHand(_selectedCards, out _, _hand, effects.Multiplier,
-            _playsRemaining, plan, CurrentBattle, effects);
+        var battle = CurrentBattle;
+        var preview = _challenge.ScoreHand(_selectedCards, out var scoringCards, _hand, effects.Multiplier,
+            _playsRemaining, plan, battle, effects);
         var enemy = _challenge.Opponent;
-        var hit = enemy.Resolve(preview);
+        var hit = enemy.Resolve(preview, battle, _selectedCards.Count, scoringCards.Length);
         int hp = enemy.MaxHp - _damageDealt;
 
         _battle.GetNode<Control>("Trait").Hide();
@@ -97,8 +98,8 @@ public partial class Game
 
         timeline.TweenCallback(Callable.From(() =>
         {
-            SetCaption("Score", $"Hand Bonus   +{preview.HandBonus}");
-            SetCaption("Breakdown", $"({preview.CardPoints} + {preview.HandBonus}) × {hit.Multiplier:0.####}");
+            SetCaption("Score", $"Hand Bonus   +{hit.HandBonus:0.##}");
+            SetCaption("Breakdown", FormatEnemyBreakdown(hit));
         })).SetDelay(beat);
         float impact = beat + 0.38f;
         timeline.TweenCallback(Callable.From(() =>

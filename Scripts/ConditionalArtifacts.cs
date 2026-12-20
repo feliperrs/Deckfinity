@@ -18,7 +18,7 @@ public static class ConditionalArtifacts
 
 // Snapshot before damage or resource spending. A discard never becomes a previous play.
 public readonly record struct BattleContext(int DamageDealt, int DiscardsRemaining,
-    int PreviousPlays, string PreviousCombination)
+    int PreviousPlays, string PreviousCombination, int PlaysRemaining = 0, bool HasDiscarded = false)
 {
     public ScorePreview Apply(Artifact item, ScorePreview score, int playedCount, Enemy enemy)
     {

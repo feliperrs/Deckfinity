@@ -9,7 +9,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 2;
+    private const int CurrentCampaignVersion = 3;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -23,7 +23,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             || run.Challenge.Number < 1 || run.Challenge.Number >
                 (run.CampaignVersion == 0 ? 3 : run.Challenge.Count)
             || run.State is not (ChallengeState.Playing or ChallengeState.ChallengeCleared or ChallengeState.Shopping or ChallengeState.Map)
-            || (run.CampaignVersion < CurrentCampaignVersion && run.State == ChallengeState.Map)
+            || (run.CampaignVersion < 2 && run.State == ChallengeState.Map)
             || (run.State == ChallengeState.Shopping && run.Challenge.Number >= run.Challenge.Count)
             || run.Selected.Any(i => i < 0 || i >= run.Hand.Length)
             || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
@@ -31,8 +31,10 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
                     !Enum.IsDefined(c.Suit) || !c.Enhancements.IsValid() || !Enum.IsDefined(c.Rune)
                     || !Enum.IsDefined(c.Essence)))
             throw new InvalidDataException("Invalid run data.");
-        if (run.CampaignVersion < CurrentCampaignVersion)
+        if (run.CampaignVersion < 2)
             run.Challenge.MigrateLegacyCampaign(run.CampaignVersion, run.State);
+        if (run.CampaignVersion < CurrentCampaignVersion)
+            run.Challenge.PreserveLegacyEncounters();
         if (!run.Challenge.HasValidRoute(run.State))
             throw new InvalidDataException("Invalid campaign route.");
         if (run.Challenge.RunCards == null || run.Challenge.RunCards.Any(card => !card.IsValid()))

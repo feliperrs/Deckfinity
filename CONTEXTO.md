@@ -12,6 +12,7 @@
 - `Scripts/Game.cs` -> Coordena a partida, a mão, a seleção, a reposição automática e as transições de estado. Os arquivos `Game.*.cs` complementam a classe parcial `Game`.
 - `Scripts/ScoreChallenge.cs` -> Define `ChallengeState` e reúne as regras de batalha, moedas, recompensas e progresso na classe parcial `ScoreChallenge`.
 - `Scripts/Campaign.cs` -> Defines the worlds, encounters, enemy templates, and portrait mapping.
+- `Scripts/Enemy.cs` -> Defines the enemy passive catalog, action limits, and contextual damage resolution.
 - `Scripts/Game.Map.cs` -> Renders the campaign map, connected encounter choices, completed routes, and encounter details.
 - `Scripts/Card.cs` -> Representa uma carta individual em batalha, com rank, naipe, Enhancements, Rune e Essence.
 - `Scripts/PlayingCard.cs` -> Representa os dados persistentes de cada carta do baralho da partida e cria as instâncias de batalha.
@@ -38,7 +39,8 @@
 - `ScoreChallenge.Coins`, `Opponent` e `CurrentShop` -> Expõem saldo, inimigo atual e loja para a interface.
 - `Card.RunCopy()` e `PlayingCard.CreateCopy()` -> Convertem entre a instância em batalha e os dados persistentes da carta.
 - `Deck.Cards`, `Shuffle()` e `Deal(int count)` -> Consultam, embaralham e retiram cartas da pilha restante.
-- `ScoreChallenge.ScoreHand(...)` -> Retorna `ScorePreview`. O total é `decimal.Truncate((CardPoints + HandBonus) * Multiplier)`. `Enemy.Resolve(...)` determina o dano contra o oponente.
+- `ScoreChallenge.ScoreHand(...)` -> Returns the player's unmodified `ScorePreview`. `Enemy.Resolve(ScorePreview, BattleContext, playedCount, scoringCount)` returns the adjusted `EnemyHit`, shared by selection preview and actual attack. Damage is truncated after applying the enemy passive to the final card score. `Enemy.PlayLimit(...)` and `DiscardLimit(...)` apply resource penalties after upgrades, with minimums of 1 play and 0 discards.
+- `BattleContext` captures pre-attack damage, previous plays and combination, remaining actions, and whether a discard occurred. HP phase checks use the health at the start of the attack; free and recycled discards count for Nightmare's passive.
 - `ScoreChallenge.TryBuy(...)`, `CanUse(...)` e `TryUse(...)` -> Controlam compra, validação e uso de consumíveis. Spells com escolha usam `TryChooseSpell(...)`.
 - `RunSave.Exists`, `RunSave.Load()`, `Write()` e `RunSave.Clear()` -> Controlam a persistência. Acrescente novos valores ao fim dos enums serializados para preservar os IDs dos saves.
 - *(Listar apenas métodos/variáveis que outros sistemas precisam acessar)*
@@ -51,9 +53,13 @@
   - World 3: 2500, 3200, 4000, 5000.
   - Campaign progress is shown in battle, shop, victory and defeat screens. The saved global encounter index determines world progress. Legacy third-battle saves resume at the first world boss (battle 4).
   - Validation: .NET build passed with zero warnings and errors. An integration check against the compiled assembly covered all twelve battles, progression, victory and defeat states, rewards, eleven shops, portrait mapping, JSON round trips and legacy migration. In-engine visual validation remains pending.
-- **v0.0.94 (user-approved):** Each world has eight fixed encounter nodes arranged in four stages (2 normal, 3 normal, 2 elite, 1 boss). Six valid routes per world produce 216 complete campaign routes. Each run still contains 12 battles and 11 shops.
+- **v0.0.94 (published on GitHub, commit `0091d69`):** Each world has eight fixed encounter nodes arranged in four stages (2 normal, 3 normal, 2 elite, 1 boss). Six valid routes per world produce 216 complete campaign routes. Each run still contains 12 battles and 11 shops.
   - The map opens before the first battle and after each non-final victory. The player chooses a connected encounter before entering the next shop; the shop previews the chosen enemy. The map displays enemy name, category, HP, passive and base reward, and highlights complete, available, locked, and skipped nodes. Completed world maps remain inspectable.
   - Alternative encounters reuse the existing Slime and Goblin templates and the HP and reward of their respective stage. The default routes retain the v0.0.93 enemies and progression. Each boss is the Skeleton King.
   - Campaign save format version 2 stores the selected route and map state. Version 1 saves continue along the default route; existing shop selections and active battles are preserved. Version 0 saves keep the previous boss migration.
   - Validation: .NET build passed with zero warnings and errors. Integration tests against the compiled assembly exercised all 216 paths, all 24 encounters, 12 battles and 11 shops per route, invalid choices, rewards, selected portraits, save loading in all four resumable states, and migrations from both previous campaign formats. In-engine visual validation remains pending.
-- **Next step:** Expanded enemy roster, bosses and passives (v0.0.95), followed by difficulty/economy balancing. Equipment and its ten rarities are planned for a later stage.
+- **v0.0.95 (user-approved):** 24 distinct enemies and passives across The Fallen Kingdom, The Arcane Citadel, and The Abyss, including 21 new enemies, six elites and three bosses. The approved HP, rewards, and branching topology remain in place.
+  - Enemy passives adjust the final score, multiplier, damage or action limits. Conditions include played/scoring card counts, hand combinations, attack history, discard history, remaining plays, and HP thresholds. The map, battle and shop expose enemy details. Three existing portraits are reused as temporary artwork.
+  - Save format version 3 remembers the legacy encounter prefix. Saves from versions 0–2 preserve all previously selected opponents (including an active battle and a selected shop opponent); new choices use the expanded roster.
+  - Validation: .NET build passed with zero warnings and errors. Tests covered all 24 enemies and passives, thresholds and action limits, 216 campaign paths, save migrations, 21,600 scoring cases across all 300 Artifacts, and representative battle Spell, Rune and Essence interactions. In-engine visual validation remains pending.
+- **Next step:** Difficulty and economy balancing (v0.0.96). Equipment and its ten rarities are planned for a later stage.

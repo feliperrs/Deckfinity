@@ -207,11 +207,14 @@ public partial class Game : CenterContainer
     }
 
     private BattleContext CurrentBattle => new(_damageDealt, _discardsRemaining,
-        _battleHands.Count, _battleHands.LastOrDefault()?.Combination);
+        _battleHands.Count, _battleHands.LastOrDefault()?.Combination,
+        _playsRemaining, _recycledDiscarded + _discardedCards.Count > 0);
 
     private void UpdateSelection()
     {
         ScorePreview preview;
+        int scoringCount = 0;
+        var battle = CurrentBattle;
         if (_selectedCards.Count > PlayCardLimit)
         {
             preview = new ScorePreview("Discard only", 0, 0, 0);
@@ -220,10 +223,11 @@ public partial class Game : CenterContainer
         else
         {
             preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand,
-                playsRemaining: _playsRemaining, battle: CurrentBattle);
+                playsRemaining: _playsRemaining, battle: battle);
             _scoring = scoring.ToHashSet();
+            scoringCount = scoring.Length;
         }
-        var hit = _challenge.Opponent.Resolve(preview);
+        var hit = _challenge.Opponent.Resolve(preview, battle, _selectedCards.Count, scoringCount);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !CanPlaySelection;
         _discardButton.Disabled = !CanDiscard || !HasValidSelection();

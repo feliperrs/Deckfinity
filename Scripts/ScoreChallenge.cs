@@ -15,6 +15,7 @@ public partial class ScoreChallenge
     [JsonIgnore] public int BattleInWorld => Campaign.BattleInWorld(Number);
     [JsonIgnore] public bool IsWorldBoss => BattleInWorld == Campaign.BattlesPerWorld;
     [JsonInclude] public List<int> Route { get; private set; } = new();
+    [JsonInclude] public int LegacyEncounterCount { get; private set; }
     [JsonIgnore] public Enemy Opponent => EncounterAt(Number).Opponent;
     [JsonIgnore] public Enemy NextOpponent => Number < Count && Route.Count > Number ? EncounterAt(Number + 1).Opponent : null;
     [JsonIgnore] public int ChoiceBattle => Reward == null
@@ -24,8 +25,18 @@ public partial class ScoreChallenge
     public Campaign.Encounter EncounterAt(int battle)
     {
         int node = battle <= Route.Count ? Route[battle - 1] : Campaign.DefaultNodeAt(battle);
-        return Campaign.EncounterAt(Campaign.WorldNumber(battle), node);
+        return MapEncounterAt(Campaign.WorldNumber(battle), node);
     }
+
+    public Campaign.Encounter MapEncounterAt(int world, int node)
+    {
+        int battle = (world - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
+        return battle <= LegacyEncounterCount && Route[battle - 1] == node
+            ? Campaign.LegacyEncounterAt(world, node)
+            : Campaign.EncounterAt(world, node);
+    }
+
+    internal void PreserveLegacyEncounters() => LegacyEncounterCount = Route?.Count ?? 0;
 
     public IReadOnlyList<int> AvailableEncounters() => ChoiceBattle == 0
         ? System.Array.Empty<int>()
@@ -48,7 +59,8 @@ public partial class ScoreChallenge
 
     internal bool HasValidRoute(ChallengeState state)
     {
-        if (Route == null || Route.Count > Count) return false;
+        if (Route == null || Route.Count > Count || LegacyEncounterCount < 0 || LegacyEncounterCount > Route.Count)
+            return false;
         for (int i = 0; i < Route.Count; i++)
             if (!Campaign.AvailableNodes(i + 1, i == 0 ? -1 : Route[i - 1]).Contains(Route[i]))
                 return false;

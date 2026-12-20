@@ -19,8 +19,48 @@ public static class Campaign
         new[] { 7 }, new[] { 7 }, Array.Empty<int>()
     };
 
-    // Reuse the existing enemies and artwork until the enemy roster is expanded.
+    private static readonly string[] WorldNames = { "The Fallen Kingdom", "The Arcane Citadel", "The Abyss" };
+
+    // The three existing atlas portraits serve as provisional creature artwork.
     private static readonly Encounter[][] Worlds =
+    {
+        new Encounter[]
+        {
+            new(new("Slime", "Normal", 300, Passive.DamageResistance), 0),
+            new(new("Bandit", "Normal", 300, Passive.FirstAttackResistance), 1),
+            new(new("Dire Wolf", "Normal", 500, Passive.SmallPlayResistance), 0),
+            new(new("Goblin", "Normal", 500, Passive.FewerDiscards), 1),
+            new(new("Stone Golem", "Normal", 500, Passive.SingleScoringCardResistance), 0),
+            new(new("Goblin Warlord", "Elite", 650, Passive.FewerPlays), 1),
+            new(new("Crypt Guardian", "Elite", 650, Passive.RepeatDamageResistance), 2),
+            new(new("Skeleton King", "Boss", 800, Passive.LowerMultiplier), 2)
+        },
+        new Encounter[]
+        {
+            new(new("Wraith", "Normal", 1000, Passive.LowCombinationResistance), 2),
+            new(new("Arcane Sentinel", "Normal", 1000, Passive.EarlyMultiplierPenalty), 1),
+            new(new("Cursed Knight", "Normal", 1250, Passive.FullHandResistance), 2),
+            new(new("Hex Witch", "Normal", 1250, Passive.ReducedHandBonus), 1),
+            new(new("Crystal Golem", "Normal", 1250, Passive.ReducedCardPoints), 0),
+            new(new("Blood Knight", "Elite", 1600, Passive.HighHealthResistance), 2),
+            new(new("Dark Sorcerer", "Elite", 1600, Passive.RepeatMultiplierPenalty), 1),
+            new(new("Lich King", "Boss", 2000, Passive.MultiplierResistance), 2)
+        },
+        new Encounter[]
+        {
+            new(new("Void Stalker", "Normal", 2500, Passive.FlushResistance), 2),
+            new(new("Abyssal Imp", "Normal", 2500, Passive.TwoFewerDiscards), 1),
+            new(new("Nightmare", "Normal", 3200, Passive.BeforeDiscardResistance), 2),
+            new(new("Soul Eater", "Normal", 3200, Passive.ShortHandResistance), 2),
+            new(new("Hellhound", "Normal", 3200, Passive.LastPlayResistance), 0),
+            new(new("Infernal Dragon", "Elite", 4000, Passive.GreaterDamageResistance), 0),
+            new(new("Fallen Angel", "Elite", 4000, Passive.HighHealthMultiplierPenalty), 1),
+            new(new("Void Sovereign", "Boss", 5000, Passive.VoidPhases), 2)
+        }
+    };
+
+    // Preserve encounters already selected in saves written before the roster expansion.
+    private static readonly Encounter[][] LegacyWorlds =
     {
         ExpandWorld(new Encounter[]
         {
@@ -63,8 +103,10 @@ public static class Campaign
     public static int BattleInWorld(int battle) => (battle - 1) % BattlesPerWorld + 1;
 
     public static int StageOf(int node) => Stages[node];
+    public static string WorldName(int world) => WorldNames[world - 1];
     public static int DefaultNodeAt(int battle) => DefaultNodes[BattleInWorld(battle) - 1];
     public static Encounter EncounterAt(int world, int node) => Worlds[world - 1][node];
+    internal static Encounter LegacyEncounterAt(int world, int node) => LegacyWorlds[world - 1][node];
     public static IReadOnlyList<int> ConnectionsFrom(int node) => Connections[node];
     public static IReadOnlyList<int> AvailableNodes(int battle, int previousNode) =>
         BattleInWorld(battle) == 1 ? StartNodes : ConnectionsFrom(previousNode);

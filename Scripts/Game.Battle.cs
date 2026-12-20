@@ -76,7 +76,7 @@ public partial class Game
         Place(new TextureRect { Texture = BattleTexture("Arena"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize },
             "Arena", 214, 0, 746, 540);
         Box("Sidebar", 0, 0, 216, 540, "0b1529", "e9b658");
-        Caption("Enemy", 0, 2, 216, 22, "", "ffda85");
+        Caption("Enemy", 0, 2, 216, 20, "", "ffda85");
         Box("Life", 12, 33, 192, 26, "231323", "ffcc77");
         _health = Place(new ColorRect { Color = new Color("d43c53") }, "Health", 15, 36, 186, 20);
         Caption("HP", 12, 35, 192, 15);
@@ -97,8 +97,12 @@ public partial class Game
         ActionButton("Reset", "Reset Deck", 16, 481, 184, 40, "26354b").Pressed += OnResetPressed;
 
         _enemies = BattleTexture("Enemies");
-        Box("Trait", 370, 246, 436, 34, "091832ec", "c29a5d");
-        Caption("Passive", 370, 251, 436, 16);
+        Box("Trait", 234, 246, 702, 42, "091832ec", "c29a5d");
+        Caption("Passive", 244, 250, 682, 15);
+        var passive = _battle.GetNode<Label>("Passive");
+        passive.Size = new Vector2(682, 34);
+        passive.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        passive.VerticalAlignment = VerticalAlignment.Center;
         _cards = Place(new Control(), "Hand", 228, 295, 614, 143);
         LoadCardArt();
         SetupDeckPile();
@@ -153,11 +157,14 @@ public partial class Game
             _cards.GetChildren().OfType<Button>().FirstOrDefault(b => !b.Disabled)?.GrabFocus(hideFocus: true);
     }
 
-    private void RenderPreview(ScorePreview preview, (decimal Multiplier, decimal Damage) hit)
+    private static string FormatEnemyBreakdown(EnemyHit hit) =>
+        $"({hit.CardPoints:0.##} + {hit.HandBonus:0.##}) × {hit.Multiplier:0.####}";
+
+    private void RenderPreview(ScorePreview preview, EnemyHit hit)
     {
         SetCaption("Combination", preview.Multiplier == 0 ? preview.Combination
             : $"{preview.Combination}  Lv.{_challenge.HandLevel(preview.Combination)}");
-        SetCaption("Breakdown", $"({preview.CardPoints} + {preview.HandBonus}) × {hit.Multiplier:0.####}");
+        SetCaption("Breakdown", FormatEnemyBreakdown(hit));
         SetCaption("Score", $"Base Score   {preview.Total}");
         SetCaption("Damage", $"Damage   {hit.Damage}");
 

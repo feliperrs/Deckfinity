@@ -29,7 +29,7 @@ public partial class ScoreChallenge
     // Save permanent upgrades separately so loading never applies an Artifact twice.
     [JsonInclude] internal int ConvertedPlays { get; private set; }
     [JsonIgnore] public int PlayLimit => PlaysAgainst(Opponent);
-    public int PlaysAgainst(Enemy enemy) => ConvertedPlays + System.Math.Max(1, MaxPlays + BossBonus(enemy) + Bonus(Blessing.SecondWind) + ActiveEffects().Sum(a => a.SupportEffect()?.Plays ?? 0)
+    public int PlaysAgainst(Enemy enemy) => ConvertedPlays + enemy.PlayLimit(MaxPlays + BossBonus(enemy) + Bonus(Blessing.SecondWind) + ActiveEffects().Sum(a => a.SupportEffect()?.Plays ?? 0)
         - Penalty(Artifact.GlassCannon, 2) - Penalty(Artifact.Overload, 1));
     [JsonIgnore] public int DiscardLimit => DiscardsAgainst(Opponent);
     public int DiscardsAgainst(Enemy enemy) => System.Math.Max(0, MaxDiscards + BossBonus(enemy) + Bonus(Blessing.FreshStart) + ActiveEffects().Sum(a => a.SupportEffect()?.Discards ?? 0)

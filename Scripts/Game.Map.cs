@@ -57,8 +57,8 @@ public partial class Game
             label.HorizontalAlignment = HorizontalAlignment.Left;
         }
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 16, 278, 188, 2, sidebar);
-        _mapDetail = ShopText(sidebar, "Details", "", 14, 292, 192, 15);
-        _mapDetail.Size = new Vector2(192, 155);
+        _mapDetail = ShopText(sidebar, "Details", "", 14, 292, 192, 14);
+        _mapDetail.Size = new Vector2(192, 168);
         _mapDetail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         ActionButton("Menu", "Menu (Esc)", 18, 470, 184, 46, "194764", sidebar).Pressed += OpenMenu;
 
@@ -80,7 +80,7 @@ public partial class Game
             var position = MapPositions[node];
             var button = ActionButton($"Encounter{node}", "", (int)position.X - MapNodeWidth / 2,
                 (int)position.Y - MapNodeHeight / 2, MapNodeWidth, MapNodeHeight, "26354b", _mapScreen);
-            button.AddThemeFontSizeOverride("font_size", 15);
+            button.AddThemeFontSizeOverride("font_size", 14);
             button.AddThemeColorOverride("font_disabled_color", new Color("e2edff"));
             button.Pressed += () => ChooseMapEncounter(node);
             button.MouseEntered += () => DescribeMapEncounter(node);
@@ -113,7 +113,7 @@ public partial class Game
             if (reachable.Contains(node))
                 reachable.UnionWith(Campaign.ConnectionsFrom(node));
 
-        _mapHeading.Text = $"World {world} / {Campaign.WorldCount}";
+        _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {Campaign.WorldName(world)}";
         _mapHint.Text = world == activeWorld ? "Choose a connected encounter to continue." : "World completed";
         for (int i = 0; i < _worldTabs.Length; i++)
             _worldTabs[i].Disabled = i + 1 > activeWorld;
@@ -143,7 +143,7 @@ public partial class Game
     private void RenderMapNode(int node, MapNodeState status)
     {
         var button = _mapNodes[node];
-        var enemy = Campaign.EncounterAt(_viewedWorld, node).Opponent;
+        var enemy = _challenge.MapEncounterAt(_viewedWorld, node).Opponent;
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
         int reward = RewardCalculator.Calculate(battle, 0, 0).BaseReward;
         button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} coins\n{status}";
@@ -175,7 +175,7 @@ public partial class Game
 
     private void DescribeMapEncounter(int node)
     {
-        var enemy = Campaign.EncounterAt(_viewedWorld, node).Opponent;
+        var enemy = _challenge.MapEncounterAt(_viewedWorld, node).Opponent;
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
         int reward = RewardCalculator.Calculate(battle, 0, 0).BaseReward;
         _mapDetail.Text = $"{enemy.Name} · {enemy.Category}\n{enemy.MaxHp} HP\n\n{enemy.Description}\n\nBase reward: {reward} coins";

@@ -303,6 +303,7 @@ public partial class Game
         _nextBattle.Text = _challenge.IsWorldBoss ? "Next World" : "Next Battle";
         _opponentName.Text = next.Name;
         _nextPortrait.Texture = EnemyPortrait(nextBattle);
+        _nextPortrait.TooltipText = $"{next.Name} · {next.MaxHp} HP\n{next.Description}";
         _shopStats.Text = $"{_challenge.PlaysAgainst(next)} plays   ·   {next.DiscardLimit(_challenge.DiscardsAgainst(next))} discards\n{_challenge.HandLimit} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
