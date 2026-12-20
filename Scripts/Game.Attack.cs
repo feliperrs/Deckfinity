@@ -26,7 +26,8 @@ public partial class Game
         SetCaption("Damage", "Damage   —");
 
         var timeline = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-        int slot = 0, points = 0;
+        int slot = 0;
+        decimal points = 0;
         float SlotX(int index) => 588 + (index - (_selectedCards.Count - 1) / 2f) * 72;
         float beat = 0.26f;
         for (int i = 0; i < _hand.Count; i++)
@@ -54,9 +55,9 @@ public partial class Game
                     FloatText(timeline, plan.Source(card, activation), x, 222, 17, "ff9ba6", beat, 0.46);
                     beat += 0.23f;
                 }
-                int cardPoints = _challenge.ScoringPointsOf(card);
-                points += cardPoints;
-                int subtotal = points;
+                decimal cardPoints = _challenge.ScoringPointsOf(card);
+                points = ScoreMath.Add(points, cardPoints);
+                decimal subtotal = points;
                 timeline.TweenCallback(Callable.From(() => SetCaption("Breakdown", $"Card points   {subtotal}"))).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.78f, 0.09).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.1).SetDelay(beat + 0.09);

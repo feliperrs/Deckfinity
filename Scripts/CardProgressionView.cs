@@ -7,10 +7,12 @@ public partial class CardProgressionView : VBoxContainer
     public event Action Closed;
     private EquipmentInventory _profile;
     private GridContainer _cards;
-    private OptionButton _suitFilter, _levelFilter;
+    private OptionButton _suitFilter, _levelFilter, _prestigeFilter;
     private Label _status;
-    private Button _demo, _testVictory;
+    private Button _demo, _testVictory, _testMaxLevel;
     private bool _demoMode;
+    private ConfirmationDialog _prestigeDialog;
+    private CardProgress _pendingPrestige;
 
     public override void _Ready()
     {
@@ -31,6 +33,11 @@ public partial class CardProgressionView : VBoxContainer
             _levelFilter.AddItem(label);
         _levelFilter.ItemSelected += _ => Refresh();
         filters.AddChild(_levelFilter);
+        _prestigeFilter = new OptionButton { CustomMinimumSize = new Vector2(170, 32) };
+        foreach (string label in new[] { "All prestige", "Prestige 0", "Prestige 1–9", "Prestige 10–99", "Prestige 100+" })
+            _prestigeFilter.AddItem(label);
+        _prestigeFilter.ItemSelected += _ => Refresh();
+        filters.AddChild(_prestigeFilter);
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(900, 347), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         AddChild(scroll);
         _cards = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -54,10 +61,21 @@ public partial class CardProgressionView : VBoxContainer
                 _status.Text = "Test victory: ten through ace of spades received XP.";
             };
             actions.AddChild(_testVictory);
+            _testMaxLevel = new Button { Text = "Test Ace Lv.100", CustomMinimumSize = new Vector2(150, 40), Visible = false };
+            _testMaxLevel.Pressed += () =>
+            {
+                _profile.TryAwardCardExperience(Guid.NewGuid(), new[] { new CardIdentity(Rank.Ace, Suit.Spades) }, 11682);
+                Refresh();
+                _status.Text = "Test ace of spades reached level 100.";
+            };
+            actions.AddChild(_testMaxLevel);
         }
         var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(130, 40) };
         back.Pressed += () => Closed?.Invoke();
         actions.AddChild(back);
+        _prestigeDialog = new ConfirmationDialog { Title = "Prestige Card", DialogAutowrap = true };
+        _prestigeDialog.Confirmed += PrestigeSelected;
+        AddChild(_prestigeDialog);
         LoadProfile();
         back.GrabFocus();
     }
@@ -79,6 +97,7 @@ public partial class CardProgressionView : VBoxContainer
         _demoMode = !_demoMode;
         _demo.Text = _demoMode ? "Real Profile" : "Demo (Test)";
         _testVictory.Visible = _demoMode;
+        _testMaxLevel.Visible = _demoMode;
         LoadProfile();
     }
 
@@ -108,6 +127,40 @@ public partial class CardProgressionView : VBoxContainer
         _ => true
     };
 
+    private bool MatchesPrestige(CardProgress card) => _prestigeFilter.Selected switch
+    {
+        1 => card.Prestige.IsZero,
+        2 => card.Prestige >= 1 && card.Prestige < 10,
+        3 => card.Prestige >= 10 && card.Prestige < 100,
+        4 => card.Prestige >= 100,
+        _ => true
+    };
+
+    private void ConfirmPrestige(CardProgress card)
+    {
+        _pendingPrestige = card;
+        _prestigeDialog.DialogText = CardProgression.PrestigePreview(card);
+        _prestigeDialog.PopupCentered(new Vector2I(630, 240));
+    }
+
+    private void PrestigeSelected()
+    {
+        var selected = _pendingPrestige;
+        if (selected == null) return;
+        bool Change(EquipmentInventory profile) => profile.CardAt(selected.Identity) == selected && profile.TryPrestigeCard(selected.Identity);
+        try
+        {
+            bool changed = _demoMode ? Change(_profile) : EquipmentStore.Update(Change, out _profile);
+            Refresh();
+            _status.Text = changed ? $"{selected.Identity.Name} prestiged successfully." : "Card progression changed. Try again.";
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            _status.Text = "Could not save card prestige. Try again.";
+        }
+    }
+
     private void Refresh()
     {
         foreach (Node child in _cards.GetChildren())
@@ -117,7 +170,8 @@ public partial class CardProgressionView : VBoxContainer
         }
         if (_profile == null) return;
         var entries = CardIdentity.Standard.Select(_profile.CardAt)
-            .Where(card => (_suitFilter.Selected == 0 || (int)card.Identity.Suit == _suitFilter.Selected - 1) && MatchesLevel(card.Level)).ToArray();
+            .Where(card => (_suitFilter.Selected == 0 || (int)card.Identity.Suit == _suitFilter.Selected - 1) &&
+                MatchesLevel(card.Level) && MatchesPrestige(card)).ToArray();
         foreach (var card in entries)
         {
             var identity = card.Identity;
@@ -130,19 +184,29 @@ public partial class CardProgressionView : VBoxContainer
             panel.AddThemeStyleboxOverride("panel", style);
             panel.AddChild(box);
             _cards.AddChild(panel);
-            var title = new Label { Text = $"{identity.Name} · Lv. {card.Level} · P{card.Prestige}", ClipText = true };
+            var title = new Label { Text = $"{identity.Name} · Lv. {card.Level} · P{card.Prestige}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
             title.AddThemeColorOverride("font_color", new Color(identity.Suit is Suit.Hearts or Suit.Diamonds ? "ffa7b3" : "edf4ff"));
             title.TooltipText = title.Text;
             box.AddChild(title);
             int basePoints = new Card(identity.Rank, identity.Suit).BasePoints;
-            var points = new Label { Text = $"{basePoints} base · +{card.PointBonus} points" };
+            var points = new Label { Text = $"{basePoints} base · +{card.PointBonus} bonus", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+            points.TooltipText = $"{basePoints} base + {card.LevelPointBonus} level + {card.PermanentPointBonus} permanent = {basePoints + card.PointBonus} points per activation";
             points.AddThemeFontSizeOverride("font_size", 13);
             box.AddChild(points);
+            var permanent = new Label { Text = $"Permanent +{card.PermanentPointBonus} · Next +{card.PermanentPointBonus + 5}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+            permanent.TooltipText = permanent.Text;
+            permanent.AddThemeFontSizeOverride("font_size", 12);
+            box.AddChild(permanent);
             int required = CardProgression.RequiredExperience(card.Level);
             box.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : card.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 10) });
             var xp = new Label { Text = required == 0 ? "Max level" : $"{card.Experience} / {required} XP" };
             xp.AddThemeFontSizeOverride("font_size", 12);
             box.AddChild(xp);
+            var prestige = new Button { Text = "Prestige", Disabled = card.Level != CardProgression.MaxLevel, CustomMinimumSize = new Vector2(0, 28) };
+            prestige.AddThemeFontSizeOverride("font_size", 12);
+            prestige.TooltipText = CardProgression.PrestigePreview(card) + (prestige.Disabled ? "\nRequires level 100." : "");
+            prestige.Pressed += () => ConfirmPrestige(card);
+            box.AddChild(prestige);
         }
         _status.Text = $"{entries.Length} of 52 cards" + (_demoMode ? " · Isolated demo profile" : " · Permanent progression");
     }

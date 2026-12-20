@@ -25,7 +25,7 @@ public partial class ScoreChallenge
                 mult += 3 * others;
                 break;
             case Artifact.Collective:
-                return score with { CardPoints = score.CardPoints + 25 * others };
+                return score with { CardPoints = ScoreMath.Add(score.CardPoints, 25 * others) };
             case Artifact.Harmony when Artifacts.Count == ArtifactSlots:
             case Artifact.DivineConnection when SlotEssences.Count >= 3:
                 mult *= 1.5m;

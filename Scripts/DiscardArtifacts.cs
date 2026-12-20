@@ -76,7 +76,7 @@ public partial class ScoreChallenge
         decimal mult = score.Multiplier;
         switch (effect)
         {
-            case Artifact.Recycling: return score with { CardPoints = score.CardPoints + 10 * units };
+            case Artifact.Recycling: return score with { CardPoints = ScoreMath.Add(score.CardPoints, 10 * units) };
             case Artifact.Fuel: mult += 2 * units; break;
             case Artifact.Focus: mult += 15 * units; break;
             case Artifact.RoyalTribute: mult += 5 * units; break;

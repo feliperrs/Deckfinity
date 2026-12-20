@@ -18,7 +18,7 @@ public static class ArtifactEssenceEffects
 
     public static ScorePreview Apply(this ArtifactEssence essence, ScorePreview score) => essence switch
     {
-        ArtifactEssence.Radiant => score with { CardPoints = score.CardPoints + 50 },
+        ArtifactEssence.Radiant => score with { CardPoints = ScoreMath.Add(score.CardPoints, 50) },
         ArtifactEssence.Ethereal => score with { Multiplier = score.Multiplier + 10 },
         ArtifactEssence.Iridescent => score with { Multiplier = score.Multiplier * 1.5m },
         _ => score

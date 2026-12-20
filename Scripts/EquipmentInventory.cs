@@ -50,6 +50,14 @@ public sealed class EquipmentInventory
 
     public CardProgress CardAt(CardIdentity identity) => Cards.Find(card => card.Identity == identity) ?? new CardProgress(identity);
 
+    public bool TryPrestigeCard(CardIdentity identity)
+    {
+        int index = Cards.FindIndex(card => card.Identity == identity);
+        if (index < 0 || Cards[index].Level != CardProgression.MaxLevel) return false;
+        Cards[index] = CardProgression.Prestige(Cards[index]);
+        return true;
+    }
+
     public bool TryAwardCardExperience(Guid receiptId, IEnumerable<CardIdentity> scoringCards, int experience)
     {
         if (receiptId == Guid.Empty || scoringCards == null || experience <= 0 || CardExperienceClaims.ContainsKey(receiptId)) return false;

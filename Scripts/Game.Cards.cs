@@ -79,6 +79,8 @@ public partial class Game
             new Color(card.Suit is Suit.Hearts or Suit.Diamonds ? "bb1636" : "122039"));
         var progress = _challenge.ProgressOf(card);
         _tipPoints.Text = $"{card.BasePoints} + {progress.PointBonus} pts · Lv.{progress.Level}";
+        _tipPoints.ClipText = true;
+        _tipPoints.TooltipText = $"{card.BasePoints} base + {progress.LevelPointBonus} level + {progress.PermanentPointBonus} prestige · P{progress.Prestige}";
         _tipPoints.AddThemeFontSizeOverride("font_size", 12);
         var slots = card.Enhancements;
         _tipEffects.Visible = slots.Count > 0 || card.Rune != Rune.None || card.Essence != Essence.None;

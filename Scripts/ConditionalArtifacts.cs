@@ -31,7 +31,7 @@ public readonly record struct BattleContext(int DamageDealt, int DiscardsRemaini
             Artifact.Desperation when DiscardsRemaining == 0 => score with { Multiplier = mult * 2 },
             Artifact.Patience => score with { Multiplier = mult + 4 * DiscardsRemaining },
             Artifact.Precision when playedCount == 2 => score with { Multiplier = mult + 20 },
-            Artifact.FullForce when playedCount == 5 => score with { CardPoints = score.CardPoints + 80 },
+            Artifact.FullForce when playedCount == 5 => score with { CardPoints = ScoreMath.Add(score.CardPoints, 80) },
             Artifact.Momentum => score with { Multiplier = mult + 5 * PreviousPlays },
             Artifact.Adaptation when PreviousCombination != null && PreviousCombination != score.Combination =>
                 score with { Multiplier = mult * 1.5m },

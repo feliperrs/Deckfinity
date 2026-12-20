@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text.Json.Serialization;
 
 public partial class ScoreChallenge
@@ -21,7 +22,8 @@ public partial class ScoreChallenge
         return ActiveCards.Find(progress => progress.Identity == identity) ?? new CardProgress(identity);
     }
 
-    public int ScoringPointsOf(Card card) => card.ScoringPoints + ProgressOf(card).PointBonus;
+    public decimal ScoringPointsOf(Card card) => (decimal)BigInteger.Min(
+        card.ScoringPoints + ProgressOf(card).PointBonus, new BigInteger(decimal.MaxValue));
 
     public void RecordScoringCards(IEnumerable<Card> cards)
     {

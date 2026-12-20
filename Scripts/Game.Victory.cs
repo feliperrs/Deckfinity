@@ -243,7 +243,7 @@ public partial class Game
                 var card = gain.After;
                 string progress = card.Level == CardProgression.MaxLevel ? "Max level" :
                     $"{card.Experience}/{CardProgression.RequiredExperience(card.Level)} XP";
-                return $"{card.Identity.Name} P{card.Prestige} · Lv. {gain.Before.Level} → {card.Level} (+{gain.AppliedExperience} XP) · {progress} · +{card.PointBonus} Card Points";
+                return $"{card.Identity.Name} P{card.Prestige} · Lv. {gain.Before.Level} → {card.Level} (+{gain.AppliedExperience} XP) · {progress} · +{card.PointBonus} Card Points ({card.PermanentPointBonus} permanent)";
             }));
         _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nCARDS\n{cards}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();

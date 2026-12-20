@@ -91,7 +91,7 @@ public abstract record ScoringBonus(string Name, string Symbol, string Color, in
                 multiplier *= Factor;
         return score with
         {
-            CardPoints = score.CardPoints + Points * triggers,
+            CardPoints = ScoreMath.Add(score.CardPoints, Points * triggers),
             Multiplier = multiplier
         };
     }

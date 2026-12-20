@@ -16,7 +16,9 @@ public readonly record struct CardIdentity(Rank Rank, Suit Suit)
 public sealed record CardProgress(CardIdentity Identity, int Level = 1, int Experience = 0,
     [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default)
 {
-    [JsonIgnore] public int PointBonus => Level / 5;
+    [JsonIgnore] public int LevelPointBonus => Level / 5;
+    [JsonIgnore] public BigInteger PermanentPointBonus => Prestige * 5;
+    [JsonIgnore] public BigInteger PointBonus => PermanentPointBonus + LevelPointBonus;
     public bool IsValid() => Identity.IsValid() && Prestige.Sign >= 0 && Level is >= 1 and <= CardProgression.MaxLevel &&
         Experience >= 0 && (Level == CardProgression.MaxLevel ? Experience == 0 : Experience < CardProgression.RequiredExperience(Level));
 }
@@ -24,6 +26,18 @@ public sealed record CardProgress(CardIdentity Identity, int Level = 1, int Expe
 public static class CardProgression
 {
     public const int MaxLevel = 100;
+    public static CardProgress Prestige(CardProgress card)
+    {
+        if (card == null || !card.IsValid() || card.Level != MaxLevel)
+            throw new ArgumentException("Card must reach maximum level before prestige.");
+        return card with { Level = 1, Experience = 0, Prestige = card.Prestige + BigInteger.One };
+    }
+
+    public static string PrestigePreview(CardProgress card) =>
+        $"{card.Identity.Name} · Prestige {card.Prestige} → {card.Prestige + 1}\n" +
+        "Level 100 → 1 · XP resets to 0\n" +
+        $"Permanent Card Points: +{card.PermanentPointBonus} → +{card.PermanentPointBonus + 5}\n" +
+        $"Total bonus after reset: +{card.PermanentPointBonus + 5} Card Points per activation.";
     public static int RequiredExperience(int level)
     {
         if (level < 1 || level > MaxLevel) throw new ArgumentOutOfRangeException(nameof(level));

@@ -25,7 +25,7 @@ public partial class ScoreChallenge
     {
         public ScorePreview Apply(ScorePreview score) => score with
         {
-            CardPoints = score.CardPoints + Points,
+            CardPoints = ScoreMath.Add(score.CardPoints, Points),
             Multiplier = (score.Multiplier + Mult) * Factor
         };
     }

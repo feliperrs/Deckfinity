@@ -61,11 +61,11 @@ public static class ScoreCalculator
             _ => throw new System.InvalidOperationException($"Unknown combination: {combination}")
         };
 
-        int points = 0;
+        decimal points = 0;
         foreach (var card in scoringCards)
         {
             int count = plan?.Count(card) ?? card.ScoringActivations;
-            points += (challenge?.ScoringPointsOf(card) ?? card.ScoringPoints) * count;
+            points = ScoreMath.Add(points, ScoreMath.Multiply(challenge?.ScoringPointsOf(card) ?? card.ScoringPoints, count));
             multiplier += card.BonusMultiplier * count;
         }
         return new ScorePreview(combination, points, bonus, multiplier);
