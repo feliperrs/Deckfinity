@@ -310,7 +310,8 @@ public partial class Game
         if (_challenge.LastEssenceCast != null) _shopStats.Text += $"\n{_challenge.LastEssenceCast}";
         _reroll.Text = $"Reroll  ·  {_challenge.EffectiveRerollPrice} coins";
         _reroll.Disabled = _challenge.Coins < _challenge.EffectiveRerollPrice;
-        _reroll.TooltipText = _reroll.Disabled ? "Not enough coins" : "Replace individual cards. The next reroll costs 1 more coin.";
+        _reroll.TooltipText = _reroll.Disabled ? "Not enough coins" :
+            "Replace individual cards. Base cost increases by 1 per reroll and resets at the next shop.";
         for (int i = 0; i < _offerSlots.Length; i++) RefreshOffer(i);
         _nextBattle.GrabFocus(hideFocus: true);
     }

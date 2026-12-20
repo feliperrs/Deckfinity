@@ -16,6 +16,7 @@ public partial class ScoreChallenge
     [JsonIgnore] public bool IsWorldBoss => BattleInWorld == Campaign.BattlesPerWorld;
     [JsonInclude] public List<int> Route { get; private set; } = new();
     [JsonInclude] public int LegacyEncounterCount { get; private set; }
+    [JsonInclude] public int PreBalanceEncounterCount { get; private set; }
     [JsonIgnore] public Enemy Opponent => EncounterAt(Number).Opponent;
     [JsonIgnore] public Enemy NextOpponent => Number < Count && Route.Count > Number ? EncounterAt(Number + 1).Opponent : null;
     [JsonIgnore] public int ChoiceBattle => Reward == null
@@ -31,12 +32,19 @@ public partial class ScoreChallenge
     public Campaign.Encounter MapEncounterAt(int world, int node)
     {
         int battle = (world - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
-        return battle <= LegacyEncounterCount && Route[battle - 1] == node
-            ? Campaign.LegacyEncounterAt(world, node)
-            : Campaign.EncounterAt(world, node);
+        if (battle <= PreBalanceEncounterCount && Route[battle - 1] == node)
+            return battle <= LegacyEncounterCount
+                ? Campaign.LegacyEncounterAt(world, node)
+                : Campaign.PreBalanceEncounterAt(world, node);
+        return Campaign.EncounterAt(world, node);
     }
 
     internal void PreserveLegacyEncounters() => LegacyEncounterCount = Route?.Count ?? 0;
+    internal void PreservePreBalanceEncounters() => PreBalanceEncounterCount = Route?.Count ?? 0;
+
+    public ChallengeReward CalculateReward(int battle, int playsRemaining, int discardsRemaining, int golden = 0)
+        => RewardCalculator.Calculate(battle, playsRemaining, discardsRemaining, golden,
+            preBalance: battle <= PreBalanceEncounterCount);
 
     public IReadOnlyList<int> AvailableEncounters() => ChoiceBattle == 0
         ? System.Array.Empty<int>()
@@ -59,7 +67,8 @@ public partial class ScoreChallenge
 
     internal bool HasValidRoute(ChallengeState state)
     {
-        if (Route == null || Route.Count > Count || LegacyEncounterCount < 0 || LegacyEncounterCount > Route.Count)
+        if (Route == null || Route.Count > Count || LegacyEncounterCount < 0 ||
+            LegacyEncounterCount > PreBalanceEncounterCount || PreBalanceEncounterCount > Route.Count)
             return false;
         for (int i = 0; i < Route.Count; i++)
             if (!Campaign.AvailableNodes(i + 1, i == 0 ? -1 : Route[i - 1]).Contains(Route[i]))
@@ -226,7 +235,7 @@ public partial class ScoreChallenge
             return;
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
-        Reward = ApplyWisdom(RewardCalculator.Calculate(Number, playsRemaining, discardsRemaining, golden),
+        Reward = ApplyWisdom(CalculateReward(Number, playsRemaining, discardsRemaining, golden),
             held, winningHand) with
         {
             Gift = GrantVictoryCard(),
@@ -248,6 +257,7 @@ public partial class ScoreChallenge
         if (Number < Count)
         {
             CurrentShop = new Shop();
+            RerollPrice = StartingRerollPrice;
             CurrentShop.Roll(this);
             if (PackSlots > Shop.PackCount) CurrentShop.AddPack();
         }

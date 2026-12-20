@@ -13,9 +13,22 @@ public record ChallengeReward(int BaseReward, int PlaysBonus, int DiscardBonus, 
 
 public static class RewardCalculator
 {
-    public static ChallengeReward Calculate(int battleNumber, int playsRemaining, int discardsRemaining, int golden = 0)
+    private static readonly int[] BaseRewards =
     {
-        int baseReward = 3 + (battleNumber - 1);
-        return new ChallengeReward(baseReward, playsRemaining * 3, discardsRemaining, golden * 3);
+        5, 6, 8, 12,
+        8, 10, 13, 17,
+        12, 15, 20, 25
+    };
+    public const int CoinsPerUnusedPlay = 2;
+    public const int CoinsPerUnusedDiscard = 1;
+    public const int CoinsPerGoldenCard = 3;
+
+    public static ChallengeReward Calculate(int battleNumber, int playsRemaining, int discardsRemaining,
+        int golden = 0, bool preBalance = false)
+    {
+        int baseReward = preBalance ? 3 + (battleNumber - 1) : BaseRewards[battleNumber - 1];
+        int playRate = preBalance ? 3 : CoinsPerUnusedPlay;
+        return new ChallengeReward(baseReward, playsRemaining * playRate,
+            discardsRemaining * CoinsPerUnusedDiscard, golden * CoinsPerGoldenCard);
     }
 }

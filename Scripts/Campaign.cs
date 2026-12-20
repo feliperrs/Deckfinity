@@ -28,33 +28,33 @@ public static class Campaign
         {
             new(new("Slime", "Normal", 300, Passive.DamageResistance), 0),
             new(new("Bandit", "Normal", 300, Passive.FirstAttackResistance), 1),
-            new(new("Dire Wolf", "Normal", 500, Passive.SmallPlayResistance), 0),
-            new(new("Goblin", "Normal", 500, Passive.FewerDiscards), 1),
-            new(new("Stone Golem", "Normal", 500, Passive.SingleScoringCardResistance), 0),
-            new(new("Goblin Warlord", "Elite", 650, Passive.FewerPlays), 1),
-            new(new("Crypt Guardian", "Elite", 650, Passive.RepeatDamageResistance), 2),
+            new(new("Dire Wolf", "Normal", 450, Passive.SmallPlayResistance), 0),
+            new(new("Goblin", "Normal", 450, Passive.FewerDiscards), 1),
+            new(new("Stone Golem", "Normal", 450, Passive.SingleScoringCardResistance), 0),
+            new(new("Goblin Warlord", "Elite", 550, Passive.FewerPlays), 1),
+            new(new("Crypt Guardian", "Elite", 600, Passive.RepeatDamageResistance), 2),
             new(new("Skeleton King", "Boss", 800, Passive.LowerMultiplier), 2)
         },
         new Encounter[]
         {
-            new(new("Wraith", "Normal", 1000, Passive.LowCombinationResistance), 2),
-            new(new("Arcane Sentinel", "Normal", 1000, Passive.EarlyMultiplierPenalty), 1),
+            new(new("Wraith", "Normal", 950, Passive.LowCombinationResistance), 2),
+            new(new("Arcane Sentinel", "Normal", 950, Passive.EarlyMultiplierPenalty), 1),
             new(new("Cursed Knight", "Normal", 1250, Passive.FullHandResistance), 2),
             new(new("Hex Witch", "Normal", 1250, Passive.ReducedHandBonus), 1),
             new(new("Crystal Golem", "Normal", 1250, Passive.ReducedCardPoints), 0),
-            new(new("Blood Knight", "Elite", 1600, Passive.HighHealthResistance), 2),
-            new(new("Dark Sorcerer", "Elite", 1600, Passive.RepeatMultiplierPenalty), 1),
+            new(new("Blood Knight", "Elite", 1550, Passive.HighHealthResistance), 2),
+            new(new("Dark Sorcerer", "Elite", 1550, Passive.RepeatMultiplierPenalty), 1),
             new(new("Lich King", "Boss", 2000, Passive.MultiplierResistance), 2)
         },
         new Encounter[]
         {
-            new(new("Void Stalker", "Normal", 2500, Passive.FlushResistance), 2),
-            new(new("Abyssal Imp", "Normal", 2500, Passive.TwoFewerDiscards), 1),
-            new(new("Nightmare", "Normal", 3200, Passive.BeforeDiscardResistance), 2),
-            new(new("Soul Eater", "Normal", 3200, Passive.ShortHandResistance), 2),
-            new(new("Hellhound", "Normal", 3200, Passive.LastPlayResistance), 0),
-            new(new("Infernal Dragon", "Elite", 4000, Passive.GreaterDamageResistance), 0),
-            new(new("Fallen Angel", "Elite", 4000, Passive.HighHealthMultiplierPenalty), 1),
+            new(new("Void Stalker", "Normal", 2400, Passive.FlushResistance), 2),
+            new(new("Abyssal Imp", "Normal", 2400, Passive.TwoFewerDiscards), 1),
+            new(new("Nightmare", "Normal", 3000, Passive.BeforeDiscardResistance), 2),
+            new(new("Soul Eater", "Normal", 3000, Passive.ShortHandResistance), 2),
+            new(new("Hellhound", "Normal", 3000, Passive.LastPlayResistance), 0),
+            new(new("Infernal Dragon", "Elite", 3600, Passive.GreaterDamageResistance), 0),
+            new(new("Fallen Angel", "Elite", 3800, Passive.HighHealthMultiplierPenalty), 1),
             new(new("Void Sovereign", "Boss", 5000, Passive.VoidPhases), 2)
         }
     };
@@ -107,6 +107,12 @@ public static class Campaign
     public static int DefaultNodeAt(int battle) => DefaultNodes[BattleInWorld(battle) - 1];
     public static Encounter EncounterAt(int world, int node) => Worlds[world - 1][node];
     internal static Encounter LegacyEncounterAt(int world, int node) => LegacyWorlds[world - 1][node];
+    internal static Encounter PreBalanceEncounterAt(int world, int node)
+    {
+        var encounter = EncounterAt(world, node);
+        int originalHp = LegacyEncounterAt(world, node).Opponent.MaxHp;
+        return encounter with { Opponent = encounter.Opponent with { MaxHp = originalHp } };
+    }
     public static IReadOnlyList<int> ConnectionsFrom(int node) => Connections[node];
     public static IReadOnlyList<int> AvailableNodes(int battle, int previousNode) =>
         BattleInWorld(battle) == 1 ? StartNodes : ConnectionsFrom(previousNode);

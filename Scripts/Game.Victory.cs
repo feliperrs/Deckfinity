@@ -86,12 +86,13 @@ public partial class Game
             ? $"{_challenge.Opponent.Name}   ·   Phoenix Heart consumed"
             : $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");
         Set("Base", "Base reward");
-        Set("Plays", $"Unused plays   ({_playsRemaining} × 3)");
-        Set("Discards", $"Unused discards   ({_discardsRemaining} × 1)");
+        int playRate = _challenge.CalculateReward(_challenge.Number, 1, 0).PlaysBonus;
+        Set("Plays", $"Unused plays   ({_playsRemaining} × {playRate})");
+        Set("Discards", $"Unused discards   ({_discardsRemaining} × {RewardCalculator.CoinsPerUnusedDiscard})");
         Set("Artifacts", "Artifact bonuses");
         _victory.GetNode<Label>("Artifacts").Visible = reward.ArtifactBonus > 0;
         _victory.GetNode<Label>("ArtifactsValue").Visible = reward.ArtifactBonus > 0;
-        Set("Golden", $"Golden held   ({reward.GoldenBonus / 3} × 3)");
+        Set("Golden", $"Golden held   ({reward.GoldenBonus / RewardCalculator.CoinsPerGoldenCard} × {RewardCalculator.CoinsPerGoldenCard})");
         _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
         _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
         Set("Blessing", _challenge.WorldBlessing.Info().Name);

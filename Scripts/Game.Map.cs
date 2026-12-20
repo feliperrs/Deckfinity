@@ -145,7 +145,7 @@ public partial class Game
         var button = _mapNodes[node];
         var enemy = _challenge.MapEncounterAt(_viewedWorld, node).Opponent;
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
-        int reward = RewardCalculator.Calculate(battle, 0, 0).BaseReward;
+        int reward = _challenge.CalculateReward(battle, 0, 0).BaseReward;
         button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} coins\n{status}";
         button.TooltipText = $"{enemy.Description}\nBase reward: {reward} coins";
         button.Disabled = status != MapNodeState.Available;
@@ -177,7 +177,7 @@ public partial class Game
     {
         var enemy = _challenge.MapEncounterAt(_viewedWorld, node).Opponent;
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
-        int reward = RewardCalculator.Calculate(battle, 0, 0).BaseReward;
+        int reward = _challenge.CalculateReward(battle, 0, 0).BaseReward;
         _mapDetail.Text = $"{enemy.Name} · {enemy.Category}\n{enemy.MaxHp} HP\n\n{enemy.Description}\n\nBase reward: {reward} coins";
     }
 
