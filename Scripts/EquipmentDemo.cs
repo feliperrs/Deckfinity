@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 public partial class EquipmentDemo : CenterContainer
 {
@@ -25,6 +26,26 @@ public partial class EquipmentDemo : CenterContainer
                     inventory.TryEquip(item.Id, slot);
                 }
             }
+        foreach (var kind in Enum.GetValues<StoneKind>())
+        {
+            for (int i = 0; i < 3; i++)
+                inventory.TryGrantStone(new EquipmentStone(EquipmentCatalog.StableId($"demo:stone:{kind}:{i}"), kind));
+            var creditSample = new EquipmentStone(EquipmentCatalog.StableId($"demo:stone:credits:{kind}"), kind);
+            inventory.TryGrantStone(creditSample);
+            inventory.TrySellStone(creditSample.Id);
+        }
+        void Attach(EquipmentSlot slot, StoneKind kind, int socket)
+        {
+            var equipment = inventory.At(slot);
+            var stone = inventory.Stones.FirstOrDefault(stone => stone.Kind == kind && inventory.AttachmentOf(stone.Id) == null);
+            if (equipment != null && stone != null) inventory.TrySocketStone(equipment.Id, socket, stone.Id);
+        }
+        Attach(EquipmentSlot.MainWeapon, StoneKind.Ruby, 0);
+        Attach(EquipmentSlot.MainWeapon, StoneKind.Sapphire, 1);
+        Attach(EquipmentSlot.MainWeapon, StoneKind.Quartz, 2);
+        Attach(EquipmentSlot.OffHand, StoneKind.Diamond, 0);
+        Attach(EquipmentSlot.LeftFoot, StoneKind.Amber, 0);
+        Attach(EquipmentSlot.Chest, StoneKind.Topaz, 0);
         return inventory;
     }
 
@@ -34,7 +55,8 @@ public partial class EquipmentDemo : CenterContainer
         {
             CustomMinimumSize = new Vector2(960, 540),
             DemoInventory = CreateSampleInventory(),
-            Offer = new EquipmentItem(EquipmentCatalog.StableId("demo:shop"), EquipmentKind.Weapon, EquipmentRarity.Common)
+            Offer = new EquipmentItem(EquipmentCatalog.StableId("demo:shop"), EquipmentKind.Weapon, EquipmentRarity.Common),
+            StoneOffer = new EquipmentStone(EquipmentCatalog.StableId("demo:stone:shop"), StoneKind.Emerald)
         };
         view.Closed += () => GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
         AddChild(view);

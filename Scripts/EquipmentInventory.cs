@@ -13,6 +13,9 @@ public sealed class EquipmentInventory
     [JsonInclude] public Dictionary<EquipmentSlot, Guid> Equipped { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> Claimed { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, EquipmentExperienceReceipt> ExperienceClaims { get; private set; } = new();
+    [JsonInclude] public List<EquipmentStone> Stones { get; private set; } = new();
+    [JsonInclude] public HashSet<Guid> ClaimedStones { get; private set; } = new();
+    [JsonInclude] public List<StoneAttachment> StoneAttachments { get; private set; } = new();
     [JsonInclude] public int Credits { get; private set; }
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
@@ -20,13 +23,75 @@ public sealed class EquipmentInventory
     public EquipmentSlot? SlotOf(Guid id) => Equipped.Where(pair => pair.Value == id)
         .Select(pair => (EquipmentSlot?)pair.Key).FirstOrDefault();
 
-    public EquipmentLoadout Snapshot() => new(Equipped.Select(pair => new EquippedItem(pair.Key, Find(pair.Value))));
+    public EquipmentLoadout Snapshot() => new(Equipped.Select(pair =>
+        new EquippedItem(pair.Key, Find(pair.Value), SocketsFor(pair.Value))));
+
+    public EquipmentStone FindStone(Guid id) => Stones.FirstOrDefault(stone => stone.Id == id);
+    public StoneAttachment AttachmentOf(Guid stoneId) => StoneAttachments.FirstOrDefault(attachment => attachment.StoneId == stoneId);
+    public SocketedStone[] SocketsFor(Guid equipmentId) => StoneAttachments.Where(attachment => attachment.EquipmentId == equipmentId)
+        .OrderBy(attachment => attachment.Index).Select(attachment => new SocketedStone(attachment.Index, FindStone(attachment.StoneId))).ToArray();
 
     public bool IsValid() => Items != null && Equipped != null && Claimed != null && ExperienceClaims != null && Credits >= 0 &&
         Items.Count <= Capacity && Items.All(item => item != null && item.IsValid() && Claimed.Contains(item.Id)) &&
         Items.Select(item => item.Id).Distinct().Count() == Items.Count &&
-        !Claimed.Contains(Guid.Empty) && Snapshot().IsValid() &&
+        !Claimed.Contains(Guid.Empty) && HasValidStones() && Snapshot().IsValid() &&
         ExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+
+    private bool HasValidStones() => Stones != null && ClaimedStones != null && StoneAttachments != null &&
+        Stones.Count <= StoneCatalog.Capacity &&
+        Stones.All(stone => stone != null && stone.IsValid() && ClaimedStones.Contains(stone.Id)) &&
+        Stones.Select(stone => stone.Id).Distinct().Count() == Stones.Count &&
+        !ClaimedStones.Contains(Guid.Empty) && !ClaimedStones.Overlaps(Claimed) &&
+        StoneAttachments.All(attachment => attachment != null && Find(attachment.EquipmentId) != null && FindStone(attachment.StoneId) != null) &&
+        StoneAttachments.Select(attachment => attachment.StoneId).Distinct().Count() == StoneAttachments.Count &&
+        Items.All(item => StoneCatalog.ValidSockets(item, SocketsFor(item.Id)));
+
+    public bool TryGrantStone(EquipmentStone stone)
+    {
+        if (stone == null || !stone.IsValid() || Stones.Count >= StoneCatalog.Capacity ||
+            ClaimedStones.Contains(stone.Id) || Claimed.Contains(stone.Id)) return false;
+        Stones.Add(stone);
+        ClaimedStones.Add(stone.Id);
+        return true;
+    }
+
+    public bool TryPurchaseStone(EquipmentStone stone)
+    {
+        if (Credits < StoneCatalog.Price || !TryGrantStone(stone)) return false;
+        Credits -= StoneCatalog.Price;
+        return true;
+    }
+
+    public bool TrySellStone(Guid stoneId)
+    {
+        var stone = FindStone(stoneId);
+        if (stone == null || AttachmentOf(stoneId) != null || Credits > int.MaxValue - StoneCatalog.Resale) return false;
+        Stones.Remove(stone);
+        Credits += StoneCatalog.Resale;
+        return true;
+    }
+
+    public bool CanSocketStone(Guid equipmentId, int index, Guid stoneId)
+    {
+        var equipment = Find(equipmentId);
+        var stone = FindStone(stoneId);
+        return equipment != null && stone != null && Credits >= StoneCatalog.SocketPrice &&
+            index >= 0 && index < StoneCatalog.UnlockedSockets(equipment) &&
+            StoneCatalog.Fits(stone.Kind, equipment.Kind) && AttachmentOf(stoneId) == null &&
+            SocketsFor(equipmentId).All(socket => socket.Index == index || socket.Stone.Kind != stone.Kind);
+    }
+
+    public bool TrySocketStone(Guid equipmentId, int index, Guid stoneId)
+    {
+        if (!CanSocketStone(equipmentId, index, stoneId)) return false;
+        TryRemoveStone(equipmentId, index);
+        StoneAttachments.Add(new StoneAttachment(equipmentId, index, stoneId));
+        Credits -= StoneCatalog.SocketPrice;
+        return true;
+    }
+
+    public bool TryRemoveStone(Guid equipmentId, int index) =>
+        StoneAttachments.RemoveAll(attachment => attachment.EquipmentId == equipmentId && attachment.Index == index) > 0;
 
     public bool TryAwardExperience(Guid receiptId, EquipmentLoadout battleLoadout, int experience)
     {
@@ -50,7 +115,7 @@ public sealed class EquipmentInventory
 
     public bool TryGrant(EquipmentItem item)
     {
-        if (item == null || !item.IsValid() || Items.Count >= Capacity || Claimed.Contains(item.Id)) return false;
+        if (item == null || !item.IsValid() || Items.Count >= Capacity || Claimed.Contains(item.Id) || ClaimedStones.Contains(item.Id)) return false;
         Items.Add(item);
         Claimed.Add(item.Id);
         return true;
@@ -82,6 +147,7 @@ public sealed class EquipmentInventory
         int resale = EquipmentCatalog.Resale(item.Rarity);
         if (Credits > int.MaxValue - resale) return false;
         if (SlotOf(id) is EquipmentSlot slot) Equipped.Remove(slot);
+        StoneAttachments.RemoveAll(attachment => attachment.EquipmentId == id);
         Items.Remove(item);
         Credits += resale;
         // Retain the claim ID after sale so a saved encounter cannot award a duplicate.

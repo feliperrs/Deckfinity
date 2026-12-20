@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-public record ScorePreview(string Combination, int CardPoints, int HandBonus, decimal Multiplier)
+public record ScorePreview(string Combination, decimal CardPoints, decimal HandBonus, decimal Multiplier)
 {
     public decimal Total => decimal.Truncate((CardPoints + HandBonus) * Multiplier);
 }

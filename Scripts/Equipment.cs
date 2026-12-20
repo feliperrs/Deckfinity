@@ -27,8 +27,8 @@ public sealed record EquipmentItem(Guid Id, EquipmentKind Kind, EquipmentRarity 
         EquipmentProgression.ValidExperience(Level, Experience) && Prestige >= 0;
 }
 
-public readonly record struct EquipmentStats(int CardPoints = 0, int HandBonus = 0, decimal Multiplier = 0,
-    int DiscardBonus = 0, int Plays = 0, int Discards = 0, int HandSize = 0, int VictoryCoins = 0,
+public readonly record struct EquipmentStats(decimal CardPoints = 0, decimal HandBonus = 0, decimal Multiplier = 0,
+    decimal DiscardBonus = 0, int Plays = 0, int Discards = 0, int HandSize = 0, int VictoryCoins = 0,
     decimal DamageBonus = 0, decimal ShieldResistance = 0)
 {
     public static EquipmentStats operator +(EquipmentStats a, EquipmentStats b) => new(
@@ -38,23 +38,30 @@ public readonly record struct EquipmentStats(int CardPoints = 0, int HandBonus =
         a.DamageBonus + b.DamageBonus, a.ShieldResistance + b.ShieldResistance);
 }
 
-public sealed record EquippedItem(EquipmentSlot Slot, EquipmentItem Item);
+public sealed record EquippedItem(EquipmentSlot Slot, EquipmentItem Item, SocketedStone[] Stones = null);
 
 public sealed class EquipmentLoadout
 {
     [JsonInclude] public List<EquippedItem> Entries { get; private set; } = new();
 
     public EquipmentLoadout() { }
-    public EquipmentLoadout(IEnumerable<EquippedItem> entries) => Entries = entries.ToList();
+    public EquipmentLoadout(IEnumerable<EquippedItem> entries) =>
+        Entries = entries.Select(entry => entry with
+        {
+            Stones = entry.Stones is { Length: > 0 } ? entry.Stones.ToArray() : null
+        }).ToList();
 
     public bool IsValid() => Entries != null && Entries.Count <= 10 &&
         Entries.All(entry => entry?.Item != null && entry.Item.IsValid() &&
-            Enum.IsDefined(entry.Slot) && EquipmentCatalog.Fits(entry.Item.Kind, entry.Slot)) &&
+            Enum.IsDefined(entry.Slot) && EquipmentCatalog.Fits(entry.Item.Kind, entry.Slot) &&
+            StoneCatalog.ValidSockets(entry.Item, entry.Stones)) &&
         Entries.Select(entry => entry.Slot).Distinct().Count() == Entries.Count &&
-        Entries.Select(entry => entry.Item.Id).Distinct().Count() == Entries.Count;
+        Entries.Select(entry => entry.Item.Id).Distinct().Count() == Entries.Count &&
+        Entries.SelectMany(entry => entry.Stones ?? Array.Empty<SocketedStone>())
+            .GroupBy(socket => socket.Stone.Id).All(group => group.Count() == 1);
 
     [JsonIgnore] public EquipmentStats Stats => Entries.Aggregate(new EquipmentStats(),
-        (stats, entry) => stats + EquipmentCatalog.Stats(entry.Item, entry.Slot));
+        (stats, entry) => stats + EquipmentCatalog.Stats(entry.Item, entry.Slot, entry.Stones));
 }
 
 public static class EquipmentCatalog
@@ -91,14 +98,15 @@ public static class EquipmentCatalog
     public static int Price(EquipmentRarity rarity) => 4 + (int)rarity * 2;
     public static int Resale(EquipmentRarity rarity) => Price(rarity) / 2;
 
-    public static EquipmentStats Stats(EquipmentItem item, EquipmentSlot slot)
+    public static EquipmentStats Stats(EquipmentItem item, EquipmentSlot slot, IEnumerable<SocketedStone> stones = null)
     {
         if (!Fits(item.Kind, slot)) return default;
         decimal potency = Potency(item);
-        if (item.Kind == EquipmentKind.Weapon && slot == EquipmentSlot.OffHand) potency *= 0.5m;
+        bool secondaryWeapon = item.Kind == EquipmentKind.Weapon && slot == EquipmentSlot.OffHand;
+        if (secondaryWeapon) potency *= 0.5m;
         int resource = item.Rarity >= EquipmentRarity.Epic ? 1 : 0;
         int Points(int value) => (int)Math.Round(value * potency, MidpointRounding.AwayFromZero);
-        return item.Kind switch
+        var stats = item.Kind switch
         {
             EquipmentKind.Head => new(HandBonus: Points(5)),
             EquipmentKind.Eyewear => new(CardPoints: Points(3)),
@@ -110,17 +118,21 @@ public static class EquipmentCatalog
             EquipmentKind.LeftFoot => new(VictoryCoins: Points(1)),
             EquipmentKind.Weapon => new(DamageBonus: 0.02m * potency),
             EquipmentKind.Shield => new(ShieldResistance: 0.05m * potency),
-            _ => default
+            _ => default(EquipmentStats)
         };
+        if (stones != null)
+            foreach (var socket in stones)
+                stats += StoneCatalog.Stats(socket.Stone, secondaryWeapon);
+        return stats;
     }
 
     public static string Describe(EquipmentStats stats)
     {
         var lines = new List<string>();
-        if (stats.CardPoints > 0) lines.Add($"+{stats.CardPoints} Card Points");
-        if (stats.HandBonus > 0) lines.Add($"+{stats.HandBonus} Hand Bonus");
+        if (stats.CardPoints > 0) lines.Add($"+{stats.CardPoints:0.##} Card Points");
+        if (stats.HandBonus > 0) lines.Add($"+{stats.HandBonus:0.##} Hand Bonus");
         if (stats.Multiplier > 0) lines.Add($"+{stats.Multiplier:0.####} Multiplier");
-        if (stats.DiscardBonus > 0) lines.Add($"+{stats.DiscardBonus} Hand Bonus after a discard");
+        if (stats.DiscardBonus > 0) lines.Add($"+{stats.DiscardBonus:0.##} Hand Bonus after a discard");
         if (stats.Plays > 0) lines.Add($"+{stats.Plays} play per battle");
         if (stats.Discards > 0) lines.Add($"+{stats.Discards} discard per battle");
         if (stats.HandSize > 0) lines.Add($"+{stats.HandSize} hand size");

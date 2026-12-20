@@ -40,18 +40,36 @@ public partial class Game
     private string CollectEquipmentDrop()
     {
         var item = EquipmentCatalog.RollDrop(_challenge.RunId, _challenge.Number, _challenge.Opponent.Category);
-        if (item == null) return "No equipment drop";
+        if (item == null) return "Gear: none";
         try
         {
             bool granted = EquipmentStore.Update(inventory => inventory.TryGrant(item), out var inventory);
             return granted || inventory.Claimed.Contains(item.Id)
-                ? $"Equipment earned · {EquipmentCatalog.Name(item)}"
-                : $"Inventory full · {EquipmentCatalog.Name(item)}";
+                ? $"Gear: {EquipmentCatalog.Name(item)}"
+                : $"Gear inventory full: {EquipmentCatalog.Name(item)}";
         }
         catch (Exception error)
         {
             GD.PushError(error.Message);
-            return "Equipment save failed · open inventory to retry";
+            return "Gear save failed · open inventory to retry";
+        }
+    }
+
+    private string CollectStoneDrop()
+    {
+        var stone = StoneCatalog.RollDrop(_challenge.RunId, _challenge.Number, _challenge.Opponent.Category);
+        if (stone == null) return "Stone: none";
+        try
+        {
+            bool granted = EquipmentStore.Update(inventory => inventory.TryGrantStone(stone), out var inventory);
+            return granted || inventory.ClaimedStones.Contains(stone.Id)
+                ? $"Stone: {stone.Kind}"
+                : $"Stone inventory full: {stone.Kind}";
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            return "Stone save failed · open inventory to retry";
         }
     }
 
@@ -65,7 +83,12 @@ public partial class Game
         EquipmentItem offer = _state == ChallengeState.Shopping
             ? EquipmentCatalog.ShopOffer(_challenge.RunId, _challenge.Number)
             : null;
-        _equipmentView = new EquipmentInventoryView { Offer = offer, CustomMinimumSize = new Vector2(960, 540) };
+        _equipmentView = new EquipmentInventoryView
+        {
+            Offer = offer,
+            StoneOffer = _state == ChallengeState.Shopping ? StoneCatalog.ShopOffer(_challenge.RunId, _challenge.Number) : null,
+            CustomMinimumSize = new Vector2(960, 540)
+        };
         _equipmentView.Closed += CloseEquipment;
         _layout.Hide();
         AddChild(_equipmentView);

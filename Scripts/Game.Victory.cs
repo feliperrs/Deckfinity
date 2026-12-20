@@ -65,6 +65,10 @@ public partial class Game
         Text("Wisdom", "", 373, 13, "89d6ff");
         Text("Gift", "", 389, 13, "ffda85");
         Text("Loot", "", 405, 13, "93e9dc");
+        var loot = _victory.GetNode<Label>("Loot");
+        loot.ClipText = true;
+        loot.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        loot.MouseFilter = MouseFilterEnum.Pass;
         _experienceButton = ActionButton("Experience", "", 280, 425, 400, 23, "194764", _victory);
         _experienceButton.AddThemeFontSizeOverride("font_size", 12);
         _experienceButton.Pressed += ShowEquipmentExperience;
@@ -130,7 +134,9 @@ public partial class Game
             : "");
         _experienceReceipt = null;
         EnsureEquipmentExperience();
-        Set("Loot", CollectEquipmentDrop());
+        string lootText = $"{CollectEquipmentDrop()}  ·  {CollectStoneDrop()}";
+        Set("Loot", lootText);
+        _victory.GetNode<Label>("Loot").TooltipText = lootText;
 
         // AwardVictory already credited the wallet. Only animate the displayed numbers.
         int previous = _challenge.Coins - reward.Total;

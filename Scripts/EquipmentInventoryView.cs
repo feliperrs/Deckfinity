@@ -7,9 +7,12 @@ public partial class EquipmentInventoryView : Control
 {
     public event Action Closed;
     public EquipmentItem Offer { get; set; }
+    public EquipmentStone StoneOffer { get; set; }
     internal EquipmentInventory DemoInventory { get; set; }
 
     private EquipmentInventory _inventory;
+    private Control _gearContent;
+    private Button _stonesButton;
     private readonly Button[] _slots = new Button[10];
     private readonly List<Guid> _visibleItems = new();
     private OptionButton _slotFilter, _rarityFilter, _sort;
@@ -24,6 +27,8 @@ public partial class EquipmentInventoryView : Control
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(960, 540);
+        _gearContent = new Control { Size = new Vector2(960, 540) };
+        AddChild(_gearContent);
         Place(new ColorRect { Color = new Color("071427") }, 0, 0, 960, 540);
         Text(DemoInventory == null ? "Equipment" : "Equipment Demo", 20, 13, 300, 41, 29, "ffda85");
         _capacity = Text("", 325, 22, 260, 26, 16);
@@ -35,6 +40,8 @@ public partial class EquipmentInventoryView : Control
         PanelAt(300, 65, 321, 431);
         PanelAt(631, 65, 317, 431);
         Text("Equipped", 25, 72, 250, 24, 18, "93e9dc");
+        _stonesButton = ButtonAt("Stones", 163, 69, 115, 27);
+        _stonesButton.Pressed += OpenStoneScreen;
         foreach (var slot in Enum.GetValues<EquipmentSlot>())
         {
             var button = ButtonAt("", 24, 100 + (int)slot * 38, 254, 34);
@@ -129,11 +136,11 @@ public partial class EquipmentInventoryView : Control
 
     private EquipmentItem SelectedItem => _inventory?.Find(_selectedId);
 
-    private T Place<T>(T child, int x, int y, int width, int height) where T : Control
+    private T Place<T>(T child, int x, int y, int width, int height, Control parent = null) where T : Control
     {
         child.Position = new Vector2(x, y);
         child.Size = new Vector2(width, height);
-        AddChild(child);
+        (parent ?? _gearContent).AddChild(child);
         return child;
     }
 
@@ -149,27 +156,28 @@ public partial class EquipmentInventoryView : Control
         return style;
     }
 
-    private void PanelAt(int x, int y, int width, int height)
+    private void PanelAt(int x, int y, int width, int height, Control parent = null)
     {
-        var panel = Place(new Panel(), x, y, width, height);
+        var panel = Place(new Panel(), x, y, width, height, parent);
         panel.AddThemeStyleboxOverride("panel", Skin("0d1d32", "38516b"));
     }
 
-    private Label Text(string value, int x, int y, int width, int height, int fontSize, string color = "e2edff")
+    private Label Text(string value, int x, int y, int width, int height, int fontSize, string color = "e2edff",
+        Control parent = null)
     {
         var label = Place(new Label
         {
             Text = value, AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = MouseFilterEnum.Ignore
-        }, x, y, width, height);
+        }, x, y, width, height, parent);
         label.AddThemeFontSizeOverride("font_size", fontSize);
         label.AddThemeColorOverride("font_color", new Color(color));
         return label;
     }
 
-    private Button ButtonAt(string text, int x, int y, int width, int height)
+    private Button ButtonAt(string text, int x, int y, int width, int height, Control parent = null)
     {
-        var button = Place(new Button { Text = text, ClipText = true }, x, y, width, height);
+        var button = Place(new Button { Text = text, ClipText = true }, x, y, width, height, parent);
         button.AddThemeFontSizeOverride("font_size", 14);
         button.AddThemeStyleboxOverride("normal", Skin("13374b", "668798"));
         button.AddThemeStyleboxOverride("hover", Skin("1d5365", "ffda85"));
@@ -212,6 +220,8 @@ public partial class EquipmentInventoryView : Control
         if (item == null) return;
         _pendingSale = item.Id;
         _confirmSale.DialogText = $"Sell {EquipmentCatalog.Name(item)} for {EquipmentCatalog.Resale(item.Rarity)} Equipment Credits?";
+        int sockets = _inventory.SocketsFor(item.Id).Length;
+        if (sockets > 0) _confirmSale.DialogText += $"\nAll {sockets} socketed stones will return to your inventory.";
         _confirmSale.PopupCentered();
     }
 
@@ -236,6 +246,7 @@ public partial class EquipmentInventoryView : Control
         {
             GD.PushError(error.Message);
             _message.Text = "Could not save equipment. Your previous inventory was retained.";
+            if (_stoneScreen?.Visible == true) _stoneMessage.Text = _message.Text;
             return false;
         }
     }
@@ -250,7 +261,7 @@ public partial class EquipmentInventoryView : Control
             var button = _slots[(int)slot];
             button.Text = $"{EquipmentCatalog.SlotName(slot)}  ·  {(item == null ? "Empty" : $"{EquipmentCatalog.Name(item)} Lv.{item.Level}")}";
             button.TooltipText = item == null ? "" : $"{EquipmentCatalog.Name(item)} · Level {item.Level}\n" +
-                EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot));
+                EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot, _inventory.SocketsFor(item.Id)));
             button.AddThemeColorOverride("font_color", new Color(item == null ? "aebbc9" : EquipmentCatalog.Color(item.Rarity)));
         }
         _visibleItems.Clear();
@@ -278,6 +289,7 @@ public partial class EquipmentInventoryView : Control
         }
         if (!_visibleItems.Contains(_selectedId)) _selectedId = Guid.Empty;
         RenderDetails();
+        if (_stoneScreen?.Visible == true) RefreshStoneScreen();
     }
 
     private void RenderDetails()
@@ -293,13 +305,15 @@ public partial class EquipmentInventoryView : Control
         _experienceBar.Visible = valid;
         _experienceBar.MaxValue = Math.Max(1, required);
         _experienceBar.Value = valid ? required == 0 ? 1 : item.Experience : 0;
-        _stats.Text = valid ? "Current\n" + EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, _targetSlot)) : "";
+        var sockets = valid ? _inventory.SocketsFor(item.Id) : Array.Empty<SocketedStone>();
+        _stats.Text = valid ? $"Current · Sockets {sockets.Length}/{StoneCatalog.UnlockedSockets(item)}\n" +
+            EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, _targetSlot, sockets)) : "";
         _nextStats.Text = !valid ? "" : required == 0 ? "Maximum level reached" :
             $"Next level ({item.Level + 1})\n" +
-            EquipmentCatalog.Describe(EquipmentCatalog.Stats(item with { Level = item.Level + 1, Experience = 0 }, _targetSlot));
+            EquipmentCatalog.Describe(EquipmentCatalog.Stats(item with { Level = item.Level + 1, Experience = 0 }, _targetSlot, sockets));
         var current = _inventory?.At(_targetSlot);
         _comparison.Text = valid ? $"{EquipmentCatalog.SlotName(_targetSlot)} · {(current == null ? "Empty" : $"{EquipmentCatalog.Name(current)} Lv.{current.Level}")}" +
-            (current == null ? "" : $"\n{EquipmentCatalog.Describe(EquipmentCatalog.Stats(current, _targetSlot))}") : "";
+            (current == null ? "" : $"\n{EquipmentCatalog.Describe(EquipmentCatalog.Stats(current, _targetSlot, _inventory.SocketsFor(current.Id)))}") : "";
         _stats.TooltipText = _stats.Text;
         _nextStats.TooltipText = _nextStats.Text;
         _comparison.TooltipText = _comparison.Text;
@@ -339,10 +353,11 @@ public partial class EquipmentInventoryView : Control
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (Visible && !_confirmSale.Visible && input.IsActionPressed("ui_cancel"))
+        if (Visible && !_confirmSale.Visible && _confirmStoneSale?.Visible != true && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
-            Close();
+            if (_stoneScreen?.Visible == true) CloseStoneScreen();
+            else Close();
         }
     }
 
