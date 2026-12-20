@@ -54,12 +54,13 @@ public partial class Game
                     FloatText(timeline, plan.Source(card, activation), x, 222, 17, "ff9ba6", beat, 0.46);
                     beat += 0.23f;
                 }
-                points += card.ScoringPoints;
+                int cardPoints = _challenge.ScoringPointsOf(card);
+                points += cardPoints;
                 int subtotal = points;
                 timeline.TweenCallback(Callable.From(() => SetCaption("Breakdown", $"Card points   {subtotal}"))).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.78f, 0.09).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.1).SetDelay(beat + 0.09);
-                FloatText(timeline, $"+{card.ScoringPoints}", x, 180, 20, "ffdc69", beat, 0.43);
+                FloatText(timeline, $"+{cardPoints}", x, 180, 20, "ffdc69", beat, 0.43);
                 if (card.BonusMultiplier > 0)
                     FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 158, 15, "e5baff", beat, 0.43);
                 if (card.Essence == Essence.Iridescent)
@@ -136,6 +137,7 @@ public partial class Game
         {
             if (_battleHands.Count == 0) _challenge.LearnOpeningHand(preview.Combination);
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
+            _challenge.RecordScoringCards(scoringCards);
             _damageDealt = (int)Math.Min(int.MaxValue, (long)_damageDealt + (int)Math.Clamp(hit.Damage, 0, int.MaxValue));
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);
             _playsRemaining--;

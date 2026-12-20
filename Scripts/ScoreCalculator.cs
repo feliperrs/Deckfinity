@@ -41,7 +41,7 @@ public static class ScoreCalculator
         return Calculate(combination, scoringCards);
     }
 
-    internal static ScorePreview Calculate(string combination, Card[] scoringCards, ActivationPlan plan = null)
+    internal static ScorePreview Calculate(string combination, Card[] scoringCards, ActivationPlan plan = null, ScoreChallenge challenge = null)
     {
         if (scoringCards.Length == 0)
             return new ScorePreview(combination, 0, 0, 0);
@@ -65,7 +65,7 @@ public static class ScoreCalculator
         foreach (var card in scoringCards)
         {
             int count = plan?.Count(card) ?? card.ScoringActivations;
-            points += card.ScoringPoints * count;
+            points += (challenge?.ScoringPointsOf(card) ?? card.ScoringPoints) * count;
             multiplier += card.BonusMultiplier * count;
         }
         return new ScorePreview(combination, points, bonus, multiplier);

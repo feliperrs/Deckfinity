@@ -12,7 +12,7 @@ script = ExtResource("1_script")
 
 [node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Layout"]
 layout_mode = 2
@@ -43,6 +43,12 @@ custom_minimum_size = Vector2(160, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Equipment"
+
+[node name="CardProgressionButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Card Progression"
 
 [node name="EquipmentDemoButton" type="Button" parent="Layout"]
 visible = false

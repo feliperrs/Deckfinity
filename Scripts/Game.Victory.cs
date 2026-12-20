@@ -12,6 +12,7 @@ public partial class Game
     private EquipmentExperienceReceipt _experienceReceipt;
     private StoneExperienceReceipt _stoneExperienceReceipt;
     private DeckExperienceReceipt _deckExperienceReceipt;
+    private CardExperienceReceipt _cardExperienceReceipt;
     private Tween _payout;
 
     private void SetScreen(bool playing, bool won)
@@ -148,6 +149,7 @@ public partial class Game
         _experienceReceipt = null;
         _stoneExperienceReceipt = null;
         _deckExperienceReceipt = null;
+        _cardExperienceReceipt = null;
         EnsureEquipmentExperience();
         string lootText = $"{CollectEquipmentDrop()}  ·  {CollectStoneDrop()}";
         Set("Loot", lootText);
@@ -190,9 +192,9 @@ public partial class Game
 
     private bool EnsureEquipmentExperience()
     {
-        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null)
-            (_experienceReceipt, _stoneExperienceReceipt, _deckExperienceReceipt) = CollectProgressionExperience();
-        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null)
+        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null)
+            (_experienceReceipt, _stoneExperienceReceipt, _deckExperienceReceipt, _cardExperienceReceipt) = CollectProgressionExperience();
+        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null)
         {
             _experienceButton.Text = "XP save failed · click to retry";
             _experienceButton.TooltipText = "Retry saving progression experience.";
@@ -203,8 +205,10 @@ public partial class Game
         int leveled = _experienceReceipt.Gains.Count(gain => gain.LeveledUp);
         int stonesEarned = _stoneExperienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
         int stonesLeveled = _stoneExperienceReceipt.Gains.Count(gain => gain.LeveledUp);
-        _experienceButton.Text = $"Deck +{_deckExperienceReceipt.AppliedExperience} XP · Lv.{_deckExperienceReceipt.After.Level} · Gear {earned} ({leveled} ↑) · Stones {stonesEarned} ({stonesLeveled} ↑)";
-        _experienceButton.TooltipText = "View experience gained and level-ups for the deck, equipment and stones.";
+        int cardsEarned = _cardExperienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
+        int cardsLeveled = _cardExperienceReceipt.Gains.Count(gain => gain.After.Level > gain.Before.Level);
+        _experienceButton.Text = $"Deck +{_deckExperienceReceipt.AppliedExperience} XP · Cards {cardsEarned} ({cardsLeveled} ↑) · Gear {earned} · Stones {stonesEarned}";
+        _experienceButton.TooltipText = $"Cards: +{_cardExperienceReceipt.ExperiencePerCard} XP each · Gear level-ups: {leveled} · Stone level-ups: {stonesLeveled}. Click for details.";
         if (_state == ChallengeState.Victory && RunSave.Exists) ClearSavedRun();
         return true;
     }
@@ -233,7 +237,15 @@ public partial class Game
         var deck = _deckExperienceReceipt.After;
         string deckProgress = deck.Level == DeckProgression.MaxLevel ? "Max level" :
             $"{deck.Experience}/{DeckProgression.RequiredExperience(deck.Level)} XP";
-        _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
+        string cards = _cardExperienceReceipt.Gains.Count == 0 ? "No recorded scoring cards in this battle." :
+            string.Join("\n", _cardExperienceReceipt.Gains.OrderBy(gain => gain.After.Identity.Suit).ThenBy(gain => gain.After.Identity.Rank).Select(gain =>
+            {
+                var card = gain.After;
+                string progress = card.Level == CardProgression.MaxLevel ? "Max level" :
+                    $"{card.Experience}/{CardProgression.RequiredExperience(card.Level)} XP";
+                return $"{card.Identity.Name} P{card.Prestige} · Lv. {gain.Before.Level} → {card.Level} (+{gain.AppliedExperience} XP) · {progress} · +{card.PointBonus} Card Points";
+            }));
+        _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nCARDS\n{cards}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();
     }
 }

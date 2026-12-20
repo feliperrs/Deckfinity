@@ -82,6 +82,7 @@ public partial class Game : CenterContainer
         if (_state != ChallengeState.Playing) SyncEquipment();
         _state = ChallengeState.Playing;
         _battleHands.Clear();
+        _challenge.ClearScoredCards();
         _challenge.BattleSpells = new();
         _playedCards.Clear();
         _discardedCards.Clear();

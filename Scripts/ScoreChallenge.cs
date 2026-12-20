@@ -184,7 +184,7 @@ public partial class ScoreChallenge
             scoringCards = scoringCards.OrderBy(card => positions.IndexOf(card)).ToArray();
         }
         plan ??= new ActivationPlan(scoringCards, cards.Count, this);
-        var score = ApplyHandUpgrades(ScoreCalculator.Calculate(combination, scoringCards, plan));
+        var score = ApplyHandUpgrades(ScoreCalculator.Calculate(combination, scoringCards, plan, this));
         if (cards.Count == 0) return score;
         score = score with { Multiplier = score.Multiplier + luckyMultiplier };
         foreach (var card in scoringCards)
@@ -279,6 +279,7 @@ public partial class ScoreChallenge
         if (Number < Count && Reward != null && Route.Count == Number + 1 && CurrentShop?.Opening == null)
         {
             Number++;
+            ClearScoredCards();
             LastPurchaseFree = false;
             PhoenixHeartUsed = false;
             LastEssenceCast = null;
