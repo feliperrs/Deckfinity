@@ -12,7 +12,7 @@ public partial class EquipmentInventoryView : Control
 
     private EquipmentInventory _inventory;
     private Control _gearContent;
-    private Button _stonesButton;
+    private Button _stonesButton, _skillsButton;
     private readonly Button[] _slots = new Button[10];
     private readonly List<Guid> _visibleItems = new();
     private OptionButton _slotFilter, _rarityFilter, _sort;
@@ -40,7 +40,9 @@ public partial class EquipmentInventoryView : Control
         PanelAt(300, 65, 321, 431);
         PanelAt(631, 65, 317, 431);
         Text("Equipped", 25, 72, 250, 24, 18, "93e9dc");
-        _stonesButton = ButtonAt("Stones", 163, 69, 115, 27);
+        _skillsButton = ButtonAt("Skills", 106, 69, 70, 27);
+        _skillsButton.Pressed += OpenSkillScreen;
+        _stonesButton = ButtonAt("Stones", 180, 69, 98, 27);
         _stonesButton.Pressed += OpenStoneScreen;
         foreach (var slot in Enum.GetValues<EquipmentSlot>())
         {
@@ -247,6 +249,7 @@ public partial class EquipmentInventoryView : Control
             GD.PushError(error.Message);
             _message.Text = "Could not save equipment. Your previous inventory was retained.";
             if (_stoneScreen?.Visible == true) _stoneMessage.Text = _message.Text;
+            if (_skillScreen?.Visible == true) _skillMessage.Text = _message.Text;
             return false;
         }
     }
@@ -290,6 +293,7 @@ public partial class EquipmentInventoryView : Control
         if (!_visibleItems.Contains(_selectedId)) _selectedId = Guid.Empty;
         RenderDetails();
         if (_stoneScreen?.Visible == true) RefreshStoneScreen();
+        if (_skillScreen?.Visible == true) RefreshSkillScreen();
     }
 
     private void RenderDetails()
@@ -298,7 +302,7 @@ public partial class EquipmentInventoryView : Control
         bool valid = item != null;
         _name.Text = valid ? EquipmentCatalog.Name(item) : "Select an equipment item";
         _name.AddThemeColorOverride("font_color", new Color(valid ? EquipmentCatalog.Color(item.Rarity) : "ffda85"));
-        _meta.Text = valid ? $"Level {item.Level}  ·  Prestige {item.Prestige}  ·  ×{EquipmentCatalog.Potency(item):0.###}" : "";
+        _meta.Text = valid ? $"Lv.{item.Level} · P{item.Prestige} · ×{EquipmentCatalog.Potency(item):0.###}" : "";
         int required = valid ? EquipmentProgression.RequiredExperience(item.Level) : 0;
         _experience.Text = !valid ? "" : required == 0 ? "MAX LEVEL · 100" :
             $"XP {item.Experience}/{required} · {required - item.Experience} to next";
@@ -306,9 +310,11 @@ public partial class EquipmentInventoryView : Control
         _experienceBar.MaxValue = Math.Max(1, required);
         _experienceBar.Value = valid ? required == 0 ? 1 : item.Experience : 0;
         var sockets = valid ? _inventory.SocketsFor(item.Id) : Array.Empty<SocketedStone>();
-        _stats.Text = valid ? $"Current · Sockets {sockets.Length}/{StoneCatalog.UnlockedSockets(item)}\n" +
+        _stats.Text = valid ? $"Sockets {sockets.Length}/{StoneCatalog.UnlockedSockets(item)} · SP {EquipmentSkillTree.AvailablePoints(item)}\n" +
             EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, _targetSlot, sockets)) : "";
-        _nextStats.Text = !valid ? "" : required == 0 ? "Maximum level reached" :
+        _nextStats.Text = !valid ? "" : required == 0 ?
+            $"Prestige P{item.Prestige + 1} · Lv. 1\n" +
+            EquipmentCatalog.Describe(EquipmentCatalog.Stats(EquipmentProgression.Prestige(item), _targetSlot, sockets)) :
             $"Next level ({item.Level + 1})\n" +
             EquipmentCatalog.Describe(EquipmentCatalog.Stats(item with { Level = item.Level + 1, Experience = 0 }, _targetSlot, sockets));
         var current = _inventory?.At(_targetSlot);
@@ -354,10 +360,12 @@ public partial class EquipmentInventoryView : Control
     public override void _UnhandledInput(InputEvent input)
     {
         if (Visible && !_confirmSale.Visible && _confirmStoneSale?.Visible != true &&
-            _confirmStonePrestige?.Visible != true && input.IsActionPressed("ui_cancel"))
+            _confirmStonePrestige?.Visible != true && _confirmEquipmentPrestige?.Visible != true &&
+            _confirmSkillReset?.Visible != true && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
             if (_stoneScreen?.Visible == true) CloseStoneScreen();
+            else if (_skillScreen?.Visible == true) CloseSkillScreen();
             else Close();
         }
     }

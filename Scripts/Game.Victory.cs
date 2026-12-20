@@ -214,7 +214,7 @@ public partial class Game
             {
                 string progress = gain.Level == EquipmentProgression.MaxLevel ? "Max level" :
                     $"{gain.Experience}/{EquipmentProgression.RequiredExperience(gain.Level)} XP";
-                return $"{EquipmentCatalog.SlotName(gain.Slot)} · {gain.Name}: " +
+                return $"{EquipmentCatalog.SlotName(gain.Slot)} · {gain.Name} P{gain.Prestige}: " +
                     $"Lv. {gain.PreviousLevel} → {gain.Level} (+{gain.AppliedExperience} XP) · {progress}";
             }));
         string stones = _stoneExperienceReceipt.Gains.Count == 0

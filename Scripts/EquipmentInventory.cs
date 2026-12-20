@@ -110,7 +110,7 @@ public sealed class EquipmentInventory
             var after = EquipmentProgression.AddExperience(before, experience, out int applied);
             Items[index] = after;
             gains.Add(new EquipmentExperienceGain(before.Id, before.Kind, before.Rarity, equipped.Slot,
-                before.Level, after.Level, after.Experience, applied));
+                before.Level, after.Level, after.Experience, applied, before.Prestige));
         }
         ExperienceClaims.Add(receiptId, new EquipmentExperienceReceipt(experience, gains));
         return true;
@@ -142,6 +142,34 @@ public sealed class EquipmentInventory
         int index = Stones.FindIndex(stone => stone.Id == stoneId);
         if (index < 0 || Stones[index].Level != StoneProgression.MaxLevel) return false;
         Stones[index] = StoneProgression.Prestige(Stones[index]);
+        return true;
+    }
+
+    public bool TryLearnEquipmentSkill(Guid id, EquipmentSkillBranch branch)
+    {
+        int index = Items.FindIndex(item => item.Id == id);
+        if (index < 0 || !Enum.IsDefined(branch)) return false;
+        var item = Items[index];
+        int next = EquipmentSkillTree.NextCost(item, branch);
+        if (next > EquipmentSkillTree.MaxRank || EquipmentSkillTree.AvailablePoints(item) < next) return false;
+        Items[index] = item with { Skills = item.Skills.WithRank(branch, next) };
+        return true;
+    }
+
+    public bool TryResetEquipmentSkills(Guid id)
+    {
+        int index = Items.FindIndex(item => item.Id == id);
+        if (index < 0 || Items[index].Skills.Spent == 0 || Credits < EquipmentSkillTree.ResetPrice) return false;
+        Items[index] = Items[index] with { Skills = default };
+        Credits -= EquipmentSkillTree.ResetPrice;
+        return true;
+    }
+
+    public bool TryPrestigeEquipment(Guid id)
+    {
+        int index = Items.FindIndex(item => item.Id == id);
+        if (index < 0 || Items[index].Level != EquipmentProgression.MaxLevel) return false;
+        Items[index] = EquipmentProgression.Prestige(Items[index]);
         return true;
     }
 

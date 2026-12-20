@@ -4,12 +4,18 @@ using System.Linq;
 
 public record ScorePreview(string Combination, decimal CardPoints, decimal HandBonus, decimal Multiplier)
 {
-    public decimal Total => decimal.Truncate(ScoreMath.Multiply(CardPoints + HandBonus, Multiplier));
+    public decimal Total => decimal.Truncate(ScoreMath.Multiply(ScoreMath.Add(CardPoints, HandBonus), Multiplier));
 }
 
 internal static class ScoreMath
 {
     public static int ClampCoins(long value) => (int)Math.Clamp(value, 0, int.MaxValue);
+
+    public static decimal Add(decimal left, decimal right)
+    {
+        try { return left + right; }
+        catch (OverflowException) { return left > 0 ? decimal.MaxValue : decimal.MinValue; }
+    }
 
     public static decimal Multiply(decimal left, decimal right)
     {

@@ -12,8 +12,9 @@ public partial class EquipmentDemo : CenterContainer
             {
                 int level = rarity == EquipmentRarity.Transcendent ? EquipmentProgression.MaxLevel : 1 + (int)rarity * 10;
                 int experience = level == EquipmentProgression.MaxLevel ? 0 : EquipmentProgression.RequiredExperience(level) - 10;
+                int prestige = rarity == EquipmentRarity.Transcendent ? 1000 : rarity == EquipmentRarity.Celestial ? 10 : 0;
                 var item = new EquipmentItem(EquipmentCatalog.StableId($"demo:{kind}:{rarity}"), kind, rarity,
-                    Level: level, Experience: experience);
+                    Level: level, Prestige: prestige, Experience: experience);
                 inventory.TryGrant(item);
                 if ((int)kind == (int)rarity)
                 {
@@ -54,6 +55,21 @@ public partial class EquipmentDemo : CenterContainer
         Attach(EquipmentSlot.OffHand, StoneKind.Diamond, 0);
         Attach(EquipmentSlot.LeftFoot, StoneKind.Amber, 0);
         Attach(EquipmentSlot.Chest, StoneKind.Topaz, 0);
+        var weapon = inventory.At(EquipmentSlot.MainWeapon);
+        var shield = inventory.At(EquipmentSlot.OffHand);
+        foreach (var branch in Enum.GetValues<EquipmentSkillBranch>())
+        {
+            inventory.TryLearnEquipmentSkill(weapon.Id, branch);
+            inventory.TryLearnEquipmentSkill(shield.Id, branch);
+        }
+        inventory.TryLearnEquipmentSkill(weapon.Id, EquipmentSkillBranch.Power);
+        inventory.TryLearnEquipmentSkill(weapon.Id, EquipmentSkillBranch.StoneMastery);
+        for (int i = 0; i < 2; i++)
+        {
+            var sample = new EquipmentStone(EquipmentCatalog.StableId($"demo:skills:credits:{i}"), StoneKind.Quartz);
+            inventory.TryGrantStone(sample);
+            inventory.TrySellStone(sample.Id);
+        }
         return inventory;
     }
 

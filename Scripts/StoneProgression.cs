@@ -18,14 +18,14 @@ public static class StoneProgression
         level >= 1 && level <= MaxLevel && experience >= 0 &&
         (level == MaxLevel ? experience == 0 : experience < RequiredExperience(level));
 
-    public static BigInteger PotencyPercent(EquipmentStone stone) => 100 + stone.Level - 1 + 10 * stone.Prestige;
+    public static BigInteger PotencyPercent(EquipmentStone stone) =>
+        PrestigeProgression.PotencyPercent(stone.Level, stone.Prestige);
 
     public static decimal Potency(EquipmentStone stone)
     {
         // Preserve exact prestige and potency percentages. Combat uses decimal values with
         // headroom for the aggregate of thirty stones.
-        var percent = BigInteger.Min(PotencyPercent(stone), new BigInteger(decimal.MaxValue));
-        return (decimal)percent / 100m;
+        return PrestigeProgression.CombatPotency(PotencyPercent(stone));
     }
 
     public static int VictoryExperience(int world, string category) =>

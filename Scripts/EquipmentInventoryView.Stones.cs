@@ -59,7 +59,7 @@ public partial class EquipmentInventoryView
         PanelAt(320, 65, 301, 431, _stoneScreen);
         PanelAt(631, 65, 317, 431, _stoneScreen);
         Text("Equipment", 24, 73, 275, 24, 18, "93e9dc", _stoneScreen);
-        _stoneEquipment = Place(new OptionButton(), 24, 104, 274, 36, _stoneScreen);
+        _stoneEquipment = Place(new OptionButton { FitToLongestItem = false, ClipText = true }, 24, 104, 274, 36, _stoneScreen);
         _stoneEquipment.AddThemeFontSizeOverride("font_size", 13);
         _stoneEquipment.ItemSelected += index =>
         {
@@ -232,6 +232,7 @@ public partial class EquipmentInventoryView
         var attachment = stone == null ? null : _inventory.AttachmentOf(stone.Id);
         var occupant = equipment == null ? null : _inventory.SocketsFor(equipment.Id).FirstOrDefault(socket => socket.Index == _socketIndex);
         bool secondary = equipment?.Kind == EquipmentKind.Weapon && _inventory?.SlotOf(equipment.Id) == EquipmentSlot.OffHand;
+        decimal mastery = equipment == null ? 1m : EquipmentSkillTree.StoneFactor(equipment);
         _stoneName.Text = stone == null ? "Select a stone" : stone.Kind.ToString();
         _stoneName.AddThemeColorOverride("font_color", new Color(stone == null ? "ffda85" : StoneCatalog.Color(stone.Kind)));
         _stoneMeta.Text = stone == null ? "" : $"Lv. {stone.Level} · Prestige {stone.Prestige} · {StoneProgression.PotencyPercent(stone)}%";
@@ -241,14 +242,14 @@ public partial class EquipmentInventoryView
         _stoneXpBar.Visible = stone != null;
         _stoneXpBar.MaxValue = Math.Max(1, required);
         _stoneXpBar.Value = stone == null ? 0 : required == 0 ? 1 : stone.Experience;
-        _stoneStats.Text = stone == null ? "" : "Current · " + EquipmentCatalog.Describe(StoneCatalog.Stats(stone, secondary)) +
+        _stoneStats.Text = stone == null ? "" : "Current · " + EquipmentCatalog.Describe(StoneCatalog.Stats(stone, secondary, mastery)) +
             (stone.Kind == StoneKind.Amber ? "\nLeft Foot only" : stone.Kind == StoneKind.Diamond ? "\nShield only" : "");
         if (stone == null) _stoneNext.Text = "";
         else
         {
             var next = required == 0 ? StoneProgression.Prestige(stone) : stone with { Level = stone.Level + 1, Experience = 0 };
             _stoneNext.Text = (required == 0 ? $"Prestige {next.Prestige} · Lv. 1" : $"Next level ({next.Level})") +
-                $" · {StoneProgression.PotencyPercent(next)}%\n{EquipmentCatalog.Describe(StoneCatalog.Stats(next, secondary))}";
+                $" · {StoneProgression.PotencyPercent(next)}%\n{EquipmentCatalog.Describe(StoneCatalog.Stats(next, secondary, mastery))}";
         }
         _stoneLocation.Text = stone == null ? "" : attachment == null ? "Available in inventory" :
             $"Socketed in {EquipmentCatalog.Name(_inventory.Find(attachment.EquipmentId))} · Socket {attachment.Index + 1}";

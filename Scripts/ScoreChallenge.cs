@@ -192,7 +192,8 @@ public partial class ScoreChallenge
                 for (int i = 0; i < plan.Count(card); i++)
                     score = score with { Multiplier = score.Multiplier * 1.5m };
         int pactBudget = PactCost;
-        var context = battle ?? new BattleContext(0, Opponent.DiscardLimit(DiscardLimit), 0, null);
+        var context = battle ?? new BattleContext(0, Opponent.DiscardLimit(DiscardLimit), 0, null,
+            playsRemaining ?? PlayLimit);
         for (int i = 0; i < Artifacts.Count; i++)
         {
             if (ResolveEffect(i) is Artifact item && (item != Artifact.BloodPact || pactBudget >= 2))
@@ -222,13 +223,13 @@ public partial class ScoreChallenge
             for (int i = 0; i < card.Enhancements.Copies(Enhancement.Steel); i++)
                 multiplier *= 1.5m;
         }
-        var gear = GearStats;
+        var gear = GearStats + Equipment.AttackSpecializations(context, cards.Count, scoringCards.Length);
         return score with
         {
-            CardPoints = score.CardPoints + gear.CardPoints,
-            HandBonus = score.HandBonus + BattleSpells.Points + gear.HandBonus +
-                (context.HasDiscarded ? gear.DiscardBonus : 0),
-            Multiplier = (multiplier + BattleSpells.Mult) * BattleSpells.Factor + gear.Multiplier
+            CardPoints = ScoreMath.Add(score.CardPoints, gear.CardPoints),
+            HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
+                context.HasDiscarded ? gear.DiscardBonus : 0),
+            Multiplier = ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier)
         };
     }
 
@@ -245,7 +246,7 @@ public partial class ScoreChallenge
             Gift = GrantVictoryCard(),
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
             BlessingBonus = VictoryBlessingCoins(usedDiscard),
-            EquipmentBonus = GearStats.VictoryCoins
+            EquipmentBonus = ScoreMath.ClampCoins((long)GearStats.VictoryCoins + Equipment.VictorySpecializations(Opponent.Category))
         };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
             Reward = Reward with { GreedBonus = ScoreMath.ClampCoins((long)Reward.GreedBonus + Reward.Total) };

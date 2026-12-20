@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text.Json.Serialization;
 
 public static class EquipmentProgression
@@ -18,6 +19,15 @@ public static class EquipmentProgression
         (level == MaxLevel ? experience == 0 : experience < RequiredExperience(level));
 
     public static decimal LevelPotency(int level) => 1m + 0.01m * (level - 1);
+    public static BigInteger PotencyPercent(EquipmentItem item) =>
+        PrestigeProgression.PotencyPercent(item.Level, item.Prestige);
+
+    public static EquipmentItem Prestige(EquipmentItem item)
+    {
+        if (item == null || !item.IsValid() || item.Level != MaxLevel)
+            throw new ArgumentException("Equipment must reach maximum level before prestige.");
+        return item with { Level = 1, Experience = 0, Prestige = item.Prestige + BigInteger.One };
+    }
 
     public static int VictoryExperience(int world, string category) => (world, category) switch
     {
@@ -44,14 +54,15 @@ public static class EquipmentProgression
 }
 
 public sealed record EquipmentExperienceGain(Guid ItemId, EquipmentKind Kind, EquipmentRarity Rarity,
-    EquipmentSlot Slot, int PreviousLevel, int Level, int Experience, int AppliedExperience)
+    EquipmentSlot Slot, int PreviousLevel, int Level, int Experience, int AppliedExperience,
+    [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default)
 {
     [JsonIgnore] public string Name => EquipmentCatalog.Name(new EquipmentItem(ItemId, Kind, Rarity));
     [JsonIgnore] public bool LeveledUp => Level > PreviousLevel;
 
     public bool IsValid(int maximumGrant) => ItemId != Guid.Empty && Enum.IsDefined(Kind) &&
         Enum.IsDefined(Rarity) && Enum.IsDefined(Slot) && EquipmentCatalog.Fits(Kind, Slot) &&
-        PreviousLevel >= 1 && PreviousLevel <= Level &&
+        Prestige.Sign >= 0 && PreviousLevel >= 1 && PreviousLevel <= Level &&
         EquipmentProgression.ValidExperience(Level, Experience) &&
         AppliedExperience >= 0 && AppliedExperience <= maximumGrant;
 }

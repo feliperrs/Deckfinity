@@ -31,7 +31,8 @@ public static class StoneCatalog
     public static int MaximumSockets(EquipmentRarity rarity) =>
         rarity <= EquipmentRarity.Rare ? 1 : rarity <= EquipmentRarity.Mythic ? 2 : 3;
     public static int UnlockedSockets(EquipmentItem item) =>
-        RequiredLevels.Take(MaximumSockets(item.Rarity)).Count(level => item.Level >= level);
+        item.Prestige.Sign > 0 ? MaximumSockets(item.Rarity) :
+            RequiredLevels.Take(MaximumSockets(item.Rarity)).Count(level => item.Level >= level);
 
     public static bool Fits(StoneKind kind, EquipmentKind equipment) => kind switch
     {
@@ -48,9 +49,9 @@ public static class StoneCatalog
             sockets.Select(socket => socket.Stone.Id).Distinct().Count() == sockets.Count &&
             sockets.Select(socket => socket.Stone.Kind).Distinct().Count() == sockets.Count);
 
-    public static EquipmentStats Stats(EquipmentStone stone, bool secondaryWeapon = false)
+    public static EquipmentStats Stats(EquipmentStone stone, bool secondaryWeapon = false, decimal mastery = 1m)
     {
-        decimal potency = StoneProgression.Potency(stone) * (secondaryWeapon ? 0.5m : 1m);
+        decimal potency = StoneProgression.Potency(stone) * mastery * (secondaryWeapon ? 0.5m : 1m);
         return stone.Kind switch
         {
             StoneKind.Ruby => new(DamageBonus: 0.01m * potency),

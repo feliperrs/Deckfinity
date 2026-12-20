@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -20,11 +21,13 @@ public enum EquipmentRarity
     Common, Uncommon, Rare, Epic, Legendary, Mythic, Ancient, Divine, Celestial, Transcendent
 }
 
-public sealed record EquipmentItem(Guid Id, EquipmentKind Kind, EquipmentRarity Rarity, int Level = 1, int Prestige = 0,
-    int Experience = 0)
+public sealed record EquipmentItem(Guid Id, EquipmentKind Kind, EquipmentRarity Rarity, int Level = 1,
+    [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default,
+    int Experience = 0, EquipmentSkillRanks Skills = default)
 {
     public bool IsValid() => Id != Guid.Empty && Enum.IsDefined(Kind) && Enum.IsDefined(Rarity) &&
-        EquipmentProgression.ValidExperience(Level, Experience) && Prestige >= 0;
+        EquipmentProgression.ValidExperience(Level, Experience) && Prestige.Sign >= 0 &&
+        Skills.IsValid() && EquipmentSkillTree.AvailablePoints(this).Sign >= 0;
 }
 
 public readonly record struct EquipmentStats(decimal CardPoints = 0, decimal HandBonus = 0, decimal Multiplier = 0,
@@ -32,10 +35,10 @@ public readonly record struct EquipmentStats(decimal CardPoints = 0, decimal Han
     decimal DamageBonus = 0, decimal ShieldResistance = 0)
 {
     public static EquipmentStats operator +(EquipmentStats a, EquipmentStats b) => new(
-        a.CardPoints + b.CardPoints, a.HandBonus + b.HandBonus, a.Multiplier + b.Multiplier,
-        a.DiscardBonus + b.DiscardBonus, a.Plays + b.Plays, a.Discards + b.Discards,
+        ScoreMath.Add(a.CardPoints, b.CardPoints), ScoreMath.Add(a.HandBonus, b.HandBonus), ScoreMath.Add(a.Multiplier, b.Multiplier),
+        ScoreMath.Add(a.DiscardBonus, b.DiscardBonus), a.Plays + b.Plays, a.Discards + b.Discards,
         a.HandSize + b.HandSize, ScoreMath.ClampCoins((long)a.VictoryCoins + b.VictoryCoins),
-        a.DamageBonus + b.DamageBonus, a.ShieldResistance + b.ShieldResistance);
+        ScoreMath.Add(a.DamageBonus, b.DamageBonus), ScoreMath.Add(a.ShieldResistance, b.ShieldResistance));
 }
 
 public sealed record EquippedItem(EquipmentSlot Slot, EquipmentItem Item, SocketedStone[] Stones = null);
@@ -62,6 +65,13 @@ public sealed class EquipmentLoadout
 
     [JsonIgnore] public EquipmentStats Stats => Entries.Aggregate(new EquipmentStats(),
         (stats, entry) => stats + EquipmentCatalog.Stats(entry.Item, entry.Slot, entry.Stones));
+
+    public EquipmentStats AttackSpecializations(BattleContext battle, int playedCount, int scoringCount) =>
+        Entries.Aggregate(new EquipmentStats(), (stats, entry) =>
+            stats + EquipmentSkillTree.AttackSpecialization(entry.Item, entry.Slot, battle, playedCount, scoringCount));
+
+    public int VictorySpecializations(string category) =>
+        Entries.Sum(entry => EquipmentSkillTree.VictorySpecialization(entry.Item, category));
 }
 
 public static class EquipmentCatalog
@@ -94,7 +104,8 @@ public static class EquipmentCatalog
     public static string Name(EquipmentItem item) => $"{item.Rarity} {Names[(int)item.Kind]}";
     public static string Color(EquipmentRarity rarity) => Colors[(int)rarity];
     public static decimal Potency(EquipmentRarity rarity) => Potencies[(int)rarity];
-    public static decimal Potency(EquipmentItem item) => Potency(item.Rarity) * EquipmentProgression.LevelPotency(item.Level);
+    public static decimal Potency(EquipmentItem item) => Potency(item.Rarity) *
+        PrestigeProgression.CombatPotency(EquipmentProgression.PotencyPercent(item)) * EquipmentSkillTree.PowerFactor(item);
     public static int Price(EquipmentRarity rarity) => 4 + (int)rarity * 2;
     public static int Resale(EquipmentRarity rarity) => Price(rarity) / 2;
 
@@ -105,7 +116,7 @@ public static class EquipmentCatalog
         bool secondaryWeapon = item.Kind == EquipmentKind.Weapon && slot == EquipmentSlot.OffHand;
         if (secondaryWeapon) potency *= 0.5m;
         int resource = item.Rarity >= EquipmentRarity.Epic ? 1 : 0;
-        int Points(int value) => (int)Math.Round(value * potency, MidpointRounding.AwayFromZero);
+        decimal Points(int value) => Math.Round(value * potency, MidpointRounding.AwayFromZero);
         var stats = item.Kind switch
         {
             EquipmentKind.Head => new(HandBonus: Points(5)),
@@ -115,14 +126,14 @@ public static class EquipmentCatalog
             EquipmentKind.Chest => new(HandBonus: Points(5), Plays: resource),
             EquipmentKind.Legs => new(CardPoints: Points(3), Discards: resource),
             EquipmentKind.RightFoot => new(CardPoints: Points(3), HandSize: resource),
-            EquipmentKind.LeftFoot => new(VictoryCoins: Points(1)),
+            EquipmentKind.LeftFoot => new(VictoryCoins: (int)Math.Min(int.MaxValue, Points(1))),
             EquipmentKind.Weapon => new(DamageBonus: 0.02m * potency),
-            EquipmentKind.Shield => new(ShieldResistance: 0.05m * potency),
+            EquipmentKind.Shield => new(ShieldResistance: 0.05m * potency + EquipmentSkillTree.ShieldSpecialization(item)),
             _ => default(EquipmentStats)
         };
         if (stones != null)
             foreach (var socket in stones)
-                stats += StoneCatalog.Stats(socket.Stone, secondaryWeapon);
+                stats += StoneCatalog.Stats(socket.Stone, secondaryWeapon, EquipmentSkillTree.StoneFactor(item));
         return stats;
     }
 

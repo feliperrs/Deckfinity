@@ -4,6 +4,14 @@ using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+public static class PrestigeProgression
+{
+    public static BigInteger PotencyPercent(int level, BigInteger prestige) => 100 + level - 1 + 10 * prestige;
+
+    public static decimal CombatPotency(BigInteger percent) =>
+        (decimal)BigInteger.Min(percent, new BigInteger(decimal.MaxValue)) / 100m;
+}
+
 // Prestige has no game-defined maximum. Store its arbitrary-precision counter losslessly.
 public sealed class PrestigeJsonConverter : JsonConverter<BigInteger>
 {

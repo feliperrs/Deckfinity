@@ -17,7 +17,7 @@ public partial class ScoreChallenge
 
     public EnemyHit ResolveHit(ScorePreview preview, BattleContext battle, int playedCount, int scoringCount)
     {
-        var stats = GearStats;
+        var stats = GearStats + Equipment.AttackSpecializations(battle, playedCount, scoringCount);
         return Opponent.Resolve(preview, battle, playedCount, scoringCount, stats.DamageBonus, stats.ShieldResistance);
     }
 }
