@@ -52,7 +52,7 @@ public partial class ScoreChallenge
 
     public bool TryChooseEncounter(int node)
     {
-        if (!AvailableEncounters().Contains(node)) return false;
+        if (PendingEvent != null || !AvailableEncounters().Contains(node)) return false;
         Route.Add(node);
         return true;
     }
@@ -229,7 +229,7 @@ public partial class ScoreChallenge
             PlayerFactor = ScoreMath.Add(1m, ActivePlayer.ScoreBonus),
             DeckFactor = ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
                 1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)), ActiveSkills.DamageFactor),
-                ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context), DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded))),
+                ScoreMath.Multiply(ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context), DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), CurrentEventBonus.DamageFactor)),
             CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, gear.CardPoints), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded) + ActiveSkills.Points + PassiveSkillTree.CardPoints(PassiveSkills, context)),
             HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
                 ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills) + PassiveSkillTree.HandBonus(PassiveSkills, context) + DeckCatalog.HandBonus(ActiveDeck.Kind, combination, context.HasDiscarded))),

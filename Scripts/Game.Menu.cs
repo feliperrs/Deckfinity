@@ -26,7 +26,7 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
-        if (_equipmentView != null || _activeSkillsView != null || _passiveSkillsView != null || _experienceDialog?.Visible == true) return;
+        if (_equipmentView != null || _activeSkillsView != null || _passiveSkillsView != null || _experienceDialog?.Visible == true || _eventHistoryDialog?.Visible == true) return;
         if (_rankChoice != null) return;
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
             DismissOutsideShopCard();
@@ -98,11 +98,7 @@ public partial class Game
     {
         try
         {
-            var selected = _selectedCards.Select(card => _hand.IndexOf(card)).ToArray();
-            new RunSave(_challenge, _state, _damageDealt, _playsRemaining, _discardsRemaining,
-                _deck.Cards.ToArray(), _hand.ToArray(), selected,
-                _playedCards.ToArray(), _discardedCards.ToArray(), _battleHands.ToArray(),
-                _recycledPlayed, _recycledDiscarded).Write();
+            WriteCurrentRun();
             GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
         }
         catch (Exception error)
@@ -110,6 +106,15 @@ public partial class Game
             GD.PushError(error.Message);
             _menu.GetNode<Label>("Message").Text = "Save failed. Your run is still open.";
         }
+    }
+
+    private void WriteCurrentRun()
+    {
+        var selected = _selectedCards.Select(card => _hand.IndexOf(card)).ToArray();
+        new RunSave(_challenge, _state, _damageDealt, _playsRemaining, _discardsRemaining,
+            _deck.Cards.ToArray(), _hand.ToArray(), selected,
+            _playedCards.ToArray(), _discardedCards.ToArray(), _battleHands.ToArray(),
+            _recycledPlayed, _recycledDiscarded).Write();
     }
 
     private void RestoreRun()

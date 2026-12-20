@@ -31,6 +31,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public HashSet<DeckKind> UnlockedDecks { get; private set; } = new() { DeckKind.Standard };
     [JsonInclude] public HashSet<Guid> EliteVictoryClaims { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> CompletedCampaigns { get; private set; } = new();
+    [JsonInclude] public Dictionary<Guid, CampaignEventResolution> CampaignEventClaims { get; private set; } = new();
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
     public EquipmentItem At(EquipmentSlot slot) => Equipped.TryGetValue(slot, out var id) ? Find(id) : null;
@@ -63,7 +64,28 @@ public sealed class EquipmentInventory
         PlayerExperienceClaims != null && PlayerExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         UnlockedDecks != null && UnlockedDecks.Contains(DeckKind.Standard) && UnlockedDecks.All(kind => Enum.IsDefined(kind)) &&
         Decks.Keys.All(UnlockedDecks.Contains) && EliteVictoryClaims != null && !EliteVictoryClaims.Contains(Guid.Empty) &&
-        CompletedCampaigns != null && !CompletedCampaigns.Contains(Guid.Empty);
+        CompletedCampaigns != null && !CompletedCampaigns.Contains(Guid.Empty) && CampaignEventClaims != null &&
+        CampaignEventClaims.All(pair => pair.Value != null && pair.Key == pair.Value.Id && pair.Value.IsValid() &&
+            (pair.Value.Outcome.Equipment == null || Claimed.Contains(pair.Value.Outcome.Equipment.Id)) &&
+            (pair.Value.Outcome.Stone == null || ClaimedStones.Contains(pair.Value.Outcome.Stone.Id)));
+
+    public bool CanClaimCampaignEvent(CampaignEventResolution resolution)
+    {
+        if (resolution == null || !resolution.IsValid()) return false;
+        if (CampaignEventClaims.TryGetValue(resolution.Id, out var existing)) return existing == resolution;
+        var outcome = resolution.Outcome;
+        return (outcome.Equipment == null || Items.Count < Capacity && !Claimed.Contains(outcome.Equipment.Id) && !ClaimedStones.Contains(outcome.Equipment.Id)) &&
+            (outcome.Stone == null || Stones.Count < StoneCatalog.Capacity && !ClaimedStones.Contains(outcome.Stone.Id) && !Claimed.Contains(outcome.Stone.Id));
+    }
+
+    public bool TryClaimCampaignEvent(CampaignEventResolution resolution)
+    {
+        if (!CanClaimCampaignEvent(resolution) || CampaignEventClaims.ContainsKey(resolution.Id)) return false;
+        if (resolution.Outcome.Equipment is EquipmentItem item && !TryGrant(item)) return false;
+        if (resolution.Outcome.Stone is EquipmentStone stone && !TryGrantStone(stone)) return false;
+        CampaignEventClaims.Add(resolution.Id, resolution);
+        return true;
+    }
 
     public bool IsDeckUnlocked(DeckKind kind) => UnlockedDecks.Contains(kind);
 

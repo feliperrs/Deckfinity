@@ -91,6 +91,7 @@ public partial class Game
             button.FocusEntered += () => DescribeMapEncounter(node);
             _mapNodes[node] = button;
         }
+        SetupMapEvents();
     }
 
     private void ShowMap()
@@ -100,6 +101,8 @@ public partial class Game
         _defeat.Hide();
         SetScreen(false, false);
         RenderMap(Campaign.WorldNumber(_challenge.ChoiceBattle));
+        if (_challenge.PendingEvent != null) ShowPendingEvent();
+        else _eventScreen.Hide();
     }
 
     private void RenderMap(int world)
@@ -118,7 +121,7 @@ public partial class Game
                 reachable.UnionWith(Campaign.ConnectionsFrom(node));
 
         _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {Campaign.WorldName(world)}";
-        _mapHint.Text = world == activeWorld ? "Choose a connected encounter to continue." : "World completed";
+        _mapHint.Text = world == activeWorld ? "Choose a connected encounter. Event paths are marked in green." : "World completed";
         for (int i = 0; i < _worldTabs.Length; i++)
             _worldTabs[i].Disabled = i + 1 > activeWorld;
 
@@ -150,8 +153,12 @@ public partial class Game
         var enemy = _challenge.MapEncounterAt(_viewedWorld, node).Opponent;
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
         int reward = _challenge.CalculateReward(battle, 0, 0).BaseReward;
-        button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} coins\n{status}";
-        button.TooltipText = $"{enemy.Description}\nBase reward: {reward} coins";
+        var mapEvent = _challenge.EventAt(_viewedWorld, node);
+        bool visitedEvent = _challenge.EventHistory.Any(entry => entry.Battle == battle && entry.Node == node);
+        string eventLabel = mapEvent.HasValue ? visitedEvent ? " · Event completed" : " · Event" : "";
+        button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} coins\n{status}{eventLabel}";
+        button.TooltipText = $"{enemy.Description}\nBase reward: {reward} coins" +
+            (mapEvent is CampaignEventKind kind ? $"\nEvent: {CampaignEvents.Info(kind).Name}" : "");
         button.Disabled = status != MapNodeState.Available;
         string fill = status switch
         {
@@ -163,6 +170,7 @@ public partial class Game
         string border = status switch
         {
             MapNodeState.Completed => "54cf9a",
+            MapNodeState.Available when mapEvent.HasValue => "9be5bd",
             MapNodeState.Available => "ffda85",
             _ => enemy.Category == "Boss" ? "c54a5a" : status == MapNodeState.Locked ? "8495aa" : "46515d"
         };
@@ -183,12 +191,19 @@ public partial class Game
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
         int reward = _challenge.CalculateReward(battle, 0, 0).BaseReward;
         _mapDetail.Text = $"{enemy.Name} · {enemy.Category}\n{enemy.MaxHp} HP\n\n{enemy.Description}\n\nBase reward: {reward} coins";
+        if (_challenge.EventAt(_viewedWorld, node) is CampaignEventKind kind)
+            _mapDetail.Text += $"\nEvent: {CampaignEvents.Info(kind).Name}";
     }
 
     private void ChooseMapEncounter(int node)
     {
         if (_state != ChallengeState.Map || _viewedWorld != Campaign.WorldNumber(_challenge.ChoiceBattle) ||
-            !_challenge.TryChooseEncounter(node)) return;
+            !_challenge.TryChooseMapEncounter(node)) return;
+        if (_challenge.PendingEvent != null)
+        {
+            ShowPendingEvent();
+            return;
+        }
         if (_challenge.Reward == null)
             ResetDeck();
         else

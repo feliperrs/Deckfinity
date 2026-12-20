@@ -33,6 +33,13 @@ public partial class Game
         stoneExperience = PassiveSkillTree.BonusExperience(passive, 5, stoneExperience);
         playerExperience = DeckCatalog.BonusExperience(_challenge.ActiveDeck.Kind, playerExperience);
         deckExperience = DeckCatalog.BonusExperience(_challenge.ActiveDeck.Kind, deckExperience);
+        var eventBonus = _challenge.CurrentEventBonus;
+        playerExperience = eventBonus.BonusExperience(playerExperience);
+        deckExperience = eventBonus.BonusExperience(deckExperience);
+        cardExperience = eventBonus.BonusExperience(cardExperience);
+        artifactExperience = eventBonus.BonusExperience(artifactExperience);
+        experience = eventBonus.BonusExperience(experience);
+        stoneExperience = eventBonus.BonusExperience(stoneExperience);
         try
         {
             EquipmentStore.Update(inventory =>

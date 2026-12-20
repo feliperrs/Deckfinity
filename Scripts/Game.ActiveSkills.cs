@@ -70,7 +70,7 @@ public partial class Game
 
     private void OpenActiveSkills()
     {
-        if (_activeSkillsView != null || _passiveSkillsView != null || _state is not (ChallengeState.Map or ChallengeState.Shopping) ||
+        if (_activeSkillsView != null || _passiveSkillsView != null || _challenge.PendingEvent != null || _state is not (ChallengeState.Map or ChallengeState.Shopping) ||
             _challenge.CurrentShop?.Opening != null) return;
         ClearShopSelection();
         _layout.Hide();

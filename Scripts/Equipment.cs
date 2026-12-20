@@ -183,6 +183,17 @@ public static class EquipmentCatalog
         return Roll(id, RandomFor(id), MaximumRarity(Campaign.WorldNumber(completedBattle + 1), false));
     }
 
+    public static EquipmentItem EventReward(Guid id, int world, EquipmentRarity minimum)
+    {
+        int first = (int)minimum, last = (int)MaximumRarity(world, false);
+        if (first < 0 || first > last) throw new ArgumentOutOfRangeException(nameof(minimum));
+        var random = RandomFor(id);
+        int roll = random.Next(Weights.Skip(first).Take(last - first + 1).Sum());
+        int index = first;
+        while (roll >= Weights[index]) roll -= Weights[index++];
+        return new EquipmentItem(id, (EquipmentKind)random.Next(10), (EquipmentRarity)index);
+    }
+
     private static EquipmentItem Roll(Guid id, Random random, EquipmentRarity maximum)
     {
         int roll = random.Next(Weights.Take((int)maximum + 1).Sum());
