@@ -3,7 +3,7 @@ using Godot;
 public partial class Game
 {
     private Control _victory;
-    private Button _next, _victoryMenu;
+    private Button _next, _victoryMenu, _victoryGear;
     private Tween _payout;
 
     private void SetScreen(bool playing, bool won)
@@ -46,12 +46,12 @@ public partial class Game
         Text("Opponent", "", 105, 17, "93e9dc");
         Text("Progress", "", 125, 14, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Greed" };
+        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Equipment", "Greed" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 148 + i * 19;
-            Text(keys[i], "", y, 16, "e2edff", HorizontalAlignment.Left);
-            Text(keys[i] + "Value", "", y, 16, "ffda80", HorizontalAlignment.Right);
+            int y = 148 + i * 17;
+            Text(keys[i], "", y, 15, "e2edff", HorizontalAlignment.Left);
+            Text(keys[i] + "Value", "", y, 15, "ffda80", HorizontalAlignment.Right);
         }
         var strip = Place(new Panel(), "TotalStrip", 262, 287, 436, 58, _victory);
         strip.AddThemeStyleboxOverride("panel", CardStyle("15394a"));
@@ -60,9 +60,12 @@ public partial class Game
         Text("Balance", "", 347, 21, "fff2d2");
         Text("Gift", "", 397, 15, "ffda85");
         Text("Wisdom", "", 377, 15, "89d6ff");
-        _victoryMenu = ActionButton("Menu", "Main Menu", 263, 423, 182, 54, "194764", _victory);
-        _next = ActionButton("Next", "Shop", 459, 423, 238, 54, "087759", _victory);
+        Text("Loot", "", 418, 14, "93e9dc");
+        _victoryMenu = ActionButton("Menu", "Main Menu", 263, 451, 132, 50, "194764", _victory);
+        _victoryGear = ActionButton("Gear", "Equipment", 403, 451, 132, 50, "194764", _victory);
+        _next = ActionButton("Next", "Shop", 543, 451, 154, 50, "087759", _victory);
         _victoryMenu.Pressed += OnBackPressed;
+        _victoryGear.Pressed += OpenEquipment;
         _next.Pressed += () =>
         {
             _payout?.Kill();
@@ -76,7 +79,9 @@ public partial class Game
         bool final = _state == ChallengeState.Victory;
         _next.Text = final ? "Play Again" : "Choose Path";
         _victoryMenu.Visible = final;
-        _next.Position = new Vector2(final ? 459 : (_victory.Size.X - _next.Size.X) / 2, 423);
+        _victoryGear.Position = new Vector2(final ? 403 : 300, 451);
+        _next.Position = new Vector2(final ? 543 : 459, 451);
+        _next.Size = new Vector2(final ? 154 : 238, 50);
         _next.GrabFocus(hideFocus: true);
 
         void Set(string name, string text) => _victory.GetNode<Label>(name).Text = text;
@@ -98,6 +103,9 @@ public partial class Game
         Set("Blessing", _challenge.WorldBlessing.Info().Name);
         _victory.GetNode<Label>("Blessing").Visible = reward.BlessingBonus > 0;
         _victory.GetNode<Label>("BlessingValue").Visible = reward.BlessingBonus > 0;
+        Set("Equipment", "Equipment bonuses");
+        _victory.GetNode<Label>("Equipment").Visible = reward.EquipmentBonus > 0;
+        _victory.GetNode<Label>("EquipmentValue").Visible = reward.EquipmentBonus > 0;
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
@@ -107,6 +115,7 @@ public partial class Game
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")
             : "");
+        Set("Loot", CollectEquipmentDrop());
 
         // AwardVictory already credited the wallet. Only animate the displayed numbers.
         int previous = _challenge.Coins - reward.Total;
@@ -137,6 +146,7 @@ public partial class Game
         if (reward.ArtifactBonus > 0) Reveal("Artifacts", reward.ArtifactBonus);
         if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
         if (reward.BlessingBonus > 0) Reveal("Blessing", reward.BlessingBonus);
+        if (reward.EquipmentBonus > 0) Reveal("Equipment", reward.EquipmentBonus);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
     }
 }

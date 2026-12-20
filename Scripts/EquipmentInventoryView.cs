@@ -1,0 +1,312 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public partial class EquipmentInventoryView : Control
+{
+    public event Action Closed;
+    public EquipmentItem Offer { get; set; }
+    internal EquipmentInventory DemoInventory { get; set; }
+
+    private EquipmentInventory _inventory;
+    private readonly Button[] _slots = new Button[10];
+    private readonly List<Guid> _visibleItems = new();
+    private OptionButton _slotFilter, _rarityFilter, _sort;
+    private ItemList _list;
+    private Label _capacity, _credits, _name, _meta, _stats, _comparison, _offerText, _message;
+    private Button _equip, _offHand, _unequip, _sell, _buy;
+    private ConfirmationDialog _confirmSale;
+    private Guid _selectedId, _pendingSale;
+    private EquipmentSlot _targetSlot;
+
+    public override void _Ready()
+    {
+        CustomMinimumSize = new Vector2(960, 540);
+        Place(new ColorRect { Color = new Color("071427") }, 0, 0, 960, 540);
+        Text(DemoInventory == null ? "Equipment" : "Equipment Demo", 20, 13, 300, 41, 29, "ffda85");
+        _capacity = Text("", 325, 22, 260, 26, 16);
+        _credits = Text("", 615, 22, 207, 26, 16, "ffda85");
+        var back = ButtonAt("Back (Esc)", 835, 12, 110, 40);
+        back.Pressed += Close;
+
+        PanelAt(12, 65, 278, 431);
+        PanelAt(300, 65, 321, 431);
+        PanelAt(631, 65, 317, 431);
+        Text("Equipped", 25, 72, 250, 24, 18, "93e9dc");
+        foreach (var slot in Enum.GetValues<EquipmentSlot>())
+        {
+            var button = ButtonAt("", 24, 100 + (int)slot * 38, 254, 34);
+            button.Pressed += () => SelectSlot(slot);
+            _slots[(int)slot] = button;
+        }
+        Text("Off-Hand: weapon at 50% or shield at full power.", 24, 480, 254, 16, 10, "aebbc9");
+
+        _slotFilter = Place(new OptionButton(), 310, 76, 148, 32);
+        _slotFilter.AddItem("All slots");
+        foreach (var slot in Enum.GetValues<EquipmentSlot>()) _slotFilter.AddItem(EquipmentCatalog.SlotName(slot));
+        _rarityFilter = Place(new OptionButton(), 463, 76, 148, 32);
+        _rarityFilter.AddItem("All rarities");
+        foreach (var rarity in Enum.GetValues<EquipmentRarity>()) _rarityFilter.AddItem(rarity.ToString());
+        _sort = Place(new OptionButton(), 310, 113, 301, 32);
+        foreach (string order in new[] { "Rarity: high to low", "Level: high to low", "Prestige: high to low", "Potency: high to low" })
+            _sort.AddItem(order);
+        _slotFilter.ItemSelected += _ => Refresh();
+        _rarityFilter.ItemSelected += _ => Refresh();
+        _sort.ItemSelected += _ => Refresh();
+        _list = Place(new ItemList(), 310, 151, 301, 333);
+        _list.AddThemeFontSizeOverride("font_size", 14);
+        _list.ItemSelected += index => SelectItem(_visibleItems[(int)index]);
+
+        _name = Text("Select an equipment item", 643, 74, 294, 32, 22, "ffda85");
+        _meta = Text("", 643, 107, 294, 27, 14, "aebbc9");
+        _stats = Text("", 643, 138, 294, 82, 15, "e2edff");
+        _comparison = Text("", 643, 222, 294, 82, 14, "93e9dc");
+        _equip = ButtonAt("Equip", 643, 306, 142, 35);
+        _offHand = ButtonAt("Equip Off-Hand", 792, 306, 145, 35);
+        _equip.Pressed += () => EquipSelected(SelectedItem?.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon : _targetSlot);
+        _offHand.Pressed += () => EquipSelected(EquipmentSlot.OffHand);
+        _unequip = ButtonAt("Unequip", 643, 347, 142, 35);
+        _unequip.Pressed += () =>
+        {
+            if (_inventory?.SlotOf(_selectedId) is EquipmentSlot slot)
+                Change(inventory => inventory.TryUnequip(slot), "Equipment unequipped.");
+        };
+        _sell = ButtonAt("Sell", 792, 347, 145, 35);
+        _sell.Pressed += ConfirmSale;
+        _offerText = Text("", 643, 391, 294, 50, 13, "ffda85");
+        _buy = ButtonAt("Buy equipment", 643, 446, 294, 38);
+        _buy.Pressed += () =>
+        {
+            if (Offer != null) Change(inventory => inventory.TryPurchase(Offer), "Equipment purchased.");
+        };
+        _message = Text("", 20, 506, 920, 28, 15, "ffda85");
+        _confirmSale = new ConfirmationDialog { Title = "Sell Equipment", OkButtonText = "Sell" };
+        _confirmSale.Confirmed += () =>
+        {
+            if (Change(inventory => inventory.TrySell(_pendingSale), "Equipment sold for permanent credits."))
+            {
+                _selectedId = Guid.Empty;
+                Refresh();
+            }
+        };
+        AddChild(_confirmSale);
+
+        try
+        {
+            _inventory = DemoInventory ?? EquipmentStore.Load();
+            Refresh();
+            if (DemoInventory != null)
+            {
+                _message.Text = "Demo inventory · sample items only. Changes reset on exit.";
+                if (_inventory.At(EquipmentSlot.MainWeapon) is EquipmentItem weapon)
+                    SelectItem(weapon.Id);
+                Refresh();
+            }
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            _message.Text = "Could not load equipment inventory.";
+            Refresh();
+        }
+        back.GrabFocus();
+    }
+
+    private EquipmentItem SelectedItem => _inventory?.Find(_selectedId);
+
+    private T Place<T>(T child, int x, int y, int width, int height) where T : Control
+    {
+        child.Position = new Vector2(x, y);
+        child.Size = new Vector2(width, height);
+        AddChild(child);
+        return child;
+    }
+
+    private static StyleBoxFlat Skin(string fill, string border)
+    {
+        var style = new StyleBoxFlat
+        {
+            BgColor = new Color(fill), BorderColor = new Color(border),
+            CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6,
+            CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6
+        };
+        style.SetBorderWidthAll(2);
+        return style;
+    }
+
+    private void PanelAt(int x, int y, int width, int height)
+    {
+        var panel = Place(new Panel(), x, y, width, height);
+        panel.AddThemeStyleboxOverride("panel", Skin("0d1d32", "38516b"));
+    }
+
+    private Label Text(string value, int x, int y, int width, int height, int fontSize, string color = "e2edff")
+    {
+        var label = Place(new Label
+        {
+            Text = value, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MouseFilter = MouseFilterEnum.Ignore
+        }, x, y, width, height);
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        label.AddThemeColorOverride("font_color", new Color(color));
+        return label;
+    }
+
+    private Button ButtonAt(string text, int x, int y, int width, int height)
+    {
+        var button = Place(new Button { Text = text, ClipText = true }, x, y, width, height);
+        button.AddThemeFontSizeOverride("font_size", 14);
+        button.AddThemeStyleboxOverride("normal", Skin("13374b", "668798"));
+        button.AddThemeStyleboxOverride("hover", Skin("1d5365", "ffda85"));
+        button.AddThemeStyleboxOverride("pressed", Skin("102c3c", "ffda85"));
+        button.AddThemeStyleboxOverride("disabled", Skin("172637", "35495c"));
+        return button;
+    }
+
+    private void SelectSlot(EquipmentSlot slot)
+    {
+        _targetSlot = slot;
+        _selectedId = _inventory?.At(slot)?.Id ?? Guid.Empty;
+        _slotFilter.Select((int)slot + 1);
+        Refresh();
+    }
+
+    private void SelectItem(Guid id)
+    {
+        _selectedId = id;
+        var item = SelectedItem;
+        if (item == null) return;
+        if (!EquipmentCatalog.Fits(item.Kind, _targetSlot))
+            _targetSlot = item.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon :
+                item.Kind == EquipmentKind.Shield ? EquipmentSlot.OffHand : (EquipmentSlot)item.Kind;
+        RenderDetails();
+    }
+
+    private void EquipSelected(EquipmentSlot slot)
+    {
+        if (Change(inventory => inventory.TryEquip(_selectedId, slot), $"Equipped to {EquipmentCatalog.SlotName(slot)}."))
+        {
+            _targetSlot = slot;
+            Refresh();
+        }
+    }
+
+    private void ConfirmSale()
+    {
+        var item = SelectedItem;
+        if (item == null) return;
+        _pendingSale = item.Id;
+        _confirmSale.DialogText = $"Sell {EquipmentCatalog.Name(item)} for {EquipmentCatalog.Resale(item.Rarity)} Equipment Credits?";
+        _confirmSale.PopupCentered();
+    }
+
+    private bool Change(Func<EquipmentInventory, bool> action, string success)
+    {
+        try
+        {
+            bool changed;
+            if (DemoInventory != null)
+                changed = action(DemoInventory);
+            else
+            {
+                changed = EquipmentStore.Update(action, out var inventory);
+                _inventory = inventory;
+            }
+            _message.Text = (DemoInventory != null ? "Demo · " : "") +
+                (changed ? success : "Equipment action unavailable.");
+            Refresh();
+            return changed;
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.Message);
+            _message.Text = "Could not save equipment. Your previous inventory was retained.";
+            return false;
+        }
+    }
+
+    private void Refresh()
+    {
+        _capacity.Text = $"Inventory  {_inventory?.Items.Count ?? 0} / {EquipmentInventory.Capacity}";
+        _credits.Text = $"Equipment Credits  {_inventory?.Credits ?? 0}";
+        foreach (var slot in Enum.GetValues<EquipmentSlot>())
+        {
+            var item = _inventory?.At(slot);
+            var button = _slots[(int)slot];
+            button.Text = $"{EquipmentCatalog.SlotName(slot)}  ·  {(item == null ? "Empty" : EquipmentCatalog.Name(item))}";
+            button.TooltipText = item == null ? "" : EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot));
+            button.AddThemeColorOverride("font_color", new Color(item == null ? "aebbc9" : EquipmentCatalog.Color(item.Rarity)));
+        }
+        _visibleItems.Clear();
+        _list.Clear();
+        if (_inventory != null)
+        {
+            IEnumerable<EquipmentItem> items = _inventory.Items;
+            if (_slotFilter.Selected > 0) items = items.Where(item => EquipmentCatalog.Fits(item.Kind, (EquipmentSlot)(_slotFilter.Selected - 1)));
+            if (_rarityFilter.Selected > 0) items = items.Where(item => (int)item.Rarity == _rarityFilter.Selected - 1);
+            var ordered = _sort.Selected switch
+            {
+                1 => items.OrderByDescending(item => item.Level).ThenByDescending(item => item.Rarity),
+                2 => items.OrderByDescending(item => item.Prestige).ThenByDescending(item => item.Rarity),
+                3 => items.OrderByDescending(item => EquipmentCatalog.Potency(item.Rarity)),
+                _ => items.OrderByDescending(item => item.Rarity)
+            };
+            foreach (var item in ordered.ThenBy(item => item.Kind).ThenBy(item => item.Id))
+            {
+                string badge = _inventory.SlotOf(item.Id) is EquipmentSlot slot ? $" [{EquipmentCatalog.SlotName(slot)}]" : "";
+                int index = _list.AddItem($"{EquipmentCatalog.Name(item)}  Lv.{item.Level}{badge}");
+                _list.SetItemCustomFgColor(index, new Color(EquipmentCatalog.Color(item.Rarity)));
+                _visibleItems.Add(item.Id);
+                if (item.Id == _selectedId) _list.Select(index);
+            }
+        }
+        if (!_visibleItems.Contains(_selectedId)) _selectedId = Guid.Empty;
+        RenderDetails();
+    }
+
+    private void RenderDetails()
+    {
+        var item = SelectedItem;
+        bool valid = item != null;
+        _name.Text = valid ? EquipmentCatalog.Name(item) : "Select an equipment item";
+        _name.AddThemeColorOverride("font_color", new Color(valid ? EquipmentCatalog.Color(item.Rarity) : "ffda85"));
+        _meta.Text = valid ? $"Level {item.Level}  ·  Prestige {item.Prestige}  ·  ×{EquipmentCatalog.Potency(item.Rarity):0.##}" : "";
+        _stats.Text = valid ? EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, _targetSlot)) : "";
+        var current = _inventory?.At(_targetSlot);
+        _comparison.Text = valid ? $"{EquipmentCatalog.SlotName(_targetSlot)} · {(current == null ? "Empty" : EquipmentCatalog.Name(current))}" +
+            (current == null ? "" : $"\n{EquipmentCatalog.Describe(EquipmentCatalog.Stats(current, _targetSlot))}") : "";
+        _equip.Text = valid && item.Kind == EquipmentKind.Weapon ? "Equip Main" : "Equip";
+        _equip.Disabled = !valid;
+        _offHand.Visible = valid && item.Kind == EquipmentKind.Weapon;
+        _offHand.Disabled = !valid;
+        _unequip.Disabled = !valid || !_inventory.SlotOf(_selectedId).HasValue;
+        _sell.Disabled = !valid;
+        _sell.Text = valid ? $"Sell · {EquipmentCatalog.Resale(item.Rarity)} credits" : "Sell";
+        _offerText.Visible = Offer != null;
+        _buy.Visible = Offer != null;
+        if (Offer != null)
+        {
+            bool sold = _inventory?.Claimed.Contains(Offer.Id) == true;
+            int price = EquipmentCatalog.Price(Offer.Rarity);
+            var slot = Offer.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon :
+                Offer.Kind == EquipmentKind.Shield ? EquipmentSlot.OffHand : (EquipmentSlot)Offer.Kind;
+            string stats = EquipmentCatalog.Describe(EquipmentCatalog.Stats(Offer, slot));
+            _offerText.Text = $"Shop · {EquipmentCatalog.Name(Offer)} · {price} credits\n{stats.Replace("\n", " · ")}";
+            _buy.Text = sold ? "Purchased" : "Buy equipment";
+            _buy.Disabled = _inventory == null || sold || _inventory.Items.Count >= EquipmentInventory.Capacity || _inventory.Credits < price;
+            _buy.TooltipText = $"{EquipmentCatalog.Name(Offer)}\n{stats}\nPrice: {price} Equipment Credits";
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (Visible && !_confirmSale.Visible && input.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            Close();
+        }
+    }
+
+    private void Close() => Closed?.Invoke();
+}

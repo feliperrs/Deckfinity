@@ -7,8 +7,9 @@ public record ChallengeReward(int BaseReward, int PlaysBonus, int DiscardBonus, 
     public int WisdomTotal { get; init; }
     public int ArtifactBonus { get; init; }
     public int BlessingBonus { get; init; }
+    public int EquipmentBonus { get; init; }
     public int GreedBonus { get; init; }
-    public int Total => ArtifactBonus + BaseReward + PlaysBonus + DiscardBonus + GoldenBonus + BlessingBonus + GreedBonus;
+    public int Total => ArtifactBonus + BaseReward + PlaysBonus + DiscardBonus + GoldenBonus + BlessingBonus + EquipmentBonus + GreedBonus;
 }
 
 public static class RewardCalculator

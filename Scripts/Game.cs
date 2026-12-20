@@ -64,6 +64,7 @@ public partial class Game : CenterContainer
 
     private void StartRun()
     {
+        SyncEquipment();
         _deck = new Deck(System.Array.Empty<Card>());
         _hand = new List<Card>();
         _selectedCards.Clear();
@@ -78,6 +79,7 @@ public partial class Game : CenterContainer
     private void ResetDeck()
     {
         ClearShopSelection();
+        if (_state != ChallengeState.Playing) SyncEquipment();
         _state = ChallengeState.Playing;
         _battleHands.Clear();
         _challenge.BattleSpells = new();
@@ -227,7 +229,7 @@ public partial class Game : CenterContainer
             _scoring = scoring.ToHashSet();
             scoringCount = scoring.Length;
         }
-        var hit = _challenge.Opponent.Resolve(preview, battle, _selectedCards.Count, scoringCount);
+        var hit = _challenge.ResolveHit(preview, battle, _selectedCards.Count, scoringCount);
         RenderPreview(preview, hit);
         _playHandButton.Disabled = _playsRemaining == 0 || !CanPlaySelection;
         _discardButton.Disabled = !CanDiscard || !HasValidSelection();

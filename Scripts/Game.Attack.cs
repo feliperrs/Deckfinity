@@ -15,7 +15,7 @@ public partial class Game
         var preview = _challenge.ScoreHand(_selectedCards, out var scoringCards, _hand, effects.Multiplier,
             _playsRemaining, plan, battle, effects);
         var enemy = _challenge.Opponent;
-        var hit = enemy.Resolve(preview, battle, _selectedCards.Count, scoringCards.Length);
+        var hit = _challenge.ResolveHit(preview, battle, _selectedCards.Count, scoringCards.Length);
         int hp = enemy.MaxHp - _damageDealt;
 
         _battle.GetNode<Control>("Trait").Hide();

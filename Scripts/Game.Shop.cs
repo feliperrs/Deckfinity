@@ -50,7 +50,10 @@ public partial class Game
             "Portrait", 18, 235, 180, 105, sidebar);
         _opponentName = ShopText(sidebar, "Name", "", 0, 344, 216, 21);
         _shopStats = ShopText(sidebar, "Stats", "", 0, 376, 216, 14, "c3dfeb");
-        ActionButton("Menu", "Menu (Esc)", 18, 470, 180, 46, "194764", sidebar).Pressed += OnBackPressed;
+        var gear = ActionButton("Equipment", "Equipment", 16, 470, 108, 46, "194764", sidebar);
+        gear.AddThemeFontSizeOverride("font_size", 14);
+        gear.Pressed += OpenEquipment;
+        ActionButton("Menu", "Menu", 130, 470, 70, 46, "194764", sidebar).Pressed += OnBackPressed;
 
         SetupArtifacts();
         SetupConsumables();
@@ -282,6 +285,7 @@ public partial class Game
     {
         ClearShopSelection();
         _state = ChallengeState.Shopping;
+        SyncEquipment();
         if (ShowChameleonChoice()) return;
         SetScreen(false, false);
         if (_challenge.CurrentShop.Opening != null)

@@ -221,10 +221,13 @@ public partial class ScoreChallenge
             for (int i = 0; i < card.Enhancements.Copies(Enhancement.Steel); i++)
                 multiplier *= 1.5m;
         }
+        var gear = GearStats;
         return score with
         {
-            HandBonus = score.HandBonus + BattleSpells.Points,
-            Multiplier = (multiplier + BattleSpells.Mult) * BattleSpells.Factor
+            CardPoints = score.CardPoints + gear.CardPoints,
+            HandBonus = score.HandBonus + BattleSpells.Points + gear.HandBonus +
+                (context.HasDiscarded ? gear.DiscardBonus : 0),
+            Multiplier = (multiplier + BattleSpells.Mult) * BattleSpells.Factor + gear.Multiplier
         };
     }
 
@@ -240,7 +243,8 @@ public partial class ScoreChallenge
         {
             Gift = GrantVictoryCard(),
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
-            BlessingBonus = VictoryBlessingCoins(usedDiscard)
+            BlessingBonus = VictoryBlessingCoins(usedDiscard),
+            EquipmentBonus = GearStats.VictoryCoins
         };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
             Reward = Reward with { GreedBonus = Reward.GreedBonus + Reward.Total };

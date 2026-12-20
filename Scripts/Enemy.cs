@@ -61,24 +61,27 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
         return (hit.Multiplier, hit.Damage);
     }
 
-    public EnemyHit Resolve(ScorePreview hand, BattleContext battle, int playedCount, int scoringCount)
+    public EnemyHit Resolve(ScorePreview hand, BattleContext battle, int playedCount, int scoringCount,
+        decimal damageBonus = 0, decimal shieldResistance = 0)
     {
         if (hand.Multiplier == 0)
             return default;
 
         bool repeated = battle.PreviousCombination != null && battle.PreviousCombination == hand.Combination;
         bool highHealth = 2L * (MaxHp - (long)battle.DamageDealt) > MaxHp;
-        decimal cardPoints = Ability == Passive.ReducedCardPoints ? hand.CardPoints * 0.8m : hand.CardPoints;
-        decimal handBonus = Ability == Passive.ReducedHandBonus ? hand.HandBonus * 0.8m : hand.HandBonus;
+        decimal reducedFactor = Math.Min(1, 0.8m + shieldResistance);
+        decimal flatPenalty = 1m - shieldResistance;
+        decimal cardPoints = Ability == Passive.ReducedCardPoints ? hand.CardPoints * reducedFactor : hand.CardPoints;
+        decimal handBonus = Ability == Passive.ReducedHandBonus ? hand.HandBonus * reducedFactor : hand.HandBonus;
         decimal multiplier = hand.Multiplier;
         multiplier = Ability switch
         {
-            Passive.LowerMultiplier => Math.Max(1, multiplier - 1),
-            Passive.EarlyMultiplierPenalty when battle.PreviousPlays < 2 => Math.Max(1, multiplier - 1),
-            Passive.RepeatMultiplierPenalty when repeated => Math.Max(1, multiplier - 2),
-            Passive.MultiplierResistance => Math.Max(1, multiplier * 0.8m),
-            Passive.HighHealthMultiplierPenalty when highHealth => Math.Max(1, multiplier - 2),
-            Passive.VoidPhases when !highHealth => Math.Max(1, multiplier - 2),
+            Passive.LowerMultiplier => Math.Max(1, multiplier - flatPenalty),
+            Passive.EarlyMultiplierPenalty when battle.PreviousPlays < 2 => Math.Max(1, multiplier - flatPenalty),
+            Passive.RepeatMultiplierPenalty when repeated => Math.Max(1, multiplier - 2 * flatPenalty),
+            Passive.MultiplierResistance => Math.Max(1, multiplier * reducedFactor),
+            Passive.HighHealthMultiplierPenalty when highHealth => Math.Max(1, multiplier - 2 * flatPenalty),
+            Passive.VoidPhases when !highHealth => Math.Max(1, multiplier - 2 * flatPenalty),
             _ => multiplier
         };
         decimal factor = Ability switch
@@ -99,7 +102,8 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
             Passive.VoidPhases when highHealth => 0.8m,
             _ => 1m
         };
+        if (factor < 1) factor = Math.Min(1, factor + shieldResistance);
         return new EnemyHit(cardPoints, handBonus, multiplier,
-            decimal.Truncate((cardPoints + handBonus) * multiplier * factor));
+            decimal.Truncate((cardPoints + handBonus) * multiplier * (1 + damageBonus) * factor));
     }
 }

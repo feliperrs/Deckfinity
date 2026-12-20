@@ -4,6 +4,7 @@ public partial class MainMenu : CenterContainer
 {
     private VBoxContainer _confirmation;
     private Label _message;
+    private EquipmentInventoryView _equipmentView;
 
     public override void _Ready()
     {
@@ -13,6 +14,9 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/ContinueButton").Pressed += OpenGame;
         GetNode<Button>("Layout/CollectionButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/ArtifactCollection.tscn");
+        GetNode<Button>("Layout/EquipmentButton").Pressed += OpenEquipment;
+        GetNode<Button>("Layout/EquipmentDemoButton").Pressed += () =>
+            GetTree().ChangeSceneToFile("res://Scenes/EquipmentDemo.tscn");
         GetNode<Button>("Layout/QuitButton").Pressed += OnQuitPressed;
         _confirmation.GetNode<Button>("Cancel").Pressed += ShowMainMenu;
         _confirmation.GetNode<Button>("NewRun").Pressed += StartNewRun;
@@ -28,6 +32,8 @@ public partial class MainMenu : CenterContainer
         play.Show();
         resume.Visible = RunSave.Exists;
         GetNode<Button>("Layout/CollectionButton").Show();
+        GetNode<Button>("Layout/EquipmentButton").Show();
+        GetNode<Button>("Layout/EquipmentDemoButton").Visible = OS.IsDebugBuild();
         GetNode<Button>("Layout/QuitButton").Show();
         (resume.Visible ? resume : play).GrabFocus();
     }
@@ -52,6 +58,8 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/PlayButton").Hide();
         GetNode<Button>("Layout/ContinueButton").Hide();
         GetNode<Button>("Layout/CollectionButton").Hide();
+        GetNode<Button>("Layout/EquipmentButton").Hide();
+        GetNode<Button>("Layout/EquipmentDemoButton").Hide();
         GetNode<Button>("Layout/QuitButton").Hide();
         _message.Text = "Start a new run? This will delete your saved run.";
         _message.Show();
@@ -77,6 +85,22 @@ public partial class MainMenu : CenterContainer
     private void OpenGame()
     {
         GetTree().ChangeSceneToFile("res://Scenes/Game.tscn");
+    }
+
+    private void OpenEquipment()
+    {
+        if (_equipmentView != null) return;
+        GetNode<Control>("Layout").Hide();
+        _equipmentView = new EquipmentInventoryView { CustomMinimumSize = new Vector2(960, 540) };
+        _equipmentView.Closed += () =>
+        {
+            _equipmentView.Hide();
+            _equipmentView.QueueFree();
+            _equipmentView = null;
+            GetNode<Control>("Layout").Show();
+            ShowMainMenu();
+        };
+        AddChild(_equipmentView);
     }
 
     private void OnQuitPressed()

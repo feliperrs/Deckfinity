@@ -9,7 +9,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 4;
+    private const int CurrentCampaignVersion = 5;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -35,8 +35,12 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             run.Challenge.MigrateLegacyCampaign(run.CampaignVersion, run.State);
         if (run.CampaignVersion < 3)
             run.Challenge.PreserveLegacyEncounters();
-        if (run.CampaignVersion < CurrentCampaignVersion)
+        if (run.CampaignVersion < 4)
             run.Challenge.PreservePreBalanceEncounters();
+        if (run.CampaignVersion < CurrentCampaignVersion)
+            run.Challenge.AssignLegacyRunId(json);
+        if (run.Challenge.RunId == Guid.Empty || run.Challenge.Equipment == null || !run.Challenge.Equipment.IsValid())
+            throw new InvalidDataException("Invalid equipment loadout.");
         if (!run.Challenge.HasValidRoute(run.State))
             throw new InvalidDataException("Invalid campaign route.");
         if (run.Challenge.RunCards == null || run.Challenge.RunCards.Any(card => !card.IsValid()))

@@ -38,6 +38,19 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Collection"
 
+[node name="EquipmentButton" type="Button" parent="Layout"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Equipment"
+
+[node name="EquipmentDemoButton" type="Button" parent="Layout"]
+visible = false
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Equipment Demo (Test)"
+
 [node name="QuitButton" type="Button" parent="Layout"]
 custom_minimum_size = Vector2(160, 44)
 layout_mode = 2
