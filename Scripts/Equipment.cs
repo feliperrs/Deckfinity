@@ -159,7 +159,7 @@ public static class EquipmentCatalog
 
     private static Random RandomFor(Guid id) => new(BitConverter.ToInt32(id.ToByteArray(), 0));
 
-    public static int DropChance(string category) => category switch { "Boss" => 100, "Elite" => 40, _ => 15 };
+    public static int DropChance(string category, int difficulty = 1) => CampaignDifficulty.DropChance(category switch { "Boss" => 100, "Elite" => 40, _ => 15 }, difficulty);
 
     public static EquipmentRarity MaximumRarity(int world, bool boss) => world switch
     {
@@ -169,11 +169,11 @@ public static class EquipmentCatalog
         _ => throw new ArgumentOutOfRangeException(nameof(world))
     };
 
-    public static EquipmentItem RollDrop(Guid run, int battle, string category)
+    public static EquipmentItem RollDrop(Guid run, int battle, string category, int difficulty = 1)
     {
         var id = StableId($"{run:N}:{battle}:loot");
         var random = RandomFor(id);
-        if (random.Next(100) >= DropChance(category)) return null;
+        if (random.Next(100) >= DropChance(category, difficulty)) return null;
         return Roll(id, random, MaximumRarity(Campaign.WorldNumber(battle), category == "Boss"));
     }
 

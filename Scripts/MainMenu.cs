@@ -13,6 +13,7 @@ public partial class MainMenu : CenterContainer
     private PassiveSkillsView _passiveSkillsView;
     private PlayerProgressionView _playerProgressionView;
     private DeckKind _selectedDeckKind = DeckKind.Standard;
+    private int _selectedDifficulty = 1;
 
     public override void _Ready()
     {
@@ -90,7 +91,7 @@ public partial class MainMenu : CenterContainer
         if (_deckSelection == null)
         {
             _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(920, 0) };
-            _deckSelection.AddThemeConstantOverride("separation", 6);
+            _deckSelection.AddThemeConstantOverride("separation", 4);
             AddChild(_deckSelection);
         }
         foreach (Node child in _deckSelection.GetChildren())
@@ -106,6 +107,28 @@ public partial class MainMenu : CenterContainer
         try
         {
             EquipmentStore.Update(profile => profile.RefreshDeckUnlocks(), out var profile);
+            if (!profile.IsDifficultyUnlocked(_selectedDifficulty)) _selectedDifficulty = 1;
+            var difficultyRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            _deckSelection.AddChild(difficultyRow);
+            var difficultyPicker = new OptionButton { CustomMinimumSize = new Vector2(190, 30) };
+            for (int tier = 1; tier <= CampaignDifficulty.MaxLevel; tier++)
+            {
+                bool unlocked = profile.IsDifficultyUnlocked(tier);
+                difficultyPicker.AddItem($"Difficulty {CampaignDifficulty.Name(tier)}{(unlocked ? "" : " (Locked)")}", tier);
+                difficultyPicker.SetItemDisabled(tier - 1, !unlocked);
+                difficultyPicker.GetPopup().SetItemTooltip(tier - 1, tier == 1 ? "Initially available" :
+                    $"Complete Difficulty {CampaignDifficulty.Name(tier - 1)} to unlock");
+            }
+            difficultyPicker.Select(_selectedDifficulty - 1);
+            difficultyRow.AddChild(difficultyPicker);
+            var difficultyInfo = new Label { Text =
+                $"Enemy HP x{CampaignDifficulty.HealthMultiplier(_selectedDifficulty):0.##}  |  Coins +{CampaignDifficulty.CoinPercent(_selectedDifficulty)}%  |  XP +{CampaignDifficulty.ExperiencePercent(_selectedDifficulty)}%  |  Drop +{2 * (_selectedDifficulty - 1)} pp" };
+            difficultyRow.AddChild(difficultyInfo);
+            difficultyPicker.ItemSelected += index =>
+            {
+                _selectedDifficulty = difficultyPicker.GetItemId((int)index);
+                OnPlayPressed();
+            };
             var grid = new GridContainer { Columns = 4 };
             grid.AddThemeConstantOverride("h_separation", 6);
             grid.AddThemeConstantOverride("v_separation", 4);
@@ -116,7 +139,7 @@ public partial class MainMenu : CenterContainer
                 var info = DeckCatalog.Info(kind);
                 bool unlocked = profile.IsDeckUnlocked(kind);
                 var button = new Button { Text = $"{info.Name}\n{(unlocked ? $"Lv.{entry.Level} · P{entry.Prestige}" : "Locked")}",
-                    CustomMinimumSize = new Vector2(0, 43), SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
+                    CustomMinimumSize = new Vector2(0, 40), SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
                 button.AddThemeFontSizeOverride("font_size", 13);
                 button.TooltipText = $"{info.CardCount} cards · {info.Ability}\n{info.Requirement}";
                 button.Modulate = kind == _selectedDeckKind ? new Color("9be5bd") : unlocked ? Colors.White : new Color("abb5c3");
@@ -252,13 +275,15 @@ public partial class MainMenu : CenterContainer
     {
         try
         {
-            if (!EquipmentStore.Load().IsDeckUnlocked(_selectedDeckKind)) throw new System.InvalidOperationException("The selected deck is locked.");
+            var profile = EquipmentStore.Load();
+            if (!profile.IsDeckUnlocked(_selectedDeckKind) || !profile.IsDifficultyUnlocked(_selectedDifficulty))
+                throw new System.InvalidOperationException("The selected deck or difficulty is locked.");
             RunSave.Clear();
         }
         catch (System.Exception error)
         {
             GD.PushError(error.Message);
-            _message.Text = "Could not start the selected deck. Try again or cancel.";
+            _message.Text = "Could not start the selected deck and difficulty. Try again or cancel.";
             _message.Show();
             if (_deckSelection.Visible)
             {
@@ -268,7 +293,7 @@ public partial class MainMenu : CenterContainer
             }
             return;
         }
-        Game.SelectNextDeck(_selectedDeckKind);
+        Game.SelectNextDeck(_selectedDeckKind, _selectedDifficulty);
         OpenGame();
     }
 

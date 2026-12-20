@@ -6,7 +6,12 @@ public partial class Game : CenterContainer
 {
     private const int PlayCardLimit = 5;
     private static DeckKind _requestedDeck = DeckKind.Standard;
-    internal static void SelectNextDeck(DeckKind kind) => _requestedDeck = kind;
+    private static int _requestedDifficulty = 1;
+    internal static void SelectNextDeck(DeckKind kind, int difficulty = 1)
+    {
+        _requestedDeck = kind;
+        _requestedDifficulty = difficulty;
+    }
     private int SelectionLimit => CanDiscard ? _challenge.DiscardCardLimit : PlayCardLimit;
     private bool CanPlaySelection => HasValidSelection() && _selectedCards.Count <= PlayCardLimit;
     private int _playsRemaining;
@@ -35,10 +40,13 @@ public partial class Game : CenterContainer
         SetupPokerHands();
         DeckKind selected = _requestedDeck;
         _requestedDeck = DeckKind.Standard;
+        int difficulty = _requestedDifficulty;
+        _requestedDifficulty = 1;
         if (RunSave.Exists)
             RestoreRun();
         else
         {
+            _challenge.SetDifficultyForNewRun(difficulty);
             _challenge.InitializeDeck(selected);
             StartRun();
         }
@@ -60,7 +68,9 @@ public partial class Game : CenterContainer
         else if (_state == ChallengeState.GameOver || _state == ChallengeState.Victory)
         {
             DeckKind selected = _challenge.ActiveDeck.Kind;
+            int difficulty = _challenge.Difficulty;
             _challenge = new ScoreChallenge();
+            _challenge.SetDifficultyForNewRun(difficulty);
             _challenge.InitializeDeck(selected);
             _bagPage = 0;
             StartRun();

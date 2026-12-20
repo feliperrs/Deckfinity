@@ -59,10 +59,10 @@ public partial class Game
         Text("Opponent", "", 105, 17, "93e9dc");
         Text("Progress", "", 125, 14, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Equipment", "Deck", "ActiveSkill", "Greed" };
+        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Equipment", "Deck", "ActiveSkill", "Greed", "Difficulty" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 148 + i * 13;
+            int y = 148 + i * 12;
             Text(keys[i], "", y, 12, "e2edff", HorizontalAlignment.Left);
             Text(keys[i] + "Value", "", y, 12, "ffda80", HorizontalAlignment.Right);
         }
@@ -118,7 +118,7 @@ public partial class Game
 
         void Set(string name, string text) => _victory.GetNode<Label>(name).Text = text;
         Set("Heading", final ? "Campaign Victory!" : _challenge.IsWorldBoss ? "World Cleared!" : "Battle Won!");
-        Set("Progress", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld}");
+        Set("Progress", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}");
         Set("Opponent", _challenge.PhoenixHeartUsed
             ? $"{_challenge.Opponent.Name}   ·   Phoenix Heart consumed"
             : $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");
@@ -148,6 +148,9 @@ public partial class Game
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
+        Set("Difficulty", $"Difficulty bonus (+{CampaignDifficulty.CoinPercent(_challenge.Difficulty)}%)");
+        _victory.GetNode<Label>("Difficulty").Visible = reward.DifficultyBonus > 0;
+        _victory.GetNode<Label>("DifficultyValue").Visible = reward.DifficultyBonus > 0;
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :
             reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
         Set("Wisdom", reward.WisdomCard is Consumable card
@@ -162,7 +165,13 @@ public partial class Game
         _playerExperienceReceipt = null;
         _activeSkillPointEarned = false;
         _passiveSkillPointEarned = false;
-        EnsureEquipmentExperience();
+        if (EnsureEquipmentExperience() && final)
+        {
+            string cleared = $"Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)} cleared";
+            Set("Progress", _challenge.Difficulty < CampaignDifficulty.MaxLevel
+                ? $"{cleared} | Difficulty {CampaignDifficulty.Name(_challenge.Difficulty + 1)} available"
+                : cleared);
+        }
         string lootText = $"{CollectEquipmentDrop()}  ·  {CollectStoneDrop()}";
         Set("Loot", lootText);
         _victory.GetNode<Label>("Loot").TooltipText = lootText;
@@ -201,6 +210,7 @@ public partial class Game
         if (reward.DeckBonus > 0) Reveal("Deck", reward.DeckBonus);
         if (playerSkillCoins > 0) Reveal("ActiveSkill", playerSkillCoins);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
+        if (reward.DifficultyBonus > 0) Reveal("Difficulty", reward.DifficultyBonus);
     }
 
     private bool EnsureEquipmentExperience()

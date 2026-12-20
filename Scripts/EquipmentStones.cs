@@ -66,13 +66,13 @@ public static class StoneCatalog
         };
     }
 
-    public static int DropChance(string category) => category switch { "Boss" => 100, "Elite" => 30, _ => 10 };
+    public static int DropChance(string category, int difficulty = 1) => CampaignDifficulty.DropChance(category switch { "Boss" => 100, "Elite" => 30, _ => 10 }, difficulty);
 
-    public static EquipmentStone RollDrop(Guid run, int battle, string category)
+    public static EquipmentStone RollDrop(Guid run, int battle, string category, int difficulty = 1)
     {
         var id = EquipmentCatalog.StableId($"{run:N}:{battle}:stone-loot");
         var random = new Random(BitConverter.ToInt32(id.ToByteArray(), 0));
-        if (random.Next(100) >= DropChance(category)) return null;
+        if (random.Next(100) >= DropChance(category, difficulty)) return null;
         return new EquipmentStone(id, (StoneKind)random.Next(8));
     }
 

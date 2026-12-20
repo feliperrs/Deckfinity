@@ -120,7 +120,7 @@ public partial class Game
             if (reachable.Contains(node))
                 reachable.UnionWith(Campaign.ConnectionsFrom(node));
 
-        _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {Campaign.WorldName(world)}";
+        _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {Campaign.WorldName(world)} | Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}";
         _mapHint.Text = world == activeWorld ? "Choose a connected encounter. Event paths are marked in green." : "World completed";
         for (int i = 0; i < _worldTabs.Length; i++)
             _worldTabs[i].Disabled = i + 1 > activeWorld;
@@ -156,7 +156,7 @@ public partial class Game
         var mapEvent = _challenge.EventAt(_viewedWorld, node);
         bool visitedEvent = _challenge.EventHistory.Any(entry => entry.Battle == battle && entry.Node == node);
         string eventLabel = mapEvent.HasValue ? visitedEvent ? " · Event completed" : " · Event" : "";
-        button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} coins\n{status}{eventLabel}";
+        button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} base coins\n{status}{eventLabel}";
         button.TooltipText = $"{enemy.Description}\nBase reward: {reward} coins" +
             (mapEvent is CampaignEventKind kind ? $"\nEvent: {CampaignEvents.Info(kind).Name}" : "");
         button.Disabled = status != MapNodeState.Available;

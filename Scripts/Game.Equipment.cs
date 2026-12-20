@@ -40,6 +40,12 @@ public partial class Game
         artifactExperience = eventBonus.BonusExperience(artifactExperience);
         experience = eventBonus.BonusExperience(experience);
         stoneExperience = eventBonus.BonusExperience(stoneExperience);
+        playerExperience = CampaignDifficulty.Experience(playerExperience, _challenge.Difficulty);
+        deckExperience = CampaignDifficulty.Experience(deckExperience, _challenge.Difficulty);
+        cardExperience = CampaignDifficulty.Experience(cardExperience, _challenge.Difficulty);
+        artifactExperience = CampaignDifficulty.Experience(artifactExperience, _challenge.Difficulty);
+        experience = CampaignDifficulty.Experience(experience, _challenge.Difficulty);
+        stoneExperience = CampaignDifficulty.Experience(stoneExperience, _challenge.Difficulty);
         try
         {
             EquipmentStore.Update(inventory =>
@@ -53,8 +59,10 @@ public partial class Game
                 bool passiveChanged = inventory.TryAwardPassiveSkillPoint(passiveReceiptId, _challenge.Opponent.Category);
                 bool playerChanged = inventory.TryAwardPlayerExperience(playerReceiptId, playerExperience);
                 bool deckVictoryChanged = inventory.RecordDeckUnlockVictory(playerReceiptId, _challenge.RunId, _challenge.Opponent.Category, _challenge.Number == _challenge.Count);
+                bool difficultyChanged = _challenge.Number == _challenge.Count &&
+                    inventory.TryRecordDifficultyCompletion(_challenge.RunId, _challenge.Difficulty);
                 bool unlockChanged = inventory.RefreshDeckUnlocks();
-                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || unlockChanged;
+                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || difficultyChanged || unlockChanged;
             }, out var inventory);
             inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
             inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);
@@ -92,7 +100,7 @@ public partial class Game
 
     private string CollectEquipmentDrop()
     {
-        var item = EquipmentCatalog.RollDrop(_challenge.RunId, _challenge.Number, _challenge.Opponent.Category);
+        var item = EquipmentCatalog.RollDrop(_challenge.RunId, _challenge.Number, _challenge.Opponent.Category, _challenge.Difficulty);
         if (item == null) return "Gear: none";
         try
         {
@@ -110,7 +118,7 @@ public partial class Game
 
     private string CollectStoneDrop()
     {
-        var stone = StoneCatalog.RollDrop(_challenge.RunId, _challenge.Number, _challenge.Opponent.Category);
+        var stone = StoneCatalog.RollDrop(_challenge.RunId, _challenge.Number, _challenge.Opponent.Category, _challenge.Difficulty);
         if (stone == null) return "Stone: none";
         try
         {

@@ -10,7 +10,15 @@ public enum ChallengeState
 public partial class ScoreChallenge
 {
     [JsonInclude] public int Number { get; private set; } = 1;
+    [JsonInclude] public int Difficulty { get; private set; } = 1;
     public int Count => Campaign.BattleCount;
+
+    internal void SetDifficultyForNewRun(int difficulty)
+    {
+        if (!CampaignDifficulty.IsValid(difficulty) || Route.Count != 0 || Number != 1)
+            throw new System.InvalidOperationException("Invalid campaign difficulty selection.");
+        Difficulty = difficulty;
+    }
     [JsonIgnore] public int WorldNumber => Campaign.WorldNumber(Number);
     [JsonIgnore] public int BattleInWorld => Campaign.BattleInWorld(Number);
     [JsonIgnore] public bool IsWorldBoss => BattleInWorld == Campaign.BattlesPerWorld;
@@ -32,11 +40,13 @@ public partial class ScoreChallenge
     public Campaign.Encounter MapEncounterAt(int world, int node)
     {
         int battle = (world - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
-        if (battle <= PreBalanceEncounterCount && Route[battle - 1] == node)
-            return battle <= LegacyEncounterCount
+        var encounter = battle <= PreBalanceEncounterCount && Route[battle - 1] == node
+            ? battle <= LegacyEncounterCount
                 ? Campaign.LegacyEncounterAt(world, node)
-                : Campaign.PreBalanceEncounterAt(world, node);
-        return Campaign.EncounterAt(world, node);
+                : Campaign.PreBalanceEncounterAt(world, node)
+            : Campaign.EncounterAt(world, node);
+        return encounter with { Opponent = encounter.Opponent with
+            { MaxHp = CampaignDifficulty.EnemyHp(encounter.Opponent.MaxHp, Difficulty) } };
     }
 
     internal void PreserveLegacyEncounters() => LegacyEncounterCount = Route?.Count ?? 0;
@@ -263,6 +273,7 @@ public partial class ScoreChallenge
         Reward = Reward with { DeckBonus = ScoreMath.ClampCoins((long)Reward.DeckBonus + DeckSkillTree.VictoryCoinBonus(ActiveDeck.Skills, Reward.Total)) };
         Reward = Reward with { ActiveSkillBonus = ScoreMath.ClampCoins((long)Reward.ActiveSkillBonus + ActiveSkills.VictoryPercentage(Reward.Total)) };
         Reward = Reward with { PassiveSkillBonus = ScoreMath.ClampCoins((long)Reward.PassiveSkillBonus + PassiveSkillTree.VictoryCoinBonus(PassiveSkills, Reward.Total)) };
+        Reward = Reward with { DifficultyBonus = CampaignDifficulty.CoinBonus(Reward.Total, Difficulty) };
         AddCoins(Reward.Total);
         SoldPenalties.Clear();
         DiscardActions = 0;

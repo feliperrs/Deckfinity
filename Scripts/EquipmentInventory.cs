@@ -30,6 +30,8 @@ public sealed class EquipmentInventory
     [JsonInclude] public Dictionary<Guid, PlayerExperienceReceipt> PlayerExperienceClaims { get; private set; } = new();
     [JsonInclude] public HashSet<DeckKind> UnlockedDecks { get; private set; } = new() { DeckKind.Standard };
     [JsonInclude] public HashSet<Guid> EliteVictoryClaims { get; private set; } = new();
+    [JsonInclude] public int HighestDifficultyUnlocked { get; private set; } = 1;
+    [JsonInclude] public Dictionary<Guid, int> DifficultyCompletions { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> CompletedCampaigns { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, CampaignEventResolution> CampaignEventClaims { get; private set; } = new();
 
@@ -64,7 +66,11 @@ public sealed class EquipmentInventory
         PlayerExperienceClaims != null && PlayerExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         UnlockedDecks != null && UnlockedDecks.Contains(DeckKind.Standard) && UnlockedDecks.All(kind => Enum.IsDefined(kind)) &&
         Decks.Keys.All(UnlockedDecks.Contains) && EliteVictoryClaims != null && !EliteVictoryClaims.Contains(Guid.Empty) &&
-        CompletedCampaigns != null && !CompletedCampaigns.Contains(Guid.Empty) && CampaignEventClaims != null &&
+        CompletedCampaigns != null && !CompletedCampaigns.Contains(Guid.Empty) &&
+        CampaignDifficulty.IsValid(HighestDifficultyUnlocked) && DifficultyCompletions != null &&
+        DifficultyCompletions.All(pair => CompletedCampaigns.Contains(pair.Key) && CampaignDifficulty.IsValid(pair.Value) &&
+            HighestDifficultyUnlocked >= Math.Min(CampaignDifficulty.MaxLevel, pair.Value + 1)) &&
+        CampaignEventClaims != null &&
         CampaignEventClaims.All(pair => pair.Value != null && pair.Key == pair.Value.Id && pair.Value.IsValid() &&
             (pair.Value.Outcome.Equipment == null || Claimed.Contains(pair.Value.Outcome.Equipment.Id)) &&
             (pair.Value.Outcome.Stone == null || ClaimedStones.Contains(pair.Value.Outcome.Stone.Id)));
@@ -95,6 +101,26 @@ public sealed class EquipmentInventory
         bool elite = category == "Elite" && EliteVictoryClaims.Add(receiptId);
         bool completed = campaignCompleted && category == "Boss" && CompletedCampaigns.Add(runId);
         return elite || completed;
+    }
+
+    public bool IsDifficultyUnlocked(int level) => CampaignDifficulty.IsValid(level) && level <= HighestDifficultyUnlocked;
+
+    public bool RefreshDifficultyUnlocks()
+    {
+        if (HighestDifficultyUnlocked != 1 ||
+            (CompletedCampaigns.Count == 0 && !PlayerExperienceClaims.Values.Any(receipt => receipt.GrantedExperience == 800)))
+            return false;
+        HighestDifficultyUnlocked = 2;
+        return true;
+    }
+
+    public bool TryRecordDifficultyCompletion(Guid runId, int level)
+    {
+        if (!IsDifficultyUnlocked(level) || !CompletedCampaigns.Contains(runId) || DifficultyCompletions.ContainsKey(runId))
+            return false;
+        DifficultyCompletions.Add(runId, level);
+        HighestDifficultyUnlocked = Math.Max(HighestDifficultyUnlocked, Math.Min(CampaignDifficulty.MaxLevel, level + 1));
+        return true;
     }
 
     public bool RefreshDeckUnlocks()
@@ -434,7 +460,8 @@ public static class EquipmentStore
             inventory = LoadFrom(ProfilePath);
             bool changed = change(inventory);
             bool unlocked = inventory.RefreshDeckUnlocks();
-            if (!changed && !unlocked) return false;
+            bool difficultyUnlocked = inventory.RefreshDifficultyUnlocks();
+            if (!changed && !unlocked && !difficultyUnlocked) return false;
             SaveTo(ProfilePath, inventory);
             return changed;
         }

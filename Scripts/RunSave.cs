@@ -9,7 +9,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 21;
+    private const int CurrentCampaignVersion = 22;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -19,6 +19,8 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     {
         var run = JsonSerializer.Deserialize<RunSave>(json);
         if (run?.Challenge == null || run.Hand == null || run.Deck == null || run.Selected == null
+            || !CampaignDifficulty.IsValid(run.Challenge.Difficulty)
+            || (run.CampaignVersion < 22 && run.Challenge.Difficulty != 1)
             || run.CampaignVersion is < 0 or > CurrentCampaignVersion
             || run.Challenge.Number < 1 || run.Challenge.Number >
                 (run.CampaignVersion == 0 ? 3 : run.Challenge.Count)
