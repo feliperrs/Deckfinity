@@ -15,19 +15,23 @@ public partial class ScoreChallenge
     [JsonIgnore] public string BattleDisplay => IsEndless ? $"{Number}" : $"{Number}/{Count}";
     private readonly Dictionary<int, ProceduralCampaign.World> _generatedWorlds = new();
 
-    internal void SetCampaignForNewRun(CampaignMode mode, Guid? seed = null)
+    internal void SetCampaignForNewRun(CampaignMode mode, Guid? seed = null) =>
+        SetCampaignForNewRunVersion(mode, seed, ProceduralCampaign.Version);
+
+    internal void SetCampaignForNewRunVersion(CampaignMode mode, Guid? seed, int version)
     {
-        if (!Enum.IsDefined(mode) || Route.Count != 0 || Number != 1 || seed == Guid.Empty ||
+        if (!ProceduralCampaign.IsSupportedVersion(version) || !Enum.IsDefined(mode) || Route.Count != 0 || Number != 1 || seed == Guid.Empty ||
             (mode == CampaignMode.Classic && seed.HasValue))
             throw new InvalidOperationException("Invalid campaign selection.");
         IsEndless = mode == CampaignMode.Endless;
         CampaignSeed = mode != CampaignMode.Classic ? seed ?? Guid.NewGuid() : null;
-        GeneratorVersion = CampaignSeed.HasValue ? ProceduralCampaign.Version : 0;
+        GeneratorVersion = CampaignSeed.HasValue ? version : 0;
         _generatedWorlds.Clear();
     }
 
     internal bool HasValidCampaign(int saveVersion) => CampaignSeed.HasValue
-        ? saveVersion >= (IsEndless ? 24 : 23) && CampaignSeed != Guid.Empty && GeneratorVersion == ProceduralCampaign.Version &&
+        ? saveVersion >= (IsEndless ? 24 : 23) && CampaignSeed != Guid.Empty && ProceduralCampaign.IsSupportedVersion(GeneratorVersion) &&
+            (GeneratorVersion == ProceduralCampaign.LegacyVersion || saveVersion >= 27) &&
             LegacyEncounterCount == 0 && PreBalanceEncounterCount == 0
         : GeneratorVersion == 0 && !IsEndless;
 
@@ -36,7 +40,7 @@ public partial class ScoreChallenge
         if (!_generatedWorlds.TryGetValue(world, out var generated))
         {
             if (_generatedWorlds.Count >= 4) _generatedWorlds.Clear();
-            generated = ProceduralCampaign.Generate(CampaignSeed.Value, world, IsEndless);
+            generated = ProceduralCampaign.Generate(CampaignSeed.Value, world, IsEndless, GeneratorVersion);
             _generatedWorlds.Add(world, generated);
         }
         return generated;

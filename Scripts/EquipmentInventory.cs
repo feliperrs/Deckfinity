@@ -115,9 +115,9 @@ public sealed class EquipmentInventory
     public EndlessRecord EndlessBest(DeckKind deck, int difficulty) =>
         EndlessRecords.FirstOrDefault(record => record.Deck == deck && record.Difficulty == difficulty);
 
-    public bool TryRecordEndlessVictory(DeckKind deck, int difficulty, int battlesWon, Guid seed)
+    public bool TryRecordEndlessVictory(DeckKind deck, int difficulty, int battlesWon, Guid seed, int generatorVersion = ProceduralCampaign.LegacyVersion)
     {
-        var candidate = new EndlessRecord(deck, difficulty, battlesWon, seed);
+        var candidate = new EndlessRecord(deck, difficulty, battlesWon, seed, generatorVersion);
         if (!candidate.IsValid() || !IsEndlessUnlocked() || !IsDeckUnlocked(deck) || !IsDifficultyUnlocked(difficulty))
             return false;
         int index = EndlessRecords.FindIndex(record => record.Deck == deck && record.Difficulty == difficulty);

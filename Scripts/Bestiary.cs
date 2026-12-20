@@ -42,8 +42,8 @@ public static class BestiaryCatalog
             foreach (var definition in definitions)
             {
                 foreach (var normal in definition.Normal) AddModel(normal, "Normal", 0, 5);
-                AddModel(definition.Elite, "Elite", 5, 2);
-                AddModel(definition.Boss, "Boss", 7, 1);
+                foreach (var elite in definition.Elite) AddModel(elite, "Elite", 5, 2);
+                foreach (var boss in definition.Boss) AddModel(boss, "Boss", 7, 1);
             }
 
             void AddModel(ProceduralCampaign.EnemyModel model, string category, int start, int count)
@@ -56,8 +56,7 @@ public static class BestiaryCatalog
                     minimum = (int)Math.Round(minimum * 0.9m, MidpointRounding.AwayFromZero);
                     maximum = (int)Math.Round(maximum * 1.1m, MidpointRounding.AwayFromZero);
                 }
-                Passive[] passives = category == "Boss" ? Enumerable.Range(5, 3).Select(node => Campaign.EncounterAt(group, node).Opponent.Ability).Distinct().ToArray()
-                    : templates.Select(enemy => enemy.Ability).Distinct().ToArray();
+                Passive[] passives = ProceduralCampaign.PassivesFor(group, category).Distinct().ToArray();
                 entries.Add(new($"model:{model.Name}", model.Name, category, model.Portrait, group, false,
                     minimum, maximum, definitions.Select(biome => biome.Name).ToArray(), passives));
             }

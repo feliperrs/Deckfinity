@@ -68,6 +68,8 @@ public sealed class RunStatistics
     [JsonInclude] public DeckKind Deck { get; private set; }
     [JsonInclude] public int Difficulty { get; private set; }
     [JsonInclude] public Guid? Seed { get; private set; }
+    [JsonInclude] public int GeneratorVersion { get; private set; }
+    [JsonIgnore] public int SeedVersion => !Seed.HasValue ? 0 : GeneratorVersion == 0 ? ProceduralCampaign.LegacyVersion : GeneratorVersion;
     [JsonInclude] public DateTimeOffset Started { get; private set; }
     [JsonInclude] public DateTimeOffset Updated { get; private set; }
     [JsonInclude] public RunResult Result { get; private set; }
@@ -88,7 +90,7 @@ public sealed class RunStatistics
     public RunStatistics(ScoreChallenge challenge, bool partial)
     {
         RunId = challenge.RunId; Mode = challenge.Mode; Deck = challenge.ActiveDeck.Kind;
-        Difficulty = challenge.Difficulty; Seed = challenge.CampaignSeed; Partial = partial;
+        Difficulty = challenge.Difficulty; Seed = challenge.CampaignSeed; GeneratorVersion = challenge.GeneratorVersion; Partial = partial;
         Started = Updated = DateTimeOffset.UtcNow;
         WorldReached = challenge.WorldNumber;
         Count("Decks", Deck.ToString(), "Used");
@@ -180,7 +182,7 @@ public sealed class RunStatistics
         Result = result; Touch();
     }
     public bool IsValid() => RunId != Guid.Empty && Enum.IsDefined(Mode) && Enum.IsDefined(Deck) &&
-        CampaignDifficulty.IsValid(Difficulty) && Enum.IsDefined(Result) && (Mode == CampaignMode.Classic ? !Seed.HasValue : Seed.HasValue && Seed != Guid.Empty) &&
+        CampaignDifficulty.IsValid(Difficulty) && Enum.IsDefined(Result) && (Mode == CampaignMode.Classic ? !Seed.HasValue && GeneratorVersion == 0 : Seed.HasValue && Seed != Guid.Empty && ProceduralCampaign.IsSupportedVersion(SeedVersion)) &&
         Revision >= 0 && Seconds >= 0 && WorldReached >= 1 && LastStartedBattle >= 0 && LastResolvedBattle >= 0 && LastXpBattle >= 0 &&
         Book != null && Book.IsValid() && InventoryCounts != null && InventoryCounts.All(pair => pair.Key.Contains('|') && pair.Value >= 0) &&
         TrackedFacts != null && !TrackedFacts.Contains(Guid.Empty) && BestiaryEncounters != null &&
@@ -203,7 +205,7 @@ public sealed class StatisticsProfile
         {
             if (current.Revision >= run.Revision || current.Result != RunResult.Active && current.Result != run.Result ||
                 current.Mode != run.Mode || current.Deck != run.Deck || current.Difficulty != run.Difficulty ||
-                current.Seed != run.Seed || current.Started != run.Started || current.Seconds > run.Seconds ||
+                current.Seed != run.Seed || current.SeedVersion != run.SeedVersion || current.Started != run.Started || current.Seconds > run.Seconds ||
                 current.LastStartedBattle > run.LastStartedBattle || current.LastResolvedBattle > run.LastResolvedBattle ||
                 current.LastXpBattle > run.LastXpBattle || !current.TrackedFacts.IsSubsetOf(run.TrackedFacts) ||
                 current.BestiaryEncounters.Any(pair => !run.BestiaryEncounters.TryGetValue(pair.Key, out var next) || !pair.Value.CanUpdateTo(next)) ||

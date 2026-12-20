@@ -53,7 +53,7 @@ public partial class Game
         {
             if (_challenge.CampaignSeed is System.Guid seed)
             {
-                DisplayServer.ClipboardSet(seed.ToString("N"));
+                DisplayServer.ClipboardSet(ProceduralCampaign.FormatSeed(seed, _challenge.GeneratorVersion));
                 _mapSeed.Text = "Seed copied!";
             }
         };
@@ -127,9 +127,10 @@ public partial class Game
         int activeWorld = Campaign.WorldNumber(_challenge.ChoiceBattle);
         if (world < 1 || world > activeWorld) return;
         _viewedWorld = world;
-        _mapSeed.Text = _challenge.CampaignSeed.HasValue ? _challenge.IsEndless ? "Endless | Copy Seed" : "Procedural | Copy Seed" : "Classic";
+        _mapSeed.Text = _challenge.CampaignSeed.HasValue
+            ? $"{(_challenge.IsEndless ? "Endless" : "Procedural")} V{_challenge.GeneratorVersion} | Copy Seed" : "Classic";
         _mapSeed.Disabled = !_challenge.CampaignSeed.HasValue;
-        _mapSeed.TooltipText = _challenge.CampaignSeed?.ToString("N") ?? "Original campaign";
+        _mapSeed.TooltipText = _challenge.CampaignSeed is System.Guid currentSeed ? ProceduralCampaign.FormatSeed(currentSeed, _challenge.GeneratorVersion) : "Original campaign";
         var completed = _challenge.Route.Skip((world - 1) * Campaign.BattlesPerWorld)
             .Take(Campaign.BattlesPerWorld).ToHashSet();
         var available = world == activeWorld

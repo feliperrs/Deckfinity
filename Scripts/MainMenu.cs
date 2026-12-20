@@ -168,15 +168,15 @@ public partial class MainMenu : CenterContainer
             if (_selectedMode == CampaignMode.Endless && !endlessUnlocked) _selectedMode = CampaignMode.Procedural;
             modePicker.Select((int)_selectedMode);
             modeRow.AddChild(modePicker);
-            var seedInput = new LineEdit { PlaceholderText = "Seed (optional, blank = random)", Text = _selectedSeed,
+            var seedInput = new LineEdit { PlaceholderText = "Seed (blank = expanded generator)", Text = _selectedSeed,
                 CustomMinimumSize = new Vector2(345, 30), Editable = _selectedMode != CampaignMode.Classic };
-            seedInput.TooltipText = "Paste a 32-character campaign seed to reproduce a procedural world, enemies, map and events.";
+            seedInput.TooltipText = "Blank starts the expanded generator. Paste v2:GUID for the expanded generator or a previous bare GUID / v1:GUID for the original generation.";
             seedInput.TextChanged += value => _selectedSeed = value;
             modeRow.AddChild(seedInput);
             var randomSeed = new Button { Text = "Random Seed", Disabled = _selectedMode == CampaignMode.Classic };
             randomSeed.Pressed += () =>
             {
-                _selectedSeed = System.Guid.NewGuid().ToString("N");
+                _selectedSeed = ProceduralCampaign.FormatSeed(System.Guid.NewGuid(), ProceduralCampaign.Version);
                 seedInput.Text = _selectedSeed;
             };
             modeRow.AddChild(randomSeed);
@@ -187,13 +187,13 @@ public partial class MainMenu : CenterContainer
             recordLabel.Text = endlessRecord == null ? "Endless record: No victories yet" :
                 $"Endless record: World {endlessRecord.WorldReached} | {endlessRecord.BattlesWon} battles | {endlessRecord.BossesDefeated} bosses";
             if (overall != null) recordLabel.Text += $"  |  Overall best: World {overall.WorldReached}";
-            recordLabel.TooltipText = endlessRecord == null ? "Record for the selected deck and difficulty." : $"Seed: {endlessRecord.Seed:N}";
+            recordLabel.TooltipText = endlessRecord == null ? "Record for the selected deck and difficulty." : $"Seed: {ProceduralCampaign.FormatSeed(endlessRecord.Seed, endlessRecord.SeedVersion)}";
             recordRow.AddChild(recordLabel);
             var useRecordSeed = new Button { Text = "Use Best Seed", Disabled = endlessRecord == null };
             useRecordSeed.Pressed += () =>
             {
                 if (endlessRecord == null) return;
-                _selectedSeed = endlessRecord.Seed.ToString("N");
+                _selectedSeed = ProceduralCampaign.FormatSeed(endlessRecord.Seed, endlessRecord.SeedVersion);
                 seedInput.Text = _selectedSeed;
             };
             recordRow.AddChild(useRecordSeed);
@@ -353,12 +353,13 @@ public partial class MainMenu : CenterContainer
     private void StartNewRun()
     {
         System.Guid? seed = null;
+        int generatorVersion = ProceduralCampaign.Version;
         if (_selectedMode != CampaignMode.Classic && !string.IsNullOrWhiteSpace(_selectedSeed))
         {
-            if (!System.Guid.TryParse(_selectedSeed.Trim(), out var parsed) || parsed == System.Guid.Empty)
+            if (!ProceduralCampaign.TryParseSeed(_selectedSeed, out var parsed, out generatorVersion))
             {
                 if (!_deckScroll.Visible) OnPlayPressed();
-                var dialog = new AcceptDialog { Title = "Invalid Seed", DialogText = "Enter a valid campaign seed or leave the field blank." };
+                var dialog = new AcceptDialog { Title = "Invalid Seed", DialogText = "Enter a valid GUID or a versioned seed (v1:GUID or v2:GUID), or leave the field blank." };
                 _deckSelection.AddChild(dialog);
                 dialog.PopupCentered();
                 return;
@@ -403,7 +404,7 @@ public partial class MainMenu : CenterContainer
             }
             return;
         }
-        Game.SelectNextDeck(_selectedDeckKind, _selectedDifficulty, _selectedMode, seed);
+        Game.SelectNextDeck(_selectedDeckKind, _selectedDifficulty, _selectedMode, seed, generatorVersion);
         OpenGame();
     }
 

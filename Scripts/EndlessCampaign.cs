@@ -59,10 +59,11 @@ public static class EndlessCampaign
 
 public sealed record EndlessScoreFactors(BigInteger DeckUnits, BigInteger PlayerUnits, decimal OtherDeckFactor);
 
-public sealed record EndlessRecord(DeckKind Deck, int Difficulty, int BattlesWon, Guid Seed)
+public sealed record EndlessRecord(DeckKind Deck, int Difficulty, int BattlesWon, Guid Seed, int GeneratorVersion = ProceduralCampaign.LegacyVersion)
 {
+    public int SeedVersion => GeneratorVersion == 0 ? ProceduralCampaign.LegacyVersion : GeneratorVersion;
     public int WorldReached => BattlesWon / Campaign.BattlesPerWorld + 1;
     public int BossesDefeated => BattlesWon / Campaign.BattlesPerWorld;
     public bool IsValid() => Enum.IsDefined(Deck) && CampaignDifficulty.IsValid(Difficulty) &&
-        BattlesWon > 0 && Seed != Guid.Empty;
+        BattlesWon > 0 && Seed != Guid.Empty && ProceduralCampaign.IsSupportedVersion(SeedVersion);
 }

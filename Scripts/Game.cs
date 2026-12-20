@@ -9,12 +9,14 @@ public partial class Game : CenterContainer
     private static int _requestedDifficulty = 1;
     private static CampaignMode _requestedMode = CampaignMode.Classic;
     private static System.Guid? _requestedSeed;
-    internal static void SelectNextDeck(DeckKind kind, int difficulty = 1, CampaignMode mode = CampaignMode.Classic, System.Guid? seed = null)
+    private static int _requestedGeneratorVersion = ProceduralCampaign.Version;
+    internal static void SelectNextDeck(DeckKind kind, int difficulty = 1, CampaignMode mode = CampaignMode.Classic, System.Guid? seed = null, int generatorVersion = ProceduralCampaign.Version)
     {
         _requestedDeck = kind;
         _requestedDifficulty = difficulty;
         _requestedMode = mode;
         _requestedSeed = seed;
+        _requestedGeneratorVersion = generatorVersion;
     }
     private int SelectionLimit => CanDiscard ? _challenge.DiscardCardLimit : PlayCardLimit;
     private bool CanPlaySelection => HasValidSelection() && _selectedCards.Count <= PlayCardLimit;
@@ -48,6 +50,8 @@ public partial class Game : CenterContainer
         _requestedDifficulty = 1;
         CampaignMode mode = _requestedMode;
         System.Guid? seed = _requestedSeed;
+        int generatorVersion = _requestedGeneratorVersion;
+        _requestedGeneratorVersion = ProceduralCampaign.Version;
         _requestedMode = CampaignMode.Classic;
         _requestedSeed = null;
         if (RunSave.Exists)
@@ -55,7 +59,7 @@ public partial class Game : CenterContainer
         else
         {
             _challenge.SetDifficultyForNewRun(difficulty);
-            _challenge.SetCampaignForNewRun(mode, seed);
+            _challenge.SetCampaignForNewRunVersion(mode, seed, generatorVersion);
             _challenge.InitializeDeck(selected);
             StartRun();
         }

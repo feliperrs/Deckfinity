@@ -73,7 +73,7 @@ public partial class StatisticsView : VBoxContainer
         _copySeed = new Button { Text = "Copy Seed", Disabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _copySeed.Pressed += () =>
         {
-            if (_selectedRun?.Seed is Guid seed) DisplayServer.ClipboardSet(seed.ToString("N"));
+            if (_selectedRun?.Seed is Guid seed) DisplayServer.ClipboardSet(ProceduralCampaign.FormatSeed(seed, _selectedRun.SeedVersion));
         };
         buttons.AddChild(_copySeed);
         var back = new Button { Text = "Back", SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -128,7 +128,7 @@ public partial class StatisticsView : VBoxContainer
             foreach (var run in runs.OrderByDescending(run => run.Started))
             {
                 string name = $"{run.Started.ToLocalTime():MM/dd HH:mm} | {run.Mode} | {run.Deck} | {CampaignDifficulty.Name(run.Difficulty)} | {run.Result}";
-                if (!SearchMatches(name + " " + run.Seed + " " + run.Started)) continue;
+                if (!SearchMatches(name + " " + (run.Seed is Guid seed ? ProceduralCampaign.FormatSeed(seed, run.SeedVersion) : "") + " " + run.Started)) continue;
                 _shownRuns.Add(run);
                 _list.AddItem(name);
             }
@@ -187,7 +187,7 @@ public partial class StatisticsView : VBoxContainer
             _details.Text = $"{run.Mode} | {run.Deck} | Difficulty {CampaignDifficulty.Name(run.Difficulty)}\n" +
                 $"Result: {run.Result}\nStarted: {run.Started.ToLocalTime():g}\n" +
                 $"Last recorded: {run.Updated.ToLocalTime():g}\nWorld reached: {run.WorldReached}\n" +
-                $"Duration: {Duration(run.Seconds)}\nSeed: {run.Seed?.ToString("N") ?? "Classic"}\n" +
+                $"Duration: {Duration(run.Seconds)}\nSeed: {(run.Seed is Guid seed ? ProceduralCampaign.FormatSeed(seed, run.SeedVersion) : "Classic")}\n" +
                 (run.Partial ? "Partial tracking: run began before statistics were available.\n" : "") +
                 "\n" + FormatRow(run.General) + "\n\n" +
                 string.Join("\n\n", run.Book.Rows.Values.Where(row => row.Category != "General").OrderBy(row => row.Category).ThenBy(row => row.Identity).Select(FormatRow));

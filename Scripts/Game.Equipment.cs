@@ -71,7 +71,7 @@ public partial class Game
                 bool difficultyChanged = _challenge.Number == Campaign.BattleCount &&
                     inventory.TryRecordDifficultyCompletion(_challenge.RunId, _challenge.Difficulty);
                 bool recordChanged = _challenge.IsEndless && inventory.TryRecordEndlessVictory(
-                    _challenge.ActiveDeck.Kind, _challenge.Difficulty, _challenge.Number, _challenge.CampaignSeed.Value);
+                    _challenge.ActiveDeck.Kind, _challenge.Difficulty, _challenge.Number, _challenge.CampaignSeed.Value, _challenge.GeneratorVersion);
                 bool unlockChanged = inventory.RefreshDeckUnlocks();
                 return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || difficultyChanged || recordChanged || unlockChanged;
             }, out var inventory);
