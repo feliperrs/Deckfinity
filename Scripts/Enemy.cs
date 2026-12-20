@@ -11,10 +11,17 @@ public enum Passive
     VoidPhases
 }
 
-public readonly record struct EnemyHit(decimal CardPoints, decimal HandBonus, decimal Multiplier, decimal Damage);
+public readonly record struct EnemyHit(decimal CardPoints, decimal HandBonus, decimal Multiplier, decimal Damage)
+{
+    public System.Numerics.BigInteger? ExactDamage { get; init; }
+    public System.Numerics.BigInteger DamageAmount => ExactDamage ?? new System.Numerics.BigInteger(Damage);
+}
 
 public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
 {
+    public System.Numerics.BigInteger? ExtendedHealth { get; init; }
+    public System.Numerics.BigInteger Health => ExtendedHealth ?? MaxHp;
+
     public string Description => Ability switch
     {
         Passive.DamageResistance => "Reduces damage by 10% (rounded down).",
@@ -69,7 +76,7 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
 
         shieldResistance = Math.Clamp(shieldResistance, 0m, 1m);
         bool repeated = battle.PreviousCombination != null && battle.PreviousCombination == hand.Combination;
-        bool highHealth = 2L * (MaxHp - (long)battle.DamageDealt) > MaxHp;
+        bool highHealth = 2 * (Health - battle.DamageDealt) > Health;
         decimal reducedFactor = Math.Min(1, 0.8m + shieldResistance);
         decimal flatPenalty = 1m - shieldResistance;
         decimal cardPoints = Ability == Passive.ReducedCardPoints ? hand.CardPoints * reducedFactor : hand.CardPoints;
@@ -108,6 +115,10 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
         damage = ScoreMath.Multiply(damage, ScoreMath.Add(1, damageBonus));
         damage = ScoreMath.Multiply(damage, hand.DeckFactor);
         damage = ScoreMath.Multiply(damage, hand.PlayerFactor);
-        return new EnemyHit(cardPoints, handBonus, multiplier, decimal.Truncate(ScoreMath.Multiply(damage, factor)));
+        return new EnemyHit(cardPoints, handBonus, multiplier, decimal.Truncate(ScoreMath.Multiply(damage, factor)))
+        {
+            ExactDamage = hand.EndlessFactors == null ? null : EndlessCampaign.Damage(cardPoints, handBonus,
+                multiplier, hand.EndlessFactors, ScoreMath.Add(1, damageBonus), factor)
+        };
     }
 }

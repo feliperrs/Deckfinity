@@ -33,6 +33,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public int HighestDifficultyUnlocked { get; private set; } = 1;
     [JsonInclude] public Dictionary<Guid, int> DifficultyCompletions { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> CompletedCampaigns { get; private set; } = new();
+    [JsonInclude] public List<EndlessRecord> EndlessRecords { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, CampaignEventResolution> CampaignEventClaims { get; private set; } = new();
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
@@ -70,6 +71,9 @@ public sealed class EquipmentInventory
         CampaignDifficulty.IsValid(HighestDifficultyUnlocked) && DifficultyCompletions != null &&
         DifficultyCompletions.All(pair => CompletedCampaigns.Contains(pair.Key) && CampaignDifficulty.IsValid(pair.Value) &&
             HighestDifficultyUnlocked >= Math.Min(CampaignDifficulty.MaxLevel, pair.Value + 1)) &&
+        EndlessRecords != null && EndlessRecords.All(record => record != null && record.IsValid() &&
+            IsDeckUnlocked(record.Deck) && IsDifficultyUnlocked(record.Difficulty)) &&
+        EndlessRecords.Select(record => (record.Deck, record.Difficulty)).Distinct().Count() == EndlessRecords.Count &&
         CampaignEventClaims != null &&
         CampaignEventClaims.All(pair => pair.Value != null && pair.Key == pair.Value.Id && pair.Value.IsValid() &&
             (pair.Value.Outcome.Equipment == null || Claimed.Contains(pair.Value.Outcome.Equipment.Id)) &&
@@ -101,6 +105,27 @@ public sealed class EquipmentInventory
         bool elite = category == "Elite" && EliteVictoryClaims.Add(receiptId);
         bool completed = campaignCompleted && category == "Boss" && CompletedCampaigns.Add(runId);
         return elite || completed;
+    }
+
+    public bool IsEndlessUnlocked() => CompletedCampaigns.Count > 0 || HighestDifficultyUnlocked >= 2 ||
+        PlayerExperienceClaims.Values.Any(receipt => receipt.GrantedExperience == 800);
+
+    public EndlessRecord EndlessBest(DeckKind deck, int difficulty) =>
+        EndlessRecords.FirstOrDefault(record => record.Deck == deck && record.Difficulty == difficulty);
+
+    public bool TryRecordEndlessVictory(DeckKind deck, int difficulty, int battlesWon, Guid seed)
+    {
+        var candidate = new EndlessRecord(deck, difficulty, battlesWon, seed);
+        if (!candidate.IsValid() || !IsEndlessUnlocked() || !IsDeckUnlocked(deck) || !IsDifficultyUnlocked(difficulty))
+            return false;
+        int index = EndlessRecords.FindIndex(record => record.Deck == deck && record.Difficulty == difficulty);
+        if (index >= 0)
+        {
+            if (EndlessRecords[index].BattlesWon >= battlesWon) return false;
+            EndlessRecords[index] = candidate;
+        }
+        else EndlessRecords.Add(candidate);
+        return true;
     }
 
     public bool IsDifficultyUnlocked(int level) => CampaignDifficulty.IsValid(level) && level <= HighestDifficultyUnlocked;

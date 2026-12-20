@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 
-public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
+public record RunSave(ScoreChallenge Challenge, ChallengeState State, [property: System.Text.Json.Serialization.JsonConverter(typeof(PrestigeJsonConverter))] System.Numerics.BigInteger Score,
     int Plays, int Discards, Card[] Deck, Card[] Hand, int[] Selected,
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 23;
+    private const int CurrentCampaignVersion = 24;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -22,11 +22,12 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
             || !CampaignDifficulty.IsValid(run.Challenge.Difficulty)
             || (run.CampaignVersion < 22 && run.Challenge.Difficulty != 1)
             || run.CampaignVersion is < 0 or > CurrentCampaignVersion
-            || run.Challenge.Number < 1 || run.Challenge.Number >
-                (run.CampaignVersion == 0 ? 3 : run.Challenge.Count)
+            || run.Score.Sign < 0
+            || run.Challenge.Number < 1 || (!run.Challenge.IsEndless && run.Challenge.Number >
+                (run.CampaignVersion == 0 ? 3 : run.Challenge.Count))
             || run.State is not (ChallengeState.Playing or ChallengeState.ChallengeCleared or ChallengeState.Shopping or ChallengeState.Map)
             || (run.CampaignVersion < 2 && run.State == ChallengeState.Map)
-            || (run.State == ChallengeState.Shopping && run.Challenge.Number >= run.Challenge.Count)
+            || (run.State == ChallengeState.Shopping && !run.Challenge.HasNextBattle)
             || run.Selected.Any(i => i < 0 || i >= run.Hand.Length)
             || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
                 .Concat(run.Discarded ?? Array.Empty<Card>()).Any(c => c == null || !Enum.IsDefined(c.Rank) ||

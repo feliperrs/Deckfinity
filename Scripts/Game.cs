@@ -19,7 +19,7 @@ public partial class Game : CenterContainer
     private int SelectionLimit => CanDiscard ? _challenge.DiscardCardLimit : PlayCardLimit;
     private bool CanPlaySelection => HasValidSelection() && _selectedCards.Count <= PlayCardLimit;
     private int _playsRemaining;
-    private int _damageDealt;
+    private System.Numerics.BigInteger _damageDealt;
     private ChallengeState _state;
     private ScoreChallenge _challenge = new();
     private Button _playHandButton;
@@ -102,7 +102,8 @@ public partial class Game : CenterContainer
         _playedCards.Clear();
         _discardedCards.Clear();
         _recycledPlayed = _recycledDiscarded = 0;
-        _playsRemaining = _discardsRemaining = _damageDealt = 0;
+        _playsRemaining = _discardsRemaining = 0;
+        _damageDealt = 0;
         ShowMap();
     }
 
@@ -229,7 +230,7 @@ public partial class Game : CenterContainer
 
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         var enemy = _challenge.Opponent;
-        RenderBattle(enemy, enemy.MaxHp - _damageDealt);
+        RenderBattle(enemy, enemy.Health - _damageDealt);
         if (lost) ShowDefeat();
     }
 

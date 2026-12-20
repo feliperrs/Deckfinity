@@ -11,10 +11,11 @@ public record ChallengeReward(int BaseReward, int PlaysBonus, int DiscardBonus, 
     public int DeckBonus { get; init; }
     public int ActiveSkillBonus { get; init; }
     public int PassiveSkillBonus { get; init; }
+    public int EndlessBonus { get; init; }
     public int DifficultyBonus { get; init; }
     public int GreedBonus { get; init; }
     public int Total => ScoreMath.ClampCoins((long)ArtifactBonus + BaseReward + PlaysBonus + DiscardBonus +
-        GoldenBonus + BlessingBonus + EquipmentBonus + GreedBonus + DeckBonus + ActiveSkillBonus + PassiveSkillBonus + DifficultyBonus);
+        GoldenBonus + BlessingBonus + EquipmentBonus + GreedBonus + DeckBonus + ActiveSkillBonus + PassiveSkillBonus + DifficultyBonus + EndlessBonus);
 }
 
 public static class RewardCalculator

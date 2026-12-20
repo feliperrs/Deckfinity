@@ -26,10 +26,10 @@ public partial class ScoreChallenge
     [JsonInclude] public int LegacyEncounterCount { get; private set; }
     [JsonInclude] public int PreBalanceEncounterCount { get; private set; }
     [JsonIgnore] public Enemy Opponent => EncounterAt(Number).Opponent;
-    [JsonIgnore] public Enemy NextOpponent => Number < Count && Route.Count > Number ? EncounterAt(Number + 1).Opponent : null;
+    [JsonIgnore] public Enemy NextOpponent => HasNextBattle && Route.Count > Number ? EncounterAt(Number + 1).Opponent : null;
     [JsonIgnore] public int ChoiceBattle => Reward == null
         ? (Number == 1 && Route.Count == 0 ? 1 : 0)
-        : (Number < Count && Route.Count == Number ? Number + 1 : 0);
+        : (HasNextBattle && Route.Count == Number ? Number + 1 : 0);
 
     public Campaign.Encounter EncounterAt(int battle)
     {
@@ -46,6 +46,12 @@ public partial class ScoreChallenge
                 ? Campaign.LegacyEncounterAt(world, node)
                 : Campaign.PreBalanceEncounterAt(world, node)
             : Campaign.EncounterAt(world, node);
+        if (IsEndless)
+        {
+            var health = EndlessCampaign.Health(encounter.Opponent.MaxHp, world, Difficulty);
+            return encounter with { Opponent = encounter.Opponent with
+                { MaxHp = (int)System.Numerics.BigInteger.Min(health, int.MaxValue), ExtendedHealth = health } };
+        }
         return encounter with { Opponent = encounter.Opponent with
             { MaxHp = CampaignDifficulty.EnemyHp(encounter.Opponent.MaxHp, Difficulty) } };
     }
@@ -54,7 +60,7 @@ public partial class ScoreChallenge
     internal void PreservePreBalanceEncounters() => PreBalanceEncounterCount = Route?.Count ?? 0;
 
     public ChallengeReward CalculateReward(int battle, int playsRemaining, int discardsRemaining, int golden = 0)
-        => RewardCalculator.Calculate(battle, playsRemaining, discardsRemaining, golden,
+        => RewardCalculator.Calculate(IsEndless ? EndlessCampaign.RewardBattle(battle) : battle, playsRemaining, discardsRemaining, golden,
             preBalance: battle <= PreBalanceEncounterCount);
 
     public IReadOnlyList<int> AvailableEncounters() => ChoiceBattle == 0
@@ -78,7 +84,7 @@ public partial class ScoreChallenge
 
     internal bool HasValidRoute(ChallengeState state)
     {
-        if (Route == null || Route.Count > Count || LegacyEncounterCount < 0 ||
+        if (Route == null || (!IsEndless && Route.Count > Count) || LegacyEncounterCount < 0 ||
             LegacyEncounterCount > PreBalanceEncounterCount || PreBalanceEncounterCount > Route.Count)
             return false;
         for (int i = 0; i < Route.Count; i++)
@@ -89,7 +95,7 @@ public partial class ScoreChallenge
             return Number == 1 && Reward == null && CurrentShop == null;
         if (state == ChallengeState.Playing)
             return Route.Count == Number && Reward == null && CurrentShop == null;
-        return Number < Count && Reward != null && CurrentShop != null &&
+        return HasNextBattle && Reward != null && CurrentShop != null &&
             Route.Count == Number + (state == ChallengeState.Shopping ? 1 : 0);
     }
     [JsonInclude] public int Coins { get; private set; }
@@ -238,6 +244,11 @@ public partial class ScoreChallenge
         return score with
         {
             PlayerFactor = ScoreMath.Add(1m, ActivePlayer.ScoreBonus),
+            EndlessFactors = IsEndless ? new EndlessScoreFactors(200 + ActiveDeck.ScoreBonusHalfPercent,
+                400 + ActivePlayer.ScoreBonusQuarterPercent,
+                ScoreMath.Multiply(ScoreMath.Multiply(1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded), ActiveSkills.DamageFactor),
+                    ScoreMath.Multiply(ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context),
+                    DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), CurrentEventBonus.DamageFactor))) : null,
             DeckFactor = ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
                 1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)), ActiveSkills.DamageFactor),
                 ScoreMath.Multiply(ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context), DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), CurrentEventBonus.DamageFactor)),
@@ -275,6 +286,7 @@ public partial class ScoreChallenge
         Reward = Reward with { ActiveSkillBonus = ScoreMath.ClampCoins((long)Reward.ActiveSkillBonus + ActiveSkills.VictoryPercentage(Reward.Total)) };
         Reward = Reward with { PassiveSkillBonus = ScoreMath.ClampCoins((long)Reward.PassiveSkillBonus + PassiveSkillTree.VictoryCoinBonus(PassiveSkills, Reward.Total)) };
         Reward = Reward with { DifficultyBonus = CampaignDifficulty.CoinBonus(Reward.Total, Difficulty) };
+        if (IsEndless) Reward = Reward with { EndlessBonus = EndlessCampaign.CoinBonus(Reward.Total, WorldNumber) };
         AddCoins(Reward.Total);
         SoldPenalties.Clear();
         DiscardActions = 0;
@@ -285,7 +297,7 @@ public partial class ScoreChallenge
         PurifyDeck();
         if (!usedDiscard) Grow(Artifact.Survivor);
         if (GrantLegacy() is Artifact legacy) Reward = Reward with { Legacy = legacy };
-        if (Number < Count)
+        if (HasNextBattle)
         {
             CurrentShop = new Shop();
             RerollPrice = StartingRerollPrice;
@@ -296,7 +308,7 @@ public partial class ScoreChallenge
 
     public void Advance()
     {
-        if (Number < Count && Reward != null && Route.Count == Number + 1 && CurrentShop?.Opening == null)
+        if (HasNextBattle && Reward != null && Route.Count == Number + 1 && CurrentShop?.Opening == null)
         {
             Number++;
             ClearScoredCards();
@@ -312,15 +324,15 @@ public partial class ScoreChallenge
 
     [JsonInclude] public bool PhoenixHeartUsed { get; private set; }
 
-    public ChallengeState Evaluate(int damage, int playsRemaining, int handSize, int deckSize)
+    public ChallengeState Evaluate(System.Numerics.BigInteger damage, int playsRemaining, int handSize, int deckSize)
     {
-        var victory = Number == Count ? ChallengeState.Victory : ChallengeState.ChallengeCleared;
-        if (damage >= Opponent.MaxHp || PhoenixHeartUsed) return victory;
+        var victory = !HasNextBattle ? ChallengeState.Victory : ChallengeState.ChallengeCleared;
+        if (damage >= Opponent.Health || PhoenixHeartUsed) return victory;
         if (playsRemaining > 0 && (handSize > 0 || deckSize > 0)) return ChallengeState.Playing;
 
         // Consume the original once, without sale proceeds or a second activation from copies.
         int heart = Artifacts.IndexOf(Artifact.PhoenixHeart);
-        if (heart < 0 || 2L * damage < Opponent.MaxHp) return ChallengeState.GameOver;
+        if (heart < 0 || 2 * damage < Opponent.Health) return ChallengeState.GameOver;
         RemoveArtifactAt(heart);
         PhoenixHeartUsed = true;
         return victory;

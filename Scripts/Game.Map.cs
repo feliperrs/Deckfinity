@@ -43,7 +43,7 @@ public partial class Game
             int world = i + 1;
             var tab = ActionButton($"World{world}", $"World {world}", 10 + i * 67, 62, 64, 34, "26354b", sidebar);
             tab.AddThemeFontSizeOverride("font_size", 13);
-            tab.Pressed += () => RenderMap(world);
+            tab.Pressed += () => RenderMap(_challenge.IsEndless ? MapTabWorld(world - 1) : world);
             _worldTabs[i] = tab;
         }
 
@@ -116,12 +116,18 @@ public partial class Game
         else _eventScreen.Hide();
     }
 
+    private int MapTabWorld(int index)
+    {
+        int active = Campaign.WorldNumber(_challenge.ChoiceBattle);
+        return System.Math.Max(1, active - Campaign.WorldCount + 1) + index;
+    }
+
     private void RenderMap(int world)
     {
         int activeWorld = Campaign.WorldNumber(_challenge.ChoiceBattle);
         if (world < 1 || world > activeWorld) return;
         _viewedWorld = world;
-        _mapSeed.Text = _challenge.CampaignSeed.HasValue ? "Procedural | Copy Seed" : "Classic";
+        _mapSeed.Text = _challenge.CampaignSeed.HasValue ? _challenge.IsEndless ? "Endless | Copy Seed" : "Procedural | Copy Seed" : "Classic";
         _mapSeed.Disabled = !_challenge.CampaignSeed.HasValue;
         _mapSeed.TooltipText = _challenge.CampaignSeed?.ToString("N") ?? "Original campaign";
         var completed = _challenge.Route.Skip((world - 1) * Campaign.BattlesPerWorld)
@@ -134,10 +140,14 @@ public partial class Game
             if (reachable.Contains(node))
                 reachable.UnionWith(_challenge.ConnectionsFrom(world, node));
 
-        _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {_challenge.WorldName(world)} | Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}";
+        _mapHeading.Text = $"{_challenge.WorldDisplay(world)} · {_challenge.WorldName(world)} | Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}";
         _mapHint.Text = world == activeWorld ? "Choose a connected encounter. Event paths are marked in green." : "World completed";
         for (int i = 0; i < _worldTabs.Length; i++)
-            _worldTabs[i].Disabled = i + 1 > activeWorld;
+        {
+            int tabWorld = _challenge.IsEndless ? MapTabWorld(i) : i + 1;
+            _worldTabs[i].Text = $"World {tabWorld}";
+            _worldTabs[i].Disabled = tabWorld > activeWorld;
+        }
 
         _mapDetail.Text = "Hover over an encounter to view its passive ability and base reward.";
         for (int node = 0; node < _mapNodes.Length; node++)
@@ -160,7 +170,7 @@ public partial class Game
         if (available.Count > 0)
             _mapNodes[available.Min()].GrabFocus(hideFocus: true);
         else
-            _worldTabs[world - 1].GrabFocus(hideFocus: true);
+            _worldTabs[_challenge.IsEndless ? world - MapTabWorld(0) : world - 1].GrabFocus(hideFocus: true);
     }
 
     private void RenderMapNode(int node, MapNodeState status)
@@ -172,9 +182,9 @@ public partial class Game
         var mapEvent = _challenge.EventAt(_viewedWorld, node);
         bool visitedEvent = _challenge.EventHistory.Any(entry => entry.Battle == battle && entry.Node == node);
         string eventLabel = mapEvent.HasValue ? visitedEvent ? " · Event completed" : " · Event" : "";
-        button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} base coins\n{status}{eventLabel}";
-        button.AddThemeFontSizeOverride("font_size", _challenge.Mode == CampaignMode.Procedural ? 11 : 14);
-        button.TooltipText = $"{enemy.Name}\n{enemy.Description}\nBase reward: {reward} coins" +
+        button.Text = $"{enemy.Category} · {enemy.Name}\n{EndlessCampaign.DisplayNumber(enemy.Health)} HP · {reward} base coins\n{status}{eventLabel}";
+        button.AddThemeFontSizeOverride("font_size", _challenge.Mode != CampaignMode.Classic ? 11 : 14);
+        button.TooltipText = $"{enemy.Name}\n{enemy.Health} HP\n{enemy.Description}\nBase reward: {reward} coins" +
             (mapEvent is CampaignEventKind kind ? $"\nEvent: {CampaignEvents.Info(kind).Name}" : "");
         button.Disabled = status != MapNodeState.Available;
         string fill = status switch
@@ -207,7 +217,7 @@ public partial class Game
         var enemy = _challenge.MapEncounterAt(_viewedWorld, node).Opponent;
         int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
         int reward = _challenge.CalculateReward(battle, 0, 0).BaseReward;
-        _mapDetail.Text = $"{enemy.Name} · {enemy.Category}\n{enemy.MaxHp} HP\n\n{enemy.Description}\n\nBase reward: {reward} coins";
+        _mapDetail.Text = $"{enemy.Name} · {enemy.Category}\n{EndlessCampaign.DisplayNumber(enemy.Health)} HP\n\n{enemy.Description}\n\nBase reward: {reward} coins";
         if (_challenge.EventAt(_viewedWorld, node) is CampaignEventKind kind)
             _mapDetail.Text += $"\nEvent: {CampaignEvents.Info(kind).Name}";
     }

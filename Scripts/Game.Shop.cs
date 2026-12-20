@@ -309,11 +309,11 @@ public partial class Game
         var next = _challenge.NextOpponent;
         int nextBattle = _challenge.Number + 1;
         _shopScreen.GetNode<Label>("Sidebar/Progress").Text =
-            $"World {Campaign.WorldNumber(nextBattle)}/{Campaign.WorldCount} · Battle {Campaign.BattleInWorld(nextBattle)}/{Campaign.BattlesPerWorld} · {next.Category}";
+            $"{_challenge.WorldDisplay(Campaign.WorldNumber(nextBattle))} · Battle {Campaign.BattleInWorld(nextBattle)}/{Campaign.BattlesPerWorld} · {next.Category}";
         _nextBattle.Text = _challenge.IsWorldBoss ? "Next World" : "Next Battle";
         _opponentName.Text = next.Name;
         _nextPortrait.Texture = EnemyPortrait(nextBattle);
-        _nextPortrait.TooltipText = $"{next.Name} · {next.MaxHp} HP\n{next.Description}";
+        _nextPortrait.TooltipText = $"{next.Name} · {next.Health} HP\n{next.Description}";
         _shopStats.Text = $"{_challenge.PlaysAgainst(next)} plays   ·   {next.DiscardLimit(_challenge.DiscardsAgainst(next))} discards\n{_challenge.HandLimit} cards in hand";
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
             _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";

@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 public partial class MainMenu : CenterContainer
 {
@@ -142,25 +143,50 @@ public partial class MainMenu : CenterContainer
             var modePicker = new OptionButton { CustomMinimumSize = new Vector2(190, 30) };
             modePicker.AddItem("Classic", (int)CampaignMode.Classic);
             modePicker.AddItem("Procedural", (int)CampaignMode.Procedural);
+            bool endlessUnlocked = profile.IsEndlessUnlocked();
+            modePicker.AddItem(endlessUnlocked ? "Endless" : "Endless (Locked)", (int)CampaignMode.Endless);
+            modePicker.SetItemDisabled((int)CampaignMode.Endless, !endlessUnlocked);
+            modePicker.GetPopup().SetItemTooltip((int)CampaignMode.Endless, "Complete a Classic or Procedural campaign to unlock.");
+            if (_selectedMode == CampaignMode.Endless && !endlessUnlocked) _selectedMode = CampaignMode.Procedural;
             modePicker.Select((int)_selectedMode);
             modeRow.AddChild(modePicker);
             var seedInput = new LineEdit { PlaceholderText = "Seed (optional, blank = random)", Text = _selectedSeed,
-                CustomMinimumSize = new Vector2(345, 30), Editable = _selectedMode == CampaignMode.Procedural };
+                CustomMinimumSize = new Vector2(345, 30), Editable = _selectedMode != CampaignMode.Classic };
             seedInput.TooltipText = "Paste a 32-character campaign seed to reproduce a procedural world, enemies, map and events.";
             seedInput.TextChanged += value => _selectedSeed = value;
             modeRow.AddChild(seedInput);
-            var randomSeed = new Button { Text = "Random Seed", Disabled = _selectedMode != CampaignMode.Procedural };
+            var randomSeed = new Button { Text = "Random Seed", Disabled = _selectedMode == CampaignMode.Classic };
             randomSeed.Pressed += () =>
             {
                 _selectedSeed = System.Guid.NewGuid().ToString("N");
                 seedInput.Text = _selectedSeed;
             };
             modeRow.AddChild(randomSeed);
+            var endlessRecord = profile.EndlessBest(_selectedDeckKind, _selectedDifficulty);
+            var overall = profile.EndlessRecords.OrderByDescending(record => record.BattlesWon).FirstOrDefault();
+            var recordRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            var recordLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            recordLabel.Text = endlessRecord == null ? "Endless record: No victories yet" :
+                $"Endless record: World {endlessRecord.WorldReached} | {endlessRecord.BattlesWon} battles | {endlessRecord.BossesDefeated} bosses";
+            if (overall != null) recordLabel.Text += $"  |  Overall best: World {overall.WorldReached}";
+            recordLabel.TooltipText = endlessRecord == null ? "Record for the selected deck and difficulty." : $"Seed: {endlessRecord.Seed:N}";
+            recordRow.AddChild(recordLabel);
+            var useRecordSeed = new Button { Text = "Use Best Seed", Disabled = endlessRecord == null };
+            useRecordSeed.Pressed += () =>
+            {
+                if (endlessRecord == null) return;
+                _selectedSeed = endlessRecord.Seed.ToString("N");
+                seedInput.Text = _selectedSeed;
+            };
+            recordRow.AddChild(useRecordSeed);
+            recordRow.Visible = _selectedMode == CampaignMode.Endless;
+            _deckSelection.AddChild(recordRow);
             modePicker.ItemSelected += index =>
             {
                 _selectedMode = (CampaignMode)modePicker.GetItemId((int)index);
-                seedInput.Editable = _selectedMode == CampaignMode.Procedural;
-                randomSeed.Disabled = _selectedMode != CampaignMode.Procedural;
+                seedInput.Editable = _selectedMode != CampaignMode.Classic;
+                randomSeed.Disabled = _selectedMode == CampaignMode.Classic;
+                recordRow.Visible = _selectedMode == CampaignMode.Endless;
             };
             var grid = new GridContainer { Columns = 4 };
             grid.AddThemeConstantOverride("h_separation", 6);
@@ -307,7 +333,7 @@ public partial class MainMenu : CenterContainer
     private void StartNewRun()
     {
         System.Guid? seed = null;
-        if (_selectedMode == CampaignMode.Procedural && !string.IsNullOrWhiteSpace(_selectedSeed))
+        if (_selectedMode != CampaignMode.Classic && !string.IsNullOrWhiteSpace(_selectedSeed))
         {
             if (!System.Guid.TryParse(_selectedSeed.Trim(), out var parsed) || parsed == System.Guid.Empty)
             {
@@ -322,7 +348,8 @@ public partial class MainMenu : CenterContainer
         try
         {
             var profile = EquipmentStore.Load();
-            if (!profile.IsDeckUnlocked(_selectedDeckKind) || !profile.IsDifficultyUnlocked(_selectedDifficulty))
+            if (!profile.IsDeckUnlocked(_selectedDeckKind) || !profile.IsDifficultyUnlocked(_selectedDifficulty) ||
+                (_selectedMode == CampaignMode.Endless && !profile.IsEndlessUnlocked()))
                 throw new System.InvalidOperationException("The selected deck or difficulty is locked.");
             RunSave.Clear();
         }

@@ -116,11 +116,14 @@ public partial class Game
 
     private void SetCaption(string name, string text) => _battle.GetNode<Label>(name).Text = text;
 
-    private void UpdateHealth(Enemy enemy, float remaining)
+    private void UpdateHealth(Enemy enemy, System.Numerics.BigInteger remaining)
     {
-        float hp = Mathf.Clamp(remaining, 0, enemy.MaxHp);
-        _health.Size = new Vector2(186f * hp / enemy.MaxHp, 20);
-        SetCaption("HP", $"{Mathf.RoundToInt(hp)} / {enemy.MaxHp} HP");
+        var hp = System.Numerics.BigInteger.Clamp(remaining, 0, enemy.Health);
+        float ratio = (float)(hp * 10000 / enemy.Health) / 10000f;
+        _health.Size = new Vector2(186f * ratio, 20);
+        var caption = _battle.GetNode<Label>("HP");
+        caption.Text = $"{EndlessCampaign.DisplayNumber(hp)} / {EndlessCampaign.DisplayNumber(enemy.Health)} HP";
+        caption.TooltipText = $"{hp} / {enemy.Health} HP";
     }
 
     private AtlasTexture EnemyPortrait(int battleNumber)
@@ -130,10 +133,10 @@ public partial class Game
             Region = new Rect2(_challenge.EncounterAt(battleNumber).Portrait * width, 0, width, _enemies.GetHeight()) };
     }
 
-    private void RenderBattle(Enemy enemy, int remaining)
+    private void RenderBattle(Enemy enemy, System.Numerics.BigInteger remaining)
     {
         RefreshArtifacts();
-        SetCaption("BattleNumber", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · {enemy.Category}");
+        SetCaption("BattleNumber", $"{_challenge.WorldDisplay(_challenge.WorldNumber)} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · {enemy.Category}");
         SetCaption("PlayCount", $"{_playsRemaining}/{BattlePlayLimit}");
         SetCaption("DiscardCount", $"{_discardsRemaining}/{BattleDiscardLimit + _challenge.BattleSpells.Discards + _challenge.ActiveSkills.AddedDiscards}");
         _discardButton.Text = _challenge.FreeFirstDiscard || _challenge.ActiveSkills.FreeDiscardReady ? "Discard (Free)" : "Discard";
@@ -166,8 +169,8 @@ public partial class Game
         SetCaption("Combination", preview.Multiplier == 0 ? preview.Combination
             : $"{preview.Combination}  Lv.{_challenge.HandLevel(preview.Combination)}");
         SetCaption("Breakdown", FormatEnemyBreakdown(hit));
-        SetCaption("Score", $"Base Score   {preview.Total}");
-        SetCaption("Damage", $"Damage   {hit.Damage}");
+        SetCaption("Score", $"Base Score   {EndlessCampaign.DisplayNumber(preview.TotalAmount)}");
+        SetCaption("Damage", $"Damage   {EndlessCampaign.DisplayNumber(hit.DamageAmount)}");
 
     }
 }

@@ -118,10 +118,10 @@ public partial class Game
 
         void Set(string name, string text) => _victory.GetNode<Label>(name).Text = text;
         Set("Heading", final ? "Campaign Victory!" : _challenge.IsWorldBoss ? "World Cleared!" : "Battle Won!");
-        Set("Progress", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}");
+        Set("Progress", $"{_challenge.WorldDisplay(_challenge.WorldNumber)} · Battle {_challenge.BattleInWorld}/{Campaign.BattlesPerWorld} · Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}");
         Set("Opponent", _challenge.PhoenixHeartUsed
             ? $"{_challenge.Opponent.Name}   ·   Phoenix Heart consumed"
-            : $"Battle {_challenge.Number}/{_challenge.Count}   ·   {_challenge.Opponent.Name} defeated");
+            : $"Battle {_challenge.BattleDisplay}   ·   {_challenge.Opponent.Name} defeated");
         Set("Base", "Base reward");
         int playRate = _challenge.CalculateReward(_challenge.Number, 1, 0).PlaysBonus;
         Set("Plays", $"Unused plays   ({_playsRemaining} × {playRate})");
@@ -148,9 +148,11 @@ public partial class Game
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
-        Set("Difficulty", $"Difficulty bonus (+{CampaignDifficulty.CoinPercent(_challenge.Difficulty)}%)");
-        _victory.GetNode<Label>("Difficulty").Visible = reward.DifficultyBonus > 0;
-        _victory.GetNode<Label>("DifficultyValue").Visible = reward.DifficultyBonus > 0;
+        int campaignBonus = ScoreMath.ClampCoins((long)reward.DifficultyBonus + reward.EndlessBonus);
+        Set("Difficulty", _challenge.IsEndless ? "Difficulty / Endless bonuses" : $"Difficulty bonus (+{CampaignDifficulty.CoinPercent(_challenge.Difficulty)}%)");
+        _victory.GetNode<Label>("Difficulty").TooltipText = $"Difficulty: +{reward.DifficultyBonus} | Endless: +{reward.EndlessBonus}";
+        _victory.GetNode<Label>("Difficulty").Visible = campaignBonus > 0;
+        _victory.GetNode<Label>("DifficultyValue").Visible = campaignBonus > 0;
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :
             reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
         Set("Wisdom", reward.WisdomCard is Consumable card
@@ -210,7 +212,7 @@ public partial class Game
         if (reward.DeckBonus > 0) Reveal("Deck", reward.DeckBonus);
         if (playerSkillCoins > 0) Reveal("ActiveSkill", playerSkillCoins);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
-        if (reward.DifficultyBonus > 0) Reveal("Difficulty", reward.DifficultyBonus);
+        if (campaignBonus > 0) Reveal("Difficulty", campaignBonus);
     }
 
     private bool EnsureEquipmentExperience()

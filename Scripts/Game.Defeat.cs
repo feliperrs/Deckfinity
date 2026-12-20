@@ -2,7 +2,11 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 
-public record BattleHand(string Combination, decimal Damage);
+public record BattleHand(string Combination, decimal Damage,
+    [property: System.Text.Json.Serialization.JsonConverter(typeof(PrestigeJsonConverter))] System.Numerics.BigInteger ExactDamage = default)
+{
+    [System.Text.Json.Serialization.JsonIgnore] public System.Numerics.BigInteger DamageAmount => ExactDamage > 0 ? ExactDamage : new System.Numerics.BigInteger(Damage);
+}
 
 public partial class Game
 {
@@ -73,11 +77,11 @@ public partial class Game
     {
         void Set(string name, string value) => _defeat.GetNode<Label>(name).Text = value;
         var enemy = _challenge.Opponent;
-        Set("Reason", $"World {_challenge.WorldNumber}/{Campaign.WorldCount} · " +
+        Set("Reason", $"{_challenge.WorldDisplay(_challenge.WorldNumber)} · " +
             (_playsRemaining == 0 ? "No plays left" : "No cards left"));
-        Set("Battle", $"{_challenge.Number} / {_challenge.Count}");
-        Set("Damage", _damageDealt.ToString());
-        Set("HP", $"{enemy.MaxHp - _damageDealt} / {enemy.MaxHp}");
+        Set("Battle", _challenge.BattleDisplay);
+        Set("Damage", EndlessCampaign.DisplayNumber(_damageDealt));
+        Set("HP", $"{EndlessCampaign.DisplayNumber(System.Numerics.BigInteger.Max(0, enemy.Health - _damageDealt))} / {EndlessCampaign.DisplayNumber(enemy.Health)}");
         Set("Played", (_recycledPlayed + _playedCards.Count).ToString());
         Set("Discarded", (_recycledDiscarded + _discardedCards.Count).ToString());
         Set("Name", enemy.Name);
@@ -85,9 +89,9 @@ public partial class Game
 
         // Earlier saves lack per-play history. Avoid displaying a partial record.
         bool complete = _battleHands.Count == BattlePlayLimit - _playsRemaining;
-        var best = _battleHands.MaxBy(hand => hand.Damage);
+        var best = _battleHands.MaxBy(hand => hand.DamageAmount);
         var frequent = _battleHands.GroupBy(hand => hand.Combination).MaxBy(group => group.Count());
-        Set("Best", complete && best != null ? $"{best.Combination}  ·  {best.Damage} damage" : "—");
+        Set("Best", complete && best != null ? $"{best.Combination}  ·  {EndlessCampaign.DisplayNumber(best.DamageAmount)} damage" : "—");
         Set("Frequent", complete && frequent != null ? $"{frequent.Key}  ({frequent.Count()})" : "—");
         _retry.GrabFocus(hideFocus: true);
     }

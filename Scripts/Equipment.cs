@@ -174,13 +174,13 @@ public static class EquipmentCatalog
         var id = StableId($"{run:N}:{battle}:loot");
         var random = RandomFor(id);
         if (random.Next(100) >= DropChance(category, difficulty)) return null;
-        return Roll(id, random, MaximumRarity(Campaign.WorldNumber(battle), category == "Boss"));
+        return Roll(id, random, MaximumRarity(EndlessCampaign.RewardWorld(Campaign.WorldNumber(battle)), category == "Boss"));
     }
 
     public static EquipmentItem ShopOffer(Guid run, int completedBattle)
     {
         var id = StableId($"{run:N}:{completedBattle}:shop");
-        return Roll(id, RandomFor(id), MaximumRarity(Campaign.WorldNumber(completedBattle + 1), false));
+        return Roll(id, RandomFor(id), MaximumRarity(EndlessCampaign.RewardWorld(Campaign.WorldNumber(completedBattle + 1)), false));
     }
 
     public static EquipmentItem EventReward(Guid id, int world, EquipmentRarity minimum)

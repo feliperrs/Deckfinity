@@ -8,8 +8,8 @@ public partial class Game
     private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones, DeckExperienceReceipt Deck, CardExperienceReceipt Cards, ArtifactExperienceReceipt Artifacts, PlayerExperienceReceipt Player, bool SkillPoint, bool PassivePoint) CollectProgressionExperience()
     {
         var skills = _challenge.ActiveDeck.Skills;
-        int experience = DeckSkillTree.EquipmentExperience(skills, EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
-        int stoneExperience = DeckSkillTree.StoneExperience(skills, StoneProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
+        int experience = DeckSkillTree.EquipmentExperience(skills, EquipmentProgression.VictoryExperience(_challenge.RewardWorld, _challenge.Opponent.Category));
+        int stoneExperience = DeckSkillTree.StoneExperience(skills, StoneProgression.VictoryExperience(_challenge.RewardWorld, _challenge.Opponent.Category));
         var receiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:equipment-xp");
         var stoneReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:stone-xp");
         var deckReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:deck-xp");
@@ -18,10 +18,10 @@ public partial class Game
         var skillReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:active-skill-point");
         var passiveReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:passive-skill-point");
         var playerReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:player-xp");
-        int playerExperience = PlayerProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
-        int deckExperience = DeckSkillTree.DeckExperience(skills, DeckProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
-        int cardExperience = CardProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
-        int artifactExperience = ArtifactProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
+        int playerExperience = PlayerProgression.VictoryExperience(_challenge.RewardWorld, _challenge.Opponent.Category);
+        int deckExperience = DeckSkillTree.DeckExperience(skills, DeckProgression.VictoryExperience(_challenge.RewardWorld, _challenge.Opponent.Category));
+        int cardExperience = CardProgression.VictoryExperience(_challenge.RewardWorld, _challenge.Opponent.Category);
+        int artifactExperience = ArtifactProgression.VictoryExperience(_challenge.RewardWorld, _challenge.Opponent.Category);
         deckExperience = _challenge.ActiveSkills.BonusExperience(ActiveSkill.DeckExperience, deckExperience);
         cardExperience = _challenge.ActiveSkills.BonusExperience(ActiveSkill.CardExperience, cardExperience);
         artifactExperience = _challenge.ActiveSkills.BonusExperience(ActiveSkill.ArtifactExperience, artifactExperience);
@@ -46,6 +46,15 @@ public partial class Game
         artifactExperience = CampaignDifficulty.Experience(artifactExperience, _challenge.Difficulty);
         experience = CampaignDifficulty.Experience(experience, _challenge.Difficulty);
         stoneExperience = CampaignDifficulty.Experience(stoneExperience, _challenge.Difficulty);
+        if (_challenge.IsEndless)
+        {
+            playerExperience = EndlessCampaign.Experience(playerExperience, _challenge.WorldNumber);
+            deckExperience = EndlessCampaign.Experience(deckExperience, _challenge.WorldNumber);
+            cardExperience = EndlessCampaign.Experience(cardExperience, _challenge.WorldNumber);
+            artifactExperience = EndlessCampaign.Experience(artifactExperience, _challenge.WorldNumber);
+            experience = EndlessCampaign.Experience(experience, _challenge.WorldNumber);
+            stoneExperience = EndlessCampaign.Experience(stoneExperience, _challenge.WorldNumber);
+        }
         try
         {
             EquipmentStore.Update(inventory =>
@@ -58,11 +67,13 @@ public partial class Game
                 bool skillChanged = inventory.TryAwardActiveSkillPoint(skillReceiptId, _challenge.Opponent.Category);
                 bool passiveChanged = inventory.TryAwardPassiveSkillPoint(passiveReceiptId, _challenge.Opponent.Category);
                 bool playerChanged = inventory.TryAwardPlayerExperience(playerReceiptId, playerExperience);
-                bool deckVictoryChanged = inventory.RecordDeckUnlockVictory(playerReceiptId, _challenge.RunId, _challenge.Opponent.Category, _challenge.Number == _challenge.Count);
-                bool difficultyChanged = _challenge.Number == _challenge.Count &&
+                bool deckVictoryChanged = inventory.RecordDeckUnlockVictory(playerReceiptId, _challenge.RunId, _challenge.Opponent.Category, _challenge.Number == Campaign.BattleCount);
+                bool difficultyChanged = _challenge.Number == Campaign.BattleCount &&
                     inventory.TryRecordDifficultyCompletion(_challenge.RunId, _challenge.Difficulty);
+                bool recordChanged = _challenge.IsEndless && inventory.TryRecordEndlessVictory(
+                    _challenge.ActiveDeck.Kind, _challenge.Difficulty, _challenge.Number, _challenge.CampaignSeed.Value);
                 bool unlockChanged = inventory.RefreshDeckUnlocks();
-                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || difficultyChanged || unlockChanged;
+                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || difficultyChanged || recordChanged || unlockChanged;
             }, out var inventory);
             inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
             inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);

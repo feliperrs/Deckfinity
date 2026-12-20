@@ -16,7 +16,9 @@ public partial class Game
             _playsRemaining, plan, battle, effects);
         var enemy = _challenge.Opponent;
         var hit = _challenge.ResolveHit(preview, battle, _selectedCards.Count, scoringCards.Length);
-        int hp = enemy.MaxHp - _damageDealt;
+        var hp = System.Numerics.BigInteger.Max(0, enemy.Health - _damageDealt);
+        var damage = System.Numerics.BigInteger.Max(0, hit.DamageAmount);
+        var appliedDamage = System.Numerics.BigInteger.Min(hp, damage);
 
         _battle.GetNode<Control>("Trait").Hide();
         _battle.GetNode<Control>("Passive").Hide();
@@ -106,16 +108,16 @@ public partial class Game
         float impact = beat + 0.38f;
         timeline.TweenCallback(Callable.From(() =>
         {
-            SetCaption("Score", $"Base Score   {preview.Total}");
-            SetCaption("Damage", $"Damage   {hit.Damage}");
+            SetCaption("Score", $"Base Score   {EndlessCampaign.DisplayNumber(preview.TotalAmount)}");
+            SetCaption("Damage", $"Damage   {EndlessCampaign.DisplayNumber(damage)}");
             SetCaption("Selection", enemy.Description);
             SetCaption("Coins", $"Coins   {ScoreMath.ClampCoins((long)_challenge.Coins + effects.Coins - effects.PactCost)}");
         })).SetDelay(impact);
-        FloatText(timeline, $"-{hit.Damage}", 588, 183, 36, "ff7969", impact, 0.58);
+        FloatText(timeline, $"-{EndlessCampaign.DisplayNumber(damage)}", 588, 183, 36, "ff7969", impact, 0.58);
         timeline.TweenMethod(Callable.From<float>(value =>
         {
-            UpdateHealth(enemy, value);
-        }), (float)hp, (float)Math.Max(0, hp - hit.Damage), 0.4).SetDelay(impact);
+            UpdateHealth(enemy, hp - appliedDamage * (int)Math.Clamp(Math.Round(value * 10000), 0, 10000) / 10000);
+        }), 0f, 1f, 0.4).SetDelay(impact);
 
         slot = 0;
         for (int i = 0; i < _hand.Count; i++)
@@ -137,9 +139,9 @@ public partial class Game
         timeline.Finished += () =>
         {
             if (_battleHands.Count == 0) _challenge.LearnOpeningHand(preview.Combination);
-            _battleHands.Add(new BattleHand(preview.Combination, hit.Damage));
+            _battleHands.Add(new BattleHand(preview.Combination, hit.Damage, damage));
             _challenge.RecordScoringCards(scoringCards);
-            _damageDealt = (int)Math.Min(int.MaxValue, (long)_damageDealt + (int)Math.Clamp(hit.Damage, 0, int.MaxValue));
+            _damageDealt += damage;
             _challenge.ApplyPlayEffects(effects, _selectedCards, _playedCards, _deck, _battleHands.Count == 1);
             _playsRemaining--;
             _challenge.BattleSpells.ClearNextPlay();

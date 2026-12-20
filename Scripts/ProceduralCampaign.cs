@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public enum CampaignMode { Classic, Procedural }
+public enum CampaignMode { Classic, Procedural, Endless }
 
 public static class ProceduralCampaign
 {
@@ -38,19 +38,33 @@ public static class ProceduralCampaign
         }
     };
 
-    public static World Generate(Guid seed, int world)
+    public static World Generate(Guid seed, int world, bool endless = false)
     {
-        if (seed == Guid.Empty || world < 1 || world > Campaign.WorldCount)
+        if (seed == Guid.Empty || world < 1 || (!endless && world > Campaign.WorldCount))
             throw new ArgumentException("Invalid procedural world.");
         var random = new Random(BitConverter.ToInt32(EquipmentCatalog.StableId($"{seed:N}:procedural-v{Version}:{world}").ToByteArray(), 0));
-        var group = Biomes[world - 1];
-        var biome = group[random.Next(group.Length)];
-        var encounters = GenerateEncounters(world, group, biome, random);
+        Biome[] group;
+        Biome biome;
+        int passiveWorld;
+        if (world <= Campaign.WorldCount)
+        {
+            group = Biomes[world - 1];
+            biome = group[random.Next(group.Length)];
+            passiveWorld = world;
+        }
+        else
+        {
+            int biomeIndex = random.Next(12);
+            passiveWorld = biomeIndex / 4 + 1;
+            group = Biomes[passiveWorld - 1];
+            biome = group[biomeIndex % 4];
+        }
+        var encounters = GenerateEncounters(EndlessCampaign.RewardWorld(world), passiveWorld, group, biome, random);
         var connections = GenerateConnections(random);
         return new World(biome.Name, encounters, connections);
     }
 
-    private static Campaign.Encounter[] GenerateEncounters(int world, Biome[] group, Biome biome, Random random)
+    private static Campaign.Encounter[] GenerateEncounters(int world, int passiveWorld, Biome[] group, Biome biome, Random random)
     {
         var normal = Shuffled(biome.Normal, random)
             .Concat(Shuffled(group.Where(entry => entry != biome).SelectMany(entry => entry.Normal), random)).ToArray();
@@ -67,7 +81,7 @@ public static class ProceduralCampaign
             int categoryCount = node < 5 ? 5 : node < 7 ? 2 : 1;
             // The existing stage-specific passives provide the difficulty budget for each category.
             // Bosses may also inherit elite passives from their progression group.
-            Passive ability = Campaign.EncounterAt(world, node == 7 ? 5 + random.Next(3) :
+            Passive ability = Campaign.EncounterAt(passiveWorld, node == 7 ? 5 + random.Next(3) :
                 categoryStart + random.Next(categoryCount)).Opponent.Ability;
             int hp = node == 7 ? baseline.MaxHp :
                 (int)Math.Round(baseline.MaxHp * (100 + random.Next(-10, 11)) / 100m, MidpointRounding.AwayFromZero);

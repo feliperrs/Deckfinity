@@ -37,9 +37,9 @@ public partial class ScoreChallenge
     [JsonIgnore] public int HandLimit => System.Math.Max(1, HandSize + GearStats.HandSize + DeckSkillTree.HandSize(ActiveDeck.Skills) + DeckCatalog.HandSize(ActiveDeck.Kind) + PassiveSkillTree.HandSize(PassiveSkills) + PreviewEventBonus.HandSize + Bonus(Blessing.ExpandedMind) + ActiveEffects().Sum(a => a.SupportEffect()?.Cards ?? 0)
         + 3 * EffectCount(Artifact.Overload) - Penalty(Artifact.CursedCrown, 2));
 
-    internal void ConvertDiscards(int damage, bool hasCards, ref int plays, ref int discards)
+    internal void ConvertDiscards(System.Numerics.BigInteger damage, bool hasCards, ref int plays, ref int discards)
     {
-        if (plays != 0 || discards <= 0 || !hasCards || damage >= Opponent.MaxHp ||
+        if (plays != 0 || discards <= 0 || !hasCards || damage >= Opponent.Health ||
             !Artifacts.Contains(Artifact.HourglassOfEternity)) return;
 
         // Transfer the remaining actions without triggering any card discard effects.

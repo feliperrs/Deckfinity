@@ -17,7 +17,7 @@ public static class ConditionalArtifacts
 }
 
 // Snapshot before damage or resource spending. A discard never becomes a previous play.
-public readonly record struct BattleContext(int DamageDealt, int DiscardsRemaining,
+public readonly record struct BattleContext(System.Numerics.BigInteger DamageDealt, int DiscardsRemaining,
     int PreviousPlays, string PreviousCombination, int PlaysRemaining = 0, bool HasDiscarded = false)
 {
     public ScorePreview Apply(Artifact item, ScorePreview score, int playedCount, Enemy enemy)
@@ -26,7 +26,7 @@ public readonly record struct BattleContext(int DamageDealt, int DiscardsRemaini
         return item switch
         {
             Artifact.FirstStrike when PreviousPlays == 0 => score with { Multiplier = mult * 2 },
-            Artifact.Finisher when enemy.MaxHp - DamageDealt <= enemy.MaxHp / 4 =>
+            Artifact.Finisher when 4 * (enemy.Health - DamageDealt) <= enemy.Health =>
                 score with { Multiplier = mult * 1.5m },
             Artifact.Desperation when DiscardsRemaining == 0 => score with { Multiplier = mult * 2 },
             Artifact.Patience => score with { Multiplier = mult + 4 * DiscardsRemaining },

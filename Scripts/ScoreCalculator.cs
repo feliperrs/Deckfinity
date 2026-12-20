@@ -6,6 +6,10 @@ public record ScorePreview(string Combination, decimal CardPoints, decimal HandB
 {
     public decimal DeckFactor { get; init; } = 1m;
     public decimal PlayerFactor { get; init; } = 1m;
+    public EndlessScoreFactors EndlessFactors { get; init; }
+    public System.Numerics.BigInteger TotalAmount => EndlessFactors == null
+        ? new System.Numerics.BigInteger(Total)
+        : EndlessCampaign.Damage(CardPoints, HandBonus, Multiplier, EndlessFactors);
     public decimal Total => decimal.Truncate(ScoreMath.Multiply(
         ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(CardPoints, HandBonus), Multiplier), DeckFactor), PlayerFactor));
 }
