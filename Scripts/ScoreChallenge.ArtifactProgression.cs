@@ -17,7 +17,8 @@ public partial class ScoreChallenge
 
     public ArtifactProgress ProgressOf(Artifact artifact) => ActiveArtifactProgress.Find(progress => progress.Identity == artifact) ?? new ArtifactProgress(artifact);
 
-    [JsonIgnore] public decimal ArtifactLevelMultiplier => Artifacts.Sum(artifact => ProgressOf(artifact).MultiplierBonus);
+    [JsonIgnore] public decimal ArtifactLevelMultiplier => Artifacts.Aggregate(0m,
+        (total, artifact) => ScoreMath.Add(total, ProgressOf(artifact).MultiplierBonus));
 
     internal bool HasValidArtifactProgress() => ArtifactProgression.ValidCollection(ActiveArtifactProgress) && VictoryArtifacts != null &&
         VictoryArtifacts.Count <= ArtifactProgression.Catalog.Count && VictoryArtifacts.All(artifact => Enum.IsDefined(artifact)) &&

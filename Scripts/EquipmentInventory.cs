@@ -54,6 +54,14 @@ public sealed class EquipmentInventory
 
     public ArtifactProgress ArtifactAt(Artifact identity) => ArtifactLevels.Find(artifact => artifact.Identity == identity) ?? new ArtifactProgress(identity);
 
+    public bool TryPrestigeArtifact(Artifact identity)
+    {
+        int index = ArtifactLevels.FindIndex(artifact => artifact.Identity == identity);
+        if (index < 0 || ArtifactLevels[index].Level != ArtifactProgression.MaxLevel) return false;
+        ArtifactLevels[index] = ArtifactProgression.Prestige(ArtifactLevels[index]);
+        return true;
+    }
+
     public bool TryAwardArtifactExperience(Guid receiptId, IEnumerable<Artifact> equippedArtifacts, int experience)
     {
         if (receiptId == Guid.Empty || equippedArtifacts == null || experience <= 0 || ArtifactExperienceClaims.ContainsKey(receiptId)) return false;

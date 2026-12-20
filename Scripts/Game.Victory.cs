@@ -255,7 +255,7 @@ public partial class Game
                 var artifact = gain.After;
                 string progress = artifact.Level == ArtifactProgression.MaxLevel ? "Max level" :
                     $"{artifact.Experience}/{ArtifactProgression.RequiredExperience(artifact.Level)} XP";
-                return $"{artifact.Identity.Info().Name} P{artifact.Prestige} · Lv. {gain.Before.Level} → {artifact.Level} (+{gain.AppliedExperience} XP) · {progress} · +{artifact.MultiplierBonus:0.00} Mult";
+                return $"{artifact.Identity.Info().Name} P{artifact.Prestige} · Lv. {gain.Before.Level} → {artifact.Level} (+{gain.AppliedExperience} XP) · {progress} · {artifact.MultiplierDisplay} Mult ({artifact.PermanentMultiplierDisplay} permanent)";
             }));
         _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nARTIFACTS\n{artifacts}\n\nCARDS\n{cards}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();

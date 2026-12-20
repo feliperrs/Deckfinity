@@ -149,7 +149,7 @@ public partial class Game
             if (item.HasValue)
             {
                 var progress = _challenge.ProgressOf(item.Value);
-                slot.TooltipText += $"\nLv. {progress.Level} · P{progress.Prestige} · +{progress.MultiplierBonus:0.00} Mult";
+                slot.TooltipText += $"\nLv. {progress.Level} · P{progress.Prestige} · {progress.MultiplierDisplay} Mult";
             }
         }
     }

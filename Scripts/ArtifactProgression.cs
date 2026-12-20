@@ -7,7 +7,12 @@ using System.Text.Json.Serialization;
 public sealed record ArtifactProgress(Artifact Identity, int Level = 1, int Experience = 0,
     [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default)
 {
-    [JsonIgnore] public decimal MultiplierBonus => Level / 5 * 0.10m;
+    [JsonIgnore] public BigInteger PermanentMultiplierTenths => Prestige * 5;
+    [JsonIgnore] public BigInteger MultiplierTenths => PermanentMultiplierTenths + Level / 5;
+    [JsonIgnore] public decimal MultiplierBonus => ArtifactProgression.CombatMultiplier(MultiplierTenths);
+    [JsonIgnore] public string MultiplierDisplay => ArtifactProgression.FormatMultiplier(MultiplierTenths);
+    [JsonIgnore] public string PermanentMultiplierDisplay => ArtifactProgression.FormatMultiplier(PermanentMultiplierTenths);
+    [JsonIgnore] public string NextPrestigeMultiplierDisplay => ArtifactProgression.FormatMultiplier(PermanentMultiplierTenths + 5);
 
     public bool IsValid() => Enum.IsDefined(Identity) && Prestige.Sign >= 0 && Level is >= 1 and <= ArtifactProgression.MaxLevel &&
         Experience >= 0 && (Level == ArtifactProgression.MaxLevel ? Experience == 0 : Experience < ArtifactProgression.RequiredExperience(Level));
@@ -17,6 +22,33 @@ public static class ArtifactProgression
 {
     public const int MaxLevel = 100;
     public static IReadOnlyList<Artifact> Catalog { get; } = Enum.GetValues<Artifact>();
+
+    public static string FormatMultiplier(BigInteger tenths)
+    {
+        var whole = BigInteger.DivRem(tenths, 10, out var remainder);
+        return $"+{whole}.{remainder}0";
+    }
+
+    public static decimal CombatMultiplier(BigInteger tenths)
+    {
+        var whole = BigInteger.DivRem(tenths, 10, out var remainder);
+        if (whole >= new BigInteger(decimal.MaxValue)) return decimal.MaxValue;
+        return ScoreMath.Add((decimal)whole, (decimal)remainder / 10m);
+    }
+
+    public static ArtifactProgress Prestige(ArtifactProgress artifact)
+    {
+        if (artifact == null || !artifact.IsValid() || artifact.Level != MaxLevel)
+            throw new ArgumentException("Artifact must reach maximum level before prestige.");
+        return artifact with { Level = 1, Experience = 0, Prestige = artifact.Prestige + BigInteger.One };
+    }
+
+    public static string PrestigePreview(ArtifactProgress artifact) =>
+        $"{artifact.Identity.Info().Name} · Prestige {artifact.Prestige} → {artifact.Prestige + 1}\n" +
+        "Level 100 → 1 · XP resets to 0\n" +
+        $"Permanent Mult: {artifact.PermanentMultiplierDisplay} → {artifact.NextPrestigeMultiplierDisplay}\n" +
+        $"Total bonus after reset: {artifact.NextPrestigeMultiplierDisplay} Mult while equipped.\n" +
+        "The original Artifact effect is retained.";
 
     public static int RequiredExperience(int level)
     {
