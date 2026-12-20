@@ -131,9 +131,12 @@ public partial class Game
             _challenge.RestoreDiscardHistory(_recycledDiscarded + _discardedCards.Count);
             _battleHands.AddRange(run.BattleHands ?? Array.Empty<BattleHand>());
             _selectedCards.AddRange(run.Selected.Select(index => _hand[index]));
-            ShowHand();
-            if (_state == ChallengeState.Shopping)
+            if (_state == ChallengeState.Map)
+                ShowMap();
+            else if (_state == ChallengeState.Shopping)
                 ShowShop();
+            else
+                ShowHand();
         }
         catch (Exception error)
         {

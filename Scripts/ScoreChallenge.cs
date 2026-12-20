@@ -4,7 +4,7 @@ using System.Linq;
 
 public enum ChallengeState
 {
-    Playing, ChallengeCleared, Shopping, Victory, GameOver
+    Playing, ChallengeCleared, Shopping, Victory, GameOver, Map
 }
 
 public partial class ScoreChallenge
@@ -14,13 +14,51 @@ public partial class ScoreChallenge
     [JsonIgnore] public int WorldNumber => Campaign.WorldNumber(Number);
     [JsonIgnore] public int BattleInWorld => Campaign.BattleInWorld(Number);
     [JsonIgnore] public bool IsWorldBoss => BattleInWorld == Campaign.BattlesPerWorld;
-    [JsonIgnore] public Enemy Opponent => Campaign.OpponentAt(Number);
-    [JsonIgnore] public Enemy NextOpponent => Number < Count ? Campaign.OpponentAt(Number + 1) : null;
+    [JsonInclude] public List<int> Route { get; private set; } = new();
+    [JsonIgnore] public Enemy Opponent => EncounterAt(Number).Opponent;
+    [JsonIgnore] public Enemy NextOpponent => Number < Count && Route.Count > Number ? EncounterAt(Number + 1).Opponent : null;
+    [JsonIgnore] public int ChoiceBattle => Reward == null
+        ? (Number == 1 && Route.Count == 0 ? 1 : 0)
+        : (Number < Count && Route.Count == Number ? Number + 1 : 0);
 
-    internal void MigrateLegacyCampaign()
+    public Campaign.Encounter EncounterAt(int battle)
     {
-        // A legacy run at the Skeleton King resumes at the same enemy and HP.
-        if (Number == 3) Number = 4;
+        int node = battle <= Route.Count ? Route[battle - 1] : Campaign.DefaultNodeAt(battle);
+        return Campaign.EncounterAt(Campaign.WorldNumber(battle), node);
+    }
+
+    public IReadOnlyList<int> AvailableEncounters() => ChoiceBattle == 0
+        ? System.Array.Empty<int>()
+        : Campaign.AvailableNodes(ChoiceBattle, Route.Count == 0 ? -1 : Route[^1]);
+
+    public bool TryChooseEncounter(int node)
+    {
+        if (!AvailableEncounters().Contains(node)) return false;
+        Route.Add(node);
+        return true;
+    }
+
+    internal void MigrateLegacyCampaign(int version, ChallengeState state)
+    {
+        // Preserve the original opponent, health, and selected shop preview.
+        if (version == 0 && Number == 3) Number = 4;
+        int selected = Number + (state == ChallengeState.Shopping ? 1 : 0);
+        Route = Enumerable.Range(1, selected).Select(Campaign.DefaultNodeAt).ToList();
+    }
+
+    internal bool HasValidRoute(ChallengeState state)
+    {
+        if (Route == null || Route.Count > Count) return false;
+        for (int i = 0; i < Route.Count; i++)
+            if (!Campaign.AvailableNodes(i + 1, i == 0 ? -1 : Route[i - 1]).Contains(Route[i]))
+                return false;
+
+        if (state == ChallengeState.Map && Route.Count == 0)
+            return Number == 1 && Reward == null && CurrentShop == null;
+        if (state == ChallengeState.Playing)
+            return Route.Count == Number && Reward == null && CurrentShop == null;
+        return Number < Count && Reward != null && CurrentShop != null &&
+            Route.Count == Number + (state == ChallengeState.Shopping ? 1 : 0);
     }
     [JsonInclude] public int Coins { get; private set; }
     [JsonInclude] public int MaxPlays { get; private set; } = 4;
@@ -172,7 +210,7 @@ public partial class ScoreChallenge
     public void AwardVictory(int playsRemaining, int discardsRemaining, IReadOnlyList<Card> held = null,
         string winningHand = null, bool usedDiscard = false)
     {
-        if (Reward != null)
+        if (Reward != null || Route.Count != Number)
             return;
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
@@ -205,7 +243,7 @@ public partial class ScoreChallenge
 
     public void Advance()
     {
-        if (Number < Count && Reward != null && CurrentShop?.Opening == null)
+        if (Number < Count && Reward != null && Route.Count == Number + 1 && CurrentShop?.Opening == null)
         {
             Number++;
             LastPurchaseFree = false;

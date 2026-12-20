@@ -1,0 +1,193 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+
+public partial class Game
+{
+    private enum MapNodeState { Completed, Available, Locked, Skipped }
+
+    private static readonly Vector2[] MapPositions =
+    {
+        new(445, 121), new(735, 121),
+        new(345, 231), new(590, 231), new(835, 231),
+        new(445, 341), new(735, 341), new(590, 451)
+    };
+    private const int MapNodeWidth = 190;
+    private const int MapNodeHeight = 78;
+    private Control _mapScreen;
+    private Label _mapHeading, _mapDetail, _mapHint;
+    private readonly Button[] _mapNodes = new Button[Campaign.NodesPerWorld];
+    private readonly Button[] _worldTabs = new Button[Campaign.WorldCount];
+    private readonly Dictionary<(int From, int To), Line2D> _mapLinks = new();
+    private int _viewedWorld;
+
+    private void SetupMap()
+    {
+        _mapScreen = GetNode<Control>("Layout/Map");
+        Place(new TextureRect
+        {
+            Texture = _battle.GetNode<TextureRect>("Arena").Texture,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Modulate = new Color("34445e")
+        }, "Arena", 220, 0, 740, 540, _mapScreen);
+
+        var sidebar = Place(new Panel(), "Sidebar", 0, 0, 220, 540, _mapScreen);
+        var skin = CardStyle("0b1529");
+        skin.SetBorderWidthAll(2);
+        skin.BorderColor = new Color("e9b658");
+        sidebar.AddThemeStyleboxOverride("panel", skin);
+        ShopText(sidebar, "Title", "CAMPAIGN MAP", 0, 20, 220, 23, "ffda85");
+        for (int i = 0; i < _worldTabs.Length; i++)
+        {
+            int world = i + 1;
+            var tab = ActionButton($"World{world}", $"World {world}", 10 + i * 67, 62, 64, 34, "26354b", sidebar);
+            tab.AddThemeFontSizeOverride("font_size", 13);
+            tab.Pressed += () => RenderMap(world);
+            _worldTabs[i] = tab;
+        }
+
+        ShopText(sidebar, "LegendTitle", "ENCOUNTERS", 0, 116, 220, 14, "8ddace");
+        var legend = new[] { ("Completed", "54cf9a"), ("Available", "ffda85"), ("Locked", "aebbc9"),
+            ("Skipped", "778391"), ("Boss", "ff828e") };
+        for (int i = 0; i < legend.Length; i++)
+        {
+            int y = 144 + i * 25;
+            Place(new ColorRect { Color = new Color(legend[i].Item2) }, $"Swatch{i}", 23, y + 4, 12, 12, sidebar);
+            var label = ShopText(sidebar, $"Legend{i}", legend[i].Item1, 44, y, 160, 15, legend[i].Item2);
+            label.HorizontalAlignment = HorizontalAlignment.Left;
+        }
+        Place(new ColorRect { Color = new Color("35506a") }, "Divider", 16, 278, 188, 2, sidebar);
+        _mapDetail = ShopText(sidebar, "Details", "", 14, 292, 192, 15);
+        _mapDetail.Size = new Vector2(192, 155);
+        _mapDetail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        ActionButton("Menu", "Menu (Esc)", 18, 470, 184, 46, "194764", sidebar).Pressed += OpenMenu;
+
+        _mapHeading = ShopText(_mapScreen, "Heading", "", 220, 15, 740, 28, "ffda85");
+        _mapHint = ShopText(_mapScreen, "Hint", "", 220, 505, 740, 15, "e2edff");
+        for (int from = 0; from < Campaign.NodesPerWorld; from++)
+            foreach (int to in Campaign.ConnectionsFrom(from))
+            {
+                var line = new Line2D { Width = 3, Antialiased = true, DefaultColor = new Color("5e6b78") };
+                line.AddPoint(MapPositions[from] + new Vector2(0, MapNodeHeight / 2));
+                line.AddPoint(MapPositions[to] - new Vector2(0, MapNodeHeight / 2));
+                _mapScreen.AddChild(line);
+                _mapLinks.Add((from, to), line);
+            }
+
+        for (int i = 0; i < _mapNodes.Length; i++)
+        {
+            int node = i;
+            var position = MapPositions[node];
+            var button = ActionButton($"Encounter{node}", "", (int)position.X - MapNodeWidth / 2,
+                (int)position.Y - MapNodeHeight / 2, MapNodeWidth, MapNodeHeight, "26354b", _mapScreen);
+            button.AddThemeFontSizeOverride("font_size", 15);
+            button.AddThemeColorOverride("font_disabled_color", new Color("e2edff"));
+            button.Pressed += () => ChooseMapEncounter(node);
+            button.MouseEntered += () => DescribeMapEncounter(node);
+            button.FocusEntered += () => DescribeMapEncounter(node);
+            _mapNodes[node] = button;
+        }
+    }
+
+    private void ShowMap()
+    {
+        ClearShopSelection();
+        _state = ChallengeState.Map;
+        _defeat.Hide();
+        SetScreen(false, false);
+        RenderMap(Campaign.WorldNumber(_challenge.ChoiceBattle));
+    }
+
+    private void RenderMap(int world)
+    {
+        int activeWorld = Campaign.WorldNumber(_challenge.ChoiceBattle);
+        if (world < 1 || world > activeWorld) return;
+        _viewedWorld = world;
+        var completed = _challenge.Route.Skip((world - 1) * Campaign.BattlesPerWorld)
+            .Take(Campaign.BattlesPerWorld).ToHashSet();
+        var available = world == activeWorld
+            ? _challenge.AvailableEncounters().ToHashSet()
+            : new HashSet<int>();
+        var reachable = new HashSet<int>(available);
+        for (int node = 0; node < Campaign.NodesPerWorld; node++)
+            if (reachable.Contains(node))
+                reachable.UnionWith(Campaign.ConnectionsFrom(node));
+
+        _mapHeading.Text = $"World {world} / {Campaign.WorldCount}";
+        _mapHint.Text = world == activeWorld ? "Choose a connected encounter to continue." : "World completed";
+        for (int i = 0; i < _worldTabs.Length; i++)
+            _worldTabs[i].Disabled = i + 1 > activeWorld;
+
+        _mapDetail.Text = "Hover over an encounter to view its passive ability and base reward.";
+        for (int node = 0; node < _mapNodes.Length; node++)
+        {
+            var status = completed.Contains(node) ? MapNodeState.Completed :
+                available.Contains(node) ? MapNodeState.Available :
+                reachable.Contains(node) ? MapNodeState.Locked : MapNodeState.Skipped;
+            RenderMapNode(node, status);
+        }
+        foreach (var (link, line) in _mapLinks)
+        {
+            bool traversed = completed.Contains(link.From) && completed.Contains(link.To);
+            bool open = completed.Contains(link.From) && available.Contains(link.To);
+            line.DefaultColor = new Color(traversed ? "54cf9a" : open ? "ffda85" :
+                reachable.Contains(link.From) && reachable.Contains(link.To) ? "8495aa" : "374453");
+            line.Width = traversed || open ? 5 : 3;
+        }
+        if (available.Count > 0)
+            _mapNodes[available.Min()].GrabFocus(hideFocus: true);
+        else
+            _worldTabs[world - 1].GrabFocus(hideFocus: true);
+    }
+
+    private void RenderMapNode(int node, MapNodeState status)
+    {
+        var button = _mapNodes[node];
+        var enemy = Campaign.EncounterAt(_viewedWorld, node).Opponent;
+        int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
+        int reward = RewardCalculator.Calculate(battle, 0, 0).BaseReward;
+        button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} coins\n{status}";
+        button.TooltipText = $"{enemy.Description}\nBase reward: {reward} coins";
+        button.Disabled = status != MapNodeState.Available;
+        string fill = status switch
+        {
+            MapNodeState.Completed => "174b40",
+            MapNodeState.Available => enemy.Category == "Boss" ? "7c263b" : "69521c",
+            MapNodeState.Locked => "283747",
+            _ => "17202b"
+        };
+        string border = status switch
+        {
+            MapNodeState.Completed => "54cf9a",
+            MapNodeState.Available => "ffda85",
+            _ => enemy.Category == "Boss" ? "c54a5a" : status == MapNodeState.Locked ? "8495aa" : "46515d"
+        };
+        foreach (string style in new[] { "normal", "hover", "pressed", "disabled" })
+        {
+            var box = CardStyle(fill);
+            box.BorderColor = new Color(border);
+            box.SetBorderWidthAll(2);
+            if (style == "hover") box.BgColor = box.BgColor.Lightened(0.12f);
+            if (style == "pressed") box.BgColor = box.BgColor.Darkened(0.12f);
+            button.AddThemeStyleboxOverride(style, box);
+        }
+    }
+
+    private void DescribeMapEncounter(int node)
+    {
+        var enemy = Campaign.EncounterAt(_viewedWorld, node).Opponent;
+        int battle = (_viewedWorld - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
+        int reward = RewardCalculator.Calculate(battle, 0, 0).BaseReward;
+        _mapDetail.Text = $"{enemy.Name} · {enemy.Category}\n{enemy.MaxHp} HP\n\n{enemy.Description}\n\nBase reward: {reward} coins";
+    }
+
+    private void ChooseMapEncounter(int node)
+    {
+        if (_state != ChallengeState.Map || _viewedWorld != Campaign.WorldNumber(_challenge.ChoiceBattle) ||
+            !_challenge.TryChooseEncounter(node)) return;
+        if (_challenge.Reward == null)
+            ResetDeck();
+        else
+            ShowShop();
+    }
+}

@@ -12,6 +12,7 @@
 - `Scripts/Game.cs` -> Coordena a partida, a mão, a seleção, a reposição automática e as transições de estado. Os arquivos `Game.*.cs` complementam a classe parcial `Game`.
 - `Scripts/ScoreChallenge.cs` -> Define `ChallengeState` e reúne as regras de batalha, moedas, recompensas e progresso na classe parcial `ScoreChallenge`.
 - `Scripts/Campaign.cs` -> Defines the worlds, encounters, enemy templates, and portrait mapping.
+- `Scripts/Game.Map.cs` -> Renders the campaign map, connected encounter choices, completed routes, and encounter details.
 - `Scripts/Card.cs` -> Representa uma carta individual em batalha, com rank, naipe, Enhancements, Rune e Essence.
 - `Scripts/PlayingCard.cs` -> Representa os dados persistentes de cada carta do baralho da partida e cria as instâncias de batalha.
 - `Scripts/Deck.cs` -> Mantém a pilha restante, embaralha e distribui cartas na ordem da pilha.
@@ -30,9 +31,10 @@
 
 ## 3. Contratos e Sinais Importantes
 - Sinais locais do Godot: `Pressed` aciona os botões e `Toggled` atualiza a seleção das cartas. A partida usa chamadas diretas entre sistemas, sem sinais globais personalizados de jogada, pontuação ou moedas.
-- `ChallengeState` -> `Playing`, `ChallengeCleared`, `Shopping`, `Victory` e `GameOver`. O menu inicial é uma cena separada.
+- `ChallengeState` -> `Playing`, `ChallengeCleared`, `Shopping`, `Victory`, `GameOver` and `Map` (appended to preserve serialized values). O menu inicial é uma cena separada.
 - `ScoreChallenge.Evaluate(...)`, `AwardVictory(...)` e `Advance()` -> Avaliam a batalha, concedem a recompensa e avançam a partida.
-- `Campaign.WorldCount`, `BattleCount`, `WorldNumber(int battle)`, `BattleInWorld(int battle)` and `OpponentAt(int battle)` expose the campaign structure. `ScoreChallenge.Number` is the global one-based encounter index.
+- `Campaign.WorldCount`, `BattleCount`, `WorldNumber(int battle)`, `BattleInWorld(int battle)`, `EncounterAt(int world, int node)` and `ConnectionsFrom(int node)` expose the campaign structure. `ScoreChallenge.Number` is the global one-based battle index.
+- `ScoreChallenge.Route` stores the ordered, world-local node IDs. `ChoiceBattle`, `AvailableEncounters()` and `TryChooseEncounter(int node)` govern the next route selection. `NextOpponent` becomes available after a valid choice.
 - `ScoreChallenge.Coins`, `Opponent` e `CurrentShop` -> Expõem saldo, inimigo atual e loja para a interface.
 - `Card.RunCopy()` e `PlayingCard.CreateCopy()` -> Convertem entre a instância em batalha e os dados persistentes da carta.
 - `Deck.Cards`, `Shuffle()` e `Deal(int count)` -> Consultam, embaralham e retiram cartas da pilha restante.
@@ -43,10 +45,15 @@
 
 ## 4. Status Atual
 - **Pronto:** Deckfinity v0.0.92, publicada no GitHub no commit `ac77bdd`. Batalhas por turnos, avaliação de mãos, gatilhos, descarte com reposição automática, loja, pacotes, coleção e salvamento. A coleção tem 480 cartas: 300 Artifacts, 80 Spells, 30 Constellations, 40 Blessings e 30 Forbidden Magic.
-- **v0.0.93 (user-approved):** Three worlds, four encounters per world (two normal, one elite and one boss), and eleven shops. Existing enemies and portraits are reused. HP is provisional and increases across encounters:
+- **v0.0.93 (published on GitHub, commit `2c84bbf`):** Three worlds, four encounters per world (two normal, one elite and one boss), and eleven shops. Existing enemies and portraits are reused. HP is provisional and increases across encounters:
   - World 1: 300, 500, 650, 800.
   - World 2: 1000, 1250, 1600, 2000.
   - World 3: 2500, 3200, 4000, 5000.
   - Campaign progress is shown in battle, shop, victory and defeat screens. The saved global encounter index determines world progress. Legacy third-battle saves resume at the first world boss (battle 4).
   - Validation: .NET build passed with zero warnings and errors. An integration check against the compiled assembly covered all twelve battles, progression, victory and defeat states, rewards, eleven shops, portrait mapping, JSON round trips and legacy migration. In-engine visual validation remains pending.
-- **Next step:** Map and path selection (v0.0.94), followed by an expanded enemy roster and difficulty/economy balancing. Equipment and its ten rarities are planned for a later stage.
+- **v0.0.94 (user-approved):** Each world has eight fixed encounter nodes arranged in four stages (2 normal, 3 normal, 2 elite, 1 boss). Six valid routes per world produce 216 complete campaign routes. Each run still contains 12 battles and 11 shops.
+  - The map opens before the first battle and after each non-final victory. The player chooses a connected encounter before entering the next shop; the shop previews the chosen enemy. The map displays enemy name, category, HP, passive and base reward, and highlights complete, available, locked, and skipped nodes. Completed world maps remain inspectable.
+  - Alternative encounters reuse the existing Slime and Goblin templates and the HP and reward of their respective stage. The default routes retain the v0.0.93 enemies and progression. Each boss is the Skeleton King.
+  - Campaign save format version 2 stores the selected route and map state. Version 1 saves continue along the default route; existing shop selections and active battles are preserved. Version 0 saves keep the previous boss migration.
+  - Validation: .NET build passed with zero warnings and errors. Integration tests against the compiled assembly exercised all 216 paths, all 24 encounters, 12 battles and 11 shops per route, invalid choices, rewards, selected portraits, save loading in all four resumable states, and migrations from both previous campaign formats. In-engine visual validation remains pending.
+- **Next step:** Expanded enemy roster, bosses and passives (v0.0.95), followed by difficulty/economy balancing. Equipment and its ten rarities are planned for a later stage.

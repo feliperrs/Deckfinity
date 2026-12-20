@@ -122,7 +122,7 @@ public partial class Game
     {
         float width = _enemies.GetWidth() / (float)Campaign.PortraitCount;
         return new AtlasTexture { Atlas = _enemies,
-            Region = new Rect2(Campaign.PortraitAt(battleNumber) * width, 0, width, _enemies.GetHeight()) };
+            Region = new Rect2(_challenge.EncounterAt(battleNumber).Portrait * width, 0, width, _enemies.GetHeight()) };
     }
 
     private void RenderBattle(Enemy enemy, int remaining)

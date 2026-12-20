@@ -29,6 +29,11 @@ visible = false
 custom_minimum_size = Vector2(960, 540)
 layout_mode = 2
 
+[node name="Map" type="Control" parent="Layout"]
+visible = false
+custom_minimum_size = Vector2(960, 540)
+layout_mode = 2
+
 [node name="GameMenu" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 2

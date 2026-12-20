@@ -23,6 +23,7 @@ public partial class Game : CenterContainer
         SetupBattle();
         SetupVictory();
         SetupDefeat();
+        SetupMap();
         _playHandButton.Pressed += OnPlayHandPressed;
 
         _discardButton.Pressed += OnDiscardPressed;
@@ -33,25 +34,45 @@ public partial class Game : CenterContainer
         if (RunSave.Exists)
             RestoreRun();
         else
-            ResetDeck();
+            StartRun();
     }
 
     private void OnResetPressed()
     {
         if (_state == ChallengeState.ChallengeCleared)
         {
-            ShowShop();
+            ShowMap();
             return;
         }
         if (_state == ChallengeState.Shopping)
+        {
+            int previous = _challenge.Number;
             _challenge.Advance();
+            if (_challenge.Number == previous) return;
+        }
         else if (_state == ChallengeState.GameOver || _state == ChallengeState.Victory)
         {
             _challenge = new ScoreChallenge();
             _bagPage = 0;
+            StartRun();
+            return;
         }
+        else if (_state == ChallengeState.Map) return;
 
         ResetDeck();
+    }
+
+    private void StartRun()
+    {
+        _deck = new Deck(System.Array.Empty<Card>());
+        _hand = new List<Card>();
+        _selectedCards.Clear();
+        _battleHands.Clear();
+        _playedCards.Clear();
+        _discardedCards.Clear();
+        _recycledPlayed = _recycledDiscarded = 0;
+        _playsRemaining = _discardsRemaining = _damageDealt = 0;
+        ShowMap();
     }
 
     private void ResetDeck()
@@ -167,7 +188,7 @@ public partial class Game : CenterContainer
             ShowVictory(animateReward);
             return;
         }
-        if (_state == ChallengeState.Shopping) return;
+        if (_state is ChallengeState.Shopping or ChallengeState.Map) return;
 
         _hand = _hand.OrderByDescending(card => card.Rank).ToList();
         var enemy = _challenge.Opponent;

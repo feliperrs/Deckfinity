@@ -11,6 +11,7 @@ public partial class Game
         _battle.Visible = playing;
         _victory.Visible = won;
         _shopScreen.Visible = _state == ChallengeState.Shopping;
+        _mapScreen.Visible = _state == ChallengeState.Map;
         _packScreen.Hide();
     }
 
@@ -73,7 +74,7 @@ public partial class Game
     {
         var reward = _challenge.Reward;
         bool final = _state == ChallengeState.Victory;
-        _next.Text = final ? "Play Again" : "Shop";
+        _next.Text = final ? "Play Again" : "Choose Path";
         _victoryMenu.Visible = final;
         _next.Position = new Vector2(final ? 459 : (_victory.Size.X - _next.Size.X) / 2, 423);
         _next.GrabFocus(hideFocus: true);

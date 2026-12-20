@@ -9,27 +9,32 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, int Score,
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 1;
+    private const int CurrentCampaignVersion = 2;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
-    public static RunSave Load()
+    public static RunSave Load() => ReadJson(File.ReadAllText(SavePath));
+
+    internal static RunSave ReadJson(string json)
     {
-        var run = JsonSerializer.Deserialize<RunSave>(File.ReadAllText(SavePath));
+        var run = JsonSerializer.Deserialize<RunSave>(json);
         if (run?.Challenge == null || run.Hand == null || run.Deck == null || run.Selected == null
             || run.CampaignVersion is < 0 or > CurrentCampaignVersion
             || run.Challenge.Number < 1 || run.Challenge.Number >
                 (run.CampaignVersion == 0 ? 3 : run.Challenge.Count)
-            || run.State is not (ChallengeState.Playing or ChallengeState.ChallengeCleared or ChallengeState.Shopping)
-            || (run.State != ChallengeState.Playing && run.Challenge.CurrentShop == null)
+            || run.State is not (ChallengeState.Playing or ChallengeState.ChallengeCleared or ChallengeState.Shopping or ChallengeState.Map)
+            || (run.CampaignVersion < CurrentCampaignVersion && run.State == ChallengeState.Map)
+            || (run.State == ChallengeState.Shopping && run.Challenge.Number >= run.Challenge.Count)
             || run.Selected.Any(i => i < 0 || i >= run.Hand.Length)
             || run.Hand.Concat(run.Deck).Concat(run.Played ?? Array.Empty<Card>())
                 .Concat(run.Discarded ?? Array.Empty<Card>()).Any(c => c == null || !Enum.IsDefined(c.Rank) ||
                     !Enum.IsDefined(c.Suit) || !c.Enhancements.IsValid() || !Enum.IsDefined(c.Rune)
                     || !Enum.IsDefined(c.Essence)))
             throw new InvalidDataException("Invalid run data.");
-        if (run.CampaignVersion == 0)
-            run.Challenge.MigrateLegacyCampaign();
+        if (run.CampaignVersion < CurrentCampaignVersion)
+            run.Challenge.MigrateLegacyCampaign(run.CampaignVersion, run.State);
+        if (!run.Challenge.HasValidRoute(run.State))
+            throw new InvalidDataException("Invalid campaign route.");
         if (run.Challenge.RunCards == null || run.Challenge.RunCards.Any(card => !card.IsValid()))
             throw new InvalidDataException("Invalid playing card.");
         if (!Enum.IsDefined(run.Challenge.WorldBlessing) ||
