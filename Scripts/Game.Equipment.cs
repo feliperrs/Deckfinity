@@ -5,28 +5,32 @@ public partial class Game
 {
     private EquipmentInventoryView _equipmentView;
 
-    private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones) CollectProgressionExperience()
+    private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones, DeckExperienceReceipt Deck) CollectProgressionExperience()
     {
         int experience = EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
         int stoneExperience = StoneProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
         var receiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:equipment-xp");
         var stoneReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:stone-xp");
+        var deckReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:deck-xp");
+        int deckExperience = DeckProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
         try
         {
             EquipmentStore.Update(inventory =>
             {
                 bool equipmentChanged = inventory.TryAwardExperience(receiptId, _challenge.Equipment, experience);
                 bool stonesChanged = inventory.TryAwardStoneExperience(stoneReceiptId, _challenge.Equipment, stoneExperience);
-                return equipmentChanged || stonesChanged;
+                bool deckChanged = inventory.TryAwardDeckExperience(deckReceiptId, _challenge.ActiveDeck.Kind, deckExperience);
+                return equipmentChanged || stonesChanged || deckChanged;
             }, out var inventory);
             inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
             inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);
-            return (equipmentReceipt, stonesReceipt);
+            inventory.DeckExperienceClaims.TryGetValue(deckReceiptId, out var deckReceipt);
+            return (equipmentReceipt, stonesReceipt, deckReceipt);
         }
         catch (Exception error)
         {
-            GD.PushError($"Could not save equipment or stone experience: {error.Message}");
-            return (null, null);
+            GD.PushError($"Could not save progression experience: {error.Message}");
+            return (null, null, null);
         }
     }
 
@@ -34,7 +38,9 @@ public partial class Game
     {
         try
         {
-            _challenge.SetEquipment(EquipmentStore.Load().Snapshot());
+            var inventory = EquipmentStore.Load();
+            _challenge.SetEquipment(inventory.Snapshot());
+            _challenge.SetDeckProgress(inventory.DeckAt(_challenge.ActiveDeck.Kind));
         }
         catch (Exception error)
         {

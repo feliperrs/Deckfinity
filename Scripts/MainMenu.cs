@@ -5,6 +5,7 @@ public partial class MainMenu : CenterContainer
     private VBoxContainer _confirmation;
     private Label _message;
     private EquipmentInventoryView _equipmentView;
+    private VBoxContainer _deckSelection;
 
     public override void _Ready()
     {
@@ -25,6 +26,8 @@ public partial class MainMenu : CenterContainer
 
     private void ShowMainMenu()
     {
+        _deckSelection?.Hide();
+        GetNode<Control>("Layout").Show();
         _confirmation.Hide();
         _message.Hide();
         var play = GetNode<Button>("Layout/PlayButton");
@@ -40,7 +43,7 @@ public partial class MainMenu : CenterContainer
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (_confirmation.Visible && input.IsActionPressed("ui_cancel"))
+        if ((_confirmation.Visible || _deckSelection?.Visible == true) && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
             ShowMainMenu();
@@ -49,12 +52,58 @@ public partial class MainMenu : CenterContainer
 
     private void OnPlayPressed()
     {
+        if (_deckSelection == null)
+        {
+            _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(480, 0) };
+            _deckSelection.AddThemeConstantOverride("separation", 12);
+            AddChild(_deckSelection);
+        }
+        foreach (Node child in _deckSelection.GetChildren())
+        {
+            _deckSelection.RemoveChild(child);
+            child.QueueFree();
+        }
+        GetNode<Control>("Layout").Hide();
+        _deckSelection.Show();
+        var heading = new Label { Text = "Select Deck", HorizontalAlignment = HorizontalAlignment.Center };
+        heading.AddThemeFontSizeOverride("font_size", 32);
+        _deckSelection.AddChild(heading);
+        try
+        {
+            var profile = EquipmentStore.Load();
+            var deck = profile.DeckAt(DeckKind.Standard);
+            var title = new Label { Text = $"{deck.Name}  ·  Lv. {deck.Level}  ·  Prestige {deck.Prestige}", HorizontalAlignment = HorizontalAlignment.Center };
+            title.AddThemeFontSizeOverride("font_size", 24);
+            _deckSelection.AddChild(title);
+            int required = DeckProgression.RequiredExperience(deck.Level);
+            _deckSelection.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : deck.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 20) });
+            _deckSelection.AddChild(new Label { Text = required == 0 ? "Max level" : $"{deck.Experience} / {required} XP", HorizontalAlignment = HorizontalAlignment.Center });
+            _deckSelection.AddChild(new Label { Text = $"Score bonus +{deck.ScoreBonus * 100:0.0}%  ·  Skill points {deck.SkillPoints}", HorizontalAlignment = HorizontalAlignment.Center });
+            var start = new Button { Text = "Play with Standard Deck", CustomMinimumSize = new Vector2(0, 44) };
+            start.Pressed += ConfirmNewRun;
+            _deckSelection.AddChild(start);
+            start.GrabFocus();
+        }
+        catch (System.Exception error)
+        {
+            GD.PushError(error.Message);
+            _deckSelection.AddChild(new Label { Text = "Could not load deck progress. Return and try again." });
+        }
+        var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(0, 44) };
+        back.Pressed += ShowMainMenu;
+        _deckSelection.AddChild(back);
+    }
+
+    private void ConfirmNewRun()
+    {
         if (!RunSave.Exists)
         {
             OpenGame();
             return;
         }
 
+        _deckSelection.Hide();
+        GetNode<Control>("Layout").Show();
         GetNode<Button>("Layout/PlayButton").Hide();
         GetNode<Button>("Layout/ContinueButton").Hide();
         GetNode<Button>("Layout/CollectionButton").Hide();

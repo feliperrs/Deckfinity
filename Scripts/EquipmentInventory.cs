@@ -14,6 +14,8 @@ public sealed class EquipmentInventory
     [JsonInclude] public HashSet<Guid> Claimed { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, EquipmentExperienceReceipt> ExperienceClaims { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, StoneExperienceReceipt> StoneExperienceClaims { get; private set; } = new();
+    [JsonInclude] public Dictionary<DeckKind, DeckProgress> Decks { get; private set; } = new();
+    [JsonInclude] public Dictionary<Guid, DeckExperienceReceipt> DeckExperienceClaims { get; private set; } = new();
     [JsonInclude] public List<EquipmentStone> Stones { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> ClaimedStones { get; private set; } = new();
     [JsonInclude] public List<StoneAttachment> StoneAttachments { get; private set; } = new();
@@ -38,7 +40,22 @@ public sealed class EquipmentInventory
         Items.Select(item => item.Id).Distinct().Count() == Items.Count &&
         !Claimed.Contains(Guid.Empty) && HasValidStones() && Snapshot().IsValid() &&
         ExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
-        StoneExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+        StoneExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
+        Decks != null && Decks.All(pair => pair.Value != null && pair.Value.Kind == pair.Key && pair.Value.IsValid()) &&
+        DeckExperienceClaims != null && DeckExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+
+    public DeckProgress DeckAt(DeckKind kind) => Decks.TryGetValue(kind, out var deck) ? deck : new DeckProgress(kind);
+
+    public bool TryAwardDeckExperience(Guid receiptId, DeckKind kind, int experience)
+    {
+        if (receiptId == Guid.Empty || !Enum.IsDefined(kind) || experience <= 0 || DeckExperienceClaims.ContainsKey(receiptId))
+            return false;
+        var before = DeckAt(kind);
+        var after = DeckProgression.AddExperience(before, experience, out int applied);
+        Decks[kind] = after;
+        DeckExperienceClaims.Add(receiptId, new DeckExperienceReceipt(before, after, experience, applied));
+        return true;
+    }
 
     private bool HasValidStones() => Stones != null && ClaimedStones != null && StoneAttachments != null &&
         Stones.Count <= StoneCatalog.Capacity &&

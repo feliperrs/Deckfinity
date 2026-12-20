@@ -106,6 +106,7 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
         if (factor < 1) factor = Math.Min(1, factor + shieldResistance);
         decimal damage = ScoreMath.Multiply(ScoreMath.Add(cardPoints, handBonus), multiplier);
         damage = ScoreMath.Multiply(damage, ScoreMath.Add(1, damageBonus));
+        damage = ScoreMath.Multiply(damage, hand.DeckFactor);
         return new EnemyHit(cardPoints, handBonus, multiplier, decimal.Truncate(ScoreMath.Multiply(damage, factor)));
     }
 }
