@@ -33,14 +33,15 @@ public partial class ScoreChallenge
 
     public Campaign.Encounter EncounterAt(int battle)
     {
-        int node = battle <= Route.Count ? Route[battle - 1] : Campaign.DefaultNodeAt(battle);
+        int node = battle <= Route.Count ? Route[battle - 1] : PreviewNode(battle);
         return MapEncounterAt(Campaign.WorldNumber(battle), node);
     }
 
     public Campaign.Encounter MapEncounterAt(int world, int node)
     {
         int battle = (world - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
-        var encounter = battle <= PreBalanceEncounterCount && Route[battle - 1] == node
+        var encounter = CampaignSeed.HasValue ? GeneratedWorld(world).Encounters[node] :
+            battle <= PreBalanceEncounterCount && Route[battle - 1] == node
             ? battle <= LegacyEncounterCount
                 ? Campaign.LegacyEncounterAt(world, node)
                 : Campaign.PreBalanceEncounterAt(world, node)
@@ -58,7 +59,7 @@ public partial class ScoreChallenge
 
     public IReadOnlyList<int> AvailableEncounters() => ChoiceBattle == 0
         ? System.Array.Empty<int>()
-        : Campaign.AvailableNodes(ChoiceBattle, Route.Count == 0 ? -1 : Route[^1]);
+        : AvailableNodes(ChoiceBattle, Route.Count == 0 ? -1 : Route[^1]);
 
     public bool TryChooseEncounter(int node)
     {
@@ -81,7 +82,7 @@ public partial class ScoreChallenge
             LegacyEncounterCount > PreBalanceEncounterCount || PreBalanceEncounterCount > Route.Count)
             return false;
         for (int i = 0; i < Route.Count; i++)
-            if (!Campaign.AvailableNodes(i + 1, i == 0 ? -1 : Route[i - 1]).Contains(Route[i]))
+            if (!AvailableNodes(i + 1, i == 0 ? -1 : Route[i - 1]).Contains(Route[i]))
                 return false;
 
         if (state == ChallengeState.Map && Route.Count == 0)

@@ -16,6 +16,7 @@ public partial class Game
     private const int MapNodeHeight = 78;
     private Control _mapScreen;
     private Label _mapHeading, _mapDetail, _mapHint;
+    private Button _mapSeed;
     private readonly Button[] _mapNodes = new Button[Campaign.NodesPerWorld];
     private readonly Button[] _worldTabs = new Button[Campaign.WorldCount];
     private readonly Dictionary<(int From, int To), Line2D> _mapLinks = new();
@@ -46,7 +47,16 @@ public partial class Game
             _worldTabs[i] = tab;
         }
 
-        ShopText(sidebar, "LegendTitle", "ENCOUNTERS", 0, 116, 220, 14, "8ddace");
+        _mapSeed = ActionButton("Seed", "Classic", 15, 98, 190, 26, "26354b", sidebar);
+        _mapSeed.AddThemeFontSizeOverride("font_size", 12);
+        _mapSeed.Pressed += () =>
+        {
+            if (_challenge.CampaignSeed is System.Guid seed)
+            {
+                DisplayServer.ClipboardSet(seed.ToString("N"));
+                _mapSeed.Text = "Seed copied!";
+            }
+        };
         var legend = new[] { ("Completed", "54cf9a"), ("Available", "ffda85"), ("Locked", "aebbc9"),
             ("Skipped", "778391"), ("Boss", "ff828e") };
         for (int i = 0; i < legend.Length; i++)
@@ -69,7 +79,8 @@ public partial class Game
         _mapHeading = ShopText(_mapScreen, "Heading", "", 220, 15, 740, 28, "ffda85");
         _mapHint = ShopText(_mapScreen, "Hint", "", 220, 505, 740, 15, "e2edff");
         for (int from = 0; from < Campaign.NodesPerWorld; from++)
-            foreach (int to in Campaign.ConnectionsFrom(from))
+            for (int to = from + 1; to < Campaign.NodesPerWorld; to++)
+            if (Campaign.StageOf(to) == Campaign.StageOf(from) + 1)
             {
                 var line = new Line2D { Width = 3, Antialiased = true, DefaultColor = new Color("5e6b78") };
                 line.AddPoint(MapPositions[from] + new Vector2(0, MapNodeHeight / 2));
@@ -110,6 +121,9 @@ public partial class Game
         int activeWorld = Campaign.WorldNumber(_challenge.ChoiceBattle);
         if (world < 1 || world > activeWorld) return;
         _viewedWorld = world;
+        _mapSeed.Text = _challenge.CampaignSeed.HasValue ? "Procedural | Copy Seed" : "Classic";
+        _mapSeed.Disabled = !_challenge.CampaignSeed.HasValue;
+        _mapSeed.TooltipText = _challenge.CampaignSeed?.ToString("N") ?? "Original campaign";
         var completed = _challenge.Route.Skip((world - 1) * Campaign.BattlesPerWorld)
             .Take(Campaign.BattlesPerWorld).ToHashSet();
         var available = world == activeWorld
@@ -118,9 +132,9 @@ public partial class Game
         var reachable = new HashSet<int>(available);
         for (int node = 0; node < Campaign.NodesPerWorld; node++)
             if (reachable.Contains(node))
-                reachable.UnionWith(Campaign.ConnectionsFrom(node));
+                reachable.UnionWith(_challenge.ConnectionsFrom(world, node));
 
-        _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {Campaign.WorldName(world)} | Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}";
+        _mapHeading.Text = $"World {world}/{Campaign.WorldCount} · {_challenge.WorldName(world)} | Difficulty {CampaignDifficulty.Name(_challenge.Difficulty)}";
         _mapHint.Text = world == activeWorld ? "Choose a connected encounter. Event paths are marked in green." : "World completed";
         for (int i = 0; i < _worldTabs.Length; i++)
             _worldTabs[i].Disabled = i + 1 > activeWorld;
@@ -135,6 +149,8 @@ public partial class Game
         }
         foreach (var (link, line) in _mapLinks)
         {
+            line.Visible = _challenge.ConnectionsFrom(world, link.From).Contains(link.To);
+            if (!line.Visible) continue;
             bool traversed = completed.Contains(link.From) && completed.Contains(link.To);
             bool open = completed.Contains(link.From) && available.Contains(link.To);
             line.DefaultColor = new Color(traversed ? "54cf9a" : open ? "ffda85" :
@@ -157,7 +173,8 @@ public partial class Game
         bool visitedEvent = _challenge.EventHistory.Any(entry => entry.Battle == battle && entry.Node == node);
         string eventLabel = mapEvent.HasValue ? visitedEvent ? " · Event completed" : " · Event" : "";
         button.Text = $"{enemy.Category} · {enemy.Name}\n{enemy.MaxHp} HP · {reward} base coins\n{status}{eventLabel}";
-        button.TooltipText = $"{enemy.Description}\nBase reward: {reward} coins" +
+        button.AddThemeFontSizeOverride("font_size", _challenge.Mode == CampaignMode.Procedural ? 11 : 14);
+        button.TooltipText = $"{enemy.Name}\n{enemy.Description}\nBase reward: {reward} coins" +
             (mapEvent is CampaignEventKind kind ? $"\nEvent: {CampaignEvents.Info(kind).Name}" : "");
         button.Disabled = status != MapNodeState.Available;
         string fill = status switch

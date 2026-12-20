@@ -14,7 +14,7 @@ public partial class ScoreChallenge
     public CampaignEventKind? EventAt(int world, int node)
     {
         int battle = (world - 1) * Campaign.BattlesPerWorld + Campaign.StageOf(node);
-        return battle >= EventStartBattle ? CampaignEvents.EventAt(RunId, world, node) : null;
+        return battle >= EventStartBattle ? CampaignEvents.EventAt(CampaignSeed ?? RunId, world, node) : null;
     }
 
     public bool TryChooseMapEncounter(int node)
@@ -30,10 +30,10 @@ public partial class ScoreChallenge
     }
 
     public CampaignEventResolution EventChoice(int choice) => PendingEvent == null ? null :
-        CampaignEvents.Resolve(RunId, PendingEvent.Battle, PendingEvent.Node, PendingEvent.Kind, choice);
+        CampaignEvents.Resolve(RunId, PendingEvent.Battle, PendingEvent.Node, PendingEvent.Kind, choice, CampaignSeed);
 
     public bool CanApplyEvent(CampaignEventResolution resolution) => PendingEvent != null && resolution != null && resolution.IsValid() &&
-        resolution.RunId == RunId && resolution.Battle == PendingEvent.Battle && resolution.Node == PendingEvent.Node &&
+        resolution.RunId == RunId && resolution.Seed == CampaignSeed && resolution.Battle == PendingEvent.Battle && resolution.Node == PendingEvent.Node &&
         resolution.Kind == PendingEvent.Kind && AvailableEncounters().Contains(resolution.Node) &&
         Coins >= EventCost(resolution) && (resolution.Outcome.Consumable == null || Consumables.Count < ConsumableSlots);
 
@@ -56,7 +56,7 @@ public partial class ScoreChallenge
 
     internal bool HasValidEvents(ChallengeState state) => EventStartBattle >= 1 && EventStartBattle <= Count + 1 && EventHistory != null &&
         EventHistory.Count <= Campaign.WorldCount * 2 && EventHistory.Select(entry => entry?.Battle).Distinct().Count() == EventHistory.Count &&
-        EventHistory.All(entry => entry != null && entry.IsValid() && entry.RunId == RunId && entry.Battle >= EventStartBattle &&
+        EventHistory.All(entry => entry != null && entry.IsValid() && entry.RunId == RunId && entry.Seed == CampaignSeed && entry.Battle >= EventStartBattle &&
             entry.Battle <= Route.Count && Route[entry.Battle - 1] == entry.Node) &&
         (PendingEvent == null || (state == ChallengeState.Map && PendingEvent.Battle == ChoiceBattle && AvailableEncounters().Contains(PendingEvent.Node) &&
             EventAt(Campaign.WorldNumber(PendingEvent.Battle), PendingEvent.Node) == PendingEvent.Kind));

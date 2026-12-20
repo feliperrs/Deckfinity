@@ -6,6 +6,7 @@ public partial class MainMenu : CenterContainer
     private Label _message;
     private EquipmentInventoryView _equipmentView;
     private VBoxContainer _deckSelection;
+    private ScrollContainer _deckScroll;
     private DeckSkillsView _deckSkillsView;
     private CardProgressionView _cardProgressionView;
     private ArtifactProgressionView _artifactProgressionView;
@@ -14,6 +15,8 @@ public partial class MainMenu : CenterContainer
     private PlayerProgressionView _playerProgressionView;
     private DeckKind _selectedDeckKind = DeckKind.Standard;
     private int _selectedDifficulty = 1;
+    private CampaignMode _selectedMode = CampaignMode.Procedural;
+    private string _selectedSeed = "";
 
     public override void _Ready()
     {
@@ -39,7 +42,7 @@ public partial class MainMenu : CenterContainer
 
     private void ShowMainMenu()
     {
-        _deckSelection?.Hide();
+        _deckScroll?.Hide();
         GetNode<Control>("Layout").Show();
         _confirmation.Hide();
         _message.Hide();
@@ -79,7 +82,7 @@ public partial class MainMenu : CenterContainer
             CloseDeckSkills();
             return;
         }
-        if ((_confirmation.Visible || _deckSelection?.Visible == true) && input.IsActionPressed("ui_cancel"))
+        if ((_confirmation.Visible || _deckScroll?.Visible == true) && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
             ShowMainMenu();
@@ -92,7 +95,11 @@ public partial class MainMenu : CenterContainer
         {
             _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(920, 0) };
             _deckSelection.AddThemeConstantOverride("separation", 4);
-            AddChild(_deckSelection);
+            _deckScroll = new ScrollContainer { CustomMinimumSize = new Vector2(940, 510),
+                HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
+            _deckSelection.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _deckScroll.AddChild(_deckSelection);
+            AddChild(_deckScroll);
         }
         foreach (Node child in _deckSelection.GetChildren())
         {
@@ -100,8 +107,9 @@ public partial class MainMenu : CenterContainer
             child.QueueFree();
         }
         GetNode<Control>("Layout").Hide();
-        _deckSelection.Show();
-        var heading = new Label { Text = "Select Deck", HorizontalAlignment = HorizontalAlignment.Center };
+        _deckScroll.Show();
+        _deckScroll.ScrollVertical = 0;
+        var heading = new Label { Text = "Select Campaign and Deck", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 32);
         _deckSelection.AddChild(heading);
         try
@@ -128,6 +136,31 @@ public partial class MainMenu : CenterContainer
             {
                 _selectedDifficulty = difficultyPicker.GetItemId((int)index);
                 OnPlayPressed();
+            };
+            var modeRow = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            _deckSelection.AddChild(modeRow);
+            var modePicker = new OptionButton { CustomMinimumSize = new Vector2(190, 30) };
+            modePicker.AddItem("Classic", (int)CampaignMode.Classic);
+            modePicker.AddItem("Procedural", (int)CampaignMode.Procedural);
+            modePicker.Select((int)_selectedMode);
+            modeRow.AddChild(modePicker);
+            var seedInput = new LineEdit { PlaceholderText = "Seed (optional, blank = random)", Text = _selectedSeed,
+                CustomMinimumSize = new Vector2(345, 30), Editable = _selectedMode == CampaignMode.Procedural };
+            seedInput.TooltipText = "Paste a 32-character campaign seed to reproduce a procedural world, enemies, map and events.";
+            seedInput.TextChanged += value => _selectedSeed = value;
+            modeRow.AddChild(seedInput);
+            var randomSeed = new Button { Text = "Random Seed", Disabled = _selectedMode != CampaignMode.Procedural };
+            randomSeed.Pressed += () =>
+            {
+                _selectedSeed = System.Guid.NewGuid().ToString("N");
+                seedInput.Text = _selectedSeed;
+            };
+            modeRow.AddChild(randomSeed);
+            modePicker.ItemSelected += index =>
+            {
+                _selectedMode = (CampaignMode)modePicker.GetItemId((int)index);
+                seedInput.Editable = _selectedMode == CampaignMode.Procedural;
+                randomSeed.Disabled = _selectedMode != CampaignMode.Procedural;
             };
             var grid = new GridContainer { Columns = 4 };
             grid.AddThemeConstantOverride("h_separation", 6);
@@ -195,7 +228,7 @@ public partial class MainMenu : CenterContainer
             var start = new Button { Text = $"Play with {deck.Name}", Disabled = !available, CustomMinimumSize = new Vector2(0, 39) };
             start.Pressed += ConfirmNewRun;
             _deckSelection.AddChild(start);
-            if (available) start.GrabFocus();
+            modePicker.GrabFocus();
         }
         catch (System.Exception error)
         {
@@ -235,7 +268,7 @@ public partial class MainMenu : CenterContainer
             return;
         }
 
-        _deckSelection.Hide();
+        _deckScroll.Hide();
         GetNode<Control>("Layout").Show();
         GetNode<Button>("Layout/PlayButton").Hide();
         GetNode<Button>("Layout/ContinueButton").Hide();
@@ -256,7 +289,7 @@ public partial class MainMenu : CenterContainer
 
     private void OpenDeckSkills(bool demo)
     {
-        _deckSelection.Hide();
+        _deckScroll.Hide();
         _deckSkillsView = new DeckSkillsView { Kind = _selectedDeckKind, Demo = demo };
         _deckSkillsView.Closed += CloseDeckSkills;
         AddChild(_deckSkillsView);
@@ -273,6 +306,19 @@ public partial class MainMenu : CenterContainer
 
     private void StartNewRun()
     {
+        System.Guid? seed = null;
+        if (_selectedMode == CampaignMode.Procedural && !string.IsNullOrWhiteSpace(_selectedSeed))
+        {
+            if (!System.Guid.TryParse(_selectedSeed.Trim(), out var parsed) || parsed == System.Guid.Empty)
+            {
+                if (!_deckScroll.Visible) OnPlayPressed();
+                var dialog = new AcceptDialog { Title = "Invalid Seed", DialogText = "Enter a valid campaign seed or leave the field blank." };
+                _deckSelection.AddChild(dialog);
+                dialog.PopupCentered();
+                return;
+            }
+            seed = parsed;
+        }
         try
         {
             var profile = EquipmentStore.Load();
@@ -285,7 +331,7 @@ public partial class MainMenu : CenterContainer
             GD.PushError(error.Message);
             _message.Text = "Could not start the selected deck and difficulty. Try again or cancel.";
             _message.Show();
-            if (_deckSelection.Visible)
+            if (_deckScroll.Visible)
             {
                 var dialog = new AcceptDialog { Title = "Cannot Start Run", DialogText = _message.Text };
                 _deckSelection.AddChild(dialog);
@@ -293,7 +339,7 @@ public partial class MainMenu : CenterContainer
             }
             return;
         }
-        Game.SelectNextDeck(_selectedDeckKind, _selectedDifficulty);
+        Game.SelectNextDeck(_selectedDeckKind, _selectedDifficulty, _selectedMode, seed);
         OpenGame();
     }
 

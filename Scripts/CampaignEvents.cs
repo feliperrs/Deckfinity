@@ -37,12 +37,12 @@ public sealed record CampaignEventOutcome(int Coins = 0, Consumable? Consumable 
 
 public sealed record PendingCampaignEvent(int Battle, int Node, CampaignEventKind Kind);
 
-public sealed record CampaignEventResolution(Guid RunId, int Battle, int Node, CampaignEventKind Kind, int Choice, CampaignEventOutcome Outcome)
+public sealed record CampaignEventResolution(Guid RunId, int Battle, int Node, CampaignEventKind Kind, int Choice, CampaignEventOutcome Outcome, Guid? Seed = null)
 {
     [JsonIgnore] public Guid Id => CampaignEvents.ReceiptId(RunId, Battle, Node);
     public bool IsValid() => RunId != Guid.Empty && Battle >= 1 && Battle <= Campaign.BattleCount && Node is >= 0 and < Campaign.NodesPerWorld &&
-        Choice is 0 or 1 && CampaignEvents.EventAt(RunId, Campaign.WorldNumber(Battle), Node) == Kind &&
-        Campaign.StageOf(Node) == Campaign.BattleInWorld(Battle) && Outcome == CampaignEvents.Resolve(RunId, Battle, Node, Kind, Choice).Outcome;
+        Choice is 0 or 1 && Seed != Guid.Empty && CampaignEvents.EventAt(Seed ?? RunId, Campaign.WorldNumber(Battle), Node) == Kind &&
+        Campaign.StageOf(Node) == Campaign.BattleInWorld(Battle) && Outcome == CampaignEvents.Resolve(RunId, Battle, Node, Kind, Choice, Seed).Outcome;
 }
 
 public static class CampaignEvents
@@ -79,13 +79,15 @@ public static class CampaignEvents
         return (CampaignEventKind)((world - 1) * 4 + (stage == 2 ? first : second));
     }
 
-    public static CampaignEventResolution Resolve(Guid runId, int battle, int node, CampaignEventKind kind, int choice)
+    public static CampaignEventResolution Resolve(Guid runId, int battle, int node, CampaignEventKind kind, int choice, Guid? seed = null)
     {
         if (choice is < 0 or > 1 || !Enum.IsDefined(kind)) throw new ArgumentException("Invalid event choice.");
         Guid id = ReceiptId(runId, battle, node);
-        var random = RandomFor($"{id:N}:choice:{choice}");
+        Guid outcomeId = seed.HasValue ? ReceiptId(seed.Value, battle, node) : id;
+        var random = RandomFor($"{outcomeId:N}:choice:{choice}");
         EquipmentItem Equipment(EquipmentRarity minimum) => EquipmentCatalog.EventReward(
-            EquipmentCatalog.StableId($"{id:N}:equipment"), Campaign.WorldNumber(battle), minimum);
+            EquipmentCatalog.StableId($"{outcomeId:N}:equipment"), Campaign.WorldNumber(battle), minimum)
+            with { Id = EquipmentCatalog.StableId($"{id:N}:equipment") };
         Consumable Card(bool spell)
         {
             var pool = (spell ? Enum.GetValues<Consumable>().Where(item => item.IsSpell() &&
@@ -117,6 +119,6 @@ public static class CampaignEvents
             (CampaignEventKind.RoyalVault, 1) => new(Coins: 8),
             _ => new()
         };
-        return new(runId, battle, node, kind, choice, outcome);
+        return new(runId, battle, node, kind, choice, outcome, seed);
     }
 }
