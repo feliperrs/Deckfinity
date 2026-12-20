@@ -61,7 +61,7 @@ public partial class MainMenu : CenterContainer
     {
         if (_deckSelection == null)
         {
-            _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(480, 0) };
+            _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(680, 0) };
             _deckSelection.AddThemeConstantOverride("separation", 12);
             AddChild(_deckSelection);
         }
@@ -79,16 +79,31 @@ public partial class MainMenu : CenterContainer
         {
             var profile = EquipmentStore.Load();
             var deck = profile.DeckAt(DeckKind.Standard);
-            var title = new Label { Text = $"{deck.Name}  ·  Lv. {deck.Level}  ·  Prestige {deck.Prestige}", HorizontalAlignment = HorizontalAlignment.Center };
+            var title = new Label { Text = $"{deck.Name}  ·  Lv. {deck.Level}  ·  Prestige {deck.Prestige}", HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
             title.AddThemeFontSizeOverride("font_size", 24);
+            title.TooltipText = title.Text;
             _deckSelection.AddChild(title);
             int required = DeckProgression.RequiredExperience(deck.Level);
             _deckSelection.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : deck.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 20) });
-            _deckSelection.AddChild(new Label { Text = required == 0 ? "Max level" : $"{deck.Experience} / {required} XP", HorizontalAlignment = HorizontalAlignment.Center });
-            _deckSelection.AddChild(new Label { Text = $"Score bonus +{deck.ScoreBonus * 100:0.0}%  ·  Available points {deck.AvailableSkillPoints}  ·  Invested {deck.Skills.Spent}", HorizontalAlignment = HorizontalAlignment.Center });
-            var skills = new Button { Text = "Skills", CustomMinimumSize = new Vector2(0, 44) };
+            _deckSelection.AddChild(new Label { Text = required == 0 ? "Max level · prestige available" : $"{deck.Experience} / {required} XP", HorizontalAlignment = HorizontalAlignment.Center });
+            var bonuses = new Label { Text = $"Score bonus {deck.ScoreBonusDisplay}  ·  Permanent {deck.PrestigeBonusDisplay}  ·  Next prestige {deck.NextPrestigeBonusDisplay}", HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
+            bonuses.TooltipText = bonuses.Text;
+            _deckSelection.AddChild(bonuses);
+            var points = new Label { Text = $"Available points {deck.AvailableSkillPoints}  ·  Invested {deck.Skills.Spent}", HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
+            points.TooltipText = points.Text;
+            _deckSelection.AddChild(points);
+            var actions = new HBoxContainer();
+            _deckSelection.AddChild(actions);
+            var skills = new Button { Text = "Skills", CustomMinimumSize = new Vector2(0, 44), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             skills.Pressed += () => OpenDeckSkills(false);
-            _deckSelection.AddChild(skills);
+            actions.AddChild(skills);
+            var prestige = new Button { Text = "Prestige", CustomMinimumSize = new Vector2(0, 44), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = required != 0 };
+            prestige.TooltipText = DeckProgression.PrestigePreview(deck) + (required != 0 ? "\nRequires level 100." : "");
+            var prestigeDialog = new ConfirmationDialog { Title = "Prestige Deck", DialogText = DeckProgression.PrestigePreview(deck), DialogAutowrap = true };
+            prestigeDialog.Confirmed += () => ConfirmDeckPrestige(deck);
+            _deckSelection.AddChild(prestigeDialog);
+            prestige.Pressed += () => prestigeDialog.PopupCentered(new Vector2I(620, 250));
+            actions.AddChild(prestige);
             if (OS.IsDebugBuild())
             {
                 var demo = new Button { Text = "Deck Skills Demo (Test)", CustomMinimumSize = new Vector2(0, 44) };
@@ -108,6 +123,26 @@ public partial class MainMenu : CenterContainer
         var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(0, 44) };
         back.Pressed += ShowMainMenu;
         _deckSelection.AddChild(back);
+    }
+
+    private void ConfirmDeckPrestige(DeckProgress selected)
+    {
+        string message;
+        try
+        {
+            bool changed = EquipmentStore.Update(profile => profile.DeckAt(selected.Kind) == selected &&
+                profile.TryPrestigeDeck(selected.Kind), out _);
+            message = changed ? "Deck prestiged. Skills and points retained." : "Deck progression changed. Try again.";
+        }
+        catch (System.Exception error)
+        {
+            GD.PushError(error.Message);
+            message = "Could not save deck prestige. Try again.";
+        }
+        OnPlayPressed();
+        var result = new AcceptDialog { Title = "Deck Prestige", DialogText = message };
+        _deckSelection.AddChild(result);
+        result.PopupCentered();
     }
 
     private void ConfirmNewRun()

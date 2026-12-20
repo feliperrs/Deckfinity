@@ -8,9 +8,10 @@ public partial class DeckSkillsView : VBoxContainer
     public event Action Closed;
 
     private EquipmentInventory _profile;
-    private Label _summary, _status;
-    private Button _reset;
-    private ConfirmationDialog _confirmation;
+    private Label _summary, _status, _bonuses;
+    private Button _reset, _prestige, _testExperience;
+    private ConfirmationDialog _confirmation, _prestigeConfirmation;
+    private DeckProgress _pendingPrestige;
     private readonly Button[,] _nodes = new Button[5, DeckSkillTree.MaxRank];
 
     public override void _Ready()
@@ -22,6 +23,8 @@ public partial class DeckSkillsView : VBoxContainer
         AddChild(heading);
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
         AddChild(_summary);
+        _bonuses = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
+        AddChild(_bonuses);
 
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 8);
@@ -52,12 +55,25 @@ public partial class DeckSkillsView : VBoxContainer
         _reset = new Button { Text = "Reset Skills · 5 Credits", CustomMinimumSize = new Vector2(220, 40) };
         _reset.Pressed += () => _confirmation.PopupCentered();
         actions.AddChild(_reset);
+        _prestige = new Button { Text = "Prestige", CustomMinimumSize = new Vector2(140, 40) };
+        _prestige.Pressed += ConfirmPrestige;
+        actions.AddChild(_prestige);
+        if (Demo)
+        {
+            _testExperience = new Button { Text = "Test Level 100", CustomMinimumSize = new Vector2(180, 40) };
+            _testExperience.Pressed += () => Change(profile => profile.TryAwardDeckExperience(Guid.NewGuid(), Kind, 58410), "Test deck reached level 100.");
+            actions.AddChild(_testExperience);
+        }
         var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(130, 40) };
         back.Pressed += () => Closed?.Invoke();
         actions.AddChild(back);
         _confirmation = new ConfirmationDialog { Title = "Reset Deck Skills", DialogText = "Spend 5 Equipment Credits and return all invested skill points?" };
         _confirmation.Confirmed += () => Change(profile => profile.TryResetDeckSkills(Kind), "All skill points returned.");
         AddChild(_confirmation);
+        _prestigeConfirmation = new ConfirmationDialog { Title = "Prestige Deck", DialogAutowrap = true };
+        _prestigeConfirmation.Confirmed += () => Change(profile => profile.DeckAt(Kind) == _pendingPrestige &&
+            profile.TryPrestigeDeck(Kind), "Deck prestiged. Skills and points retained.");
+        AddChild(_prestigeConfirmation);
 
         try
         {
@@ -69,6 +85,8 @@ public partial class DeckSkillsView : VBoxContainer
             GD.PushError(error.Message);
             _status.Text = "Could not load deck skills. Return and try again.";
             _reset.Disabled = true;
+            _prestige.Disabled = true;
+            if (_testExperience != null) _testExperience.Disabled = true;
             foreach (var button in _nodes) button.Disabled = true;
         }
         back.GrabFocus();
@@ -93,6 +111,14 @@ public partial class DeckSkillsView : VBoxContainer
             profile.TryLearnDeckSkill(Kind, branch), $"{branch} {rank} learned.");
     }
 
+    private void ConfirmPrestige()
+    {
+        _pendingPrestige = _profile.DeckAt(Kind);
+        if (_pendingPrestige.Level != DeckProgression.MaxLevel) return;
+        _prestigeConfirmation.DialogText = DeckProgression.PrestigePreview(_pendingPrestige);
+        _prestigeConfirmation.PopupCentered(new Vector2I(620, 250));
+    }
+
     private void Change(Func<EquipmentInventory, bool> change, string success)
     {
         try
@@ -104,7 +130,7 @@ public partial class DeckSkillsView : VBoxContainer
         catch (Exception error)
         {
             GD.PushError(error.Message);
-            _status.Text = "Could not save deck skills. Try again.";
+            _status.Text = "Could not save deck progression. Try again.";
         }
     }
 
@@ -113,6 +139,8 @@ public partial class DeckSkillsView : VBoxContainer
         var deck = _profile.DeckAt(Kind);
         _summary.Text = $"{deck.Name} · Lv. {deck.Level} · P{deck.Prestige} · Points: {deck.AvailableSkillPoints} available / {deck.Skills.Spent} invested · Credits: {_profile.Credits}";
         _summary.TooltipText = _summary.Text;
+        _bonuses.Text = $"Score bonus {deck.ScoreBonusDisplay} · Permanent {deck.PrestigeBonusDisplay} · Next prestige {deck.NextPrestigeBonusDisplay}";
+        _bonuses.TooltipText = _bonuses.Text;
         _status.Text = Demo ? "Isolated test profile. Changes are discarded on exit." : "Learned skills apply at the next encounter. Redistribute between runs.";
         foreach (var branch in Enum.GetValues<DeckSkillBranch>())
         {
@@ -132,5 +160,8 @@ public partial class DeckSkillsView : VBoxContainer
             }
         }
         _reset.Disabled = deck.Skills.Spent == 0 || _profile.Credits < DeckSkillTree.ResetPrice;
+        _prestige.Disabled = deck.Level != DeckProgression.MaxLevel;
+        _prestige.TooltipText = DeckProgression.PrestigePreview(deck) + (_prestige.Disabled ? "\nRequires level 100." : "");
+        if (_testExperience != null) _testExperience.Disabled = deck.Level == DeckProgression.MaxLevel;
     }
 }

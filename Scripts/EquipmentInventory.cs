@@ -63,6 +63,14 @@ public sealed class EquipmentInventory
         return true;
     }
 
+    public bool TryPrestigeDeck(DeckKind kind)
+    {
+        var deck = DeckAt(kind);
+        if (!deck.IsValid() || deck.Level != DeckProgression.MaxLevel) return false;
+        Decks[kind] = DeckProgression.Prestige(deck);
+        return true;
+    }
+
     public bool TryAwardDeckExperience(Guid receiptId, DeckKind kind, int experience)
     {
         if (receiptId == Guid.Empty || !Enum.IsDefined(kind) || experience <= 0 || DeckExperienceClaims.ContainsKey(receiptId))

@@ -233,7 +233,7 @@ public partial class Game
         var deck = _deckExperienceReceipt.After;
         string deckProgress = deck.Level == DeckProgression.MaxLevel ? "Max level" :
             $"{deck.Experience}/{DeckProgression.RequiredExperience(deck.Level)} XP";
-        _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: +{deck.ScoreBonus:P1} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
+        _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();
     }
 }
