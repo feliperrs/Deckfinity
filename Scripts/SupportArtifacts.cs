@@ -29,12 +29,12 @@ public partial class ScoreChallenge
     // Save permanent upgrades separately so loading never applies an Artifact twice.
     [JsonInclude] internal int ConvertedPlays { get; private set; }
     [JsonIgnore] public int PlayLimit => PlaysAgainst(Opponent);
-    public int PlaysAgainst(Enemy enemy) => ConvertedPlays + enemy.PlayLimit(MaxPlays + GearStats.Plays + BossBonus(enemy) + Bonus(Blessing.SecondWind) + ActiveEffects().Sum(a => a.SupportEffect()?.Plays ?? 0)
+    public int PlaysAgainst(Enemy enemy) => ConvertedPlays + enemy.PlayLimit(MaxPlays + GearStats.Plays + DeckSkillTree.Plays(ActiveDeck.Skills) + BossBonus(enemy) + Bonus(Blessing.SecondWind) + ActiveEffects().Sum(a => a.SupportEffect()?.Plays ?? 0)
         - Penalty(Artifact.GlassCannon, 2) - Penalty(Artifact.Overload, 1));
     [JsonIgnore] public int DiscardLimit => DiscardsAgainst(Opponent);
-    public int DiscardsAgainst(Enemy enemy) => System.Math.Max(0, MaxDiscards + GearStats.Discards + BossBonus(enemy) + Bonus(Blessing.FreshStart) + ActiveEffects().Sum(a => a.SupportEffect()?.Discards ?? 0)
+    public int DiscardsAgainst(Enemy enemy) => System.Math.Max(0, MaxDiscards + GearStats.Discards + DeckSkillTree.Discards(ActiveDeck.Skills) + BossBonus(enemy) + Bonus(Blessing.FreshStart) + ActiveEffects().Sum(a => a.SupportEffect()?.Discards ?? 0)
         - Penalty(Artifact.Greed, 2) - Penalty(Artifact.LastResort, 2));
-    [JsonIgnore] public int HandLimit => System.Math.Max(1, HandSize + GearStats.HandSize + Bonus(Blessing.ExpandedMind) + ActiveEffects().Sum(a => a.SupportEffect()?.Cards ?? 0)
+    [JsonIgnore] public int HandLimit => System.Math.Max(1, HandSize + GearStats.HandSize + DeckSkillTree.HandSize(ActiveDeck.Skills) + Bonus(Blessing.ExpandedMind) + ActiveEffects().Sum(a => a.SupportEffect()?.Cards ?? 0)
         + 3 * EffectCount(Artifact.Overload) - Penalty(Artifact.CursedCrown, 2));
 
     internal void ConvertDiscards(int damage, bool hasCards, ref int plays, ref int discards)

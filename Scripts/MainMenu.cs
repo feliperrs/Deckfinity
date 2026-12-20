@@ -6,6 +6,7 @@ public partial class MainMenu : CenterContainer
     private Label _message;
     private EquipmentInventoryView _equipmentView;
     private VBoxContainer _deckSelection;
+    private DeckSkillsView _deckSkillsView;
 
     public override void _Ready()
     {
@@ -43,6 +44,12 @@ public partial class MainMenu : CenterContainer
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (_deckSkillsView != null && input.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            CloseDeckSkills();
+            return;
+        }
         if ((_confirmation.Visible || _deckSelection?.Visible == true) && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
@@ -78,7 +85,16 @@ public partial class MainMenu : CenterContainer
             int required = DeckProgression.RequiredExperience(deck.Level);
             _deckSelection.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : deck.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 20) });
             _deckSelection.AddChild(new Label { Text = required == 0 ? "Max level" : $"{deck.Experience} / {required} XP", HorizontalAlignment = HorizontalAlignment.Center });
-            _deckSelection.AddChild(new Label { Text = $"Score bonus +{deck.ScoreBonus * 100:0.0}%  ·  Skill points {deck.SkillPoints}", HorizontalAlignment = HorizontalAlignment.Center });
+            _deckSelection.AddChild(new Label { Text = $"Score bonus +{deck.ScoreBonus * 100:0.0}%  ·  Available points {deck.AvailableSkillPoints}  ·  Invested {deck.Skills.Spent}", HorizontalAlignment = HorizontalAlignment.Center });
+            var skills = new Button { Text = "Skills", CustomMinimumSize = new Vector2(0, 44) };
+            skills.Pressed += () => OpenDeckSkills(false);
+            _deckSelection.AddChild(skills);
+            if (OS.IsDebugBuild())
+            {
+                var demo = new Button { Text = "Deck Skills Demo (Test)", CustomMinimumSize = new Vector2(0, 44) };
+                demo.Pressed += () => OpenDeckSkills(true);
+                _deckSelection.AddChild(demo);
+            }
             var start = new Button { Text = "Play with Standard Deck", CustomMinimumSize = new Vector2(0, 44) };
             start.Pressed += ConfirmNewRun;
             _deckSelection.AddChild(start);
@@ -114,6 +130,23 @@ public partial class MainMenu : CenterContainer
         _message.Show();
         _confirmation.Show();
         _confirmation.GetNode<Button>("Cancel").GrabFocus();
+    }
+
+    private void OpenDeckSkills(bool demo)
+    {
+        _deckSelection.Hide();
+        _deckSkillsView = new DeckSkillsView { Kind = DeckKind.Standard, Demo = demo };
+        _deckSkillsView.Closed += CloseDeckSkills;
+        AddChild(_deckSkillsView);
+    }
+
+    private void CloseDeckSkills()
+    {
+        if (_deckSkillsView == null) return;
+        _deckSkillsView.Hide();
+        _deckSkillsView.QueueFree();
+        _deckSkillsView = null;
+        OnPlayPressed();
     }
 
     private void StartNewRun()

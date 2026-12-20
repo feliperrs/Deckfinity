@@ -226,11 +226,12 @@ public partial class ScoreChallenge
         var gear = GearStats + Equipment.AttackSpecializations(context, cards.Count, scoringCards.Length);
         return score with
         {
-            DeckFactor = 1m + ActiveDeck.ScoreBonus,
-            CardPoints = ScoreMath.Add(score.CardPoints, gear.CardPoints),
+            DeckFactor = (1m + ActiveDeck.ScoreBonus) * (1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)),
+            CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, gear.CardPoints), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded)),
             HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
-                context.HasDiscarded ? gear.DiscardBonus : 0),
-            Multiplier = ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier)
+                ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills))),
+            Multiplier = ScoreMath.Add(ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier),
+                DeckSkillTree.Multiplier(ActiveDeck.Skills))
         };
     }
 
@@ -247,10 +248,12 @@ public partial class ScoreChallenge
             Gift = GrantVictoryCard(),
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
             BlessingBonus = VictoryBlessingCoins(usedDiscard),
-            EquipmentBonus = ScoreMath.ClampCoins((long)GearStats.VictoryCoins + Equipment.VictorySpecializations(Opponent.Category))
+            EquipmentBonus = ScoreMath.ClampCoins((long)GearStats.VictoryCoins + Equipment.VictorySpecializations(Opponent.Category)),
+            DeckBonus = DeckSkillTree.VictoryCoins(ActiveDeck.Skills, Opponent.Category)
         };
         for (int i = EffectCount(Artifact.Greed); i > 0; i--)
             Reward = Reward with { GreedBonus = ScoreMath.ClampCoins((long)Reward.GreedBonus + Reward.Total) };
+        Reward = Reward with { DeckBonus = ScoreMath.ClampCoins((long)Reward.DeckBonus + DeckSkillTree.VictoryCoinBonus(ActiveDeck.Skills, Reward.Total)) };
         AddCoins(Reward.Total);
         SoldPenalties.Clear();
         DiscardActions = 0;

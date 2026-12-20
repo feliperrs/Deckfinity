@@ -108,5 +108,5 @@ public partial class ScoreChallenge
     }
 
     [JsonIgnore] public int EffectiveRerollPrice => CurrentShop is { HasRerolled: false } && Bonus(Blessing.FreeTrade) > 0
-        ? 0 : Math.Max(0, RerollPrice - EconomyTotal(EconomyFamily.Gambler));
+        ? 0 : Math.Max(0, RerollPrice - EconomyTotal(EconomyFamily.Gambler) - DeckSkillTree.RerollDiscount(ActiveDeck.Skills));
 }

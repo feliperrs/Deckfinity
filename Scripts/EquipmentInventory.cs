@@ -46,6 +46,23 @@ public sealed class EquipmentInventory
 
     public DeckProgress DeckAt(DeckKind kind) => Decks.TryGetValue(kind, out var deck) ? deck : new DeckProgress(kind);
 
+    public bool TryLearnDeckSkill(DeckKind kind, DeckSkillBranch branch)
+    {
+        var deck = DeckAt(kind);
+        if (!DeckSkillTree.CanLearn(deck, branch)) return false;
+        Decks[kind] = deck with { Skills = deck.Skills.WithRank(branch, DeckSkillTree.NextCost(deck, branch)) };
+        return true;
+    }
+
+    public bool TryResetDeckSkills(DeckKind kind)
+    {
+        var deck = DeckAt(kind);
+        if (!deck.IsValid() || deck.Skills.Spent == 0 || Credits < DeckSkillTree.ResetPrice) return false;
+        Decks[kind] = deck with { Skills = default };
+        Credits -= DeckSkillTree.ResetPrice;
+        return true;
+    }
+
     public bool TryAwardDeckExperience(Guid receiptId, DeckKind kind, int experience)
     {
         if (receiptId == Guid.Empty || !Enum.IsDefined(kind) || experience <= 0 || DeckExperienceClaims.ContainsKey(receiptId))

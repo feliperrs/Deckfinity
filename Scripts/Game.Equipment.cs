@@ -7,12 +7,13 @@ public partial class Game
 
     private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones, DeckExperienceReceipt Deck) CollectProgressionExperience()
     {
-        int experience = EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
-        int stoneExperience = StoneProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
+        var skills = _challenge.ActiveDeck.Skills;
+        int experience = DeckSkillTree.EquipmentExperience(skills, EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
+        int stoneExperience = DeckSkillTree.StoneExperience(skills, StoneProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
         var receiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:equipment-xp");
         var stoneReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:stone-xp");
         var deckReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:deck-xp");
-        int deckExperience = DeckProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
+        int deckExperience = DeckSkillTree.DeckExperience(skills, DeckProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
         try
         {
             EquipmentStore.Update(inventory =>

@@ -5,14 +5,15 @@ using System.Text.Json.Serialization;
 public enum DeckKind { Standard }
 
 public sealed record DeckProgress(DeckKind Kind = DeckKind.Standard, int Level = 1, int Experience = 0,
-    [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default)
+    [property: JsonConverter(typeof(PrestigeJsonConverter))] BigInteger Prestige = default, DeckSkillRanks Skills = default)
 {
     [JsonIgnore] public decimal ScoreBonus => 0.005m * (Level - 1);
     [JsonIgnore] public BigInteger SkillPoints => Prestige * 20 + Level / 5;
+    [JsonIgnore] public BigInteger AvailableSkillPoints => SkillPoints - Skills.Spent;
     [JsonIgnore] public string Name => "Standard Deck";
 
     public bool IsValid() => Enum.IsDefined(Kind) && Prestige.Sign >= 0 && Level >= 1 &&
-        Level <= DeckProgression.MaxLevel && Experience >= 0 &&
+        Level <= DeckProgression.MaxLevel && Experience >= 0 && Skills.IsValid() && AvailableSkillPoints >= 0 &&
         (Level == DeckProgression.MaxLevel ? Experience == 0 : Experience < DeckProgression.RequiredExperience(Level));
 }
 

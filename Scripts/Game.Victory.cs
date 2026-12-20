@@ -54,12 +54,12 @@ public partial class Game
         Text("Opponent", "", 105, 17, "93e9dc");
         Text("Progress", "", 125, 14, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Equipment", "Greed" };
+        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Equipment", "Deck", "Greed" };
         for (int i = 0; i < keys.Length; i++)
         {
-            int y = 148 + i * 17;
-            Text(keys[i], "", y, 15, "e2edff", HorizontalAlignment.Left);
-            Text(keys[i] + "Value", "", y, 15, "ffda80", HorizontalAlignment.Right);
+            int y = 148 + i * 15;
+            Text(keys[i], "", y, 14, "e2edff", HorizontalAlignment.Left);
+            Text(keys[i] + "Value", "", y, 14, "ffda80", HorizontalAlignment.Right);
         }
         var strip = Place(new Panel(), "TotalStrip", 262, 287, 436, 58, _victory);
         strip.AddThemeStyleboxOverride("panel", CardStyle("15394a"));
@@ -133,6 +133,9 @@ public partial class Game
         Set("Equipment", "Equipment bonuses");
         _victory.GetNode<Label>("Equipment").Visible = reward.EquipmentBonus > 0;
         _victory.GetNode<Label>("EquipmentValue").Visible = reward.EquipmentBonus > 0;
+        Set("Deck", "Deck skill bonuses");
+        _victory.GetNode<Label>("Deck").Visible = reward.DeckBonus > 0;
+        _victory.GetNode<Label>("DeckValue").Visible = reward.DeckBonus > 0;
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
@@ -181,6 +184,7 @@ public partial class Game
         if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
         if (reward.BlessingBonus > 0) Reveal("Blessing", reward.BlessingBonus);
         if (reward.EquipmentBonus > 0) Reveal("Equipment", reward.EquipmentBonus);
+        if (reward.DeckBonus > 0) Reveal("Deck", reward.DeckBonus);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
     }
 
@@ -229,7 +233,7 @@ public partial class Game
         var deck = _deckExperienceReceipt.After;
         string deckProgress = deck.Level == DeckProgression.MaxLevel ? "Max level" :
             $"{deck.Experience}/{DeckProgression.RequiredExperience(deck.Level)} XP";
-        _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: +{deck.ScoreBonus:P1} · Skill points: {deck.SkillPoints}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
+        _experienceDetails.Text = $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: +{deck.ScoreBonus:P1} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();
     }
 }
