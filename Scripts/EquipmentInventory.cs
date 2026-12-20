@@ -12,6 +12,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public List<EquipmentItem> Items { get; private set; } = new();
     [JsonInclude] public Dictionary<EquipmentSlot, Guid> Equipped { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> Claimed { get; private set; } = new();
+    [JsonInclude] public Dictionary<Guid, EquipmentExperienceReceipt> ExperienceClaims { get; private set; } = new();
     [JsonInclude] public int Credits { get; private set; }
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
@@ -21,10 +22,31 @@ public sealed class EquipmentInventory
 
     public EquipmentLoadout Snapshot() => new(Equipped.Select(pair => new EquippedItem(pair.Key, Find(pair.Value))));
 
-    public bool IsValid() => Items != null && Equipped != null && Claimed != null && Credits >= 0 &&
+    public bool IsValid() => Items != null && Equipped != null && Claimed != null && ExperienceClaims != null && Credits >= 0 &&
         Items.Count <= Capacity && Items.All(item => item != null && item.IsValid() && Claimed.Contains(item.Id)) &&
         Items.Select(item => item.Id).Distinct().Count() == Items.Count &&
-        !Claimed.Contains(Guid.Empty) && Snapshot().IsValid();
+        !Claimed.Contains(Guid.Empty) && Snapshot().IsValid() &&
+        ExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+
+    public bool TryAwardExperience(Guid receiptId, EquipmentLoadout battleLoadout, int experience)
+    {
+        if (receiptId == Guid.Empty || ExperienceClaims.ContainsKey(receiptId) ||
+            battleLoadout == null || !battleLoadout.IsValid() || experience <= 0) return false;
+
+        var gains = new List<EquipmentExperienceGain>();
+        foreach (var equipped in battleLoadout.Entries)
+        {
+            int index = Items.FindIndex(item => item.Id == equipped.Item.Id);
+            if (index < 0) continue; // An item sold while a saved battle was paused is no longer owned.
+            var before = Items[index];
+            var after = EquipmentProgression.AddExperience(before, experience, out int applied);
+            Items[index] = after;
+            gains.Add(new EquipmentExperienceGain(before.Id, before.Kind, before.Rarity, equipped.Slot,
+                before.Level, after.Level, after.Experience, applied));
+        }
+        ExperienceClaims.Add(receiptId, new EquipmentExperienceReceipt(experience, gains));
+        return true;
+    }
 
     public bool TryGrant(EquipmentItem item)
     {

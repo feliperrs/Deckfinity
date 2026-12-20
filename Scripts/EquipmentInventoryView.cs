@@ -14,7 +14,8 @@ public partial class EquipmentInventoryView : Control
     private readonly List<Guid> _visibleItems = new();
     private OptionButton _slotFilter, _rarityFilter, _sort;
     private ItemList _list;
-    private Label _capacity, _credits, _name, _meta, _stats, _comparison, _offerText, _message;
+    private Label _capacity, _credits, _name, _meta, _experience, _stats, _nextStats, _comparison, _offerText, _message;
+    private ProgressBar _experienceBar;
     private Button _equip, _offHand, _unequip, _sell, _buy;
     private ConfirmationDialog _confirmSale;
     private Guid _selectedId, _pendingSale;
@@ -58,10 +59,21 @@ public partial class EquipmentInventoryView : Control
         _list.AddThemeFontSizeOverride("font_size", 14);
         _list.ItemSelected += index => SelectItem(_visibleItems[(int)index]);
 
-        _name = Text("Select an equipment item", 643, 74, 294, 32, 22, "ffda85");
-        _meta = Text("", 643, 107, 294, 27, 14, "aebbc9");
-        _stats = Text("", 643, 138, 294, 82, 15, "e2edff");
-        _comparison = Text("", 643, 222, 294, 82, 14, "93e9dc");
+        _name = Text("Select an equipment item", 643, 72, 294, 27, 20, "ffda85");
+        _meta = Text("", 643, 102, 294, 20, 13, "aebbc9");
+        _experience = Text("", 643, 123, 294, 18, 13, "93e9dc");
+        _experienceBar = Place(new ProgressBar { ShowPercentage = false, MaxValue = 1 }, 643, 142, 294, 12);
+        _experienceBar.AddThemeStyleboxOverride("background", Skin("132439", "38516b"));
+        _experienceBar.AddThemeStyleboxOverride("fill", Skin("3db18d", "93e9dc"));
+        _stats = Text("", 643, 157, 294, 48, 13, "e2edff");
+        _nextStats = Text("", 643, 207, 294, 48, 13, "ffda85");
+        _comparison = Text("", 643, 257, 294, 48, 13, "93e9dc");
+        foreach (var detail in new[] { _stats, _nextStats, _comparison })
+        {
+            detail.MaxLinesVisible = 3;
+            detail.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            detail.MouseFilter = MouseFilterEnum.Pass;
+        }
         _equip = ButtonAt("Equip", 643, 306, 142, 35);
         _offHand = ButtonAt("Equip Off-Hand", 792, 306, 145, 35);
         _equip.Pressed += () => EquipSelected(SelectedItem?.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon : _targetSlot);
@@ -80,7 +92,9 @@ public partial class EquipmentInventoryView : Control
         {
             if (Offer != null) Change(inventory => inventory.TryPurchase(Offer), "Equipment purchased.");
         };
-        _message = Text("", 20, 506, 920, 28, 15, "ffda85");
+        _message = Text("", 20, 506, DemoInventory == null ? 920 : 710, 28, 15, "ffda85");
+        if (DemoInventory != null)
+            ButtonAt("Test Victory (+200 XP)", 745, 501, 197, 34).Pressed += DemoVictory;
         _confirmSale = new ConfirmationDialog { Title = "Sell Equipment", OkButtonText = "Sell" };
         _confirmSale.Confirmed += () =>
         {
@@ -234,8 +248,9 @@ public partial class EquipmentInventoryView : Control
         {
             var item = _inventory?.At(slot);
             var button = _slots[(int)slot];
-            button.Text = $"{EquipmentCatalog.SlotName(slot)}  ·  {(item == null ? "Empty" : EquipmentCatalog.Name(item))}";
-            button.TooltipText = item == null ? "" : EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot));
+            button.Text = $"{EquipmentCatalog.SlotName(slot)}  ·  {(item == null ? "Empty" : $"{EquipmentCatalog.Name(item)} Lv.{item.Level}")}";
+            button.TooltipText = item == null ? "" : $"{EquipmentCatalog.Name(item)} · Level {item.Level}\n" +
+                EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot));
             button.AddThemeColorOverride("font_color", new Color(item == null ? "aebbc9" : EquipmentCatalog.Color(item.Rarity)));
         }
         _visibleItems.Clear();
@@ -249,7 +264,7 @@ public partial class EquipmentInventoryView : Control
             {
                 1 => items.OrderByDescending(item => item.Level).ThenByDescending(item => item.Rarity),
                 2 => items.OrderByDescending(item => item.Prestige).ThenByDescending(item => item.Rarity),
-                3 => items.OrderByDescending(item => EquipmentCatalog.Potency(item.Rarity)),
+                3 => items.OrderByDescending(EquipmentCatalog.Potency),
                 _ => items.OrderByDescending(item => item.Rarity)
             };
             foreach (var item in ordered.ThenBy(item => item.Kind).ThenBy(item => item.Id))
@@ -271,11 +286,23 @@ public partial class EquipmentInventoryView : Control
         bool valid = item != null;
         _name.Text = valid ? EquipmentCatalog.Name(item) : "Select an equipment item";
         _name.AddThemeColorOverride("font_color", new Color(valid ? EquipmentCatalog.Color(item.Rarity) : "ffda85"));
-        _meta.Text = valid ? $"Level {item.Level}  ·  Prestige {item.Prestige}  ·  ×{EquipmentCatalog.Potency(item.Rarity):0.##}" : "";
-        _stats.Text = valid ? EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, _targetSlot)) : "";
+        _meta.Text = valid ? $"Level {item.Level}  ·  Prestige {item.Prestige}  ·  ×{EquipmentCatalog.Potency(item):0.###}" : "";
+        int required = valid ? EquipmentProgression.RequiredExperience(item.Level) : 0;
+        _experience.Text = !valid ? "" : required == 0 ? "MAX LEVEL · 100" :
+            $"XP {item.Experience}/{required} · {required - item.Experience} to next";
+        _experienceBar.Visible = valid;
+        _experienceBar.MaxValue = Math.Max(1, required);
+        _experienceBar.Value = valid ? required == 0 ? 1 : item.Experience : 0;
+        _stats.Text = valid ? "Current\n" + EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, _targetSlot)) : "";
+        _nextStats.Text = !valid ? "" : required == 0 ? "Maximum level reached" :
+            $"Next level ({item.Level + 1})\n" +
+            EquipmentCatalog.Describe(EquipmentCatalog.Stats(item with { Level = item.Level + 1, Experience = 0 }, _targetSlot));
         var current = _inventory?.At(_targetSlot);
-        _comparison.Text = valid ? $"{EquipmentCatalog.SlotName(_targetSlot)} · {(current == null ? "Empty" : EquipmentCatalog.Name(current))}" +
+        _comparison.Text = valid ? $"{EquipmentCatalog.SlotName(_targetSlot)} · {(current == null ? "Empty" : $"{EquipmentCatalog.Name(current)} Lv.{current.Level}")}" +
             (current == null ? "" : $"\n{EquipmentCatalog.Describe(EquipmentCatalog.Stats(current, _targetSlot))}") : "";
+        _stats.TooltipText = _stats.Text;
+        _nextStats.TooltipText = _nextStats.Text;
+        _comparison.TooltipText = _comparison.Text;
         _equip.Text = valid && item.Kind == EquipmentKind.Weapon ? "Equip Main" : "Equip";
         _equip.Disabled = !valid;
         _offHand.Visible = valid && item.Kind == EquipmentKind.Weapon;
@@ -296,6 +323,17 @@ public partial class EquipmentInventoryView : Control
             _buy.Text = sold ? "Purchased" : "Buy equipment";
             _buy.Disabled = _inventory == null || sold || _inventory.Items.Count >= EquipmentInventory.Capacity || _inventory.Credits < price;
             _buy.TooltipText = $"{EquipmentCatalog.Name(Offer)}\n{stats}\nPrice: {price} Equipment Credits";
+        }
+    }
+
+    private void DemoVictory()
+    {
+        var receiptId = Guid.NewGuid();
+        if (Change(inventory => inventory.TryAwardExperience(receiptId, inventory.Snapshot(), 200), "Test victory recorded."))
+        {
+            var gains = DemoInventory.ExperienceClaims[receiptId].Gains;
+            _message.Text = $"Demo · {gains.Count(gain => gain.AppliedExperience > 0)} items earned XP · " +
+                $"{gains.Count(gain => gain.LeveledUp)} items leveled up.";
         }
     }
 

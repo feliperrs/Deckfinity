@@ -5,6 +5,26 @@ public partial class Game
 {
     private EquipmentInventoryView _equipmentView;
 
+    private EquipmentExperienceReceipt CollectEquipmentExperience()
+    {
+        int experience = EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
+        if (_challenge.Equipment.Entries.Count == 0)
+            return new EquipmentExperienceReceipt(experience, new());
+
+        var receiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:equipment-xp");
+        try
+        {
+            EquipmentStore.Update(inventory => inventory.TryAwardExperience(receiptId, _challenge.Equipment, experience),
+                out var inventory);
+            return inventory.ExperienceClaims.TryGetValue(receiptId, out var receipt) ? receipt : null;
+        }
+        catch (Exception error)
+        {
+            GD.PushError($"Could not save equipment experience: {error.Message}");
+            return null;
+        }
+    }
+
     private void SyncEquipment()
     {
         try

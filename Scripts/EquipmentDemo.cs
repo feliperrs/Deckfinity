@@ -9,7 +9,10 @@ public partial class EquipmentDemo : CenterContainer
         foreach (var kind in Enum.GetValues<EquipmentKind>())
             foreach (var rarity in Enum.GetValues<EquipmentRarity>())
             {
-                var item = new EquipmentItem(EquipmentCatalog.StableId($"demo:{kind}:{rarity}"), kind, rarity);
+                int level = rarity == EquipmentRarity.Transcendent ? EquipmentProgression.MaxLevel : 1 + (int)rarity * 10;
+                int experience = level == EquipmentProgression.MaxLevel ? 0 : EquipmentProgression.RequiredExperience(level) - 10;
+                var item = new EquipmentItem(EquipmentCatalog.StableId($"demo:{kind}:{rarity}"), kind, rarity,
+                    Level: level, Experience: experience);
                 inventory.TryGrant(item);
                 if ((int)kind == (int)rarity)
                 {

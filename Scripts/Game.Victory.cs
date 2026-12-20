@@ -1,9 +1,13 @@
 using Godot;
+using System.Linq;
 
 public partial class Game
 {
     private Control _victory;
     private Button _next, _victoryMenu, _victoryGear;
+    private Button _experienceButton;
+    private AcceptDialog _experienceDialog;
+    private EquipmentExperienceReceipt _experienceReceipt;
     private Tween _payout;
 
     private void SetScreen(bool playing, bool won)
@@ -58,16 +62,25 @@ public partial class Game
         Text("TotalLabel", "Coins earned", 298, 23, "98f4d3", HorizontalAlignment.Left);
         Text("Earned", "", 294, 28, "ffda80", HorizontalAlignment.Right);
         Text("Balance", "", 347, 21, "fff2d2");
-        Text("Gift", "", 397, 15, "ffda85");
-        Text("Wisdom", "", 377, 15, "89d6ff");
-        Text("Loot", "", 418, 14, "93e9dc");
+        Text("Wisdom", "", 373, 13, "89d6ff");
+        Text("Gift", "", 389, 13, "ffda85");
+        Text("Loot", "", 405, 13, "93e9dc");
+        _experienceButton = ActionButton("Experience", "", 280, 425, 400, 23, "194764", _victory);
+        _experienceButton.AddThemeFontSizeOverride("font_size", 12);
+        _experienceButton.Pressed += ShowEquipmentExperience;
+        _experienceDialog = new AcceptDialog { Title = "Equipment Experience" };
+        AddChild(_experienceDialog);
         _victoryMenu = ActionButton("Menu", "Main Menu", 263, 451, 132, 50, "194764", _victory);
         _victoryGear = ActionButton("Gear", "Equipment", 403, 451, 132, 50, "194764", _victory);
         _next = ActionButton("Next", "Shop", 543, 451, 154, 50, "087759", _victory);
-        _victoryMenu.Pressed += OnBackPressed;
+        _victoryMenu.Pressed += () =>
+        {
+            if (EnsureEquipmentExperience()) OnBackPressed();
+        };
         _victoryGear.Pressed += OpenEquipment;
         _next.Pressed += () =>
         {
+            if (!EnsureEquipmentExperience()) return;
             _payout?.Kill();
             OnResetPressed();
         };
@@ -115,6 +128,8 @@ public partial class Game
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")
             : "");
+        _experienceReceipt = null;
+        EnsureEquipmentExperience();
         Set("Loot", CollectEquipmentDrop());
 
         // AwardVictory already credited the wallet. Only animate the displayed numbers.
@@ -148,5 +163,40 @@ public partial class Game
         if (reward.BlessingBonus > 0) Reveal("Blessing", reward.BlessingBonus);
         if (reward.EquipmentBonus > 0) Reveal("Equipment", reward.EquipmentBonus);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
+    }
+
+    private bool EnsureEquipmentExperience()
+    {
+        _experienceReceipt ??= CollectEquipmentExperience();
+        if (_experienceReceipt == null)
+        {
+            _experienceButton.Text = "Equipment XP save failed · click to retry";
+            _experienceButton.TooltipText = "Retry saving equipment experience.";
+            return false;
+        }
+
+        int earned = _experienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
+        int leveled = _experienceReceipt.Gains.Count(gain => gain.LeveledUp);
+        _experienceButton.Text = earned == 0
+            ? "No equipment XP earned · details"
+            : $"Equipment XP +{_experienceReceipt.ExperiencePerItem}/item · {earned} items · {leveled} level-ups";
+        _experienceButton.TooltipText = "View experience gained and equipment level-ups.";
+        if (_state == ChallengeState.Victory && RunSave.Exists) ClearSavedRun();
+        return true;
+    }
+
+    private void ShowEquipmentExperience()
+    {
+        if (!EnsureEquipmentExperience()) return;
+        _experienceDialog.DialogText = _experienceReceipt.Gains.Count == 0
+            ? "No owned equipment was used in this battle."
+            : string.Join("\n", _experienceReceipt.Gains.Select(gain =>
+            {
+                string progress = gain.Level == EquipmentProgression.MaxLevel ? "Max level" :
+                    $"{gain.Experience}/{EquipmentProgression.RequiredExperience(gain.Level)} XP";
+                return $"{EquipmentCatalog.SlotName(gain.Slot)} · {gain.Name}: " +
+                    $"Lv. {gain.PreviousLevel} → {gain.Level} (+{gain.AppliedExperience} XP) · {progress}";
+            }));
+        _experienceDialog.PopupCentered();
     }
 }

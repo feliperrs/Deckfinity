@@ -20,9 +20,11 @@ public enum EquipmentRarity
     Common, Uncommon, Rare, Epic, Legendary, Mythic, Ancient, Divine, Celestial, Transcendent
 }
 
-public sealed record EquipmentItem(Guid Id, EquipmentKind Kind, EquipmentRarity Rarity, int Level = 1, int Prestige = 0)
+public sealed record EquipmentItem(Guid Id, EquipmentKind Kind, EquipmentRarity Rarity, int Level = 1, int Prestige = 0,
+    int Experience = 0)
 {
-    public bool IsValid() => Id != Guid.Empty && Enum.IsDefined(Kind) && Enum.IsDefined(Rarity) && Level >= 1 && Prestige >= 0;
+    public bool IsValid() => Id != Guid.Empty && Enum.IsDefined(Kind) && Enum.IsDefined(Rarity) &&
+        EquipmentProgression.ValidExperience(Level, Experience) && Prestige >= 0;
 }
 
 public readonly record struct EquipmentStats(int CardPoints = 0, int HandBonus = 0, decimal Multiplier = 0,
@@ -85,13 +87,14 @@ public static class EquipmentCatalog
     public static string Name(EquipmentItem item) => $"{item.Rarity} {Names[(int)item.Kind]}";
     public static string Color(EquipmentRarity rarity) => Colors[(int)rarity];
     public static decimal Potency(EquipmentRarity rarity) => Potencies[(int)rarity];
+    public static decimal Potency(EquipmentItem item) => Potency(item.Rarity) * EquipmentProgression.LevelPotency(item.Level);
     public static int Price(EquipmentRarity rarity) => 4 + (int)rarity * 2;
     public static int Resale(EquipmentRarity rarity) => Price(rarity) / 2;
 
     public static EquipmentStats Stats(EquipmentItem item, EquipmentSlot slot)
     {
         if (!Fits(item.Kind, slot)) return default;
-        decimal potency = Potency(item.Rarity);
+        decimal potency = Potency(item);
         if (item.Kind == EquipmentKind.Weapon && slot == EquipmentSlot.OffHand) potency *= 0.5m;
         int resource = item.Rarity >= EquipmentRarity.Epic ? 1 : 0;
         int Points(int value) => (int)Math.Round(value * potency, MidpointRounding.AwayFromZero);

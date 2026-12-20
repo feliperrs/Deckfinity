@@ -156,7 +156,7 @@ public partial class Game : CenterContainer
             if (_hand.Count == 0) RecycleIfEmpty(intervention: true);
             _state = ChallengeState.Playing;
         }
-        if (_state is ChallengeState.Victory or ChallengeState.GameOver)
+        if (_state == ChallengeState.GameOver)
             ClearSavedRun();
         if (_state is ChallengeState.ChallengeCleared or ChallengeState.Victory)
             _challenge.AwardVictory(_playsRemaining, _discardsRemaining, _hand,
