@@ -146,6 +146,11 @@ public partial class Game
                 item.HasValue ? _challenge.CopyStatus(slot.Index) : null,
                 item.HasValue ? _challenge.DiscardStatus(slot.Index) ?? _challenge.ArtifactStatus(effect) : null);
             slot.Size = bounds.Size;
+            if (item.HasValue)
+            {
+                var progress = _challenge.ProgressOf(item.Value);
+                slot.TooltipText += $"\nLv. {progress.Level} · P{progress.Prestige} · +{progress.MultiplierBonus:0.00} Mult";
+            }
         }
     }
 }

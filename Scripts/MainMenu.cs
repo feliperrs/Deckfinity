@@ -8,6 +8,7 @@ public partial class MainMenu : CenterContainer
     private VBoxContainer _deckSelection;
     private DeckSkillsView _deckSkillsView;
     private CardProgressionView _cardProgressionView;
+    private ArtifactProgressionView _artifactProgressionView;
 
     public override void _Ready()
     {
@@ -19,6 +20,7 @@ public partial class MainMenu : CenterContainer
             GetTree().ChangeSceneToFile("res://Scenes/ArtifactCollection.tscn");
         GetNode<Button>("Layout/EquipmentButton").Pressed += OpenEquipment;
         GetNode<Button>("Layout/CardProgressionButton").Pressed += OpenCardProgression;
+        GetNode<Button>("Layout/ArtifactProgressionButton").Pressed += OpenArtifactProgression;
         GetNode<Button>("Layout/EquipmentDemoButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/EquipmentDemo.tscn");
         GetNode<Button>("Layout/QuitButton").Pressed += OnQuitPressed;
@@ -40,6 +42,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/CollectionButton").Show();
         GetNode<Button>("Layout/EquipmentButton").Show();
         GetNode<Button>("Layout/CardProgressionButton").Show();
+        GetNode<Button>("Layout/ArtifactProgressionButton").Show();
         GetNode<Button>("Layout/EquipmentDemoButton").Visible = OS.IsDebugBuild();
         GetNode<Button>("Layout/QuitButton").Show();
         (resume.Visible ? resume : play).GrabFocus();
@@ -47,6 +50,12 @@ public partial class MainMenu : CenterContainer
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (_artifactProgressionView != null && input.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            CloseArtifactProgression();
+            return;
+        }
         if (_cardProgressionView != null && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
@@ -169,6 +178,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/CollectionButton").Hide();
         GetNode<Button>("Layout/EquipmentButton").Hide();
         GetNode<Button>("Layout/CardProgressionButton").Hide();
+        GetNode<Button>("Layout/ArtifactProgressionButton").Hide();
         GetNode<Button>("Layout/EquipmentDemoButton").Hide();
         GetNode<Button>("Layout/QuitButton").Hide();
         _message.Text = "Start a new run? This will delete your saved run.";
@@ -244,6 +254,23 @@ public partial class MainMenu : CenterContainer
         _cardProgressionView.Hide();
         _cardProgressionView.QueueFree();
         _cardProgressionView = null;
+        ShowMainMenu();
+    }
+
+    private void OpenArtifactProgression()
+    {
+        if (_artifactProgressionView != null) return;
+        GetNode<Control>("Layout").Hide();
+        _artifactProgressionView = new ArtifactProgressionView();
+        _artifactProgressionView.Closed += CloseArtifactProgression;
+        AddChild(_artifactProgressionView);
+    }
+
+    private void CloseArtifactProgression()
+    {
+        _artifactProgressionView.Hide();
+        _artifactProgressionView.QueueFree();
+        _artifactProgressionView = null;
         ShowMainMenu();
     }
 

@@ -5,7 +5,7 @@ public partial class Game
 {
     private EquipmentInventoryView _equipmentView;
 
-    private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones, DeckExperienceReceipt Deck, CardExperienceReceipt Cards) CollectProgressionExperience()
+    private (EquipmentExperienceReceipt Equipment, StoneExperienceReceipt Stones, DeckExperienceReceipt Deck, CardExperienceReceipt Cards, ArtifactExperienceReceipt Artifacts) CollectProgressionExperience()
     {
         var skills = _challenge.ActiveDeck.Skills;
         int experience = DeckSkillTree.EquipmentExperience(skills, EquipmentProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
@@ -14,8 +14,10 @@ public partial class Game
         var stoneReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:stone-xp");
         var deckReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:deck-xp");
         var cardReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:card-xp");
+        var artifactReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:artifact-xp");
         int deckExperience = DeckSkillTree.DeckExperience(skills, DeckProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category));
         int cardExperience = CardProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
+        int artifactExperience = ArtifactProgression.VictoryExperience(_challenge.WorldNumber, _challenge.Opponent.Category);
         try
         {
             EquipmentStore.Update(inventory =>
@@ -24,18 +26,20 @@ public partial class Game
                 bool stonesChanged = inventory.TryAwardStoneExperience(stoneReceiptId, _challenge.Equipment, stoneExperience);
                 bool deckChanged = inventory.TryAwardDeckExperience(deckReceiptId, _challenge.ActiveDeck.Kind, deckExperience);
                 bool cardsChanged = inventory.TryAwardCardExperience(cardReceiptId, _challenge.ScoredCardIdentities, cardExperience);
-                return equipmentChanged || stonesChanged || deckChanged || cardsChanged;
+                bool artifactsChanged = inventory.TryAwardArtifactExperience(artifactReceiptId, _challenge.VictoryArtifacts, artifactExperience);
+                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged;
             }, out var inventory);
             inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
             inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);
             inventory.DeckExperienceClaims.TryGetValue(deckReceiptId, out var deckReceipt);
             inventory.CardExperienceClaims.TryGetValue(cardReceiptId, out var cardReceipt);
-            return (equipmentReceipt, stonesReceipt, deckReceipt, cardReceipt);
+            inventory.ArtifactExperienceClaims.TryGetValue(artifactReceiptId, out var artifactReceipt);
+            return (equipmentReceipt, stonesReceipt, deckReceipt, cardReceipt, artifactReceipt);
         }
         catch (Exception error)
         {
             GD.PushError($"Could not save progression experience: {error.Message}");
-            return (null, null, null, null);
+            return (null, null, null, null, null);
         }
     }
 
@@ -47,6 +51,7 @@ public partial class Game
             _challenge.SetEquipment(inventory.Snapshot());
             _challenge.SetDeckProgress(inventory.DeckAt(_challenge.ActiveDeck.Kind));
             _challenge.SetCardProgress(inventory.Cards);
+            _challenge.SetArtifactProgress(inventory.ArtifactLevels);
         }
         catch (Exception error)
         {

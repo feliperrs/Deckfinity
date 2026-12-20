@@ -18,6 +18,8 @@ public sealed class EquipmentInventory
     [JsonInclude] public Dictionary<Guid, DeckExperienceReceipt> DeckExperienceClaims { get; private set; } = new();
     [JsonInclude] public List<CardProgress> Cards { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, CardExperienceReceipt> CardExperienceClaims { get; private set; } = new();
+    [JsonInclude] public List<ArtifactProgress> ArtifactLevels { get; private set; } = new();
+    [JsonInclude] public Dictionary<Guid, ArtifactExperienceReceipt> ArtifactExperienceClaims { get; private set; } = new();
     [JsonInclude] public List<EquipmentStone> Stones { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> ClaimedStones { get; private set; } = new();
     [JsonInclude] public List<StoneAttachment> StoneAttachments { get; private set; } = new();
@@ -46,7 +48,30 @@ public sealed class EquipmentInventory
         Decks != null && Decks.All(pair => pair.Value != null && pair.Value.Kind == pair.Key && pair.Value.IsValid()) &&
         DeckExperienceClaims != null && DeckExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         CardProgression.ValidCollection(Cards) && CardExperienceClaims != null &&
-        CardExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+        CardExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
+        ArtifactProgression.ValidCollection(ArtifactLevels) && ArtifactExperienceClaims != null &&
+        ArtifactExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+
+    public ArtifactProgress ArtifactAt(Artifact identity) => ArtifactLevels.Find(artifact => artifact.Identity == identity) ?? new ArtifactProgress(identity);
+
+    public bool TryAwardArtifactExperience(Guid receiptId, IEnumerable<Artifact> equippedArtifacts, int experience)
+    {
+        if (receiptId == Guid.Empty || equippedArtifacts == null || experience <= 0 || ArtifactExperienceClaims.ContainsKey(receiptId)) return false;
+        var identities = equippedArtifacts.Distinct().ToArray();
+        if (identities.Any(identity => !Enum.IsDefined(identity))) return false;
+        var gains = new List<ArtifactExperienceGain>();
+        foreach (var identity in identities)
+        {
+            var before = ArtifactAt(identity);
+            var after = ArtifactProgression.AddExperience(before, experience, out int applied);
+            int index = ArtifactLevels.FindIndex(artifact => artifact.Identity == identity);
+            if (index < 0) ArtifactLevels.Add(after);
+            else ArtifactLevels[index] = after;
+            gains.Add(new ArtifactExperienceGain(before, after, applied));
+        }
+        ArtifactExperienceClaims.Add(receiptId, new ArtifactExperienceReceipt(experience, gains));
+        return true;
+    }
 
     public CardProgress CardAt(CardIdentity identity) => Cards.Find(card => card.Identity == identity) ?? new CardProgress(identity);
 

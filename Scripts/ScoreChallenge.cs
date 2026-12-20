@@ -232,7 +232,7 @@ public partial class ScoreChallenge
             HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
                 ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills))),
             Multiplier = ScoreMath.Add(ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier),
-                DeckSkillTree.Multiplier(ActiveDeck.Skills))
+                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills), ArtifactLevelMultiplier))
         };
     }
 
@@ -241,6 +241,8 @@ public partial class ScoreChallenge
     {
         if (Reward != null || Route.Count != Number)
             return;
+
+        VictoryArtifacts = Artifacts.ToHashSet();
 
         int golden = held?.Sum(card => card.Enhancements.Copies(Enhancement.Golden)) ?? 0;
         Reward = ApplyWisdom(CalculateReward(Number, playsRemaining, discardsRemaining, golden),
@@ -280,6 +282,7 @@ public partial class ScoreChallenge
         {
             Number++;
             ClearScoredCards();
+            VictoryArtifacts.Clear();
             LastPurchaseFree = false;
             PhoenixHeartUsed = false;
             LastEssenceCast = null;

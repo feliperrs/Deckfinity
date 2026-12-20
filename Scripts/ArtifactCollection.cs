@@ -202,7 +202,7 @@ public partial class ArtifactCollection : Control
         _tip.Show();
     }
 
-    private static string Category(Artifact item)
+    internal static string Category(Artifact item)
     {
         if (item is Artifact.ArcaneMastery or Artifact.DarkGrimoire || item.MagicArtifactInfo() != null) return "Magic";
         if (item.TransformationInfo() != null) return "Transformation";
