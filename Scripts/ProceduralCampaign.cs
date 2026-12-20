@@ -38,6 +38,8 @@ public static class ProceduralCampaign
         }
     };
 
+    public static IEnumerable<(int Group, Biome Biome)> BiomeDefinitions => Biomes.SelectMany((group, index) => group.Select(biome => (index + 1, biome)));
+
     public static IEnumerable<string> BiomeNames => Biomes.SelectMany(group => group).Select(biome => biome.Name);
     public static IEnumerable<string> EnemyModelNames => Biomes.SelectMany(group => group)
         .SelectMany(biome => biome.Normal.Append(biome.Elite).Append(biome.Boss)).Select(model => model.Name);

@@ -81,6 +81,7 @@ public sealed class RunStatistics
     [JsonInclude] public StatisticsBook Book { get; private set; } = new();
     [JsonInclude] public Dictionary<string, int> InventoryCounts { get; private set; } = new();
     [JsonInclude] public bool InventoryTracked { get; private set; }
+    [JsonInclude] public Dictionary<int, BestiaryEncounter> BestiaryEncounters { get; private set; } = new();
     [JsonInclude] public HashSet<Guid> TrackedFacts { get; private set; } = new();
     [JsonIgnore] public StatisticRow General => Book.At("General", "Campaign");
     public RunStatistics() { }
@@ -149,6 +150,25 @@ public sealed class RunStatistics
         if (id == Guid.Empty || !TrackedFacts.Add(id)) return false;
         Touch(); return true;
     }
+    public bool ObserveEnemy(BestiaryEncounter encounter)
+    {
+        if (encounter == null || encounter.Battle > LastStartedBattle ||
+            (encounter.Outcome != BestiaryOutcome.Pending && encounter.Battle > LastResolvedBattle) || !encounter.IsValid(Mode)) return false;
+        if (BestiaryEncounters.TryGetValue(encounter.Battle, out var current) &&
+            (!current.CanUpdateTo(encounter) || current == encounter)) return false;
+        BestiaryEncounters[encounter.Battle] = encounter;
+        Touch(); return true;
+    }
+    public void RecordEnemyHit(int battle, BigInteger damage)
+    {
+        if (BestiaryEncounters.TryGetValue(battle, out var encounter) && damage > encounter.BestHit)
+            ObserveEnemy(encounter with { BestHit = damage });
+    }
+    public void ResolveEnemy(int battle, bool won)
+    {
+        if (BestiaryEncounters.TryGetValue(battle, out var encounter) && encounter.Outcome == BestiaryOutcome.Pending)
+            ObserveEnemy(encounter with { Outcome = won ? BestiaryOutcome.Defeated : BestiaryOutcome.Lost });
+    }
     public bool BeginExperience(int battle)
     {
         if (battle <= LastXpBattle) return false;
@@ -163,7 +183,9 @@ public sealed class RunStatistics
         CampaignDifficulty.IsValid(Difficulty) && Enum.IsDefined(Result) && (Mode == CampaignMode.Classic ? !Seed.HasValue : Seed.HasValue && Seed != Guid.Empty) &&
         Revision >= 0 && Seconds >= 0 && WorldReached >= 1 && LastStartedBattle >= 0 && LastResolvedBattle >= 0 && LastXpBattle >= 0 &&
         Book != null && Book.IsValid() && InventoryCounts != null && InventoryCounts.All(pair => pair.Key.Contains('|') && pair.Value >= 0) &&
-        TrackedFacts != null && !TrackedFacts.Contains(Guid.Empty);
+        TrackedFacts != null && !TrackedFacts.Contains(Guid.Empty) && BestiaryEncounters != null &&
+        BestiaryEncounters.All(pair => pair.Value != null && pair.Key == pair.Value.Battle && pair.Key <= LastStartedBattle &&
+            (pair.Value.Outcome == BestiaryOutcome.Pending || pair.Key <= LastResolvedBattle) && pair.Value.IsValid(Mode));
 }
 
 public sealed class StatisticsProfile
@@ -184,6 +206,7 @@ public sealed class StatisticsProfile
                 current.Seed != run.Seed || current.Started != run.Started || current.Seconds > run.Seconds ||
                 current.LastStartedBattle > run.LastStartedBattle || current.LastResolvedBattle > run.LastResolvedBattle ||
                 current.LastXpBattle > run.LastXpBattle || !current.TrackedFacts.IsSubsetOf(run.TrackedFacts) ||
+                current.BestiaryEncounters.Any(pair => !run.BestiaryEncounters.TryGetValue(pair.Key, out var next) || !pair.Value.CanUpdateTo(next)) ||
                 current.Book.Rows.Any(pair => !run.Book.Rows.TryGetValue(pair.Key, out var row) ||
                     pair.Value.Values.Any(value => row.Get(value.Key) < value.Value.Value)))
                 return false;

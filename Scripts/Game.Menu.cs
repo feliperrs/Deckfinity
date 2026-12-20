@@ -138,6 +138,7 @@ public partial class Game
                     throw new InvalidOperationException("The saved run is older than its confirmed statistics checkpoint.");
             }
             StartStatisticsClock();
+            _challenge.RecoverBestiaryHistory();
             _state = run.State;
             if (_state == ChallengeState.Playing) _challenge.RecordBattleStart();
             // Previous saves stored accumulated points in the same field.

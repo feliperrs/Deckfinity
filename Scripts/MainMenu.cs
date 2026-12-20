@@ -5,6 +5,7 @@ public partial class MainMenu : CenterContainer
 {
     private VBoxContainer _confirmation;
     private StatisticsView _statisticsView;
+    private BestiaryView _bestiaryView;
     private Label _message;
     private EquipmentInventoryView _equipmentView;
     private VBoxContainer _deckSelection;
@@ -27,6 +28,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/PlayButton").Pressed += OnPlayPressed;
         GetNode<Button>("Layout/ContinueButton").Pressed += OpenGame;
         GetNode<Button>("Layout/StatisticsButton").Pressed += OpenStatistics;
+        GetNode<Button>("Layout/BestiaryButton").Pressed += OpenBestiary;
         GetNode<Button>("Layout/CollectionButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/ArtifactCollection.tscn");
         GetNode<Button>("Layout/EquipmentButton").Pressed += OpenEquipment;
@@ -55,6 +57,7 @@ public partial class MainMenu : CenterContainer
         resume.Visible = RunSave.Exists;
         GetNode<Button>("Layout/CollectionButton").Show();
         GetNode<Button>("Layout/StatisticsButton").Show();
+        GetNode<Button>("Layout/BestiaryButton").Show();
         GetNode<Button>("Layout/EquipmentButton").Show();
         GetNode<Button>("Layout/CardProgressionButton").Show();
         GetNode<Button>("Layout/ArtifactProgressionButton").Show();
@@ -68,6 +71,12 @@ public partial class MainMenu : CenterContainer
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (_bestiaryView != null && input.IsActionPressed("ui_cancel"))
+        {
+            GetViewport().SetInputAsHandled();
+            CloseBestiary();
+            return;
+        }
         if (_statisticsView != null && input.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
@@ -309,6 +318,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/ContinueButton").Hide();
         GetNode<Button>("Layout/CollectionButton").Hide();
         GetNode<Button>("Layout/StatisticsButton").Hide();
+        GetNode<Button>("Layout/BestiaryButton").Hide();
         GetNode<Button>("Layout/EquipmentButton").Hide();
         GetNode<Button>("Layout/CardProgressionButton").Hide();
         GetNode<Button>("Layout/ArtifactProgressionButton").Hide();
@@ -367,6 +377,7 @@ public partial class MainMenu : CenterContainer
                 {
                     var abandoned = RunSave.Load().Challenge;
                     abandoned.BeginStatistics(partial: true);
+                    abandoned.RecoverBestiaryHistory();
                     EquipmentStore.Update(inventory =>
                     {
                         bool updated = inventory.Statistics.Update(abandoned.Statistics);
@@ -399,6 +410,23 @@ public partial class MainMenu : CenterContainer
     private void OpenGame()
     {
         GetTree().ChangeSceneToFile("res://Scenes/Game.tscn");
+    }
+
+    private void OpenBestiary()
+    {
+        GetNode<Control>("Layout").Hide();
+        _bestiaryView = new BestiaryView();
+        _bestiaryView.Closed += CloseBestiary;
+        AddChild(_bestiaryView);
+    }
+
+    private void CloseBestiary()
+    {
+        if (_bestiaryView == null) return;
+        _bestiaryView.Hide();
+        _bestiaryView.QueueFree();
+        _bestiaryView = null;
+        ShowMainMenu();
     }
 
     private void OpenStatistics()

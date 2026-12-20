@@ -21,6 +21,7 @@ public partial class ScoreChallenge
             var enemy = EncounterAt(battle).Opponent;
             Statistics.StartBattle(battle, world);
             Statistics.ResolveBattle(battle, true, false);
+            RecordBestiaryEncounter(battle, BestiaryOutcome.Defeated);
             Statistics.Use("Enemies", enemy.Name, battle);
             Statistics.Use("Enemy models", enemy.ModelName ?? enemy.Name, battle);
             Statistics.Use("Enemy categories", enemy.Category, battle);
@@ -30,6 +31,27 @@ public partial class ScoreChallenge
             if (Campaign.BattleInWorld(battle) == Campaign.BattlesPerWorld)
                 CountStat("Biomes", WorldName(world), "Completed");
         }
+    }
+
+    private void RecordBestiaryEncounter(int battle, BestiaryOutcome outcome = BestiaryOutcome.Pending)
+    {
+        if (Statistics == null || Statistics.BestiaryEncounters.ContainsKey(battle)) return;
+        int world = Campaign.WorldNumber(battle);
+        var encounter = EncounterAt(battle);
+        var enemy = encounter.Opponent;
+        var entry = BestiaryCatalog.Resolve(Mode, enemy);
+        if (entry == null) return;
+        string biome = BestiaryCatalog.CanonicalBiome(WorldName(world), Mode, world);
+        Statistics.ObserveEnemy(new BestiaryEncounter(battle, world, entry.Id, biome, enemy.Name,
+            enemy.Category, enemy.Ability, encounter.Portrait, enemy.Health, Outcome: outcome));
+    }
+
+    internal void RecoverBestiaryHistory()
+    {
+        if (Statistics == null) return;
+        int completed = Reward == null ? Number - 1 : Number;
+        for (int battle = 1; battle <= Math.Min(completed, Statistics.LastStartedBattle); battle++)
+            RecordBestiaryEncounter(battle, BestiaryOutcome.Defeated);
     }
 
     internal void CountStat(string category, object identity, string metric) =>
@@ -42,7 +64,9 @@ public partial class ScoreChallenge
 
     internal void RecordBattleStart()
     {
-        if (Statistics?.StartBattle(Number, WorldNumber) != true) return;
+        bool started = Statistics?.StartBattle(Number, WorldNumber) == true;
+        RecordBestiaryEncounter(Number);
+        if (!started) return;
         Statistics.Use("Enemies", Opponent.Name, Number);
         Statistics.Use("Enemy models", Opponent.ModelName ?? Opponent.Name, Number);
         Statistics.Use("Enemy categories", Opponent.Category, Number);
@@ -137,6 +161,7 @@ public partial class ScoreChallenge
         CountStat("General", "Campaign", "Hands played");
         Statistics.Add("General", "Campaign", "Damage", damage);
         Statistics.Maximum("General", "Campaign", "Best damage", damage);
+        Statistics.RecordEnemyHit(Number, damage);
         Statistics.Use("Poker hands", combination, Number);
         Statistics.Add("Poker hands", combination, "Damage", damage);
         Statistics.Maximum("Poker hands", combination, "Best damage", damage);
@@ -267,6 +292,7 @@ public partial class ScoreChallenge
     internal void RecordBattleResult(bool won, string winningHand = null)
     {
         if (Statistics?.ResolveBattle(Number, won, won && !HasNextBattle) != true) return;
+        Statistics.ResolveEnemy(Number, won);
         CountStat("Enemies", Opponent.Name, won ? "Defeated" : "Defeats received");
         CountStat("Enemy models", Opponent.ModelName ?? Opponent.Name, won ? "Defeated" : "Defeats received");
         CountStat("Enemy categories", Opponent.Category, won ? "Defeated" : "Defeats received");
