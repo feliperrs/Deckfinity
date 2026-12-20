@@ -5,6 +5,8 @@ using System.Linq;
 public partial class Game : CenterContainer
 {
     private const int PlayCardLimit = 5;
+    private static DeckKind _requestedDeck = DeckKind.Standard;
+    internal static void SelectNextDeck(DeckKind kind) => _requestedDeck = kind;
     private int SelectionLimit => CanDiscard ? _challenge.DiscardCardLimit : PlayCardLimit;
     private bool CanPlaySelection => HasValidSelection() && _selectedCards.Count <= PlayCardLimit;
     private int _playsRemaining;
@@ -31,10 +33,15 @@ public partial class Game : CenterContainer
         SetupMenu();
         SetupDeckViewer();
         SetupPokerHands();
+        DeckKind selected = _requestedDeck;
+        _requestedDeck = DeckKind.Standard;
         if (RunSave.Exists)
             RestoreRun();
         else
+        {
+            _challenge.InitializeDeck(selected);
             StartRun();
+        }
     }
 
     private void OnResetPressed()
@@ -52,7 +59,9 @@ public partial class Game : CenterContainer
         }
         else if (_state == ChallengeState.GameOver || _state == ChallengeState.Victory)
         {
+            DeckKind selected = _challenge.ActiveDeck.Kind;
             _challenge = new ScoreChallenge();
+            _challenge.InitializeDeck(selected);
             _bagPage = 0;
             StartRun();
             return;

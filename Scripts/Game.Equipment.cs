@@ -31,6 +31,8 @@ public partial class Game
         artifactExperience = PassiveSkillTree.BonusExperience(passive, 3, artifactExperience);
         experience = PassiveSkillTree.BonusExperience(passive, 4, experience);
         stoneExperience = PassiveSkillTree.BonusExperience(passive, 5, stoneExperience);
+        playerExperience = DeckCatalog.BonusExperience(_challenge.ActiveDeck.Kind, playerExperience);
+        deckExperience = DeckCatalog.BonusExperience(_challenge.ActiveDeck.Kind, deckExperience);
         try
         {
             EquipmentStore.Update(inventory =>
@@ -43,7 +45,9 @@ public partial class Game
                 bool skillChanged = inventory.TryAwardActiveSkillPoint(skillReceiptId, _challenge.Opponent.Category);
                 bool passiveChanged = inventory.TryAwardPassiveSkillPoint(passiveReceiptId, _challenge.Opponent.Category);
                 bool playerChanged = inventory.TryAwardPlayerExperience(playerReceiptId, playerExperience);
-                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged;
+                bool deckVictoryChanged = inventory.RecordDeckUnlockVictory(playerReceiptId, _challenge.RunId, _challenge.Opponent.Category, _challenge.Number == _challenge.Count);
+                bool unlockChanged = inventory.RefreshDeckUnlocks();
+                return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || unlockChanged;
             }, out var inventory);
             inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
             inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);

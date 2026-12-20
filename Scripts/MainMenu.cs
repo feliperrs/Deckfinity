@@ -12,6 +12,7 @@ public partial class MainMenu : CenterContainer
     private ActiveSkillsView _activeSkillsView;
     private PassiveSkillsView _passiveSkillsView;
     private PlayerProgressionView _playerProgressionView;
+    private DeckKind _selectedDeckKind = DeckKind.Standard;
 
     public override void _Ready()
     {
@@ -88,8 +89,8 @@ public partial class MainMenu : CenterContainer
     {
         if (_deckSelection == null)
         {
-            _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(680, 0) };
-            _deckSelection.AddThemeConstantOverride("separation", 12);
+            _deckSelection = new VBoxContainer { CustomMinimumSize = new Vector2(920, 0) };
+            _deckSelection.AddThemeConstantOverride("separation", 6);
             AddChild(_deckSelection);
         }
         foreach (Node child in _deckSelection.GetChildren())
@@ -104,12 +105,43 @@ public partial class MainMenu : CenterContainer
         _deckSelection.AddChild(heading);
         try
         {
-            var profile = EquipmentStore.Load();
-            var deck = profile.DeckAt(DeckKind.Standard);
-            var title = new Label { Text = $"{deck.Name}  ·  Lv. {deck.Level}  ·  Prestige {deck.Prestige}", HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
-            title.AddThemeFontSizeOverride("font_size", 24);
+            EquipmentStore.Update(profile => profile.RefreshDeckUnlocks(), out var profile);
+            var grid = new GridContainer { Columns = 4 };
+            grid.AddThemeConstantOverride("h_separation", 6);
+            grid.AddThemeConstantOverride("v_separation", 4);
+            _deckSelection.AddChild(grid);
+            foreach (var kind in DeckCatalog.Kinds)
+            {
+                var entry = profile.DeckAt(kind);
+                var info = DeckCatalog.Info(kind);
+                bool unlocked = profile.IsDeckUnlocked(kind);
+                var button = new Button { Text = $"{info.Name}\n{(unlocked ? $"Lv.{entry.Level} · P{entry.Prestige}" : "Locked")}",
+                    CustomMinimumSize = new Vector2(0, 43), SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
+                button.AddThemeFontSizeOverride("font_size", 13);
+                button.TooltipText = $"{info.CardCount} cards · {info.Ability}\n{info.Requirement}";
+                button.Modulate = kind == _selectedDeckKind ? new Color("9be5bd") : unlocked ? Colors.White : new Color("abb5c3");
+                button.Pressed += () => { _selectedDeckKind = kind; OnPlayPressed(); };
+                grid.AddChild(button);
+            }
+            var deck = profile.DeckAt(_selectedDeckKind);
+            var selected = DeckCatalog.Info(_selectedDeckKind);
+            bool available = profile.IsDeckUnlocked(_selectedDeckKind);
+            var title = new Label { Text = $"{deck.Name} · {selected.CardCount} cards · {(available ? "Unlocked" : "Locked")}", HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
+            title.AddThemeFontSizeOverride("font_size", 22);
             title.TooltipText = title.Text;
             _deckSelection.AddChild(title);
+            _deckSelection.AddChild(new Label { Text = selected.Ability + " · " + selected.Requirement, HorizontalAlignment = HorizontalAlignment.Center });
+            string composition = _selectedDeckKind switch
+            {
+                DeckKind.Royal => "Two copies of J, Q, K, A and one 9, 10 per suit",
+                DeckKind.Commoner => "2–10 and Aces · all four suits",
+                DeckKind.TwinSuit => "Spades and Clubs · all ranks",
+                _ => ""
+            };
+            if (composition.Length > 0) _deckSelection.AddChild(new Label { Text = composition, HorizontalAlignment = HorizontalAlignment.Center });
+            var level = new Label { Text = $"Lv. {deck.Level} · Prestige {deck.Prestige}", HorizontalAlignment = HorizontalAlignment.Center, ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+            level.TooltipText = level.Text;
+            _deckSelection.AddChild(level);
             int required = DeckProgression.RequiredExperience(deck.Level);
             _deckSelection.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : deck.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 20) });
             _deckSelection.AddChild(new Label { Text = required == 0 ? "Max level · prestige available" : $"{deck.Experience} / {required} XP", HorizontalAlignment = HorizontalAlignment.Center });
@@ -121,10 +153,10 @@ public partial class MainMenu : CenterContainer
             _deckSelection.AddChild(points);
             var actions = new HBoxContainer();
             _deckSelection.AddChild(actions);
-            var skills = new Button { Text = "Skills", CustomMinimumSize = new Vector2(0, 44), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var skills = new Button { Text = "Skills", CustomMinimumSize = new Vector2(0, 36), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = !available };
             skills.Pressed += () => OpenDeckSkills(false);
             actions.AddChild(skills);
-            var prestige = new Button { Text = "Prestige", CustomMinimumSize = new Vector2(0, 44), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = required != 0 };
+            var prestige = new Button { Text = "Prestige", CustomMinimumSize = new Vector2(0, 36), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = required != 0 || !available };
             prestige.TooltipText = DeckProgression.PrestigePreview(deck) + (required != 0 ? "\nRequires level 100." : "");
             var prestigeDialog = new ConfirmationDialog { Title = "Prestige Deck", DialogText = DeckProgression.PrestigePreview(deck), DialogAutowrap = true };
             prestigeDialog.Confirmed += () => ConfirmDeckPrestige(deck);
@@ -133,21 +165,21 @@ public partial class MainMenu : CenterContainer
             actions.AddChild(prestige);
             if (OS.IsDebugBuild())
             {
-                var demo = new Button { Text = "Deck Skills Demo (Test)", CustomMinimumSize = new Vector2(0, 44) };
+                var demo = new Button { Text = "Deck Skills Demo (Test)", CustomMinimumSize = new Vector2(0, 36), SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 demo.Pressed += () => OpenDeckSkills(true);
-                _deckSelection.AddChild(demo);
+                actions.AddChild(demo);
             }
-            var start = new Button { Text = "Play with Standard Deck", CustomMinimumSize = new Vector2(0, 44) };
+            var start = new Button { Text = $"Play with {deck.Name}", Disabled = !available, CustomMinimumSize = new Vector2(0, 39) };
             start.Pressed += ConfirmNewRun;
             _deckSelection.AddChild(start);
-            start.GrabFocus();
+            if (available) start.GrabFocus();
         }
         catch (System.Exception error)
         {
             GD.PushError(error.Message);
             _deckSelection.AddChild(new Label { Text = "Could not load deck progress. Return and try again." });
         }
-        var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(0, 44) };
+        var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(0, 36) };
         back.Pressed += ShowMainMenu;
         _deckSelection.AddChild(back);
     }
@@ -176,7 +208,7 @@ public partial class MainMenu : CenterContainer
     {
         if (!RunSave.Exists)
         {
-            OpenGame();
+            StartNewRun();
             return;
         }
 
@@ -202,7 +234,7 @@ public partial class MainMenu : CenterContainer
     private void OpenDeckSkills(bool demo)
     {
         _deckSelection.Hide();
-        _deckSkillsView = new DeckSkillsView { Kind = DeckKind.Standard, Demo = demo };
+        _deckSkillsView = new DeckSkillsView { Kind = _selectedDeckKind, Demo = demo };
         _deckSkillsView.Closed += CloseDeckSkills;
         AddChild(_deckSkillsView);
     }
@@ -220,14 +252,23 @@ public partial class MainMenu : CenterContainer
     {
         try
         {
+            if (!EquipmentStore.Load().IsDeckUnlocked(_selectedDeckKind)) throw new System.InvalidOperationException("The selected deck is locked.");
             RunSave.Clear();
         }
         catch (System.Exception error)
         {
             GD.PushError(error.Message);
-            _message.Text = "Could not delete the saved run. Try again or cancel.";
+            _message.Text = "Could not start the selected deck. Try again or cancel.";
+            _message.Show();
+            if (_deckSelection.Visible)
+            {
+                var dialog = new AcceptDialog { Title = "Cannot Start Run", DialogText = _message.Text };
+                _deckSelection.AddChild(dialog);
+                dialog.PopupCentered();
+            }
             return;
         }
+        Game.SelectNextDeck(_selectedDeckKind);
         OpenGame();
     }
 

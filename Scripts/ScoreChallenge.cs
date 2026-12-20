@@ -229,12 +229,12 @@ public partial class ScoreChallenge
             PlayerFactor = ScoreMath.Add(1m, ActivePlayer.ScoreBonus),
             DeckFactor = ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
                 1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)), ActiveSkills.DamageFactor),
-                1m + PassiveSkillTree.DamageBonus(PassiveSkills, context)),
+                ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context), DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded))),
             CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, gear.CardPoints), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded) + ActiveSkills.Points + PassiveSkillTree.CardPoints(PassiveSkills, context)),
             HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
-                ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills) + PassiveSkillTree.HandBonus(PassiveSkills, context))),
+                ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills) + PassiveSkillTree.HandBonus(PassiveSkills, context) + DeckCatalog.HandBonus(ActiveDeck.Kind, combination, context.HasDiscarded))),
             Multiplier = ScoreMath.Add(ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier),
-                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills) + ActiveSkills.Mult + PassiveSkillTree.Multiplier(PassiveSkills, cards.Count), ArtifactLevelMultiplier))
+                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills) + ActiveSkills.Mult + PassiveSkillTree.Multiplier(PassiveSkills, cards.Count) + DeckCatalog.Multiplier(ActiveDeck.Kind, scoringCards, plan), ArtifactLevelMultiplier))
         };
     }
 
@@ -254,7 +254,7 @@ public partial class ScoreChallenge
             ArtifactBonus = VictoryCoins(playsRemaining, discardsRemaining),
             BlessingBonus = VictoryBlessingCoins(usedDiscard),
             EquipmentBonus = ScoreMath.ClampCoins((long)GearStats.VictoryCoins + Equipment.VictorySpecializations(Opponent.Category)),
-            DeckBonus = DeckSkillTree.VictoryCoins(ActiveDeck.Skills, Opponent.Category),
+            DeckBonus = DeckSkillTree.VictoryCoins(ActiveDeck.Skills, Opponent.Category) + DeckCatalog.VictoryCoins(ActiveDeck.Kind),
             ActiveSkillBonus = ActiveSkills.FlatVictoryCoins,
             PassiveSkillBonus = PassiveSkillTree.VictoryCoins(PassiveSkills, Opponent.Category)
         };

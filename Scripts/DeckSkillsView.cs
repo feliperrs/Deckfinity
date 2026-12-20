@@ -77,7 +77,7 @@ public partial class DeckSkillsView : VBoxContainer
 
         try
         {
-            _profile = Demo ? CreateDemoProfile() : EquipmentStore.Load();
+            _profile = Demo ? CreateDemoProfile(Kind) : EquipmentStore.Load();
             Refresh();
         }
         catch (Exception error)
@@ -92,10 +92,13 @@ public partial class DeckSkillsView : VBoxContainer
         back.GrabFocus();
     }
 
-    public static EquipmentInventory CreateDemoProfile()
+    public static EquipmentInventory CreateDemoProfile() => CreateDemoProfile(DeckKind.Standard);
+
+    public static EquipmentInventory CreateDemoProfile(DeckKind kind)
     {
         var profile = new EquipmentInventory();
-        profile.TryAwardDeckExperience(Guid.NewGuid(), DeckKind.Standard, 58410);
+        profile.UnlockedDecks.Add(kind);
+        profile.TryAwardDeckExperience(Guid.NewGuid(), kind, 58410);
         for (int i = 0; i < 5; i++)
         {
             var stone = new EquipmentStone(Guid.NewGuid(), StoneKind.Quartz);

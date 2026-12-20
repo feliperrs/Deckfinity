@@ -28,6 +28,9 @@ public sealed class EquipmentInventory
     [JsonInclude] public PlayerPassiveSkills PlayerPassives { get; private set; } = new();
     [JsonInclude] public PlayerProgress Player { get; private set; } = new();
     [JsonInclude] public Dictionary<Guid, PlayerExperienceReceipt> PlayerExperienceClaims { get; private set; } = new();
+    [JsonInclude] public HashSet<DeckKind> UnlockedDecks { get; private set; } = new() { DeckKind.Standard };
+    [JsonInclude] public HashSet<Guid> EliteVictoryClaims { get; private set; } = new();
+    [JsonInclude] public HashSet<Guid> CompletedCampaigns { get; private set; } = new();
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
     public EquipmentItem At(EquipmentSlot slot) => Equipped.TryGetValue(slot, out var id) ? Find(id) : null;
@@ -57,7 +60,28 @@ public sealed class EquipmentInventory
         ArtifactExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         PlayerSkills != null && PlayerSkills.IsValid() && PlayerPassives != null && PlayerPassives.IsValid() &&
         Player != null && Player.IsValid() && PlayerSkills.LevelPoints == Player.SkillPointsPerTree && PlayerPassives.LevelPoints == Player.SkillPointsPerTree &&
-        PlayerExperienceClaims != null && PlayerExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+        PlayerExperienceClaims != null && PlayerExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
+        UnlockedDecks != null && UnlockedDecks.Contains(DeckKind.Standard) && UnlockedDecks.All(kind => Enum.IsDefined(kind)) &&
+        Decks.Keys.All(UnlockedDecks.Contains) && EliteVictoryClaims != null && !EliteVictoryClaims.Contains(Guid.Empty) &&
+        CompletedCampaigns != null && !CompletedCampaigns.Contains(Guid.Empty);
+
+    public bool IsDeckUnlocked(DeckKind kind) => UnlockedDecks.Contains(kind);
+
+    public bool RecordDeckUnlockVictory(Guid receiptId, Guid runId, string category, bool campaignCompleted)
+    {
+        if (receiptId == Guid.Empty || runId == Guid.Empty) return false;
+        bool elite = category == "Elite" && EliteVictoryClaims.Add(receiptId);
+        bool completed = campaignCompleted && category == "Boss" && CompletedCampaigns.Add(runId);
+        return elite || completed;
+    }
+
+    public bool RefreshDeckUnlocks()
+    {
+        int count = UnlockedDecks.Count;
+        foreach (var kind in DeckCatalog.Kinds)
+            if (DeckCatalog.MeetsRequirement(this, kind)) UnlockedDecks.Add(kind);
+        return UnlockedDecks.Count != count;
+    }
 
     public bool TryAwardPlayerExperience(Guid receiptId, int experience)
     {
@@ -159,6 +183,7 @@ public sealed class EquipmentInventory
 
     public bool TryLearnDeckSkill(DeckKind kind, DeckSkillBranch branch)
     {
+        if (!IsDeckUnlocked(kind)) return false;
         var deck = DeckAt(kind);
         if (!DeckSkillTree.CanLearn(deck, branch)) return false;
         Decks[kind] = deck with { Skills = deck.Skills.WithRank(branch, DeckSkillTree.NextCost(deck, branch)) };
@@ -167,6 +192,7 @@ public sealed class EquipmentInventory
 
     public bool TryResetDeckSkills(DeckKind kind)
     {
+        if (!IsDeckUnlocked(kind)) return false;
         var deck = DeckAt(kind);
         if (!deck.IsValid() || deck.Skills.Spent == 0 || Credits < DeckSkillTree.ResetPrice) return false;
         Decks[kind] = deck with { Skills = default };
@@ -176,6 +202,7 @@ public sealed class EquipmentInventory
 
     public bool TryPrestigeDeck(DeckKind kind)
     {
+        if (!IsDeckUnlocked(kind)) return false;
         var deck = DeckAt(kind);
         if (!deck.IsValid() || deck.Level != DeckProgression.MaxLevel) return false;
         Decks[kind] = DeckProgression.Prestige(deck);
@@ -184,7 +211,7 @@ public sealed class EquipmentInventory
 
     public bool TryAwardDeckExperience(Guid receiptId, DeckKind kind, int experience)
     {
-        if (receiptId == Guid.Empty || !Enum.IsDefined(kind) || experience <= 0 || DeckExperienceClaims.ContainsKey(receiptId))
+        if (receiptId == Guid.Empty || !IsDeckUnlocked(kind) || experience <= 0 || DeckExperienceClaims.ContainsKey(receiptId))
             return false;
         var before = DeckAt(kind);
         var after = DeckProgression.AddExperience(before, experience, out int applied);
@@ -383,9 +410,11 @@ public static class EquipmentStore
         lock (Gate)
         {
             inventory = LoadFrom(ProfilePath);
-            if (!change(inventory)) return false;
+            bool changed = change(inventory);
+            bool unlocked = inventory.RefreshDeckUnlocks();
+            if (!changed && !unlocked) return false;
             SaveTo(ProfilePath, inventory);
-            return true;
+            return changed;
         }
     }
 

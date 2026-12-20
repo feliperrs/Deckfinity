@@ -69,7 +69,7 @@ public partial class ScoreChallenge
     [JsonInclude] public bool BlessingPurchased { get; private set; }
 
     private int Bonus(Blessing item) => BlessingPurchased && WorldBlessing == item ? 1 : 0;
-    [JsonIgnore] public int ConsumableSlots => ConsumableCatalog.Capacity + Bonus(Blessing.ExtraPocket) + MagicConsumableSlots;
+    [JsonIgnore] public int ConsumableSlots => ConsumableCatalog.Capacity + Bonus(Blessing.ExtraPocket) + MagicConsumableSlots + DeckCatalog.ConsumableSlots(ActiveDeck.Kind);
     [JsonIgnore] public int OfferSlots => Shop.SlotCount + Bonus(Blessing.MerchantsFavor) + (MarketSpells.HasValue ? 1 : 0);
     [JsonIgnore] public int PackSlots => Shop.PackCount + Bonus(Blessing.DeepPockets);
     [JsonIgnore] public int StartingRerollPrice => 5 - 2 * Bonus(Blessing.Bargain);

@@ -18,7 +18,7 @@ public partial class ScoreChallenge
 
     public void SetDeckProgress(DeckProgress deck)
     {
-        if (deck == null || !deck.IsValid()) throw new ArgumentException("Invalid deck progression.");
+        if (deck == null || !deck.IsValid() || deck.Kind != ActiveDeck.Kind) throw new ArgumentException("Invalid deck progression.");
         ActiveDeck = deck;
     }
 
