@@ -137,7 +137,10 @@ public partial class PassiveSkillsView : VBoxContainer
             return;
         }
         var tree = _profile.PlayerPassives;
-        _summary.Text = $"Points {tree.Available} available / {tree.Ranks.Spent} invested · Credits {_profile.Credits}";
+        _summary.Text = $"Points {tree.Available} available / {tree.Ranks.Spent} invested · Encounter points {tree.EncounterClaims.Count} · Player level points {tree.LevelPoints} · Credits {_profile.Credits}";
+        _summary.ClipText = true;
+        _summary.MouseFilter = MouseFilterEnum.Pass;
+        _summary.TooltipText = _summary.Text;
         _status.Text = _demoMode ? "Isolated demo profile." : "Earn one point per elite or boss victory. Learned skills are always active.";
         foreach (var branch in Enum.GetValues<PassiveSkillBranch>())
         {

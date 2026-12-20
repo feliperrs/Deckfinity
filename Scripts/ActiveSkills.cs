@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text.Json.Serialization;
 
 public enum ActiveSkillBranch { Power, Endurance, Mastery, Fortune, Progression }
@@ -48,13 +49,16 @@ public sealed class PlayerActiveSkills
     [JsonInclude] public HashSet<Guid> BossClaims { get; private set; } = new();
     [JsonInclude] public HashSet<ActiveSkill> Learned { get; private set; } = new();
     [JsonInclude] public ActiveSkill?[] Slots { get; private set; } = new ActiveSkill?[ActiveSkillTree.SlotCount];
-    [JsonIgnore] public int Earned => BossClaims.Count;
+    [JsonInclude, JsonConverter(typeof(PrestigeJsonConverter))] public BigInteger LevelPoints { get; private set; }
+    [JsonIgnore] public BigInteger Earned => BossClaims.Count + LevelPoints;
     [JsonIgnore] public int Spent => Learned.Sum(ActiveSkillTree.Cost);
-    [JsonIgnore] public int Available => Earned - Spent;
+    [JsonIgnore] public BigInteger Available => Earned - Spent;
 
     public bool IsValid() => BossClaims != null && !BossClaims.Contains(Guid.Empty) && Learned != null &&
         Learned.All(skill => Enum.IsDefined(skill) && ActiveSkillTree.HasPrerequisite(Learned, skill)) &&
-        Available >= 0 && ActiveSkillTree.ValidLoadout(Slots) && Slots.All(skill => !skill.HasValue || Learned.Contains(skill.Value));
+        LevelPoints.Sign >= 0 && Available >= 0 && ActiveSkillTree.ValidLoadout(Slots) && Slots.All(skill => !skill.HasValue || Learned.Contains(skill.Value));
+
+    internal void SetLevelPoints(BigInteger points) => LevelPoints = points;
 
     public bool TryAward(Guid id) => id != Guid.Empty && BossClaims.Add(id);
     public bool CanLearn(ActiveSkill skill) => Enum.IsDefined(skill) && !Learned.Contains(skill) &&

@@ -226,6 +226,7 @@ public partial class ScoreChallenge
         var gear = GearStats + Equipment.AttackSpecializations(context, cards.Count, scoringCards.Length);
         return score with
         {
+            PlayerFactor = ScoreMath.Add(1m, ActivePlayer.ScoreBonus),
             DeckFactor = ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
                 1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)), ActiveSkills.DamageFactor),
                 1m + PassiveSkillTree.DamageBonus(PassiveSkills, context)),

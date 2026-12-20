@@ -150,7 +150,10 @@ public partial class ActiveSkillsView : VBoxContainer
             return;
         }
         var tree = _profile.PlayerSkills;
-        _summary.Text = $"Points {tree.Available} available / {tree.Spent} invested · Boss victories {tree.Earned} · Credits {_profile.Credits}";
+        _summary.Text = $"Points {tree.Available} available / {tree.Spent} invested · Boss points {tree.BossClaims.Count} · Player level points {tree.LevelPoints} · Credits {_profile.Credits}";
+        _summary.ClipText = true;
+        _summary.MouseFilter = MouseFilterEnum.Pass;
+        _summary.TooltipText = _summary.Text;
         _status.Text = _demoMode ? "Isolated demo profile." : "Earn one point per boss victory. Loadout changes apply next battle.";
         foreach (var skill in Enum.GetValues<ActiveSkill>())
         {

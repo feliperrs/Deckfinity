@@ -5,8 +5,9 @@ using System.Linq;
 public record ScorePreview(string Combination, decimal CardPoints, decimal HandBonus, decimal Multiplier)
 {
     public decimal DeckFactor { get; init; } = 1m;
+    public decimal PlayerFactor { get; init; } = 1m;
     public decimal Total => decimal.Truncate(ScoreMath.Multiply(
-        ScoreMath.Multiply(ScoreMath.Add(CardPoints, HandBonus), Multiplier), DeckFactor));
+        ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(CardPoints, HandBonus), Multiplier), DeckFactor), PlayerFactor));
 }
 
 internal static class ScoreMath

@@ -11,6 +11,7 @@ public partial class MainMenu : CenterContainer
     private ArtifactProgressionView _artifactProgressionView;
     private ActiveSkillsView _activeSkillsView;
     private PassiveSkillsView _passiveSkillsView;
+    private PlayerProgressionView _playerProgressionView;
 
     public override void _Ready()
     {
@@ -25,6 +26,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/ArtifactProgressionButton").Pressed += OpenArtifactProgression;
         GetNode<Button>("Layout/ActiveSkillsButton").Pressed += OpenActiveSkills;
         GetNode<Button>("Layout/PassiveSkillsButton").Pressed += OpenPassiveSkills;
+        GetNode<Button>("Layout/PlayerProgressionButton").Pressed += OpenPlayerProgression;
         GetNode<Button>("Layout/EquipmentDemoButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/EquipmentDemo.tscn");
         GetNode<Button>("Layout/QuitButton").Pressed += OnQuitPressed;
@@ -49,6 +51,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/ArtifactProgressionButton").Show();
         GetNode<Button>("Layout/ActiveSkillsButton").Show();
         GetNode<Button>("Layout/PassiveSkillsButton").Show();
+        GetNode<Button>("Layout/PlayerProgressionButton").Show();
         GetNode<Button>("Layout/EquipmentDemoButton").Visible = OS.IsDebugBuild();
         GetNode<Button>("Layout/QuitButton").Show();
         (resume.Visible ? resume : play).GrabFocus();
@@ -187,6 +190,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/ArtifactProgressionButton").Hide();
         GetNode<Button>("Layout/ActiveSkillsButton").Hide();
         GetNode<Button>("Layout/PassiveSkillsButton").Hide();
+        GetNode<Button>("Layout/PlayerProgressionButton").Hide();
         GetNode<Button>("Layout/EquipmentDemoButton").Hide();
         GetNode<Button>("Layout/QuitButton").Hide();
         _message.Text = "Start a new run? This will delete your saved run.";
@@ -310,6 +314,21 @@ public partial class MainMenu : CenterContainer
             ShowMainMenu();
         };
         AddChild(_passiveSkillsView);
+    }
+
+    private void OpenPlayerProgression()
+    {
+        if (_playerProgressionView != null) return;
+        GetNode<Control>("Layout").Hide();
+        _playerProgressionView = new PlayerProgressionView();
+        _playerProgressionView.Closed += () =>
+        {
+            _playerProgressionView.Hide();
+            _playerProgressionView.QueueFree();
+            _playerProgressionView = null;
+            ShowMainMenu();
+        };
+        AddChild(_playerProgressionView);
     }
 
     private void OnQuitPressed()

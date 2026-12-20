@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text.Json.Serialization;
 
 public enum PassiveSkillBranch { Power, Endurance, Mastery, Fortune, Progression }
@@ -68,9 +69,11 @@ public sealed class PlayerPassiveSkills
 {
     [JsonInclude] public HashSet<Guid> EncounterClaims { get; private set; } = new();
     [JsonInclude] public PassiveSkillRanks Ranks { get; private set; }
-    [JsonIgnore] public int Earned => EncounterClaims.Count;
-    [JsonIgnore] public int Available => Earned - Ranks.Spent;
-    public bool IsValid() => EncounterClaims != null && !EncounterClaims.Contains(Guid.Empty) && Ranks.IsValid() && Available >= 0;
+    [JsonInclude, JsonConverter(typeof(PrestigeJsonConverter))] public BigInteger LevelPoints { get; private set; }
+    [JsonIgnore] public BigInteger Earned => EncounterClaims.Count + LevelPoints;
+    [JsonIgnore] public BigInteger Available => Earned - Ranks.Spent;
+    public bool IsValid() => EncounterClaims != null && !EncounterClaims.Contains(Guid.Empty) && Ranks.IsValid() && LevelPoints.Sign >= 0 && Available >= 0;
+    internal void SetLevelPoints(BigInteger points) => LevelPoints = points;
     public bool TryAward(Guid id) => id != Guid.Empty && EncounterClaims.Add(id);
     public bool CanLearn(PassiveSkillBranch branch) => Enum.IsDefined(branch) && Ranks.Rank(branch) < PassiveSkillTree.MaxRank && Available >= Ranks.Rank(branch) + 1;
     public bool TryLearn(PassiveSkillBranch branch)

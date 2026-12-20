@@ -26,6 +26,8 @@ public sealed class EquipmentInventory
     [JsonInclude] public int Credits { get; private set; }
     [JsonInclude] public PlayerActiveSkills PlayerSkills { get; private set; } = new();
     [JsonInclude] public PlayerPassiveSkills PlayerPassives { get; private set; } = new();
+    [JsonInclude] public PlayerProgress Player { get; private set; } = new();
+    [JsonInclude] public Dictionary<Guid, PlayerExperienceReceipt> PlayerExperienceClaims { get; private set; } = new();
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
     public EquipmentItem At(EquipmentSlot slot) => Equipped.TryGetValue(slot, out var id) ? Find(id) : null;
@@ -53,7 +55,27 @@ public sealed class EquipmentInventory
         CardExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         ArtifactProgression.ValidCollection(ArtifactLevels) && ArtifactExperienceClaims != null &&
         ArtifactExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
-        PlayerSkills != null && PlayerSkills.IsValid() && PlayerPassives != null && PlayerPassives.IsValid();
+        PlayerSkills != null && PlayerSkills.IsValid() && PlayerPassives != null && PlayerPassives.IsValid() &&
+        Player != null && Player.IsValid() && PlayerSkills.LevelPoints == Player.SkillPointsPerTree && PlayerPassives.LevelPoints == Player.SkillPointsPerTree &&
+        PlayerExperienceClaims != null && PlayerExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid());
+
+    public bool TryAwardPlayerExperience(Guid receiptId, int experience)
+    {
+        if (receiptId == Guid.Empty || experience <= 0 || PlayerExperienceClaims.ContainsKey(receiptId)) return false;
+        var before = Player;
+        Player = PlayerProgression.AddExperience(before, experience, out int applied);
+        PlayerSkills.SetLevelPoints(Player.SkillPointsPerTree);
+        PlayerPassives.SetLevelPoints(Player.SkillPointsPerTree);
+        PlayerExperienceClaims.Add(receiptId, new PlayerExperienceReceipt(before, Player, experience, applied));
+        return true;
+    }
+
+    public bool TryPrestigePlayer()
+    {
+        if (!Player.IsValid() || Player.Level != PlayerProgression.MaxLevel) return false;
+        Player = PlayerProgression.Prestige(Player);
+        return true;
+    }
 
     public bool TryResetPassiveSkills()
     {

@@ -14,6 +14,7 @@ public partial class Game
     private DeckExperienceReceipt _deckExperienceReceipt;
     private CardExperienceReceipt _cardExperienceReceipt;
     private ArtifactExperienceReceipt _artifactExperienceReceipt;
+    private PlayerExperienceReceipt _playerExperienceReceipt;
     private bool _activeSkillPointEarned;
     private bool _passiveSkillPointEarned;
     private Tween _payout;
@@ -158,6 +159,7 @@ public partial class Game
         _deckExperienceReceipt = null;
         _cardExperienceReceipt = null;
         _artifactExperienceReceipt = null;
+        _playerExperienceReceipt = null;
         _activeSkillPointEarned = false;
         _passiveSkillPointEarned = false;
         EnsureEquipmentExperience();
@@ -203,9 +205,9 @@ public partial class Game
 
     private bool EnsureEquipmentExperience()
     {
-        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null || _artifactExperienceReceipt == null)
-            (_experienceReceipt, _stoneExperienceReceipt, _deckExperienceReceipt, _cardExperienceReceipt, _artifactExperienceReceipt, _activeSkillPointEarned, _passiveSkillPointEarned) = CollectProgressionExperience();
-        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null || _artifactExperienceReceipt == null)
+        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null || _artifactExperienceReceipt == null || _playerExperienceReceipt == null)
+            (_experienceReceipt, _stoneExperienceReceipt, _deckExperienceReceipt, _cardExperienceReceipt, _artifactExperienceReceipt, _playerExperienceReceipt, _activeSkillPointEarned, _passiveSkillPointEarned) = CollectProgressionExperience();
+        if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null || _artifactExperienceReceipt == null || _playerExperienceReceipt == null)
         {
             _experienceButton.Text = "XP save failed · click to retry";
             _experienceButton.TooltipText = "Retry saving progression experience.";
@@ -220,10 +222,12 @@ public partial class Game
         int cardsLeveled = _cardExperienceReceipt.Gains.Count(gain => gain.After.Level > gain.Before.Level);
         int artifactsEarned = _artifactExperienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
         int artifactsLeveled = _artifactExperienceReceipt.Gains.Count(gain => gain.After.Level > gain.Before.Level);
-        string points = (_activeSkillPointEarned ? " · +1 Active SP" : "") + (_passiveSkillPointEarned ? " · +1 Passive SP" : "");
-        _experienceButton.Text = points.Length > 0 ? $"Deck +{_deckExperienceReceipt.AppliedExperience} XP{points}" :
-            $"Deck +{_deckExperienceReceipt.AppliedExperience} XP · Cards {cardsEarned} · Art {artifactsEarned} · Gear {earned} · Stones {stonesEarned}";
-        _experienceButton.TooltipText = $"Artifacts: +{_artifactExperienceReceipt.ExperiencePerArtifact} XP each ({artifactsLeveled} ↑) · Cards: {cardsLeveled} ↑ · Gear: {leveled} ↑ · Stones: {stonesLeveled} ↑. Click for details.";
+        int activePoints = (_activeSkillPointEarned ? 1 : 0) + _playerExperienceReceipt.PointsGained;
+        int passivePoints = (_passiveSkillPointEarned ? 1 : 0) + _playerExperienceReceipt.PointsGained;
+        string points = (activePoints > 0 ? $" · +{activePoints} Active SP" : "") + (passivePoints > 0 ? $" · +{passivePoints} Passive SP" : "");
+        _experienceButton.Text = $"Player +{_playerExperienceReceipt.AppliedExperience} XP · Lv.{_playerExperienceReceipt.After.Level}" +
+            (points.Length > 0 ? points : $" · Deck +{_deckExperienceReceipt.AppliedExperience} XP · Details");
+        _experienceButton.TooltipText = $"Artifacts: {artifactsEarned} gained XP ({artifactsLeveled} ↑) · Cards: {cardsEarned} ({cardsLeveled} ↑) · Gear: {earned} ({leveled} ↑) · Stones: {stonesEarned} ({stonesLeveled} ↑). Click for details.";
         if (_state == ChallengeState.Victory && RunSave.Exists) ClearSavedRun();
         return true;
     }
@@ -270,7 +274,12 @@ public partial class Game
             }));
         string playerPoints = (_activeSkillPointEarned ? "+1 permanent active skill point (boss victory)\n" : "") +
             (_passiveSkillPointEarned ? "+1 permanent passive skill point (elite or boss victory)\n" : "");
-        string playerReward = $"PLAYER\n{playerPoints}Active skill coins: +{_challenge.Reward.ActiveSkillBonus} · Passive skill coins: +{_challenge.Reward.PassiveSkillBonus}\n\n";
+        var player = _playerExperienceReceipt.After;
+        string playerProgress = player.Level == PlayerProgression.MaxLevel ? "Max level · prestige available" :
+            $"{player.Experience}/{PlayerProgression.RequiredExperience(player.Level)} XP";
+        if (_playerExperienceReceipt.PointsGained > 0) playerPoints += $"+{_playerExperienceReceipt.PointsGained} active and passive skill points from player levels (each tree)\n";
+        string playerReward = $"PLAYER\nP{player.Prestige} · Lv. {_playerExperienceReceipt.Before.Level} → {player.Level} (+{_playerExperienceReceipt.AppliedExperience} XP) · {playerProgress}\n" +
+            $"Score bonus: {player.ScoreBonusDisplay}\n{playerPoints}Active skill coins: +{_challenge.Reward.ActiveSkillBonus} · Passive skill coins: +{_challenge.Reward.PassiveSkillBonus}\n\n";
         _experienceDetails.Text = playerReward + $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nARTIFACTS\n{artifacts}\n\nCARDS\n{cards}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();
     }
