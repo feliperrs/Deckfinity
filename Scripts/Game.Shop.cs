@@ -55,7 +55,7 @@ public partial class Game
         gear.Pressed += OpenEquipment;
         var skills = ActionButton("ActiveSkills", "Skills", 94, 470, 50, 46, "294268", sidebar);
         skills.AddThemeFontSizeOverride("font_size", 12);
-        skills.TooltipText = "Active Skills";
+        skills.TooltipText = "Active and Passive Skills";
         skills.Pressed += OpenActiveSkills;
         var menu = ActionButton("Menu", "Menu", 148, 470, 52, 46, "194764", sidebar);
         menu.AddThemeFontSizeOverride("font_size", 12);

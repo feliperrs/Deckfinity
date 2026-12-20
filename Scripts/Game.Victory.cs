@@ -15,6 +15,7 @@ public partial class Game
     private CardExperienceReceipt _cardExperienceReceipt;
     private ArtifactExperienceReceipt _artifactExperienceReceipt;
     private bool _activeSkillPointEarned;
+    private bool _passiveSkillPointEarned;
     private Tween _payout;
 
     private void SetScreen(bool playing, bool won)
@@ -139,9 +140,10 @@ public partial class Game
         Set("Deck", "Deck skill bonuses");
         _victory.GetNode<Label>("Deck").Visible = reward.DeckBonus > 0;
         _victory.GetNode<Label>("DeckValue").Visible = reward.DeckBonus > 0;
-        Set("ActiveSkill", "Active skill bonuses");
-        _victory.GetNode<Label>("ActiveSkill").Visible = reward.ActiveSkillBonus > 0;
-        _victory.GetNode<Label>("ActiveSkillValue").Visible = reward.ActiveSkillBonus > 0;
+        Set("ActiveSkill", "Player skill bonuses");
+        int playerSkillCoins = ScoreMath.ClampCoins((long)reward.ActiveSkillBonus + reward.PassiveSkillBonus);
+        _victory.GetNode<Label>("ActiveSkill").Visible = playerSkillCoins > 0;
+        _victory.GetNode<Label>("ActiveSkillValue").Visible = playerSkillCoins > 0;
         Set("Greed", "Greed   (×2)");
         _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
         _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
@@ -157,6 +159,7 @@ public partial class Game
         _cardExperienceReceipt = null;
         _artifactExperienceReceipt = null;
         _activeSkillPointEarned = false;
+        _passiveSkillPointEarned = false;
         EnsureEquipmentExperience();
         string lootText = $"{CollectEquipmentDrop()}  ·  {CollectStoneDrop()}";
         Set("Loot", lootText);
@@ -194,14 +197,14 @@ public partial class Game
         if (reward.BlessingBonus > 0) Reveal("Blessing", reward.BlessingBonus);
         if (reward.EquipmentBonus > 0) Reveal("Equipment", reward.EquipmentBonus);
         if (reward.DeckBonus > 0) Reveal("Deck", reward.DeckBonus);
-        if (reward.ActiveSkillBonus > 0) Reveal("ActiveSkill", reward.ActiveSkillBonus);
+        if (playerSkillCoins > 0) Reveal("ActiveSkill", playerSkillCoins);
         if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
     }
 
     private bool EnsureEquipmentExperience()
     {
         if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null || _artifactExperienceReceipt == null)
-            (_experienceReceipt, _stoneExperienceReceipt, _deckExperienceReceipt, _cardExperienceReceipt, _artifactExperienceReceipt, _activeSkillPointEarned) = CollectProgressionExperience();
+            (_experienceReceipt, _stoneExperienceReceipt, _deckExperienceReceipt, _cardExperienceReceipt, _artifactExperienceReceipt, _activeSkillPointEarned, _passiveSkillPointEarned) = CollectProgressionExperience();
         if (_experienceReceipt == null || _stoneExperienceReceipt == null || _deckExperienceReceipt == null || _cardExperienceReceipt == null || _artifactExperienceReceipt == null)
         {
             _experienceButton.Text = "XP save failed · click to retry";
@@ -217,7 +220,9 @@ public partial class Game
         int cardsLeveled = _cardExperienceReceipt.Gains.Count(gain => gain.After.Level > gain.Before.Level);
         int artifactsEarned = _artifactExperienceReceipt.Gains.Count(gain => gain.AppliedExperience > 0);
         int artifactsLeveled = _artifactExperienceReceipt.Gains.Count(gain => gain.After.Level > gain.Before.Level);
-        _experienceButton.Text = $"Deck +{_deckExperienceReceipt.AppliedExperience} XP · Cards {cardsEarned} · Art {artifactsEarned} · Gear {earned} · Stones {stonesEarned}" + (_activeSkillPointEarned ? " · +1 SP" : "");
+        string points = (_activeSkillPointEarned ? " · +1 Active SP" : "") + (_passiveSkillPointEarned ? " · +1 Passive SP" : "");
+        _experienceButton.Text = points.Length > 0 ? $"Deck +{_deckExperienceReceipt.AppliedExperience} XP{points}" :
+            $"Deck +{_deckExperienceReceipt.AppliedExperience} XP · Cards {cardsEarned} · Art {artifactsEarned} · Gear {earned} · Stones {stonesEarned}";
         _experienceButton.TooltipText = $"Artifacts: +{_artifactExperienceReceipt.ExperiencePerArtifact} XP each ({artifactsLeveled} ↑) · Cards: {cardsLeveled} ↑ · Gear: {leveled} ↑ · Stones: {stonesLeveled} ↑. Click for details.";
         if (_state == ChallengeState.Victory && RunSave.Exists) ClearSavedRun();
         return true;
@@ -263,7 +268,10 @@ public partial class Game
                     $"{artifact.Experience}/{ArtifactProgression.RequiredExperience(artifact.Level)} XP";
                 return $"{artifact.Identity.Info().Name} P{artifact.Prestige} · Lv. {gain.Before.Level} → {artifact.Level} (+{gain.AppliedExperience} XP) · {progress} · {artifact.MultiplierDisplay} Mult ({artifact.PermanentMultiplierDisplay} permanent)";
             }));
-        _experienceDetails.Text = (_activeSkillPointEarned ? "PLAYER\n+1 permanent active skill point (boss victory)\n\n" : "") + $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nARTIFACTS\n{artifacts}\n\nCARDS\n{cards}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
+        string playerPoints = (_activeSkillPointEarned ? "+1 permanent active skill point (boss victory)\n" : "") +
+            (_passiveSkillPointEarned ? "+1 permanent passive skill point (elite or boss victory)\n" : "");
+        string playerReward = $"PLAYER\n{playerPoints}Active skill coins: +{_challenge.Reward.ActiveSkillBonus} · Passive skill coins: +{_challenge.Reward.PassiveSkillBonus}\n\n";
+        _experienceDetails.Text = playerReward + $"DECK\n{deck.Name} P{deck.Prestige} · Lv. {_deckExperienceReceipt.Before.Level} → {deck.Level} (+{_deckExperienceReceipt.AppliedExperience} XP) · {deckProgress}\nScore bonus: {deck.ScoreBonusDisplay} · Available skill points: {deck.AvailableSkillPoints} · Invested: {deck.Skills.Spent}\n\nARTIFACTS\n{artifacts}\n\nCARDS\n{cards}\n\nEQUIPMENT\n{equipment}\n\nSTONES\n{stones}";
         _experienceDialog.PopupCentered();
     }
 }

@@ -5,6 +5,7 @@ using Godot;
 public partial class ActiveSkillsView : VBoxContainer
 {
     public event Action Closed;
+    public event Action PassiveRequested;
     private EquipmentInventory _profile;
     private bool _demoMode;
     private Label _summary, _status;
@@ -67,6 +68,12 @@ public partial class ActiveSkillsView : VBoxContainer
         _reset = new Button { Text = "Reset Skills · 5 Credits", CustomMinimumSize = new Vector2(220, 40) };
         _reset.Pressed += () => _resetDialog.PopupCentered();
         actions.AddChild(_reset);
+        if (PassiveRequested != null)
+        {
+            var passive = new Button { Text = "Passive Skills", CustomMinimumSize = new Vector2(145, 40) };
+            passive.Pressed += () => PassiveRequested.Invoke();
+            actions.AddChild(passive);
+        }
         if (OS.IsDebugBuild())
         {
             _demo = new Button { Text = "Demo (Test)", CustomMinimumSize = new Vector2(150, 40) };

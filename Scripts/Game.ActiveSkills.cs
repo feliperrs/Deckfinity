@@ -5,6 +5,7 @@ public partial class Game
 {
     private readonly Button[] _activeSkillButtons = new Button[ActiveSkillTree.SlotCount];
     private ActiveSkillsView _activeSkillsView;
+    private PassiveSkillsView _passiveSkillsView;
 
     private void SyncActiveSkillLoadout()
     {
@@ -69,20 +70,47 @@ public partial class Game
 
     private void OpenActiveSkills()
     {
-        if (_activeSkillsView != null || _state is not (ChallengeState.Map or ChallengeState.Shopping) ||
+        if (_activeSkillsView != null || _passiveSkillsView != null || _state is not (ChallengeState.Map or ChallengeState.Shopping) ||
             _challenge.CurrentShop?.Opening != null) return;
         ClearShopSelection();
         _layout.Hide();
         _activeSkillsView = new ActiveSkillsView();
         _activeSkillsView.Closed += CloseActiveSkills;
+        _activeSkillsView.PassiveRequested += OpenPassiveSkills;
         AddChild(_activeSkillsView);
     }
 
-    private void CloseActiveSkills()
+    private void OpenPassiveSkills()
     {
         _activeSkillsView.Hide();
         _activeSkillsView.QueueFree();
         _activeSkillsView = null;
+        _passiveSkillsView = new PassiveSkillsView();
+        _passiveSkillsView.Closed += CloseActiveSkills;
+        _passiveSkillsView.ActiveRequested += () =>
+        {
+            _passiveSkillsView.Hide();
+            _passiveSkillsView.QueueFree();
+            _passiveSkillsView = null;
+            OpenActiveSkills();
+        };
+        AddChild(_passiveSkillsView);
+    }
+
+    private void CloseActiveSkills()
+    {
+        if (_activeSkillsView != null)
+        {
+            _activeSkillsView.Hide();
+            _activeSkillsView.QueueFree();
+            _activeSkillsView = null;
+        }
+        if (_passiveSkillsView != null)
+        {
+            _passiveSkillsView.Hide();
+            _passiveSkillsView.QueueFree();
+            _passiveSkillsView = null;
+        }
         _layout.Show();
         if (_state == ChallengeState.Shopping) ShowShop();
         else RenderMap(_viewedWorld);

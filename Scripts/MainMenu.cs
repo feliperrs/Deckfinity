@@ -10,6 +10,7 @@ public partial class MainMenu : CenterContainer
     private CardProgressionView _cardProgressionView;
     private ArtifactProgressionView _artifactProgressionView;
     private ActiveSkillsView _activeSkillsView;
+    private PassiveSkillsView _passiveSkillsView;
 
     public override void _Ready()
     {
@@ -23,6 +24,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/CardProgressionButton").Pressed += OpenCardProgression;
         GetNode<Button>("Layout/ArtifactProgressionButton").Pressed += OpenArtifactProgression;
         GetNode<Button>("Layout/ActiveSkillsButton").Pressed += OpenActiveSkills;
+        GetNode<Button>("Layout/PassiveSkillsButton").Pressed += OpenPassiveSkills;
         GetNode<Button>("Layout/EquipmentDemoButton").Pressed += () =>
             GetTree().ChangeSceneToFile("res://Scenes/EquipmentDemo.tscn");
         GetNode<Button>("Layout/QuitButton").Pressed += OnQuitPressed;
@@ -46,6 +48,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/CardProgressionButton").Show();
         GetNode<Button>("Layout/ArtifactProgressionButton").Show();
         GetNode<Button>("Layout/ActiveSkillsButton").Show();
+        GetNode<Button>("Layout/PassiveSkillsButton").Show();
         GetNode<Button>("Layout/EquipmentDemoButton").Visible = OS.IsDebugBuild();
         GetNode<Button>("Layout/QuitButton").Show();
         (resume.Visible ? resume : play).GrabFocus();
@@ -183,6 +186,7 @@ public partial class MainMenu : CenterContainer
         GetNode<Button>("Layout/CardProgressionButton").Hide();
         GetNode<Button>("Layout/ArtifactProgressionButton").Hide();
         GetNode<Button>("Layout/ActiveSkillsButton").Hide();
+        GetNode<Button>("Layout/PassiveSkillsButton").Hide();
         GetNode<Button>("Layout/EquipmentDemoButton").Hide();
         GetNode<Button>("Layout/QuitButton").Hide();
         _message.Text = "Start a new run? This will delete your saved run.";
@@ -291,6 +295,21 @@ public partial class MainMenu : CenterContainer
             ShowMainMenu();
         };
         AddChild(_activeSkillsView);
+    }
+
+    private void OpenPassiveSkills()
+    {
+        if (_passiveSkillsView != null) return;
+        GetNode<Control>("Layout").Hide();
+        _passiveSkillsView = new PassiveSkillsView();
+        _passiveSkillsView.Closed += () =>
+        {
+            _passiveSkillsView.Hide();
+            _passiveSkillsView.QueueFree();
+            _passiveSkillsView = null;
+            ShowMainMenu();
+        };
+        AddChild(_passiveSkillsView);
     }
 
     private void OnQuitPressed()

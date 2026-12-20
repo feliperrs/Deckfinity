@@ -60,7 +60,8 @@ public partial class Game
         _mapDetail = ShopText(sidebar, "Details", "", 14, 292, 192, 14);
         _mapDetail.Size = new Vector2(192, 168);
         _mapDetail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        var skills = ActionButton("ActiveSkills", "Active Skills", 18, 470, 96, 46, "294268", sidebar);
+        var skills = ActionButton("ActiveSkills", "Skills", 18, 470, 96, 46, "294268", sidebar);
+        skills.TooltipText = "Active and Passive Skills";
         skills.AddThemeFontSizeOverride("font_size", 13);
         skills.Pressed += OpenActiveSkills;
         ActionButton("Menu", "Menu", 120, 470, 82, 46, "194764", sidebar).Pressed += OpenMenu;

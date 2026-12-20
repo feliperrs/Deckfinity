@@ -26,6 +26,6 @@ public partial class ScoreChallenge
     {
         var stats = GearStats + Equipment.AttackSpecializations(battle, playedCount, scoringCount);
         return Opponent.Resolve(preview, battle, playedCount, scoringCount, stats.DamageBonus,
-            ScoreMath.Add(stats.ShieldResistance, DeckSkillTree.Resistance(ActiveDeck.Skills) + ActiveSkills.Resistance));
+            ScoreMath.Add(stats.ShieldResistance, DeckSkillTree.Resistance(ActiveDeck.Skills) + ActiveSkills.Resistance + PassiveSkillTree.Resistance(PassiveSkills)));
     }
 }

@@ -25,6 +25,7 @@ public sealed class EquipmentInventory
     [JsonInclude] public List<StoneAttachment> StoneAttachments { get; private set; } = new();
     [JsonInclude] public int Credits { get; private set; }
     [JsonInclude] public PlayerActiveSkills PlayerSkills { get; private set; } = new();
+    [JsonInclude] public PlayerPassiveSkills PlayerPassives { get; private set; } = new();
 
     public EquipmentItem Find(Guid id) => Items.FirstOrDefault(item => item.Id == id);
     public EquipmentItem At(EquipmentSlot slot) => Equipped.TryGetValue(slot, out var id) ? Find(id) : null;
@@ -52,7 +53,17 @@ public sealed class EquipmentInventory
         CardExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
         ArtifactProgression.ValidCollection(ArtifactLevels) && ArtifactExperienceClaims != null &&
         ArtifactExperienceClaims.All(pair => pair.Key != Guid.Empty && pair.Value != null && pair.Value.IsValid()) &&
-        PlayerSkills != null && PlayerSkills.IsValid();
+        PlayerSkills != null && PlayerSkills.IsValid() && PlayerPassives != null && PlayerPassives.IsValid();
+
+    public bool TryResetPassiveSkills()
+    {
+        if (PlayerPassives.Ranks.Spent == 0 || Credits < PassiveSkillTree.ResetPrice) return false;
+        PlayerPassives.Reset();
+        Credits -= PassiveSkillTree.ResetPrice;
+        return true;
+    }
+
+    public bool TryAwardPassiveSkillPoint(Guid receiptId, string category) => category is "Elite" or "Boss" && PlayerPassives.TryAward(receiptId);
 
     public bool TryResetActiveSkills()
     {
