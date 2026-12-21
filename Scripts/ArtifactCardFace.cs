@@ -2,17 +2,19 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// The shared face renders existing artifact data over independent artwork. It is visually
+// The shared face renders existing Artifact and Spell data over independent artwork. It is visually
 // passive so the containing slot, pack choice or collection card retains all inputs.
 public partial class ArtifactCardFace : Control
 {
     private Artifact? _artifact;
+    private Consumable? _spell;
     private ArtifactProgress _progress;
     private ArtifactEssence _essence;
     private string _effect;
     private Texture2D _art;
     private static readonly Color Gold = new("d9b977");
     private static readonly Color Paper = new("fff2cf");
+    private static readonly Color Silver = new("d8efff");
 
     public override void _Ready()
     {
@@ -24,10 +26,22 @@ public partial class ArtifactCardFace : Control
     public void Display(Artifact artifact, ArtifactProgress progress = null, ArtifactEssence essence = ArtifactEssence.None, string effect = null)
     {
         _artifact = artifact;
+        _spell = null;
         _art = ArtifactArt.Get(artifact);
         _progress = progress;
         _essence = essence;
         _effect = effect ?? artifact.Info().Effect;
+        QueueRedraw();
+    }
+
+    public void Display(Consumable spell, string effect = null)
+    {
+        _artifact = null;
+        _spell = spell.IsSpell() ? spell : null;
+        _art = ArtifactArt.Get(spell);
+        _progress = null;
+        _essence = ArtifactEssence.None;
+        _effect = effect ?? spell.Info().Description;
         QueueRedraw();
     }
 
@@ -53,22 +67,57 @@ public partial class ArtifactCardFace : Control
         face.MoveToFront();
     }
 
+    internal static ArtifactCardFace SetSpellPreview(Control parent, Consumable? item, string effect = null,
+        float inset = 0, Rect2? bounds = null)
+    {
+        var face = parent.GetNodeOrNull<ArtifactCardFace>("SpellArtFace");
+        if (!item.HasValue || !item.Value.IsSpell())
+        {
+            if (face != null) { parent.RemoveChild(face); face.QueueFree(); }
+            return null;
+        }
+        if (face == null)
+        {
+            face = new ArtifactCardFace { Name = "SpellArtFace", MouseFilter = MouseFilterEnum.Ignore };
+            parent.AddChild(face);
+        }
+        if (bounds is Rect2 rect)
+        {
+            face.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft);
+            face.Position = rect.Position;
+            face.Size = rect.Size;
+        }
+        else
+        {
+            face.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            face.OffsetLeft = face.OffsetTop = inset;
+            face.OffsetRight = face.OffsetBottom = -inset;
+        }
+        face.Display(item.Value, effect);
+        face.Show();
+        face.MoveToFront();
+        return face;
+    }
+
     public override void _Draw()
     {
-        if (!_artifact.HasValue || Size.X <= 4 || Size.Y <= 4) return;
+        bool spell = _spell.HasValue;
+        if ((!_artifact.HasValue && !spell) || Size.X <= 4 || Size.Y <= 4) return;
+        var trim = spell ? Silver : Gold;
+        var paper = spell ? Silver : Paper;
         float width = Size.X, height = Size.Y;
         Rect2 Area(float x, float y, float w, float h) => new(width * x, height * y, width * w, height * h);
         var bounds = new Rect2(Vector2.Zero, Size);
-        if (ArtifactArt.Frame is Texture2D frame) DrawTextureRect(frame, bounds, false);
+        if ((spell ? ArtifactArt.SpellFrame : ArtifactArt.Frame) is Texture2D frame) DrawTextureRect(frame, bounds, false);
         else
         {
-            var skin = new StyleBoxFlat { BgColor = new Color("121a2c"), BorderColor = Gold };
+            var skin = new StyleBoxFlat { BgColor = new Color("121a2c"), BorderColor = trim };
             skin.SetCornerRadiusAll(4);
             skin.SetBorderWidthAll(2);
             DrawStyleBox(skin, bounds);
-            DrawRect(Area(.035f, .04f, .93f, .09f), new Color("4b202b"));
+            DrawRect(Area(.035f, .04f, .93f, .09f), new Color(spell ? "221b72" : "4b202b"));
             DrawRect(Area(.045f, .77f, .91f, .19f), new Color("121a2c"));
-            DrawLine(new(width * .07f, height * .77f), new(width * .93f, height * .77f), Gold);
+            DrawLine(new(width * .07f, height * .77f), new(width * .93f, height * .77f), trim);
         }
 
         var artBounds = Area(.065f, .115f, .87f, .655f);
@@ -83,14 +132,19 @@ public partial class ArtifactCardFace : Control
         }
         else
         {
-            DrawRect(artBounds, new Color(_artifact.Value.Info().Color).Darkened(.4f));
-            FitLine(_artifact.Value.Info().Symbol, artBounds, Mathf.Max(10, (int)(width * .30f)), Paper);
+            DrawRect(artBounds, new Color(spell ? "242967" : _artifact.Value.Info().Color).Darkened(.4f));
+            FitLine(spell ? "✦" : _artifact.Value.Info().Symbol, artBounds, Mathf.Max(10, (int)(width * .30f)), paper);
         }
 
-        FitLine(_artifact.Value.Info().Name.ToUpperInvariant(), Area(.095f, .022f, .81f, .082f), Mathf.Clamp((int)(width * .105f), 6, 48), Paper);
+        string name = spell ? _spell.Value.DisplayName() : _artifact.Value.Info().Name;
+        FitLine(name.ToUpperInvariant(), Area(.095f, .022f, .81f, .082f), Mathf.Clamp((int)(width * .105f), 6, 48), paper);
+        var badge = Area(.15f, .655f, .70f, .085f);
+        DrawRect(badge, new Color(spell ? "211c69ee" : "411e27ee"));
+        DrawRect(badge, trim, false, Mathf.Max(1, width * .012f));
+        FitLine(spell ? "SPELL" : "ARTIFACT", badge, Mathf.Clamp((int)(width * .12f), 6, 38), paper);
         if (width >= 48)
         {
-            DrawEffect(Area(.075f, .785f, .85f, .135f), Mathf.Clamp((int)(width * .095f), 6, 45));
+            DrawEffect(Area(.075f, .785f, .85f, .135f), Mathf.Clamp((int)(width * .095f), 6, 45), paper);
             if (_progress != null)
                 FitLine($"LV. {_progress.Level} · P{ProgressionUi.Compact(_progress.Prestige)}", Area(.14f, .925f, .72f, .055f),
                     Mathf.Clamp((int)(width * .075f), 5, 32), Paper);
@@ -106,7 +160,7 @@ public partial class ArtifactCardFace : Control
         }
     }
 
-    private void DrawEffect(Rect2 area, int preferred)
+    private void DrawEffect(Rect2 area, int preferred, Color color)
     {
         var font = ThemeDB.FallbackFont;
         var words = (_effect ?? "").Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -129,7 +183,7 @@ public partial class ArtifactCardFace : Control
         if (lines.Count > 2) lines = new List<string> { lines[0], lines[1] + "…" };
         float lineHeight = area.Size.Y / Mathf.Max(1, lines.Count);
         for (int i = 0; i < lines.Count; i++)
-            FitLine(lines[i], new Rect2(area.Position.X, area.Position.Y + i * lineHeight, area.Size.X, lineHeight), Math.Max(5, size), Paper);
+            FitLine(lines[i], new Rect2(area.Position.X, area.Position.Y + i * lineHeight, area.Size.X, lineHeight), Math.Max(5, size), color);
     }
 
     private void FitLine(string text, Rect2 area, int size, Color color)

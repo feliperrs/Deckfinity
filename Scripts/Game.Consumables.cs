@@ -158,19 +158,33 @@ public partial class Game
             sell.Position = new Vector2(5, slot.Size.Y - 30);
             use.Size = sell.Size = new Vector2(slot.Size.X - 10, 24);
             use.Visible = sell.Visible = !shopping && start + i < items.Count;
+            title.Show();
             if (start + i >= items.Count)
             {
+                ArtifactCardFace.SetSpellPreview(slot, null);
                 title.Text = "·";
                 slot.TooltipText = "";
                 continue;
             }
             var item = items[start + i];
             title.Text = item.DisplayName();
+            var spellBounds = new Vector2((slot.Size.Y - 26) * 0.75f, slot.Size.Y - 26);
+            var spellFace = ArtifactCardFace.SetSpellPreview(slot, item, _challenge.ConsumableDescription(item),
+                bounds: new Rect2(new Vector2((slot.Size.X - spellBounds.X) / 2, 0), spellBounds));
+            if (spellFace != null)
+            {
+                title.Hide();
+                var buttonWidth = (slot.Size.X - 4) / 2;
+                use.Size = sell.Size = new Vector2(buttonWidth, 23);
+                use.Position = new Vector2(1, slot.Size.Y - 24);
+                sell.Position = new Vector2(buttonWidth + 3, slot.Size.Y - 24);
+                use.MoveToFront(); sell.MoveToFront();
+            }
             var font = title.GetThemeFont("font");
             int size = title.GetThemeFontSize("font_size");
             while (size > 10 && font.GetStringSize(title.Text, fontSize: size).X > slot.Size.X - 2) size--;
             title.AddThemeFontSizeOverride("font_size", size);
-            slot.TooltipText = _challenge.ConsumableDescription(item);
+            slot.TooltipText = $"{item.DisplayName()}\n{_challenge.ConsumableDescription(item)}";
             use.Disabled = !_challenge.CanUse(start + i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";
@@ -205,6 +219,17 @@ public partial class Game
             }
             use.AddThemeFontSizeOverride("font_size", visible == 3 && item.IsEconomy() ? 11 : 13);
             sell.Text = $"Sell · {_challenge.SalePrice(item.Info().Resale)}";
+            sell.TooltipText = $"Sell {item.DisplayName()} for {_challenge.SalePrice(item.Info().Resale)} coins";
+            if (spellFace != null)
+            {
+                use.AddThemeFontSizeOverride("font_size", 10);
+                sell.AddThemeFontSizeOverride("font_size", 10);
+                if (use.GetThemeFont("font").GetStringSize(use.Text, fontSize: 10).X > use.Size.X - 4)
+                    use.Text = use.Text.StartsWith("Swap") ? "Swap" : "Use";
+                if (sell.GetThemeFont("font").GetStringSize(sell.Text, fontSize: 10).X > sell.Size.X - 4)
+                    sell.Text = "Sell";
+            }
+            else sell.AddThemeFontSizeOverride("font_size", 13);
         }
     }
 }

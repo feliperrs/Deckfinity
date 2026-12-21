@@ -158,8 +158,10 @@ public partial class Game
         _victory.GetNode<Label>("DifficultyValue").Visible = campaignBonus > 0;
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :
             reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
-        _legacyArt.Visible = reward.Legacy.HasValue;
+        _legacyArt.Visible = reward.Legacy.HasValue || reward.Gift is Consumable giftSpell && giftSpell.IsSpell();
         if (reward.Legacy is Artifact received) _legacyArt.Display(received, _challenge.ProgressOf(received));
+        else if (reward.Gift is Consumable receivedSpell && receivedSpell.IsSpell())
+            _legacyArt.Display(receivedSpell, _challenge.ConsumableDescription(receivedSpell));
         Set("Wisdom", reward.WisdomCard is Consumable card
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")

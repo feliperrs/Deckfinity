@@ -6,26 +6,33 @@ using System.Collections.Generic;
 internal static class ArtifactArt
 {
     private const int CacheCapacity = 64;
-    private static readonly Dictionary<Artifact, Texture2D> Cache = new();
-    private static readonly LinkedList<Artifact> Recent = new();
-    private static readonly HashSet<Artifact> Missing = new();
+    private static readonly Dictionary<(string Category, int Id), Texture2D> Cache = new();
+    private static readonly LinkedList<(string Category, int Id)> Recent = new();
+    private static readonly HashSet<(string Category, int Id)> Missing = new();
     private static Texture2D _frame;
     private static bool _frameLoaded;
+    private static Texture2D _spellFrame;
+    private static bool _spellFrameLoaded;
 
-    internal static Texture2D Get(Artifact artifact)
+    internal static Texture2D Get(Artifact artifact) => Get("Artifacts", (int)artifact);
+
+    internal static Texture2D Get(Consumable spell) => spell.IsSpell() ? Get("Spells", (int)spell) : null;
+
+    private static Texture2D Get(string category, int id)
     {
-        if (Missing.Contains(artifact)) return null;
-        if (Cache.TryGetValue(artifact, out var texture))
+        var key = (category, id);
+        if (Missing.Contains(key)) return null;
+        if (Cache.TryGetValue(key, out var texture))
         {
-            Recent.Remove(artifact);
-            Recent.AddLast(artifact);
+            Recent.Remove(key);
+            Recent.AddLast(key);
             return texture;
         }
 
-        texture = Load($"{(int)artifact:D3}.jpg", false);
-        if (texture == null) { Missing.Add(artifact); return null; }
-        Cache.Add(artifact, texture);
-        Recent.AddLast(artifact);
+        texture = Load(category, $"{id:D3}.jpg", false);
+        if (texture == null) { Missing.Add(key); return null; }
+        Cache.Add(key, texture);
+        Recent.AddLast(key);
         if (Cache.Count > CacheCapacity)
         {
             Cache.Remove(Recent.First.Value);
@@ -38,14 +45,23 @@ internal static class ArtifactArt
     {
         get
         {
-            if (!_frameLoaded) { _frame = Load("Frame.png", true); _frameLoaded = true; }
+            if (!_frameLoaded) { _frame = Load("Artifacts", "Frame.png", true); _frameLoaded = true; }
             return _frame;
         }
     }
 
-    private static Texture2D Load(string file, bool png)
+    internal static Texture2D SpellFrame
     {
-        using var stream = typeof(ArtifactArt).Assembly.GetManifestResourceStream($"Deckfinity.Assets.Artifacts.{file}");
+        get
+        {
+            if (!_spellFrameLoaded) { _spellFrame = Load("Spells", "Frame.png", true); _spellFrameLoaded = true; }
+            return _spellFrame;
+        }
+    }
+
+    private static Texture2D Load(string category, string file, bool png)
+    {
+        using var stream = typeof(ArtifactArt).Assembly.GetManifestResourceStream($"Deckfinity.Assets.{category}.{file}");
         if (stream == null) return null;
         var bytes = new byte[stream.Length];
         stream.ReadExactly(bytes);

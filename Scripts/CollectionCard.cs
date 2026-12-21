@@ -1,6 +1,6 @@
 using Godot;
 
-// The non-Artifact sections retain their original procedural emblems.
+// The remaining collection categories retain their original procedural emblems.
 public partial class CollectionCard : Control
 {
     private AlbumEntry _item;
@@ -12,6 +12,7 @@ public partial class CollectionCard : Control
     {
         _item = item;
         ArtifactCardFace.SetPreview(this, item.Artifact, progress, ArtifactEssence.None, item.Effect);
+        ArtifactCardFace.SetSpellPreview(this, item.Spell, item.Effect);
         QueueRedraw();
     }
 
@@ -54,7 +55,7 @@ public partial class CollectionCard : Control
     public override void _Draw()
     {
         if (_item == null) return;
-        if (_item.Artifact.HasValue) return;
+        if (_item.Artifact.HasValue || _item.Spell.HasValue) return;
         int id = _item.Id;
         var baseColor = new Color(_item.Color);
         var bright = Color.FromHsv((baseColor.H + 0.04f * (id % 3)) % 1, 0.68f, 1);

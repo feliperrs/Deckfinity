@@ -1,0 +1,649 @@
+{
+  "generator": "Built-in OpenAI image generation",
+  "sharedPrompt": "Single original 3:4 portrait dark medieval fantasy painted illustration of an active magical manifestation. Deep midnight blue and violet atmosphere fills every corner, luminous electric blue and silver accents, strong centered subject wholly inside middle 65%, painterly detailed light and shadow, readable small. Depict only the magic scene, no title, no text, no numerals, no caption, no card interface, no frame, no border, no diagram, no montage, no white background. The subject may include abstract floating playing cards without printed text.",
+  "template": "Subject: {motif}.",
+  "frame": "Frame.png — blank silver ornate arcane portrait frame with sapphire/violet panels, large empty central art and small lower classification panel.",
+  "format": "384 × 512 JPEG, names keyed by stable Consumable enum IDs",
+  "spells": [
+    {
+      "id": 0,
+      "key": "Rose",
+      "name": "Rose",
+      "file": "000.jpg",
+      "motif": "one rose-red heart-shaped magic bloom over a floating pale card",
+      "effect": "Turn 1 card into\nHearts for this run."
+    },
+    {
+      "id": 1,
+      "key": "Orbit",
+      "name": "Orbit",
+      "file": "001.jpg",
+      "motif": "two tiny blue stars orbiting in a circular luminous field",
+      "effect": "Create and store one\nTwins I Constellation."
+    },
+    {
+      "id": 4,
+      "key": "Clover",
+      "name": "Clover",
+      "file": "004.jpg",
+      "motif": "emerald shamrock composed of drifting green spell particles above one card",
+      "effect": "Turn 1 card into\nClubs for this run."
+    },
+    {
+      "id": 5,
+      "key": "Ruby",
+      "name": "Ruby",
+      "file": "005.jpg",
+      "motif": "ruby-red diamond-shaped flame materializing above a floating card",
+      "effect": "Turn 1 card into\nDiamonds for this run."
+    },
+    {
+      "id": 6,
+      "key": "Shade",
+      "name": "Shade",
+      "file": "006.jpg",
+      "motif": "black spade silhouette emerging from indigo smoke above a levitating card",
+      "effect": "Turn 1 card into\nSpades for this run."
+    },
+    {
+      "id": 15,
+      "key": "RoseII",
+      "name": "Rose II",
+      "file": "015.jpg",
+      "motif": "two crimson heart-shaped blossoms weaving together through rose light",
+      "effect": "Turn 1–2 cards into\nHearts for this run."
+    },
+    {
+      "id": 16,
+      "key": "RoseIII",
+      "name": "Rose III",
+      "file": "016.jpg",
+      "motif": "three crimson heart-shaped blossoms spiraling in an ornate rose magic vortex",
+      "effect": "Turn 1–3 cards into\nHearts for this run."
+    },
+    {
+      "id": 17,
+      "key": "CloverII",
+      "name": "Clover II",
+      "file": "017.jpg",
+      "motif": "two emerald shamrock silhouettes connected by verdant magic",
+      "effect": "Turn 1–2 cards into\nClubs for this run."
+    },
+    {
+      "id": 18,
+      "key": "CloverIII",
+      "name": "Clover III",
+      "file": "018.jpg",
+      "motif": "three emerald clovers whirling inside a green spell cyclone",
+      "effect": "Turn 1–3 cards into\nClubs for this run."
+    },
+    {
+      "id": 19,
+      "key": "RubyII",
+      "name": "Ruby II",
+      "file": "019.jpg",
+      "motif": "two ruby diamond manifestations forming a red crystalline magic arc",
+      "effect": "Turn 1–2 cards into\nDiamonds for this run."
+    },
+    {
+      "id": 20,
+      "key": "RubyIII",
+      "name": "Ruby III",
+      "file": "020.jpg",
+      "motif": "three vivid ruby diamond manifestations orbiting a ruby energy whirl",
+      "effect": "Turn 1–3 cards into\nDiamonds for this run."
+    },
+    {
+      "id": 21,
+      "key": "ShadeII",
+      "name": "Shade II",
+      "file": "021.jpg",
+      "motif": "two spade-shaped indigo shadows joined by violet wisps",
+      "effect": "Turn 1–2 cards into\nSpades for this run."
+    },
+    {
+      "id": 22,
+      "key": "ShadeIII",
+      "name": "Shade III",
+      "file": "022.jpg",
+      "motif": "three dark spade silhouettes spiraling in a violet shadow vortex",
+      "effect": "Turn 1–3 cards into\nSpades for this run."
+    },
+    {
+      "id": 23,
+      "key": "Rise",
+      "name": "Rise",
+      "file": "023.jpg",
+      "motif": "a floating card on a single luminous ascending column of magic",
+      "effect": "1–2 cards · Rank +1\nfor this run (A → 2)."
+    },
+    {
+      "id": 24,
+      "key": "Leap",
+      "name": "Leap",
+      "file": "024.jpg",
+      "motif": "a card leaping between two rising arcs of blue-white light",
+      "effect": "1–2 cards · Rank +2\nfor this run (A → 2)."
+    },
+    {
+      "id": 25,
+      "key": "Ascend",
+      "name": "Ascend",
+      "file": "025.jpg",
+      "motif": "a card rising through three stacked rings of violet radiance",
+      "effect": "1 card · Rank +3\nfor this run (A → 2)."
+    },
+    {
+      "id": 26,
+      "key": "Void",
+      "name": "Void",
+      "file": "026.jpg",
+      "motif": "one fragmenting card sucked into a small midnight-black singularity",
+      "effect": "Destroy 1 card\nfor this run."
+    },
+    {
+      "id": 27,
+      "key": "VoidII",
+      "name": "Void II",
+      "file": "027.jpg",
+      "motif": "two dissolving cards dragged into a blue-black gravity vortex",
+      "effect": "Destroy 1–2 cards\nfor this run."
+    },
+    {
+      "id": 28,
+      "key": "VoidIII",
+      "name": "Void III",
+      "file": "028.jpg",
+      "motif": "three shattering cards engulfed by a huge violet singularity",
+      "effect": "Destroy 1–3 cards\nfor this run."
+    },
+    {
+      "id": 29,
+      "key": "Duplicate",
+      "name": "Duplicate",
+      "file": "029.jpg",
+      "motif": "one luminous translucent duplicate materializing beside a floating card",
+      "effect": "Copy 1 card into the draw\npile for this run."
+    },
+    {
+      "id": 30,
+      "key": "Fortune",
+      "name": "Fortune",
+      "file": "030.jpg",
+      "motif": "two cascading swirls of magically multiplying coins in warm amber light",
+      "effect": "Double your coins.\nGain up to 20 coins."
+    },
+    {
+      "id": 31,
+      "key": "Treasure",
+      "name": "Treasure",
+      "file": "031.jpg",
+      "motif": "a fountain of golden coins emerging from a luminous circular portal",
+      "effect": "Gain 8 coins."
+    },
+    {
+      "id": 32,
+      "key": "Prosperity",
+      "name": "Prosperity",
+      "file": "032.jpg",
+      "motif": "a ring of levitating tiny relics radiating a cascade of golden coins",
+      "effect": "Gain 3 coins per\nowned Artifact."
+    },
+    {
+      "id": 33,
+      "key": "Sacrifice",
+      "name": "Sacrifice",
+      "file": "033.jpg",
+      "motif": "a single card disintegrating into golden coins amid ritual blue flames",
+      "effect": "Destroy 1 card for coins\nequal to its base points."
+    },
+    {
+      "id": 34,
+      "key": "Conjure",
+      "name": "Conjure",
+      "file": "034.jpg",
+      "motif": "two ethereal spell scroll silhouettes materializing from a blue magic circle",
+      "effect": "Create up to 2\nrandom Spells."
+    },
+    {
+      "id": 35,
+      "key": "Stargaze",
+      "name": "Stargaze",
+      "file": "035.jpg",
+      "motif": "two nascent starlit constellations blooming in a cosmic sky",
+      "effect": "Create up to 2 random\nConstellations."
+    },
+    {
+      "id": 36,
+      "key": "Summon",
+      "name": "Summon",
+      "file": "036.jpg",
+      "motif": "a miniature enchanted relic manifested by ghostly blue conjuration hands",
+      "effect": "Create 1 random\nArtifact."
+    },
+    {
+      "id": 37,
+      "key": "Alchemy",
+      "name": "Alchemy",
+      "file": "037.jpg",
+      "motif": "a violet alchemical wave splitting into a magic scroll and a star cluster",
+      "effect": "Create 1 Spell and\n1 Constellation."
+    },
+    {
+      "id": 38,
+      "key": "Empower",
+      "name": "Empower",
+      "file": "038.jpg",
+      "motif": "a floating blank card infused with a bright golden energy burst",
+      "effect": "Enhance 1 card for this run\nEmpowered  +30 pts"
+    },
+    {
+      "id": 39,
+      "key": "Infuse",
+      "name": "Infuse",
+      "file": "039.jpg",
+      "motif": "a violet arcane beam penetrating and empowering a floating card",
+      "effect": "Enhance 1 card for this run\nArcane  +4 mult"
+    },
+    {
+      "id": 40,
+      "key": "Gild",
+      "name": "Gild",
+      "file": "040.jpg",
+      "motif": "thin molten gold unfolding around a floating playing card",
+      "effect": "Golden · 1 card\nHold at victory: +3 coins"
+    },
+    {
+      "id": 41,
+      "key": "Forge",
+      "name": "Forge",
+      "file": "041.jpg",
+      "motif": "steel-blue magic hardening the surface of a floating card into shining metal",
+      "effect": "Steel · 1 card\nHold for ×1.5 multiplier"
+    },
+    {
+      "id": 42,
+      "key": "Crystallize",
+      "name": "Crystallize",
+      "file": "042.jpg",
+      "motif": "crystalline facets blooming around a floating card amid cyan sparks",
+      "effect": "Crystal · ×2 mult\n25% break after scoring"
+    },
+    {
+      "id": 43,
+      "key": "Charm",
+      "name": "Charm",
+      "file": "043.jpg",
+      "motif": "a green lucky magical whirl with bright gold sparks and clover-shaped leaves",
+      "effect": "Lucky · 20%: +20 mult\n5%: +20 coins"
+    },
+    {
+      "id": 44,
+      "key": "Prismatic",
+      "name": "Prismatic",
+      "file": "044.jpg",
+      "motif": "rainbow-colored light erupting from a single hovering prismatic card",
+      "effect": "Wild · 1 card\nCounts as any suit."
+    },
+    {
+      "id": 45,
+      "key": "Mint",
+      "name": "Mint",
+      "file": "045.jpg",
+      "motif": "a glowing round golden rune forming on a card among floating coins",
+      "effect": "Wealth Rune · 1 card\n+3 coins when scored."
+    },
+    {
+      "id": 46,
+      "key": "Scribe",
+      "name": "Scribe",
+      "file": "046.jpg",
+      "motif": "a violet feather of pure magic inscribing luminous abstract marks on a floating card",
+      "effect": "Mystic Rune · Discard to\ncreate a random Spell."
+    },
+    {
+      "id": 47,
+      "key": "Enlighten",
+      "name": "Enlighten",
+      "file": "047.jpg",
+      "motif": "a radiant blue-white circular wisdom sigil above a card under a starry aura",
+      "effect": "Wisdom · Hold to gain the\nwinning Constellation."
+    },
+    {
+      "id": 48,
+      "key": "Resonate",
+      "name": "Resonate",
+      "file": "048.jpg",
+      "motif": "two overlapping sonic rings rippling outward from a blue magic card",
+      "effect": "Echo · Trigger this card\ntwice when it scores."
+    },
+    {
+      "id": 49,
+      "key": "Transmute",
+      "name": "Transmute",
+      "file": "049.jpg",
+      "motif": "a card and a tiny relic dissolving in an unpredictable multicolored essence cloud",
+      "effect": "Random Essence on a card or Artifact."
+    },
+    {
+      "id": 50,
+      "key": "Illuminate",
+      "name": "Illuminate",
+      "file": "050.jpg",
+      "motif": "a card bathed in radiant white-gold light from above",
+      "effect": "Radiant · +50 points on a card or Artifact."
+    },
+    {
+      "id": 51,
+      "key": "Ascension",
+      "name": "Ascension",
+      "file": "051.jpg",
+      "motif": "ethereal turquoise wisps lifting a card toward a luminous azure portal",
+      "effect": "Ethereal · +10 mult on a card or Artifact."
+    },
+    {
+      "id": 52,
+      "key": "Refraction",
+      "name": "Refraction",
+      "file": "052.jpg",
+      "motif": "a magical rainbow prism refracting vivid beams through a hovering card",
+      "effect": "Iridescent · ×1.5 mult on a card or Artifact."
+    },
+    {
+      "id": 53,
+      "key": "Abyss",
+      "name": "Abyss",
+      "file": "053.jpg",
+      "motif": "a deep violet void portal opening an additional luminous niche in space",
+      "effect": "Abyssal · +1 slot. Artifacts only."
+    },
+    {
+      "id": 74,
+      "key": "Decline",
+      "name": "Decline",
+      "file": "074.jpg",
+      "motif": "one card descending down a sloping ribbon of dark blue magic",
+      "effect": "1–2 cards · Rank -1\nfor this run (2 → A)."
+    },
+    {
+      "id": 75,
+      "key": "Descent",
+      "name": "Descent",
+      "file": "075.jpg",
+      "motif": "a card plunging through two descending silver-blue vortex rings",
+      "effect": "1–2 cards · Rank -2\nfor this run (2 → A)."
+    },
+    {
+      "id": 76,
+      "key": "Plunge",
+      "name": "Plunge",
+      "file": "076.jpg",
+      "motif": "a glowing card falling deep into a three-layer shadow maelstrom",
+      "effect": "1 card · Rank -3\nfor this run (2 → A)."
+    },
+    {
+      "id": 77,
+      "key": "Mirror",
+      "name": "Mirror",
+      "file": "077.jpg",
+      "motif": "two floating cards with matching mirrored luminous rank-like abstract marks",
+      "effect": "Copy the first card's rank\nto the second."
+    },
+    {
+      "id": 78,
+      "key": "Refashion",
+      "name": "Refashion",
+      "file": "078.jpg",
+      "motif": "a blue magic transformation stream linking three cards with matching suit motifs",
+      "effect": "Copy the first card's suit\nto 1–2 others."
+    },
+    {
+      "id": 79,
+      "key": "Exchange",
+      "name": "Exchange",
+      "file": "079.jpg",
+      "motif": "two floating cards exchanging luminous abstract marks through crossed violet streams",
+      "effect": "Swap the ranks of 2 cards."
+    },
+    {
+      "id": 80,
+      "key": "Rebirth",
+      "name": "Rebirth",
+      "file": "080.jpg",
+      "motif": "three cards emerging newly formed from a phoenix-like cloud of blue flames",
+      "effect": "Roll a new rank for\n1–3 cards."
+    },
+    {
+      "id": 81,
+      "key": "Impersonate",
+      "name": "Impersonate",
+      "file": "081.jpg",
+      "motif": "two identical magic card silhouettes perfectly aligned through an ethereal double",
+      "effect": "Replace the second card\nwith an exact copy of the first."
+    },
+    {
+      "id": 82,
+      "key": "RoyalBlood",
+      "name": "Royal Blood",
+      "file": "082.jpg",
+      "motif": "a spectral royal crown descending on a card amid crimson-blue majestic magic",
+      "effect": "Turn 1 card into a random\nJ, Q or K."
+    },
+    {
+      "id": 83,
+      "key": "Supremacy",
+      "name": "Supremacy",
+      "file": "083.jpg",
+      "motif": "one floating card crowned by a single immense radiant spade-shaped light",
+      "effect": "Turn 1 card into an Ace."
+    },
+    {
+      "id": 84,
+      "key": "SecondWind",
+      "name": "Second Wind",
+      "file": "084.jpg",
+      "motif": "a bright second gust of blue wind sweeping around a revived magical card",
+      "effect": "+1 play this battle."
+    },
+    {
+      "id": 85,
+      "key": "FreshStart",
+      "name": "Fresh Start",
+      "file": "085.jpg",
+      "motif": "two streams of fresh blue energy sweeping discarded cards into air",
+      "effect": "+2 discards this battle."
+    },
+    {
+      "id": 86,
+      "key": "Expansion",
+      "name": "Expansion",
+      "file": "086.jpg",
+      "motif": "a fan of luminous cards spreading outward as an expansive violet wave",
+      "effect": "+2 hand size this battle."
+    },
+    {
+      "id": 87,
+      "key": "Overload",
+      "name": "Overload",
+      "file": "087.jpg",
+      "motif": "an exploding sphere of bright electric-blue magic radiating sparks",
+      "effect": "+100 points next play."
+    },
+    {
+      "id": 88,
+      "key": "Amplify",
+      "name": "Amplify",
+      "file": "088.jpg",
+      "motif": "concentric violet sound waves magnifying a central bright magical point",
+      "effect": "+10 Mult next play."
+    },
+    {
+      "id": 89,
+      "key": "Surge",
+      "name": "Surge",
+      "file": "089.jpg",
+      "motif": "two powerful electric-blue lightning streams converging into one glowing surge",
+      "effect": "×2 Mult next play."
+    },
+    {
+      "id": 90,
+      "key": "Rewind",
+      "name": "Rewind",
+      "file": "090.jpg",
+      "motif": "a spell spiral of blue clocklike energy pulling a discarded card backward",
+      "effect": "Return the last discard to the deck."
+    },
+    {
+      "id": 91,
+      "key": "Foresight",
+      "name": "Foresight",
+      "file": "091.jpg",
+      "motif": "a translucent prophetic eye revealing five distant card silhouettes in mist",
+      "effect": "Reveal the next 5 cards."
+    },
+    {
+      "id": 92,
+      "key": "Reshuffle",
+      "name": "Reshuffle",
+      "file": "092.jpg",
+      "motif": "a swirling vortex of floating cards exchanging positions",
+      "effect": "Shuffle the remaining deck."
+    },
+    {
+      "id": 93,
+      "key": "LastStand",
+      "name": "Last Stand",
+      "file": "093.jpg",
+      "motif": "a lone battered glowing card radiating three intense scarlet-violet bursts",
+      "effect": "×3 Mult next play. Requires 1 play left."
+    },
+    {
+      "id": 94,
+      "key": "Reinforce",
+      "name": "Reinforce",
+      "file": "094.jpg",
+      "motif": "an additional luminous protective ring forging itself around a floating card",
+      "effect": "+1 Enhancement slot\non 1 card (max 3)."
+    },
+    {
+      "id": 95,
+      "key": "Enchant",
+      "name": "Enchant",
+      "file": "095.jpg",
+      "motif": "two floating cards receiving streams of unpredictable colored enchantment",
+      "effect": "Random Enhancement on\n1–2 cards with space."
+    },
+    {
+      "id": 96,
+      "key": "Replicate",
+      "name": "Replicate",
+      "file": "096.jpg",
+      "motif": "a blue enchantment flowing from one card to another, identical magical glow",
+      "effect": "Copy an Enhancement\nfrom card 1 to card 2."
+    },
+    {
+      "id": 97,
+      "key": "Reforge",
+      "name": "Reforge",
+      "file": "097.jpg",
+      "motif": "a card suspended in a blue magical forge, old enhancement dissolving into new light",
+      "effect": "Reroll 1 Enhancement."
+    },
+    {
+      "id": 98,
+      "key": "Inscription",
+      "name": "Inscription",
+      "file": "098.jpg",
+      "motif": "two cards receiving freshly formed violet rune-like abstract markings",
+      "effect": "Random Rune on 1–2\ncards without Runes."
+    },
+    {
+      "id": 99,
+      "key": "Engrave",
+      "name": "Engrave",
+      "file": "099.jpg",
+      "motif": "a magical engraving beam duplicating an abstract rune onto a second card",
+      "effect": "Copy the first card's Rune\nto the second."
+    },
+    {
+      "id": 100,
+      "key": "Rewrite",
+      "name": "Rewrite",
+      "file": "100.jpg",
+      "motif": "a rune on a card dissolving and reforming through a rotating magic glyph",
+      "effect": "Reroll 1 Rune."
+    },
+    {
+      "id": 101,
+      "key": "Reflection",
+      "name": "Reflection",
+      "file": "101.jpg",
+      "motif": "two floating cards reflecting the same iridescent essence in a silver-blue mirror",
+      "effect": "Copy the first card's\nEssence to the second."
+    },
+    {
+      "id": 102,
+      "key": "Distortion",
+      "name": "Distortion",
+      "file": "102.jpg",
+      "motif": "a floating card suspended in a warped rainbow essence cloud",
+      "effect": "Reroll 1 card's Essence."
+    },
+    {
+      "id": 103,
+      "key": "Awakening",
+      "name": "Awakening",
+      "file": "103.jpg",
+      "motif": "one unmarked card awakening in a brilliant triple aura of cyan violet and gold",
+      "effect": "Give 1 unmodified card a\nrandom Enhancement,\nRune and Essence."
+    },
+    {
+      "id": 104,
+      "key": "Echoes",
+      "name": "Echoes",
+      "file": "104.jpg",
+      "motif": "a translucent earlier spell apparition replaying in ripples of ghostly blue magic",
+      "effect": "Copy your last Spell\nexcept Echoes."
+    },
+    {
+      "id": 105,
+      "key": "Divination",
+      "name": "Divination",
+      "file": "105.jpg",
+      "motif": "three distinct celestial star clusters presented by a glowing divination sphere",
+      "effect": "Choose 1 of 3\nConstellations."
+    },
+    {
+      "id": 106,
+      "key": "Discovery",
+      "name": "Discovery",
+      "file": "106.jpg",
+      "motif": "three mysterious spectral relic silhouettes rising through a blue discovery portal",
+      "effect": "Choose 1 of 3 Artifacts."
+    },
+    {
+      "id": 107,
+      "key": "MidasTouch",
+      "name": "Midas Touch",
+      "file": "107.jpg",
+      "motif": "three cards transformed into flowing gold by a luminous mystical hand",
+      "effect": "Give Golden to 1–3\ncards with space."
+    },
+    {
+      "id": 108,
+      "key": "BloodRitual",
+      "name": "Blood Ritual",
+      "file": "108.jpg",
+      "motif": "three disintegrating cards yielding gold coins in a crimson-and-indigo ritual circle",
+      "effect": "Destroy 1–3 cards.\nGain 5 coins each."
+    },
+    {
+      "id": 109,
+      "key": "Genesis",
+      "name": "Genesis",
+      "file": "109.jpg",
+      "motif": "a single unmarked playing card forming from the birth of a brilliant cosmic blue-white star",
+      "effect": "Create a card of any\nrank and suit."
+    }
+  ]
+}
