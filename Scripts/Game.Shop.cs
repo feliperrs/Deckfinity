@@ -200,8 +200,10 @@ public partial class Game
         var consumableFace = ArtifactCardFace.SetConsumablePreview(face, offer.Consumable,
             offer.Consumable is Consumable itemPreview ? _challenge.ConsumableDescription(itemPreview) : null);
         if (consumableFace != null) consumableFace.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
+        var magicFace = ArtifactCardFace.SetMagicPreview(face, offer.Magic);
+        if (magicFace != null) magicFace.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
         foreach (var key in new[] { "Kind", "Name", "Effect" })
-            face.GetNode<Label>(key).Visible = offer.Playing == null && !offer.Artifact.HasValue && consumableFace == null;
+            face.GetNode<Label>(key).Visible = offer.Playing == null && !offer.Artifact.HasValue && consumableFace == null && magicFace == null;
         var description = face.GetNode<Label>("Effect");
         buy.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
@@ -226,13 +228,14 @@ public partial class Game
         {
             var info = magic.Info();
             (kind, name, effect, color, price) = ($"{info.Symbol} Magic", magic.DisplayName(),
-                info.Effect, "702342", _challenge.CardPrice(MagicCatalog.Price));
+                info.Effect, "321018", _challenge.CardPrice(MagicCatalog.Price));
             apply.Hide();
             buy.Size = new Vector2(width, 31);
             buy.Text = "Buy & Cast";
             buy.Disabled = !_challenge.CanBuyMagic(magic);
             buy.TooltipText = _challenge.MagicBlock(magic) ??
                 (buy.Disabled ? "Not enough coins" : "Apply immediately for the rest of this run.");
+            buy.TooltipText = $"{magic.DisplayName()}\n{info.Effect}\n{buy.TooltipText}";
         }
         else if (offer.Artifact is Artifact artifact)
         {
@@ -290,6 +293,8 @@ public partial class Game
             ? effect.Split('\n')[0]
             : effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
+        if (offer.Magic is ForbiddenMagic forbidden && !offer.Sold && _challenge.MagicBlock(forbidden) is string magicBlock)
+            face.TooltipText += "\n" + magicBlock;
         if (_challenge.ArtifactStatus(offer.Artifact, offer.Sold ? 0 : price) is string status)
             face.TooltipText += "\n" + status;
         if (essence != "") face.TooltipText += "\n" + offer.EssenceDetail();

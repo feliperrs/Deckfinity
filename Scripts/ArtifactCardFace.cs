@@ -9,6 +9,7 @@ public partial class ArtifactCardFace : Control
     private Artifact? _artifact;
     private Consumable? _consumable;
     private Blessing? _blessing;
+    private ForbiddenMagic? _magic;
     private ArtifactProgress _progress;
     private ArtifactEssence _essence;
     private string _effect;
@@ -19,6 +20,8 @@ public partial class ArtifactCardFace : Control
     private static readonly Color Jade = new("8ef4c4");
     private static readonly Color IvoryInk = new("352a20");
     private static readonly Color IvoryTrim = new("c9b48a");
+    private static readonly Color Crimson = new("ff667a");
+    private static readonly Color MagicInk = new("ffe4e1");
 
     public override void _Ready()
     {
@@ -32,6 +35,7 @@ public partial class ArtifactCardFace : Control
         _artifact = artifact;
         _consumable = null;
         _blessing = null;
+        _magic = null;
         _art = ArtifactArt.Get(artifact);
         _progress = progress;
         _essence = essence;
@@ -44,6 +48,7 @@ public partial class ArtifactCardFace : Control
         _artifact = null;
         _consumable = item;
         _blessing = null;
+        _magic = null;
         _art = ArtifactArt.Get(item);
         _progress = null;
         _essence = ArtifactEssence.None;
@@ -56,10 +61,24 @@ public partial class ArtifactCardFace : Control
         _artifact = null;
         _consumable = null;
         _blessing = blessing;
+        _magic = null;
         _art = ArtifactArt.Get(blessing);
         _progress = null;
         _essence = ArtifactEssence.None;
         _effect = blessing.Info().Effect;
+        QueueRedraw();
+    }
+
+    public void Display(ForbiddenMagic magic)
+    {
+        _artifact = null;
+        _consumable = null;
+        _blessing = null;
+        _magic = magic;
+        _art = ArtifactArt.Get(magic);
+        _progress = null;
+        _essence = ArtifactEssence.None;
+        _effect = magic.Info().Effect;
         QueueRedraw();
     }
 
@@ -114,6 +133,20 @@ public partial class ArtifactCardFace : Control
         return face;
     }
 
+    internal static ArtifactCardFace SetMagicPreview(Control parent, ForbiddenMagic? magic, float inset = 0)
+    {
+        const string name = "ForbiddenMagicArtFace";
+        if (!magic.HasValue)
+        {
+            if (parent.GetNodeOrNull<ArtifactCardFace>(name) is ArtifactCardFace previous)
+            { parent.RemoveChild(previous); previous.QueueFree(); }
+            return null;
+        }
+        var face = AttachPreview(parent, name, inset, null);
+        face.Display(magic.Value);
+        return face;
+    }
+
     private static ArtifactCardFace AttachPreview(Control parent, string name, float inset, Rect2? bounds)
     {
         var face = parent.GetNodeOrNull<ArtifactCardFace>(name);
@@ -144,25 +177,27 @@ public partial class ArtifactCardFace : Control
         bool spell = _consumable?.IsSpell() == true;
         bool constellation = _consumable.HasValue && !spell;
         bool blessing = _blessing.HasValue;
-        if ((!_artifact.HasValue && !_consumable.HasValue && !blessing) || Size.X <= 4 || Size.Y <= 4) return;
-        var trim = blessing ? IvoryTrim : constellation ? Jade : spell ? Silver : Gold;
-        var paper = blessing ? IvoryInk : constellation ? new Color("dcfff0") : spell ? Silver : Paper;
+        bool magic = _magic.HasValue;
+        if ((!_artifact.HasValue && !_consumable.HasValue && !blessing && !magic) || Size.X <= 4 || Size.Y <= 4) return;
+        var trim = magic ? Crimson : blessing ? IvoryTrim : constellation ? Jade : spell ? Silver : Gold;
+        var paper = magic ? MagicInk : blessing ? IvoryInk : constellation ? new Color("dcfff0") : spell ? Silver : Paper;
         float width = Size.X, height = Size.Y;
         Rect2 Area(float x, float y, float w, float h) => new(width * x, height * y, width * w, height * h);
         var bounds = new Rect2(Vector2.Zero, Size);
-        if ((blessing ? ArtifactArt.BlessingFrame : constellation ? ArtifactArt.ConstellationFrame : spell ? ArtifactArt.SpellFrame : ArtifactArt.Frame) is Texture2D frame) DrawTextureRect(frame, bounds, false);
+        if ((magic ? ArtifactArt.ForbiddenMagicFrame : blessing ? ArtifactArt.BlessingFrame : constellation ? ArtifactArt.ConstellationFrame : spell ? ArtifactArt.SpellFrame : ArtifactArt.Frame) is Texture2D frame) DrawTextureRect(frame, bounds, false);
         else
         {
             var skin = new StyleBoxFlat { BgColor = new Color("121a2c"), BorderColor = trim };
             skin.SetCornerRadiusAll(4);
             skin.SetBorderWidthAll(2);
             DrawStyleBox(skin, bounds);
-            DrawRect(Area(.035f, .04f, .93f, .09f), new Color(blessing ? "f6ebd7" : constellation ? "14543e" : spell ? "221b72" : "4b202b"));
-            DrawRect(Area(.045f, .77f, .91f, .19f), new Color(blessing ? "f6ebd7" : "121a2c"));
-            DrawLine(new(width * .07f, height * .77f), new(width * .93f, height * .77f), trim);
+            DrawRect(Area(.035f, .04f, .93f, .09f), new Color(magic ? "2c0a10" : blessing ? "f6ebd7" : constellation ? "14543e" : spell ? "221b72" : "4b202b"));
+            float effectTop = magic ? .68f : .77f;
+            DrawRect(Area(.045f, effectTop, .91f, .96f - effectTop), new Color(blessing ? "f6ebd7" : "121a2c"));
+            DrawLine(new(width * .07f, height * effectTop), new(width * .93f, height * effectTop), trim);
         }
 
-        var artBounds = Area(.065f, .115f, .87f, .655f);
+        var artBounds = Area(.065f, .115f, .87f, magic ? .555f : .655f);
         if (_art != null)
         {
             Vector2 sourceSize = _art.GetSize();
@@ -174,19 +209,20 @@ public partial class ArtifactCardFace : Control
         }
         else
         {
-            DrawRect(artBounds, new Color(blessing ? "e5dbc6" : constellation ? "165746" : spell ? "242967" : _artifact.Value.Info().Color).Darkened(.4f));
-            FitLine(blessing ? "♛" : _consumable.HasValue ? "✦" : _artifact.Value.Info().Symbol, artBounds, Mathf.Max(10, (int)(width * .30f)), paper);
+            DrawRect(artBounds, new Color(magic ? "42101a" : blessing ? "e5dbc6" : constellation ? "165746" : spell ? "242967" : _artifact.Value.Info().Color).Darkened(.4f));
+            FitLine(magic ? _magic.Value.Info().Symbol : blessing ? "♛" : _consumable.HasValue ? "✦" : _artifact.Value.Info().Symbol, artBounds, Mathf.Max(10, (int)(width * .30f)), paper);
         }
 
-        string name = _blessing?.Info().Name ?? _consumable?.DisplayName() ?? _artifact.Value.Info().Name;
+        string name = _magic?.DisplayName() ?? _blessing?.Info().Name ?? _consumable?.DisplayName() ?? _artifact.Value.Info().Name;
         FitLine(name.ToUpperInvariant(), Area(.095f, .022f, .81f, .082f), Mathf.Clamp((int)(width * .105f), 6, 48), paper);
-        var badge = constellation ? Area(.065f, .655f, .87f, .085f) : Area(.15f, .655f, .70f, .085f);
-        DrawRect(badge, new Color(blessing ? "fff4deee" : constellation ? "104a39ee" : spell ? "211c69ee" : "411e27ee"));
+        var badge = magic ? Area(.065f, .582f, .87f, .085f) : constellation ? Area(.065f, .655f, .87f, .085f) : Area(.15f, .655f, .70f, .085f);
+        DrawRect(badge, new Color(magic ? "27080fee" : blessing ? "fff4deee" : constellation ? "104a39ee" : spell ? "211c69ee" : "411e27ee"));
         DrawRect(badge, trim, false, Mathf.Max(1, width * .012f));
-        FitLine(blessing ? "BLESSING" : constellation ? "CONSTELLATION" : spell ? "SPELL" : "ARTIFACT", badge, Mathf.Clamp((int)(width * .12f), 6, 38), paper);
+        FitLine(magic ? "FORBIDDEN MAGIC" : blessing ? "BLESSING" : constellation ? "CONSTELLATION" : spell ? "SPELL" : "ARTIFACT", badge, Mathf.Clamp((int)(width * .12f), 6, 38), paper);
         if (width >= 48)
         {
-            DrawEffect(Area(.075f, .785f, .85f, .135f), Mathf.Clamp((int)(width * .095f), 6, 45), paper);
+            DrawEffect(magic ? Area(.075f, .705f, .85f, .22f) : Area(.075f, .785f, .85f, .135f),
+                Mathf.Clamp((int)(width * .095f), 6, 45), paper, magic ? 3 : 2);
             if (_progress != null)
                 FitLine($"LV. {_progress.Level} · P{ProgressionUi.Compact(_progress.Prestige)}", Area(.14f, .925f, .72f, .055f),
                     Mathf.Clamp((int)(width * .075f), 5, 32), Paper);
@@ -205,7 +241,7 @@ public partial class ArtifactCardFace : Control
         }
     }
 
-    private void DrawEffect(Rect2 area, int preferred, Color color)
+    private void DrawEffect(Rect2 area, int preferred, Color color, int maxLines)
     {
         var font = ThemeDB.FallbackFont;
         var words = (_effect ?? "").Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -223,9 +259,13 @@ public partial class ArtifactCardFace : Control
                 else line = combined;
             }
             if (line.Length > 0) lines.Add(line);
-            if (lines.Count <= 2 && lines.Count * size * 1.15f <= area.Size.Y) break;
+            if (lines.Count <= maxLines && lines.Count * size * 1.15f <= area.Size.Y) break;
         }
-        if (lines.Count > 2) lines = new List<string> { lines[0], lines[1] + "…" };
+        if (lines.Count > maxLines)
+        {
+            lines.RemoveRange(maxLines, lines.Count - maxLines);
+            lines[^1] += "…";
+        }
         float lineHeight = area.Size.Y / Mathf.Max(1, lines.Count);
         for (int i = 0; i < lines.Count; i++)
             FitLine(lines[i], new Rect2(area.Position.X, area.Position.Y + i * lineHeight, area.Size.X, lineHeight), Math.Max(5, size), color);

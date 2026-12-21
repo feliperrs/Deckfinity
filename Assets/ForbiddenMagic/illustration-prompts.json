@@ -1,0 +1,249 @@
+{
+  "generator": "Built-in OpenAI image generation",
+  "sharedPrompt": "Original 3:4 portrait dark medieval fantasy painting of forbidden corrupted destructive magic. Distinct pitch black obsidian, deep charcoal and luminous saturated blood-red crimson energy, black smoke, cracked obsidian stone, dramatic chiaroscuro, controlled rich red accents. No golden decorative trim, no ornate artifact frame. Strong identifiable central silhouette wholly inside middle 65% of picture, atmospheric dark corners, legible at thumbnail scale. One uninterrupted scene, no text, numbers, captions, card UI, frame, border, diagrams, montage, watermark, explicit injury or gore. Any floating playing cards are simple abstract silhouettes without writing.",
+  "template": "Subject: {motif}.",
+  "frame": "Frame.png — distinct obsidian-black carved frame with glowing crimson fissures, larger effect panel for benefits and penalties, empty title and effect panels.",
+  "format": "384 × 512 JPEG artwork, stable ForbiddenMagic enum numeric IDs",
+  "forbiddenMagic": [
+    {
+      "id": 0,
+      "key": "Frenzy",
+      "name": "Frenzy",
+      "file": "000.jpg",
+      "motif": "a violent spiral of scarlet slashes and burning spectral cards igniting in a frenzy, torn remnants drifting away",
+      "effect": "+2 plays, −1 discard"
+    },
+    {
+      "id": 1,
+      "key": "Oblivion",
+      "name": "Oblivion",
+      "file": "001.jpg",
+      "motif": "three playing-card silhouettes dissolving into an obsidian crescent-shaped void, as red ash and shadow",
+      "effect": "+3 discards, −1 play"
+    },
+    {
+      "id": 2,
+      "key": "Eclipse",
+      "name": "Eclipse",
+      "file": "002.jpg",
+      "motif": "a black eclipsed sun with a blazing crimson corona, a floating card silhouette consumed by its shadow",
+      "effect": "+2 multiplier, −1 hand size"
+    },
+    {
+      "id": 3,
+      "key": "Tribute",
+      "name": "Tribute",
+      "file": "003.jpg",
+      "motif": "a black stone ritual altar with offerings of dark cards and a crimson burst of forbidden energy overhead",
+      "effect": "+20 hand bonus, −1 discard"
+    },
+    {
+      "id": 4,
+      "key": "Rift",
+      "name": "Rift",
+      "file": "004.jpg",
+      "motif": "a jagged rift in black stone through which crimson-lit floating cards emerge from a dark dimension",
+      "effect": "+1 hand size, −1 play"
+    },
+    {
+      "id": 5,
+      "key": "Radiance",
+      "name": "Radiance",
+      "file": "005.jpg",
+      "motif": "three white-hot radiant cards illuminated by a blazing scarlet ritual sun, surrounded by dark smoke",
+      "effect": "Radiant on 3 random cards. −1 discard"
+    },
+    {
+      "id": 6,
+      "key": "Phantom",
+      "name": "Phantom",
+      "file": "006.jpg",
+      "motif": "two ghostly translucent blue-white ethereal playing cards emerging from a crimson-black phantom specter",
+      "effect": "Ethereal on 2 random cards. −1 play"
+    },
+    {
+      "id": 7,
+      "key": "Mirage",
+      "name": "Mirage",
+      "file": "007.jpg",
+      "motif": "two shimmering iridescent cards reflected in a distorted smoky prism, a fading silhouette in the abyss",
+      "effect": "Iridescent on 2 random cards. −1 hand size"
+    },
+    {
+      "id": 8,
+      "key": "AbyssalPact",
+      "name": "Abyssal Pact",
+      "file": "008.jpg",
+      "motif": "a tiny obsidian artifact swallowed by an abyssal black portal with red spell tendrils, dark pact atmosphere",
+      "effect": "Abyssal on 1 random Artifact. −1 hand size"
+    },
+    {
+      "id": 9,
+      "key": "BloodMoon",
+      "name": "Blood Moon",
+      "file": "009.jpg",
+      "motif": "a huge crimson blood moon illuminating a sinister black landscape with floating playing-card silhouettes",
+      "effect": "+4 multiplier, −1 play"
+    },
+    {
+      "id": 10,
+      "key": "DarkOffering",
+      "name": "Dark Offering",
+      "file": "010.jpg",
+      "motif": "a dark offering on a cracked black altar, a single card disintegrating into scarlet power",
+      "effect": "+50 hand bonus, −1 discard"
+    },
+    {
+      "id": 11,
+      "key": "SoulHarvest",
+      "name": "Soul Harvest",
+      "file": "011.jpg",
+      "motif": "three card silhouettes evaporating into spectral crimson wisps as ancient coins collect in a spectral bowl",
+      "effect": "+25 coins. Destroy 3 random cards."
+    },
+    {
+      "id": 12,
+      "key": "ForbiddenLibrary",
+      "name": "Forbidden Library",
+      "file": "012.jpg",
+      "motif": "a vast forbidden library of black grimoires, illuminated by red candles and malevolent knowledge emerging from an open book",
+      "effect": "+2 levels to all hands, −1 hand size"
+    },
+    {
+      "id": 13,
+      "key": "DemonicPact",
+      "name": "Demonic Pact",
+      "file": "013.jpg",
+      "motif": "a horned otherworldly shadow entity reaching through a crimson ritual portal to grant a black arcane artifact",
+      "effect": "+1 Artifact slot, −1 play"
+    },
+    {
+      "id": 14,
+      "key": "ShadowPocket",
+      "name": "Shadow Pocket",
+      "file": "014.jpg",
+      "motif": "a pair of sinister void pockets opening in an obsidian satchel, scarlet light spilling from the openings",
+      "effect": "+2 consumable slots, −1 hand size"
+    },
+    {
+      "id": 15,
+      "key": "ChaosRitual",
+      "name": "Chaos Ritual",
+      "file": "015.jpg",
+      "motif": "a chaotic crimson ritual circle with a cluster of enhanced glowing cards and two dissolving card fragments",
+      "effect": "Enhance 5 random cards. Destroy 2 others."
+    },
+    {
+      "id": 16,
+      "key": "RunicCurse",
+      "name": "Runic Curse",
+      "file": "016.jpg",
+      "motif": "four dark cards marked with glowing abstract crimson runic sigils, twisting smoke from a cursed stone",
+      "effect": "Rune 4 random cards. −1 discard"
+    },
+    {
+      "id": 17,
+      "key": "DarkResurrection",
+      "name": "Dark Resurrection",
+      "file": "017.jpg",
+      "motif": "a black artifact emerging anew from a scarlet resurrection vortex as coins vanish into shadow",
+      "effect": "Copy 1 random Artifact. Lose all coins."
+    },
+    {
+      "id": 18,
+      "key": "EternalHunger",
+      "name": "Eternal Hunger",
+      "file": "018.jpg",
+      "motif": "an endless ravenous black maw-shaped void with two cards forming in the scarlet vortex, dark smoke and hungry tendrils",
+      "effect": "+2 hand size, −1 play and −1 discard"
+    },
+    {
+      "id": 19,
+      "key": "AbyssalWealth",
+      "name": "Abyssal Wealth",
+      "file": "019.jpg",
+      "motif": "a wealth of coins emerging from a red-edged black abyss, one shattered magical container swallowed in return",
+      "effect": "Double coins (max +50). −1 consumable slot."
+    },
+    {
+      "id": 20,
+      "key": "BloodContract",
+      "name": "Blood Contract",
+      "file": "020.jpg",
+      "motif": "a black parchment scroll bound in scarlet magical threads above a dark ritual seal, forbidden contract aura, no writing",
+      "effect": "+8 multiplier, −2 plays"
+    },
+    {
+      "id": 21,
+      "key": "VoidExchange",
+      "name": "Void Exchange",
+      "file": "021.jpg",
+      "motif": "two spectral enchanted relic silhouettes rise from a black-red portal as one other relic dissolves into a void",
+      "effect": "Gain 2 random Artifacts. Lose 1 owned Artifact."
+    },
+    {
+      "id": 22,
+      "key": "CelestialCollapse",
+      "name": "Celestial Collapse",
+      "file": "022.jpg",
+      "motif": "a huge celestial constellation collapsing into a blazing crimson singularity, two smaller constellations dim in the shadows",
+      "effect": "+10 levels to 1 hand. Two others lose 1 level."
+    },
+    {
+      "id": 23,
+      "key": "ShadowClone",
+      "name": "Shadow Clone",
+      "file": "023.jpg",
+      "motif": "five distinct playing-card silhouettes cast duplicate scarlet-black shadows through a dark mirror portal",
+      "effect": "Copy 5 random cards. −1 discard"
+    },
+    {
+      "id": 24,
+      "key": "ForbiddenForge",
+      "name": "Forbidden Forge",
+      "file": "024.jpg",
+      "motif": "an obsidian blacksmith forge burning with crimson magic, three levitating cards with new glowing enhancement slots",
+      "effect": "+1 Enhancement slot on 3 cards. −1 hand size"
+    },
+    {
+      "id": 25,
+      "key": "CursedGold",
+      "name": "Cursed Gold",
+      "file": "025.jpg",
+      "motif": "five golden cards surrounded by dark red corruption and twisted black tendrils, gold glow against obsidian smoke",
+      "effect": "Give 5 cards Golden. −1 play"
+    },
+    {
+      "id": 26,
+      "key": "SoulExchange",
+      "name": "Soul Exchange",
+      "file": "026.jpg",
+      "motif": "an ethereal soul-shaped crimson energy phantom trading a glowing relic for a heap of coins atop a black altar",
+      "effect": "+40 coins, −1 Artifact slot"
+    },
+    {
+      "id": 27,
+      "key": "AstralSacrifice",
+      "name": "Astral Sacrifice",
+      "file": "027.jpg",
+      "motif": "two brilliant complex emerald star constellations rising from an ominous red portal as coins disappear into darkness",
+      "effect": "Gain 2 tier III Constellations. Lose half your coins."
+    },
+    {
+      "id": 28,
+      "key": "EternalDarkness",
+      "name": "Eternal Darkness",
+      "file": "028.jpg",
+      "motif": "an enormous pitch-black vortex devouring light, two scarlet rings and a single intense red flash at its core",
+      "effect": "+100 hand bonus, −2 discards"
+    },
+    {
+      "id": 29,
+      "key": "Apocalypse",
+      "name": "Apocalypse",
+      "file": "029.jpg",
+      "motif": "an apocalypse of shattered black mountains and a dark red sun, immense crimson magical lightning tearing open the sky",
+      "effect": "+10 mult, +100 bonus. −1 play, −1 discard, −2 hand size"
+    }
+  ]
+}

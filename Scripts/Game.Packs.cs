@@ -12,7 +12,7 @@ public partial class Game
     {
         PackKind.Artifact => "813b47",
         PackKind.Spell => "136166",
-        PackKind.ForbiddenMagic => "702342",
+        PackKind.ForbiddenMagic => "39101b",
         PackKind.PlayingCard => "205179",
         _ => "14543e"
     };
@@ -186,8 +186,10 @@ public partial class Game
             ArtifactCardFace.SetPreview(button, card.Artifact, card.Artifact.HasValue ? _challenge.ProgressOf(card.Artifact.Value) : null, card.Finish, inset: 8);
             var consumableFace = ArtifactCardFace.SetConsumablePreview(button, card.Consumable,
                 card.Consumable is Consumable consumable ? _challenge.ConsumableDescription(consumable) : null, inset: 8);
+            var magicFace = ArtifactCardFace.SetMagicPreview(button, card.Magic, inset: 8);
+            if (magicFace != null) magicFace.Modulate = block != null ? new Color("87909d") : Colors.White;
             foreach (var label in new[] { "Symbol", "Name", "Effect" })
-                button.GetNode<Label>(label).Visible = card.Playing == null && !card.Artifact.HasValue && consumableFace == null;
+                button.GetNode<Label>(label).Visible = card.Playing == null && !card.Artifact.HasValue && consumableFace == null && magicFace == null;
             if (card.Playing != null) continue;
             var artifact = card.Artifact?.Info();
             if (_challenge.ArtifactStatus(card.Artifact) is string status)
@@ -202,6 +204,7 @@ public partial class Game
                 _challenge.ConsumableDescription(card.Consumable.Value).Replace("\n", " ");
             if (artifact != null) button.TooltipText = $"{artifact.Name}\n{artifact.Effect}\n{button.TooltipText}".TrimEnd();
             if (consumableFace != null) button.TooltipText = $"{name}\n{_challenge.ConsumableDescription(card.Consumable.Value)}";
+            if (magicFace != null) button.TooltipText = $"{name}\n{magic.Effect}\n{block}".TrimEnd();
         }
         if (pack.Kind == PackKind.ForbiddenMagic && opening.Claimed > 0 && _challenge.LastEssenceCast != null)
             _packHint.Text = $"{_challenge.LastEssenceCast}     ·     Choose your next card";

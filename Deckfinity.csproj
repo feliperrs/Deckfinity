@@ -13,5 +13,7 @@
     <EmbeddedResource Include="Assets/Constellations/*.png" LogicalName="Deckfinity.Assets.Constellations.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Blessings/*.jpg" LogicalName="Deckfinity.Assets.Blessings.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Blessings/*.png" LogicalName="Deckfinity.Assets.Blessings.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/ForbiddenMagic/*.jpg" LogicalName="Deckfinity.Assets.ForbiddenMagic.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/ForbiddenMagic/*.png" LogicalName="Deckfinity.Assets.ForbiddenMagic.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
