@@ -16,12 +16,21 @@ public static class EndlessCampaign
         return (numerator + denominator / 2) / denominator;
     }
 
-    public static int CoinBonus(int coins, int world) =>
-        (int)BigInteger.Min(int.MaxValue, ((BigInteger)coins * Math.Max(0, world - Campaign.WorldCount) * 5 + 50) / 100);
+    public static int CoinBonus(int coins, int world) => CompoundReward(coins, world, 21, 20, bonusOnly: true);
 
-    public static int Experience(int experience, int world) =>
-        (int)BigInteger.Min(int.MaxValue,
-            ((BigInteger)experience * (100 + 10L * Math.Max(0, world - Campaign.WorldCount)) + 50) / 100);
+    public static int Experience(int experience, int world) => CompoundReward(experience, world, 11, 10, bonusOnly: false);
+
+    private static int CompoundReward(int amount, int world, int factor, int divisor, bool bonusOnly)
+    {
+        if (amount <= 0) return 0;
+        int depth = Math.Max(0, world - Campaign.WorldCount);
+        // Even one coin at 1.05^500 exceeds Int32.MaxValue; bound the computation after saturation.
+        if (depth >= 500) return int.MaxValue;
+        BigInteger denominator = BigInteger.Pow(divisor, depth);
+        BigInteger numerator = BigInteger.Pow(factor, depth);
+        if (bonusOnly) numerator -= denominator;
+        return (int)BigInteger.Min(int.MaxValue, ((BigInteger)amount * numerator + denominator / 2) / denominator);
+    }
 
     // Convert the existing decimal score components to exact fractions before applying uncapped
     // deck/player prestige factors. Only the final integral damage is truncated.

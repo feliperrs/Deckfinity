@@ -29,7 +29,7 @@ public static class StoneProgression
     }
 
     public static int VictoryExperience(int world, string category) =>
-        EquipmentProgression.VictoryExperience(world, category);
+        EquipmentProgression.BaseVictoryExperience(world, category);
 
     public static EquipmentStone AddExperience(EquipmentStone stone, int experience, out int applied)
     {

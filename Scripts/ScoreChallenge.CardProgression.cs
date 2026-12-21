@@ -8,6 +8,7 @@ public partial class ScoreChallenge
 {
     [JsonInclude] public List<CardProgress> ActiveCards { get; private set; } = new();
     [JsonInclude] public HashSet<CardIdentity> ScoredCardIdentities { get; private set; } = new();
+    [JsonInclude] public HashSet<CardIdentity> PlayedCardIdentities { get; private set; } = new();
 
     public void SetCardProgress(IEnumerable<CardProgress> cards)
     {
@@ -29,10 +30,29 @@ public partial class ScoreChallenge
     {
         if (Reward != null) return;
         ScoredCardIdentities.UnionWith(cards.Select(CardIdentity.Of));
+        PlayedCardIdentities.UnionWith(ScoredCardIdentities);
     }
 
-    internal void ClearScoredCards() => ScoredCardIdentities.Clear();
+    public void RecordPlayedCards(IEnumerable<Card> cards)
+    {
+        if (Reward != null) return;
+        PlayedCardIdentities.UnionWith(cards.Select(CardIdentity.Of));
+    }
+
+    internal void ClearScoredCards()
+    {
+        ScoredCardIdentities.Clear();
+        PlayedCardIdentities.Clear();
+    }
+
+    internal void MigratePlayedCards()
+    {
+        if (ScoredCardIdentities != null)
+            PlayedCardIdentities = new HashSet<CardIdentity>(ScoredCardIdentities);
+    }
 
     internal bool HasValidCardProgress() => CardProgression.ValidCollection(ActiveCards) && ScoredCardIdentities != null &&
-        ScoredCardIdentities.Count <= 52 && ScoredCardIdentities.All(identity => identity.IsValid());
+        ScoredCardIdentities.Count <= 52 && ScoredCardIdentities.All(identity => identity.IsValid()) &&
+        PlayedCardIdentities != null && PlayedCardIdentities.Count <= 52 && PlayedCardIdentities.All(identity => identity.IsValid()) &&
+        PlayedCardIdentities.IsSupersetOf(ScoredCardIdentities);
 }

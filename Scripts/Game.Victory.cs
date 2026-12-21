@@ -268,13 +268,14 @@ public partial class Game
         var deck = _deckExperienceReceipt.After;
         string deckProgress = deck.Level == DeckProgression.MaxLevel ? "Max level" :
             $"{deck.Experience}/{DeckProgression.RequiredExperience(deck.Level)} XP";
-        string cards = _cardExperienceReceipt.Gains.Count == 0 ? "No recorded scoring cards in this battle." :
+        string cards = _cardExperienceReceipt.Gains.Count == 0 ? "No recorded played cards in this battle." :
             string.Join("\n", _cardExperienceReceipt.Gains.OrderBy(gain => gain.After.Identity.Suit).ThenBy(gain => gain.After.Identity.Rank).Select(gain =>
             {
                 var card = gain.After;
                 string progress = card.Level == CardProgression.MaxLevel ? "Max level" :
                     $"{card.Experience}/{CardProgression.RequiredExperience(card.Level)} XP";
-                return $"{card.Identity.Name} P{card.Prestige} · Lv. {gain.Before.Level} → {card.Level} (+{gain.AppliedExperience} XP) · {progress} · +{card.PointBonus} Card Points ({card.PermanentPointBonus} permanent)";
+                string eligibility = gain.PlayedOnly ? " · played (50%)" : " · scored (100%)";
+                return $"{card.Identity.Name} P{card.Prestige} · Lv. {gain.Before.Level} → {card.Level} (+{gain.AppliedExperience} XP){eligibility} · {progress} · +{card.PointBonus} Card Points ({card.PermanentPointBonus} permanent)";
             }));
         string artifacts = _artifactExperienceReceipt.Gains.Count == 0 ? "No recorded equipped Artifacts at victory." :
             string.Join("\n", _artifactExperienceReceipt.Gains.Select(gain =>

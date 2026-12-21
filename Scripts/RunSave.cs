@@ -9,7 +9,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, [property:
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 28;
+    private const int CurrentCampaignVersion = 29;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
@@ -46,6 +46,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, [property:
             throw new InvalidDataException("Invalid equipment loadout.");
         if (run.Challenge.ActiveDeck == null || !run.Challenge.ActiveDeck.IsValid())
             throw new InvalidDataException("Invalid deck progression.");
+        if (run.CampaignVersion < 29) run.Challenge.MigratePlayedCards();
         if (!run.Challenge.HasValidCardProgress())
             throw new InvalidDataException("Invalid card progression.");
         if (!run.Challenge.HasValidArtifactProgress())

@@ -22,6 +22,40 @@ public partial class ScoreChallenge
         ActiveDeck = deck;
     }
 
+    public (int Equipment, int Stones, int Deck, int Cards, int Artifacts, int Player) CalculateVictoryExperience()
+    {
+        int world = RewardWorld;
+        string category = Opponent.Category;
+        var skills = ActiveDeck.Skills;
+        int equipment = DeckSkillTree.EquipmentExperience(skills, EquipmentProgression.VictoryExperience(world, category));
+        int stones = DeckSkillTree.StoneExperience(skills, StoneProgression.VictoryExperience(world, category));
+        int deck = DeckSkillTree.DeckExperience(skills, DeckProgression.VictoryExperience(world, category));
+        int cards = CardProgression.VictoryExperience(world, category);
+        int artifacts = ArtifactProgression.VictoryExperience(world, category);
+        int player = PlayerProgression.VictoryExperience(world, category);
+
+        deck = ActiveSkills.BonusExperience(ActiveSkill.DeckExperience, deck);
+        cards = ActiveSkills.BonusExperience(ActiveSkill.CardExperience, cards);
+        artifacts = ActiveSkills.BonusExperience(ActiveSkill.ArtifactExperience, artifacts);
+        deck = PassiveSkillTree.BonusExperience(PassiveSkills, 1, deck);
+        cards = PassiveSkillTree.BonusExperience(PassiveSkills, 2, cards);
+        artifacts = PassiveSkillTree.BonusExperience(PassiveSkills, 3, artifacts);
+        equipment = PassiveSkillTree.BonusExperience(PassiveSkills, 4, equipment);
+        stones = PassiveSkillTree.BonusExperience(PassiveSkills, 5, stones);
+        player = DeckCatalog.BonusExperience(ActiveDeck.Kind, player);
+        deck = DeckCatalog.BonusExperience(ActiveDeck.Kind, deck);
+        var eventBonus = CurrentEventBonus;
+
+        int Scale(int experience)
+        {
+            experience = eventBonus.BonusExperience(experience);
+            experience = CampaignDifficulty.Experience(experience, Difficulty);
+            return IsEndless ? EndlessCampaign.Experience(experience, WorldNumber) : experience;
+        }
+
+        return (Scale(equipment), Scale(stones), Scale(deck), Scale(cards), Scale(artifacts), Scale(player));
+    }
+
     public EnemyHit ResolveHit(ScorePreview preview, BattleContext battle, int playedCount, int scoringCount)
     {
         var stats = GearStats + Equipment.AttackSpecializations(battle, playedCount, scoringCount);

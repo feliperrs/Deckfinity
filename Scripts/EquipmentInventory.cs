@@ -240,20 +240,24 @@ public sealed class EquipmentInventory
         return true;
     }
 
-    public bool TryAwardCardExperience(Guid receiptId, IEnumerable<CardIdentity> scoringCards, int experience)
+    public bool TryAwardCardExperience(Guid receiptId, IEnumerable<CardIdentity> scoringCards, int experience,
+        IEnumerable<CardIdentity> playedCards = null)
     {
         if (receiptId == Guid.Empty || scoringCards == null || experience <= 0 || CardExperienceClaims.ContainsKey(receiptId)) return false;
-        var identities = scoringCards.Distinct().ToArray();
+        var scoring = scoringCards.ToHashSet();
+        var identities = scoring.Union(playedCards ?? Enumerable.Empty<CardIdentity>()).ToArray();
         if (identities.Any(identity => !identity.IsValid())) return false;
         var gains = new List<CardExperienceGain>();
         foreach (var identity in identities)
         {
             var before = CardAt(identity);
-            var after = CardProgression.AddExperience(before, experience, out int applied);
+            bool playedOnly = !scoring.Contains(identity);
+            int grant = playedOnly ? CardProgression.PlayedExperience(experience) : experience;
+            var after = CardProgression.AddExperience(before, grant, out int applied);
             int index = Cards.FindIndex(card => card.Identity == identity);
             if (index < 0) Cards.Add(after);
             else Cards[index] = after;
-            gains.Add(new CardExperienceGain(before, after, applied));
+            gains.Add(new CardExperienceGain(before, after, applied, playedOnly));
         }
         CardExperienceClaims.Add(receiptId, new CardExperienceReceipt(experience, gains));
         return true;

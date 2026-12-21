@@ -26,7 +26,7 @@ public static class PlayerProgression
         return level == MaxLevel ? 0 : 100 + 10 * (level - 1);
     }
 
-    public static int VictoryExperience(int world, string category) => 4 * EquipmentProgression.VictoryExperience(world, category);
+    public static int VictoryExperience(int world, string category) => 4 * EquipmentProgression.BaseVictoryExperience(world, category);
 
     public static string FormatBonus(BigInteger quarterPercent)
     {

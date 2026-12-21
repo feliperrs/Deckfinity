@@ -44,7 +44,8 @@ public static class CardProgression
         return level == MaxLevel ? 0 : 20 + 2 * (level - 1);
     }
 
-    public static int VictoryExperience(int world, string category) => EquipmentProgression.VictoryExperience(world, category);
+    public static int VictoryExperience(int world, string category) => EquipmentProgression.BaseVictoryExperience(world, category);
+    public static int PlayedExperience(int fullExperience) => fullExperience / 2 + fullExperience % 2;
 
     public static CardProgress AddExperience(CardProgress card, int experience, out int applied)
     {
@@ -64,10 +65,12 @@ public static class CardProgression
         cards.All(card => card != null && card.IsValid()) && cards.Select(card => card.Identity).Distinct().Count() == cards.Count;
 }
 
-public sealed record CardExperienceGain(CardProgress Before, CardProgress After, int AppliedExperience)
+public sealed record CardExperienceGain(CardProgress Before, CardProgress After, int AppliedExperience, bool PlayedOnly = false)
 {
+    public int GrantedExperience(int fullExperience) => PlayedOnly ? CardProgression.PlayedExperience(fullExperience) : fullExperience;
+
     public bool IsValid(int grant) => Before != null && After != null && Before.IsValid() && After.IsValid() &&
-        AppliedExperience >= 0 && CardProgression.AddExperience(Before, grant, out int applied) == After && AppliedExperience == applied;
+        AppliedExperience >= 0 && CardProgression.AddExperience(Before, GrantedExperience(grant), out int applied) == After && AppliedExperience == applied;
 }
 
 public sealed record CardExperienceReceipt(int ExperiencePerCard, List<CardExperienceGain> Gains)

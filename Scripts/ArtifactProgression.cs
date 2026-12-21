@@ -56,7 +56,7 @@ public static class ArtifactProgression
         return level == MaxLevel ? 0 : 20 + 2 * (level - 1);
     }
 
-    public static int VictoryExperience(int world, string category) => EquipmentProgression.VictoryExperience(world, category);
+    public static int VictoryExperience(int world, string category) => EquipmentProgression.BaseVictoryExperience(world, category);
 
     public static ArtifactProgress AddExperience(ArtifactProgress artifact, int experience, out int applied)
     {

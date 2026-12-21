@@ -29,7 +29,9 @@ public static class EquipmentProgression
         return item with { Level = 1, Experience = 0, Prestige = item.Prestige + BigInteger.One };
     }
 
-    public static int VictoryExperience(int world, string category) => (world, category) switch
+    public static int VictoryExperience(int world, string category) => 2 * BaseVictoryExperience(world, category);
+
+    internal static int BaseVictoryExperience(int world, string category) => (world, category) switch
     {
         (1, "Normal") => 25, (1, "Elite") => 50, (1, "Boss") => 100,
         (2, "Normal") => 40, (2, "Elite") => 80, (2, "Boss") => 150,

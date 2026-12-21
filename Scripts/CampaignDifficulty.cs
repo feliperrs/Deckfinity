@@ -18,10 +18,18 @@ public static class CampaignDifficulty
         (int)Math.Round(baseHp * HealthMultiplier(level), MidpointRounding.AwayFromZero);
 
     public static int CoinPercent(int level) => 10 * (level - 1);
-    public static int ExperiencePercent(int level) => 15 * (level - 1);
+    public static decimal ExperienceMultiplier(int level)
+    {
+        decimal multiplier = 1m;
+        for (int i = 1; i < level; i++) multiplier *= 1.2m;
+        return multiplier;
+    }
+
+    public static int ExperiencePercent(int level) =>
+        (int)Math.Round((ExperienceMultiplier(level) - 1m) * 100m, MidpointRounding.AwayFromZero);
     public static int CoinBonus(int coins, int level) =>
         ScoreMath.ClampCoins(((long)coins * CoinPercent(level) + 50) / 100);
     public static int Experience(int experience, int level) =>
-        (int)Math.Min(int.MaxValue, ((long)experience * (100 + ExperiencePercent(level)) + 50) / 100);
+        (int)Math.Min(int.MaxValue, Math.Round(experience * ExperienceMultiplier(level), MidpointRounding.AwayFromZero));
     public static int DropChance(int baseChance, int level) => Math.Min(100, baseChance + 2 * (level - 1));
 }

@@ -150,6 +150,7 @@ public partial class MainMenu : CenterContainer
             difficultyRow.AddChild(difficultyPicker);
             var difficultyInfo = new Label { Text =
                 $"Enemy HP x{CampaignDifficulty.HealthMultiplier(_selectedDifficulty):0.##}  |  Coins +{CampaignDifficulty.CoinPercent(_selectedDifficulty)}%  |  XP +{CampaignDifficulty.ExperiencePercent(_selectedDifficulty)}%  |  Drop +{2 * (_selectedDifficulty - 1)} pp" };
+            difficultyInfo.TooltipText = $"Victory XP multiplier: ×{CampaignDifficulty.ExperienceMultiplier(_selectedDifficulty):0.#########}. Applies to all six progression systems.";
             difficultyRow.AddChild(difficultyInfo);
             difficultyPicker.ItemSelected += index =>
             {
@@ -164,7 +165,9 @@ public partial class MainMenu : CenterContainer
             bool endlessUnlocked = profile.IsEndlessUnlocked();
             modePicker.AddItem(endlessUnlocked ? "Endless" : "Endless (Locked)", (int)CampaignMode.Endless);
             modePicker.SetItemDisabled((int)CampaignMode.Endless, !endlessUnlocked);
-            modePicker.GetPopup().SetItemTooltip((int)CampaignMode.Endless, "Complete a Classic or Procedural campaign to unlock.");
+            modePicker.GetPopup().SetItemTooltip((int)CampaignMode.Endless, endlessUnlocked
+                ? "After World III, each additional world multiplies enemy HP by 1.25, victory XP by 1.10 and victory coins by 1.05."
+                : "Complete a Classic or Procedural campaign to unlock.");
             if (_selectedMode == CampaignMode.Endless && !endlessUnlocked) _selectedMode = CampaignMode.Procedural;
             modePicker.Select((int)_selectedMode);
             modeRow.AddChild(modePicker);

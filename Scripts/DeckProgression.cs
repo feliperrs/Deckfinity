@@ -58,7 +58,7 @@ public static class DeckProgression
     }
 
     public static int VictoryExperience(int world, string category) =>
-        2 * EquipmentProgression.VictoryExperience(world, category);
+        4 * EquipmentProgression.BaseVictoryExperience(world, category);
 
     public static DeckProgress AddExperience(DeckProgress deck, int experience, out int applied)
     {

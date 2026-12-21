@@ -142,6 +142,7 @@ public partial class Game
             if (_battleHands.Count == 0) _challenge.LearnOpeningHand(preview.Combination);
             _battleHands.Add(new BattleHand(preview.Combination, hit.Damage, damage));
             _challenge.RecordScoringCards(scoringCards);
+            _challenge.RecordPlayedCards(_selectedCards);
             _challenge.RecordAttack(_selectedCards, scoringCards, plan, effects, preview.Combination, damage, statisticEffects);
             _challenge.RecordGearAttack(battle, _selectedCards.Count, scoringCards.Length);
             _damageDealt += damage;

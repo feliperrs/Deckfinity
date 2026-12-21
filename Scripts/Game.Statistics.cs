@@ -76,7 +76,7 @@ public partial class Game
         Xp("Player", "Player", _playerExperienceReceipt.GrantedExperience, _playerExperienceReceipt.AppliedExperience);
         Xp("Decks", _deckExperienceReceipt.After.Kind.ToString(), _deckExperienceReceipt.GrantedExperience, _deckExperienceReceipt.AppliedExperience);
         foreach (var gain in _cardExperienceReceipt.Gains)
-            Xp("Cards", StatisticsIdentity.Card(gain.After.Identity), _cardExperienceReceipt.ExperiencePerCard, gain.AppliedExperience);
+            Xp("Cards", StatisticsIdentity.Card(gain.After.Identity), gain.GrantedExperience(_cardExperienceReceipt.ExperiencePerCard), gain.AppliedExperience);
         foreach (var gain in _artifactExperienceReceipt.Gains)
             Xp("Artifacts", gain.After.Identity.ToString(), _artifactExperienceReceipt.ExperiencePerArtifact, gain.AppliedExperience);
         foreach (var gain in _experienceReceipt.Gains)

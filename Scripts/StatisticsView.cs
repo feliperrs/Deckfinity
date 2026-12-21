@@ -288,7 +288,7 @@ public partial class StatisticsView : VBoxContainer
         foreach (var receipt in profile.PlayerExperienceClaims.Values) Xp("Player", "Player", receipt.GrantedExperience, receipt.AppliedExperience);
         foreach (var receipt in profile.DeckExperienceClaims.Values) Xp("Decks", receipt.After.Kind.ToString(), receipt.GrantedExperience, receipt.AppliedExperience);
         foreach (var receipt in profile.CardExperienceClaims.Values) foreach (var gain in receipt.Gains)
-            Xp("Cards", StatisticsIdentity.Card(gain.After.Identity), receipt.ExperiencePerCard, gain.AppliedExperience);
+            Xp("Cards", StatisticsIdentity.Card(gain.After.Identity), gain.GrantedExperience(receipt.ExperiencePerCard), gain.AppliedExperience);
         foreach (var receipt in profile.ArtifactExperienceClaims.Values) foreach (var gain in receipt.Gains)
             Xp("Artifacts", gain.After.Identity.ToString(), receipt.ExperiencePerArtifact, gain.AppliedExperience);
         foreach (var receipt in profile.ExperienceClaims.Values) foreach (var gain in receipt.Gains)
