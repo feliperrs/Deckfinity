@@ -15,10 +15,14 @@ internal static class ArtifactArt
     private static bool _spellFrameLoaded;
     private static Texture2D _constellationFrame;
     private static bool _constellationFrameLoaded;
+    private static Texture2D _blessingFrame;
+    private static bool _blessingFrameLoaded;
 
     internal static Texture2D Get(Artifact artifact) => Get("Artifacts", (int)artifact);
 
     internal static Texture2D Get(Consumable item) => Get(item.IsSpell() ? "Spells" : "Constellations", (int)item);
+
+    internal static Texture2D Get(Blessing blessing) => Get("Blessings", (int)blessing);
 
     private static Texture2D Get(string category, int id)
     {
@@ -67,6 +71,15 @@ internal static class ArtifactArt
         {
             if (!_constellationFrameLoaded) { _constellationFrame = Load("Constellations", "Frame.png", true); _constellationFrameLoaded = true; }
             return _constellationFrame;
+        }
+    }
+
+    internal static Texture2D BlessingFrame
+    {
+        get
+        {
+            if (!_blessingFrameLoaded) { _blessingFrame = Load("Blessings", "Frame.png", true); _blessingFrameLoaded = true; }
+            return _blessingFrame;
         }
     }
 

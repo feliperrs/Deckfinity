@@ -4,7 +4,7 @@ using System.Linq;
 
 public enum AlbumSection { Artifacts, Spells, Constellations, Blessings, ForbiddenMagic }
 public record AlbumEntry(int Id, string Name, string Effect, string Category, int Price, string Color,
-    string Symbol = null, Artifact? Artifact = null, int Tier = 0, Consumable? Spell = null, Consumable? Constellation = null);
+    string Symbol = null, Artifact? Artifact = null, int Tier = 0, Consumable? Spell = null, Consumable? Constellation = null, Blessing? Blessing = null);
 
 public partial class ArtifactCollection : Control
 {
@@ -28,7 +28,7 @@ public partial class ArtifactCollection : Control
             return Enum.GetValues<Blessing>().Select(item =>
             {
                 var info = item.Info();
-                return new AlbumEntry((int)item, info.Name, info.Effect, "Blessing", info.Price, "996127");
+                return new AlbumEntry((int)item, info.Name, info.Effect, "Blessing", info.Price, "e9ddc4", Blessing: item);
             }).ToArray();
 
         if (section == AlbumSection.ForbiddenMagic)

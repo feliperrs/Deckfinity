@@ -107,6 +107,9 @@ public partial class Game
         _blessingPrice.Text = active ? "Active for this run" : $"{_challenge.ShopPrice(info.Price)} coins";
         _blessingPrice.Modulate = active ? new Color("8dffdd") : Colors.White;
         _buyBlessing.GetNode<Label>("Name").Text = info.Name;
+        _buyBlessing.GetNode<Label>("Name").Hide();
+        _buyBlessing.GetNode<Label>("Icon").Hide();
+        ArtifactCardFace.SetBlessingPreview(_buyBlessing, _challenge.WorldBlessing);
         var shelf = _buyBlessing.GetParent<Panel>();
         shelf.GetNode<Label>("Effect").Text = info.Effect;
         var buy = shelf.GetNode<Button>("Purchase");
@@ -115,6 +118,7 @@ public partial class Game
         buy.Disabled = active || _challenge.Coins < _challenge.ShopPrice(info.Price);
         _buyBlessing.TooltipText = active ? "Already active" :
             buy.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
+        _buyBlessing.TooltipText = $"{info.Name}\n{info.Effect}\n{_buyBlessing.TooltipText}";
     }
 
     private Label CardLabel(Control face, string key, int y, int height, int fontSize)

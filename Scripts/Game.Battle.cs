@@ -7,6 +7,7 @@ public partial class Game
     private Texture2D _enemies;
     private ColorRect _health, _healthPreview;
     private TextureRect _enemyPortrait;
+    private Control _activeBlessing;
     private Button _clearSelection, _sortRank, _sortSuit;
     private bool _sortBySuit;
     private const float HealthWidth = 208f, HealthLeft = 727f, HealthTop = 180f;
@@ -121,6 +122,8 @@ public partial class Game
         _enemyPortrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore },
             "EnemyPortrait", 760, 91, 146, 84);
+        _activeBlessing = Place(new Control { Visible = false, MouseFilter = MouseFilterEnum.Stop },
+            "ActiveBlessing", 881, 94, 60, 80);
         Box("Life", 724, 177, 214, 24, "311e2e", "9f6e65");
         _health = Place(new ColorRect { Color = new Color("b84762"), MouseFilter = MouseFilterEnum.Ignore },
             "Health", HealthLeft, HealthTop, HealthWidth, 18);
@@ -282,6 +285,14 @@ public partial class Game
     private void RefreshBattleEffects()
     {
         var blessing = _challenge.BlessingPurchased ? _challenge.WorldBlessing.Info().Name : "No blessing";
+        _activeBlessing.Visible = _challenge.BlessingPurchased;
+        _enemyPortrait.Position = new Vector2(_activeBlessing.Visible ? 728 : 760, 91);
+        _enemyPortrait.Size = new Vector2(_activeBlessing.Visible ? 142 : 146, 84);
+        if (_activeBlessing.Visible)
+        {
+            ArtifactCardFace.SetBlessingPreview(_activeBlessing, _challenge.WorldBlessing);
+            _activeBlessing.TooltipText = $"{blessing}\n{_challenge.WorldBlessing.Info().Effect}";
+        }
         var magic = _challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0;
         var bonus = _challenge.CurrentEventBonus;
         var spells = _challenge.BattleSpells;

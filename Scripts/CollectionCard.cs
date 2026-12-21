@@ -13,6 +13,7 @@ public partial class CollectionCard : Control
         _item = item;
         ArtifactCardFace.SetPreview(this, item.Artifact, progress, ArtifactEssence.None, item.Effect);
         ArtifactCardFace.SetConsumablePreview(this, item.Spell ?? item.Constellation, item.Effect);
+        ArtifactCardFace.SetBlessingPreview(this, item.Blessing);
         QueueRedraw();
     }
 
@@ -55,7 +56,7 @@ public partial class CollectionCard : Control
     public override void _Draw()
     {
         if (_item == null) return;
-        if (_item.Artifact.HasValue || _item.Spell.HasValue || _item.Constellation.HasValue) return;
+        if (_item.Artifact.HasValue || _item.Spell.HasValue || _item.Constellation.HasValue || _item.Blessing.HasValue) return;
         int id = _item.Id;
         var baseColor = new Color(_item.Color);
         var bright = Color.FromHsv((baseColor.H + 0.04f * (id % 3)) % 1, 0.68f, 1);

@@ -1,0 +1,329 @@
+{
+  "generator": "Built-in OpenAI image generation",
+  "sharedPrompt": "Original 3:4 portrait hand-painted high fantasy illustration of a sacred divine blessing. Luminous ivory, pearl white, pale champagne, warm neutral cloud gray and celestial rays, iridescent silver highlights, white marble sanctuary and ethereal dawn light; darker subtle warm gray shadows for contrast, one distinctive central motif wholly inside central 65% of image, collectible game thumbnail readable. Celestial, elegant, reverent heroic fantasy. No words, numerals, titles, borders, frame, card UI, captions, diagram, montage, flat pure-white background, watermark or real-world religious iconography. One atmospheric illustration.",
+  "template": "Subject: {motif}.",
+  "frame": "Frame.png — original luminous pearl-white and ivory ornate celestial frame with empty title and effect panels for dark text.",
+  "format": "384 × 512 JPEG artwork, stable Blessing enum numeric IDs",
+  "blessings": [
+    {
+      "id": 0,
+      "key": "ExtraPocket",
+      "name": "Extra Pocket",
+      "file": "000.jpg",
+      "motif": "an extra ivory silk satchel bestowed by luminous angelic wings",
+      "effect": "+1 consumable slot"
+    },
+    {
+      "id": 1,
+      "key": "AncientVault",
+      "name": "Ancient Vault",
+      "file": "001.jpg",
+      "motif": "an ancient marble vault opening an additional sacred pedestal containing a small magical relic",
+      "effect": "+1 Artifact slot"
+    },
+    {
+      "id": 2,
+      "key": "MerchantsFavor",
+      "name": "Merchant's Favor",
+      "file": "002.jpg",
+      "motif": "two gracious marble-robed merchant figures offering an extra floating card under an arched sanctuary",
+      "effect": "+1 individual card offer"
+    },
+    {
+      "id": 3,
+      "key": "Bargain",
+      "name": "Bargain",
+      "file": "003.jpg",
+      "motif": "a benevolent sacred hand lowering a pair of coins onto a merchant's balance",
+      "effect": "Rerolls cost 2 fewer coins"
+    },
+    {
+      "id": 4,
+      "key": "DeepPockets",
+      "name": "Deep Pockets",
+      "file": "004.jpg",
+      "motif": "a deep pearlescent velvet purse releasing an additional sealed enchanted card packet",
+      "effect": "+1 pack offer"
+    },
+    {
+      "id": 5,
+      "key": "DarkPact",
+      "name": "Dark Pact",
+      "file": "005.jpg",
+      "motif": "an ivory altar holding a shadow-touched pact scroll, purified by a protective divine aureole",
+      "effect": "Rare Forbidden Magic offers"
+    },
+    {
+      "id": 6,
+      "key": "OpenMarket",
+      "name": "Open Market",
+      "file": "006.jpg",
+      "motif": "a grand open marble market gate filled with levitating blank playing cards and shafts of sacred light",
+      "effect": "Unlock playing card offers"
+    },
+    {
+      "id": 7,
+      "key": "SecondWind",
+      "name": "Second Wind",
+      "file": "007.jpg",
+      "motif": "a holy dove sweeping a renewed gust of golden-white restorative wind",
+      "effect": "+1 play per battle"
+    },
+    {
+      "id": 8,
+      "key": "FreshStart",
+      "name": "Fresh Start",
+      "file": "008.jpg",
+      "motif": "a white phoenix rising from a soft dawn with cast-off cards dissolving beneath its wings",
+      "effect": "+1 discard per battle"
+    },
+    {
+      "id": 9,
+      "key": "ExpandedMind",
+      "name": "Expanded Mind",
+      "file": "009.jpg",
+      "motif": "an angelic crown of light above a fan of expanding luminous blank playing cards",
+      "effect": "+1 hand size"
+    },
+    {
+      "id": 10,
+      "key": "ArcaneKnowledge",
+      "name": "Arcane Knowledge",
+      "file": "010.jpg",
+      "motif": "a grand sacred open tome radiating multiple small constellations of card-like light",
+      "effect": "+1 level to all poker hands"
+    },
+    {
+      "id": 11,
+      "key": "GoldenVictory",
+      "name": "Golden Victory",
+      "file": "011.jpg",
+      "motif": "a golden victory laurel floating above two luminous coins and a white marble pedestal",
+      "effect": "+2 coins per victory"
+    },
+    {
+      "id": 12,
+      "key": "LuckyCoin",
+      "name": "Lucky Coin",
+      "file": "012.jpg",
+      "motif": "a single fortunate golden coin descending into a glowing open palm with a small halo",
+      "effect": "25% chance to earn 1 coin per play"
+    },
+    {
+      "id": 13,
+      "key": "MerchantsCharm",
+      "name": "Merchant's Charm",
+      "file": "013.jpg",
+      "motif": "a luminous merchant's handshake under a white arch surrounded by a protective ivory charm",
+      "effect": "25% off individual cards"
+    },
+    {
+      "id": 14,
+      "key": "TreasureHunter",
+      "name": "Treasure Hunter",
+      "file": "014.jpg",
+      "motif": "an illuminated treasure seeker discovering an ancient sealed bundle of cards beneath marble arches",
+      "effect": "25% off packs"
+    },
+    {
+      "id": 15,
+      "key": "Prosperity",
+      "name": "Prosperity",
+      "file": "015.jpg",
+      "motif": "a fan of hallowed blank cards shedding gold coin blessings in an ascending stream",
+      "effect": "Win 1 coin per 5 held, up to 5 coins"
+    },
+    {
+      "id": 16,
+      "key": "RoyalTribute",
+      "name": "Royal Tribute",
+      "file": "016.jpg",
+      "motif": "a royal ivory crown above a golden tribute offering on a sacred altar",
+      "effect": "+10 coins per boss victory"
+    },
+    {
+      "id": 17,
+      "key": "Salvager",
+      "name": "Salvager",
+      "file": "017.jpg",
+      "motif": "a white-robed craftsman recovering a shining coin from a discarded card at a sacred workshop",
+      "effect": "+1 coin per card sold"
+    },
+    {
+      "id": 18,
+      "key": "FreeTrade",
+      "name": "Free Trade",
+      "file": "018.jpg",
+      "motif": "a pair of open hands freely exchanging luminous blank cards under a radiant halo",
+      "effect": "First reroll in each shop is free"
+    },
+    {
+      "id": 19,
+      "key": "PerfectVictory",
+      "name": "Perfect Victory",
+      "file": "019.jpg",
+      "motif": "an immaculate winged laurel and chalice of victory overflowing with golden coins",
+      "effect": "+5 coins for winning without discarding"
+    },
+    {
+      "id": 20,
+      "key": "ArcaneEcho",
+      "name": "Arcane Echo",
+      "file": "020.jpg",
+      "motif": "an ethereal echo of a previously cast magical scroll mirrored through a pale golden aureole",
+      "effect": "25% chance to keep a used Spell if space remains"
+    },
+    {
+      "id": 21,
+      "key": "StarResonance",
+      "name": "Star Resonance",
+      "file": "021.jpg",
+      "motif": "two celestial star patterns joined by a luminous sacred ray of white and pale jade light",
+      "effect": "Constellations give +1 level to another random hand"
+    },
+    {
+      "id": 22,
+      "key": "DarkProtection",
+      "name": "Dark Protection",
+      "file": "022.jpg",
+      "motif": "a broad white angelic shield with two feathered wings repelling a dark mist",
+      "effect": "50% chance to avoid Forbidden Magic penalties"
+    },
+    {
+      "id": 23,
+      "key": "Spellbook",
+      "name": "Spellbook",
+      "file": "023.jpg",
+      "motif": "a sacred open book releasing radiant silver-violet magical scroll light",
+      "effect": "Gain a random Spell on victory if space remains"
+    },
+    {
+      "id": 24,
+      "key": "CelestialGift",
+      "name": "Celestial Gift",
+      "file": "024.jpg",
+      "motif": "a celestial gift of a small green constellation descending through a shaft of white heavenly light",
+      "effect": "Gain a random Constellation on victory if space remains"
+    },
+    {
+      "id": 25,
+      "key": "DivineSelection",
+      "name": "Divine Selection",
+      "file": "025.jpg",
+      "motif": "an angelic hand unveiling an additional luminous card from a sealed packet",
+      "effect": "+1 card offered in every pack"
+    },
+    {
+      "id": 26,
+      "key": "DoubleFortune",
+      "name": "Double Fortune",
+      "file": "026.jpg",
+      "motif": "two luminous white feathers gracefully surrounding a pair of angelic gift cards",
+      "effect": "20% chance for an extra pick if space remains"
+    },
+    {
+      "id": 27,
+      "key": "RunicMastery",
+      "name": "Runic Mastery",
+      "file": "027.jpg",
+      "motif": "a master scribe with an ivory quill inscribing a celestial abstract rune on a floating card",
+      "effect": "25% chance for a Rune on new playing cards"
+    },
+    {
+      "id": 28,
+      "key": "EnchantedInk",
+      "name": "Enchanted Ink",
+      "file": "028.jpg",
+      "motif": "a silver quill dipping into a sacred golden ink chalice, a new card glowing with magical enhancement",
+      "effect": "25% chance for an Enhancement on new playing cards"
+    },
+    {
+      "id": 29,
+      "key": "WiderGrasp",
+      "name": "Wider Grasp",
+      "file": "029.jpg",
+      "motif": "an open saintly hand releasing a large fan of cards toward rays of holy light",
+      "effect": "Discard up to 6 cards per action"
+    },
+    {
+      "id": 30,
+      "key": "EternalFortune",
+      "name": "Eternal Fortune",
+      "file": "030.jpg",
+      "motif": "an endless infinity-shaped stream of golden coins looping above an ivory altar",
+      "effect": "10% chance to pay nothing for a card or pack"
+    },
+    {
+      "id": 31,
+      "key": "DivineIntervention",
+      "name": "Divine Intervention",
+      "file": "031.jpg",
+      "motif": "radiant protective angelic wings sheltering a single embattled card from darkness, powerful shafts of divine renewed life",
+      "effect": "Once per run, gain 2 plays instead of losing"
+    },
+    {
+      "id": 32,
+      "key": "SacredSeal",
+      "name": "Sacred Seal",
+      "file": "032.jpg",
+      "motif": "a sacred wax-like white seal and radiant abstract rune illuminating a new card",
+      "effect": "New cards with a Rune gain an Enhancement if space allows"
+    },
+    {
+      "id": 33,
+      "key": "AstralMarket",
+      "name": "Astral Market",
+      "file": "033.jpg",
+      "motif": "an astral open marble bazaar gate where a tiny emerald constellation descends amid heavenly light",
+      "effect": "+1 Constellation offer per shop"
+    },
+    {
+      "id": 34,
+      "key": "ArcaneMarket",
+      "name": "Arcane Market",
+      "file": "034.jpg",
+      "motif": "an arcane ivory market stall offering a glowing violet spell scroll beneath a celestial canopy",
+      "effect": "+1 Spell offer per shop"
+    },
+    {
+      "id": 35,
+      "key": "AncientKnowledge",
+      "name": "Ancient Knowledge",
+      "file": "035.jpg",
+      "motif": "an ancient hallowed stone book opening before a shaft of divine wisdom light",
+      "effect": "First hand each battle gains 1 level after scoring"
+    },
+    {
+      "id": 36,
+      "key": "GoldenTouch",
+      "name": "Golden Touch",
+      "file": "036.jpg",
+      "motif": "a glowing divine hand touching a royal card, turning it to lustrous gold",
+      "effect": "10% chance for 1 coin per scoring face card"
+    },
+    {
+      "id": 37,
+      "key": "PerfectBalance",
+      "name": "Perfect Balance",
+      "file": "037.jpg",
+      "motif": "a balanced white marble scales suspended between crossed feathered wings and sacred halos",
+      "effect": "+1 play and +1 discard against bosses"
+    },
+    {
+      "id": 38,
+      "key": "EssenceMagnet",
+      "name": "Essence Magnet",
+      "file": "038.jpg",
+      "motif": "an ivory and pearl magnetized celestial orb attracting rainbow essence sparks",
+      "effect": "Double Essence odds in shops and packs"
+    },
+    {
+      "id": 39,
+      "key": "DivineLegacy",
+      "name": "Divine Legacy",
+      "file": "039.jpg",
+      "motif": "a luminous angelic hand passing an ancient small enchanted relic down from a sacred elevated throne",
+      "effect": "Gain a random Artifact after a boss if space allows"
+    }
+  ]
+}
