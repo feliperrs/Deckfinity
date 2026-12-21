@@ -8,6 +8,7 @@ public partial class ArtifactSlot : Button
     public Artifact? Item { get; private set; }
 
     private ArtifactEssence _essence;
+    private Color _rim;
 
     public void Display(Artifact? item, int salePrice, ArtifactEssence essence, bool stacked, string evolution = null,
         string wildRank = null, string copyStatus = null, string effectStatus = null)
@@ -43,6 +44,7 @@ public partial class ArtifactSlot : Button
             ArtifactEssence.Abyssal => "9976fc",
             _ => info == null ? "47778a" : "ffda85"
         };
+        _rim = new Color(rim);
         AddThemeColorOverride("font_color", new Color(info == null ? "47778a" : "fff1cd"));
         foreach (var state in new[] { "normal", "hover", "pressed" })
         {
@@ -55,6 +57,17 @@ public partial class ArtifactSlot : Button
             AddThemeStyleboxOverride(state, skin);
         }
         QueueRedraw();
+    }
+
+    public void HighlightActivation(bool active)
+    {
+        foreach (var state in new[] { "normal", "hover", "pressed" })
+        {
+            var skin = (StyleBoxFlat)GetThemeStylebox(state);
+            skin.BorderColor = active && Item.HasValue ? new Color("bff2aa") : _rim;
+            skin.ShadowColor = active && Item.HasValue ? new Color("bff2aa99") : Colors.Transparent;
+            skin.ShadowSize = active && Item.HasValue ? 4 : 0;
+        }
     }
 
     public override void _Draw()

@@ -34,7 +34,7 @@ public partial class Game
             }
         };
         _shopBag = ShopPanel("Consumables", 719, 6, 222, 140, "09182cdd", "659388");
-        Box("Consumables", 737, 8, 214, 164, "09182cdd", "659388");
+        Box("Consumables", 458, 50, 248, 140, "111d2fec", "756b9b");
         _battleBag = _battle.GetNode<Panel>("Consumables");
         foreach (var bag in new[] { _shopBag, _battleBag })
         {

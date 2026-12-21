@@ -21,9 +21,9 @@ public partial class Game
 
         var shopRow = ShopPanel("Artifacts", 235, 6, 474, 140, "09182cbb", "47778a");
         _shopCount = ShopText(shopRow, "Count", "", 0, 5, 474);
-        Box("Artifacts", 225, 8, 502, 164, "09182cbb", "47778a");
+        Box("Artifacts", 8, 50, 442, 140, "111d2fec", "a88958");
         var battleRow = _battle.GetNode<Panel>("Artifacts");
-        _battleCount = ShopText(battleRow, "Count", "", 0, 5, 502);
+        _battleCount = ShopText(battleRow, "Count", "", 0, 5, 442);
     }
 
     private void EnsureArtifactSlots(int capacity)
@@ -120,7 +120,7 @@ public partial class Game
         else
         {
             RefreshArtifacts();
-            SetCaption("Coins", $"Coins   {_challenge.Coins}");
+            UpdateBattleCoins(_challenge.Coins);
             UpdateSelection();
         }
     }
@@ -137,20 +137,34 @@ public partial class Game
             if (!slot.Visible) continue;
             var bounds = InventoryCardBounds(slot.GetParent<Panel>(), capacity, slot.Index);
             slot.Position = bounds.Position;
+            bool battleSlot = slot.GetParent() == _battleCount.GetParent();
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
             var effect = _challenge.ResolveEffect(slot.Index);
             slot.Display(item, item.HasValue ? _challenge.SalePrice(item.Value.Info().Resale) : 0,
                 item.HasValue ? _challenge.EssenceAt(slot.Index) : ArtifactEssence.None,
-                bounds.Size.X < 58, item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
+                bounds.Size.X < 58 || (battleSlot && bounds.Size.Y < 78), item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
                 item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
                 item.HasValue ? _challenge.CopyStatus(slot.Index) : null,
                 item.HasValue ? _challenge.DiscardStatus(slot.Index) ?? _challenge.ArtifactStatus(effect) : null);
             slot.Size = bounds.Size;
+            if (battleSlot) slot.ClipText = true;
             if (item.HasValue)
             {
                 var progress = _challenge.ProgressOf(item.Value);
                 slot.TooltipText += $"\nLv. {progress.Level} · P{progress.Prestige} · {progress.MultiplierDisplay} Mult";
+                if (battleSlot && bounds.Size.Y >= 83 && bounds.Size.X >= 53)
+                    slot.Text += $"\nLv.{progress.Level} P{EndlessCampaign.DisplayNumber(progress.Prestige)}";
             }
         }
     }
+
+    private void HighlightBattleArtifacts(ISet<int> active)
+    {
+        foreach (var slot in _artifactSlots)
+            if (slot.GetParent() == _battleCount.GetParent() && slot.Visible)
+                slot.HighlightActivation(active.Contains(slot.Index));
+    }
+
+    private ArtifactSlot BattleArtifactSlot(int index) => _artifactSlots.Find(slot =>
+        slot.Index == index && slot.GetParent() == _battleCount.GetParent());
 }

@@ -138,7 +138,10 @@ public partial class Game : CenterContainer
         _playsRemaining = _challenge.PlayLimit + _challenge.ActiveSkills.AddedPlays;
         _discardsRemaining = _challenge.Opponent.DiscardLimit(_challenge.DiscardLimit) + _challenge.ActiveSkills.AddedDiscards;
         _selectedCards.Clear();
+        var draws = _hand.Select((card, index) => (Card: card, Before: _deck.Cards.Count + _hand.Count - index)).ToList();
         ShowHand();
+        if (_rankChoice == null)
+            AnimateDealtCards(new Dictionary<Card, (Vector2 Position, float Angle, Vector2 Scale)>(), draws);
     }
 
     private bool HasValidSelection()
@@ -238,7 +241,8 @@ public partial class Game : CenterContainer
         }
         if (_state is ChallengeState.Shopping or ChallengeState.Map) return;
 
-        _hand = _hand.OrderByDescending(card => card.Rank).ToList();
+        _hand = (_sortBySuit ? _hand.OrderBy(card => card.Suit).ThenByDescending(card => card.Rank) :
+            _hand.OrderByDescending(card => card.Rank)).ToList();
         var enemy = _challenge.Opponent;
         RenderBattle(enemy, enemy.Health - _damageDealt);
         if (lost) ShowDefeat();
@@ -261,6 +265,7 @@ public partial class Game : CenterContainer
     private void UpdateSelection()
     {
         ScorePreview preview;
+        var activeArtifacts = new HashSet<int>();
         int scoringCount = 0;
         var battle = CurrentBattle;
         if (_selectedCards.Count > PlayCardLimit)
@@ -271,14 +276,18 @@ public partial class Game : CenterContainer
         else
         {
             preview = _challenge.ScoreHand(_selectedCards, out var scoring, _hand,
-                playsRemaining: _playsRemaining, battle: battle);
+                playsRemaining: _playsRemaining, battle: battle, activeArtifactSlots: activeArtifacts);
             _scoring = scoring.ToHashSet();
             scoringCount = scoring.Length;
         }
         var hit = _challenge.ResolveHit(preview, battle, _selectedCards.Count, scoringCount);
         RenderPreview(preview, hit);
-        _playHandButton.Disabled = _playsRemaining == 0 || !CanPlaySelection;
-        _discardButton.Disabled = !CanDiscard || !HasValidSelection();
+        HighlightBattleArtifacts(activeArtifacts);
+        _playHandButton.Disabled = _animatingHand || _playsRemaining == 0 || !CanPlaySelection;
+        _discardButton.Disabled = _animatingHand || !CanDiscard || !HasValidSelection();
+        _clearSelection.Disabled = _animatingHand || _selectedCards.Count == 0;
+        _sortRank.Disabled = _animatingHand || !_sortBySuit;
+        _sortSuit.Disabled = _animatingHand || _sortBySuit;
         ArrangeCards();
         RefreshConsumables();
         RefreshActiveSkillButtons();

@@ -22,8 +22,8 @@ public partial class Game
         for (int i = 0; i < _activeSkillButtons.Length; i++)
         {
             int slot = i;
-            var button = ActionButton($"ActiveSkill{i}", "Empty", 240 + i * 232, 188, 224, 42, "294268");
-            button.AddThemeFontSizeOverride("font_size", 14);
+            var button = ActionButton($"ActiveSkill{i}", "Empty", 14, 390 + i * 31, 206, 28, "294268");
+            button.AddThemeFontSizeOverride("font_size", 12);
             button.ClipText = true;
             button.Pressed += () => UseActiveSkill(slot);
             _activeSkillButtons[i] = button;

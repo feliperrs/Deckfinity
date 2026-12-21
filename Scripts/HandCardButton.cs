@@ -41,7 +41,7 @@ public partial class HandCardButton : Button
     private void MoveCard()
     {
         _motion?.Kill();
-        ZIndex = _hovered ? 2 : 0;
+        ZIndex = _hovered ? 2 : ButtonPressed ? 1 : 0;
         float lift = ButtonPressed ? 22 : 0;
         if (_hovered) lift += ButtonPressed ? 5 : 12;
         var target = _rest - new Vector2(0, lift);

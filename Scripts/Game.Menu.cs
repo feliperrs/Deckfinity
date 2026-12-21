@@ -35,6 +35,21 @@ public partial class Game
             GetViewport().SetInputAsHandled();
             return;
         }
+        if (input is InputEventKey { Pressed: true, Echo: false } key && _state == ChallengeState.Playing &&
+            CanManageInventory() && _sellDialog?.Visible != true && _sellConsumable?.Visible != true)
+        {
+            Button shortcut = key.Keycode switch
+            {
+                Key.F => _playHandButton, Key.D => _discardButton, Key.C => _clearSelection,
+                Key.R => _sortRank, Key.S => _sortSuit, Key.H => _pokerHandsButton, _ => null
+            };
+            if (shortcut != null)
+            {
+                GetViewport().SetInputAsHandled();
+                if (!shortcut.Disabled) shortcut.EmitSignal(Button.SignalName.Pressed);
+                return;
+            }
+        }
         if (input is not InputEventKey { Keycode: Key.Escape, Pressed: true, Echo: false } || RunEnded)
             return;
 

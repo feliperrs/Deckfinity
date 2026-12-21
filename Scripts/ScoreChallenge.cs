@@ -200,7 +200,8 @@ public partial class ScoreChallenge
 
     public ScorePreview ScoreHand(IReadOnlyList<Card> cards, out Card[] scoringCards,
         IReadOnlyList<Card> hand = null, int luckyMultiplier = 0, int? playsRemaining = null,
-        ActivationPlan plan = null, BattleContext? battle = null, PlayEffects effects = null, List<ArtifactEffectStatistic> statisticEffects = null)
+        ActivationPlan plan = null, BattleContext? battle = null, PlayEffects effects = null, List<ArtifactEffectStatistic> statisticEffects = null,
+        ISet<int> activeArtifactSlots = null)
     {
         var rules = Rules;
         string combination = HandEvaluator.Evaluate(cards, rules, out var patterns, out scoringCards);
@@ -237,6 +238,7 @@ public partial class ScoreChallenge
                     : item.CompositionInfo() != null ? CompositionBonus(item).Apply(score)
                     : item.MagicArtifactInfo() != null ? score with { Multiplier = score.Multiplier + MagicMult(item, combination) }
                     : item.Apply(score, scoringCards, patterns, rules, plan);
+                if (score != beforeEffect) activeArtifactSlots?.Add(i);
                 if (statisticEffects != null && score != beforeEffect)
                 {
                     var points = StatisticsScale.Hundredths(score.CardPoints) + StatisticsScale.Hundredths(score.HandBonus) -
@@ -245,8 +247,15 @@ public partial class ScoreChallenge
                     statisticEffects.Add(new(item, points, mult, Artifacts[i]));
                 }
             }
+            var beforeEssence = score;
             score = EssenceAt(i).Apply(score);
+            if (score != beforeEssence) activeArtifactSlots?.Add(i);
+            if (activeArtifactSlots != null && ProgressOf(Artifacts[i]).MultiplierBonus > 0) activeArtifactSlots.Add(i);
         }
+        if (activeArtifactSlots != null)
+            foreach (var card in scoringCards)
+                for (int activation = 1; activation < plan.Count(card); activation++)
+                    if (plan.ArtifactSlotSource(card, activation) >= 0) activeArtifactSlots.Add(plan.ArtifactSlotSource(card, activation));
         decimal multiplier = score.Multiplier;
         foreach (var card in scoringCards)
             if (card.Enhancements.Copies(Enhancement.Crystal) > 0)

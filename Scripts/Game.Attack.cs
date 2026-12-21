@@ -13,25 +13,31 @@ public partial class Game
         var effects = new PlayEffects(scoring, roll, _challenge, plan);
         var battle = CurrentBattle;
         var statisticEffects = new System.Collections.Generic.List<ArtifactEffectStatistic>();
+        var activeArtifacts = new System.Collections.Generic.HashSet<int>();
         var preview = _challenge.ScoreHand(_selectedCards, out var scoringCards, _hand, effects.Multiplier,
-            _playsRemaining, plan, battle, effects, statisticEffects);
+            _playsRemaining, plan, battle, effects, statisticEffects, activeArtifacts);
         var enemy = _challenge.Opponent;
         var hit = _challenge.ResolveHit(preview, battle, _selectedCards.Count, scoringCards.Length);
         var hp = System.Numerics.BigInteger.Max(0, enemy.Health - _damageDealt);
         var damage = System.Numerics.BigInteger.Max(0, hit.DamageAmount);
         var appliedDamage = System.Numerics.BigInteger.Min(hp, damage);
 
-        _battle.GetNode<Control>("Trait").Hide();
-        _battle.GetNode<Control>("Passive").Hide();
+        HighlightBattleArtifacts(new System.Collections.Generic.HashSet<int>());
         SetCaption("Selection", preview.Combination);
-        SetCaption("Breakdown", "Card points   0");
-        SetCaption("Score", "Hand Bonus   —");
-        SetCaption("Damage", "Damage   —");
+        SetCaption("AttackZoneTitle", "Resolving attack");
+        SetCaption("Breakdown", "Scoring cards");
+        SetScoreComponent("CardPoints", 0);
+        SetScoreComponent("HandBonus", 0);
+        SetScoreComponent("Multiplier", 0, "×");
+        SetCaption("Score", "Base Score   —");
+        SetCaption("Damage", "—");
+        SetCaption("DamageState", "Resolving…");
 
         var timeline = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         int slot = 0;
         decimal points = 0;
-        float SlotX(int index) => 588 + (index - (_selectedCards.Count - 1) / 2f) * 72;
+        var alreadyPulsed = new System.Collections.Generic.HashSet<int>();
+        float SlotX(int index) => AttackCenterX + (index - (_selectedCards.Count - 1) / 2f) * 76;
         float beat = 0.26f;
         for (int i = 0; i < _hand.Count; i++)
         {
@@ -40,7 +46,7 @@ public partial class Game
             var button = _cards.GetChild<HandCardButton>(i);
             button.ZIndex = 3;
             float x = SlotX(slot++);
-            var target = new Vector2(x, 245) - _cards.Position - button.PivotOffset;
+            var target = new Vector2(x, AttackCenterY) - _cards.Position - button.PivotOffset;
             timeline.TweenProperty(button, "position", target, 0.23);
             timeline.TweenProperty(button, "rotation_degrees", 0f, 0.23);
             timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.23);
@@ -55,20 +61,25 @@ public partial class Game
                 if (activation > 0)
                 {
                     beat += 0.3f;
-                    FloatText(timeline, plan.Source(card, activation), x, 222, 17, "ff9ba6", beat, 0.46);
+                    FloatText(timeline, plan.Source(card, activation), x, 236, 15, "ff9ba6", beat, 0.46);
+                    if (plan.ArtifactSlotSource(card, activation) is int repeatSlot && repeatSlot >= 0)
+                    {
+                        PulseArtifact(timeline, repeatSlot, beat);
+                        alreadyPulsed.Add(repeatSlot);
+                    }
                     beat += 0.23f;
                 }
                 decimal cardPoints = _challenge.ScoringPointsOf(card);
                 points = ScoreMath.Add(points, cardPoints);
                 decimal subtotal = points;
-                timeline.TweenCallback(Callable.From(() => SetCaption("Breakdown", $"Card points   {subtotal}"))).SetDelay(beat);
+                timeline.TweenCallback(Callable.From(() => SetScoreComponent("CardPoints", subtotal))).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.78f, 0.09).SetDelay(beat);
                 timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.1).SetDelay(beat + 0.09);
-                FloatText(timeline, $"+{cardPoints}", x, 180, 20, "ffdc69", beat, 0.43);
+                FloatText(timeline, $"+{CompactNumber(cardPoints)}", x, 218, 20, "8bd9ef", beat, 0.43);
                 if (card.BonusMultiplier > 0)
-                    FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 158, 15, "e5baff", beat, 0.43);
+                    FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 236, 15, "e5baff", beat, 0.43);
                 if (card.Essence == Essence.Iridescent)
-                    FloatText(timeline, "×1.5 mult", x, 136, 16, "ffc0ef", beat, 0.43);
+                    FloatText(timeline, "×1.5 mult", x, 250, 16, "ffc0ef", beat, 0.43);
                 var outcome = effects.Activation(card, activation);
                 if (card.Enhancements.Copies(Enhancement.Crystal) > 0)
                 {
@@ -90,31 +101,47 @@ public partial class Game
 
         if (effects.LuckyCoinBonus > 0)
         {
-            FloatText(timeline, "Lucky Coin +1", 588, 237, 20, "ffdb75", beat, 0.62);
+            FloatText(timeline, "Lucky Coin +1", AttackCenterX, 237, 20, "ffdb75", beat, 0.62);
             beat += 0.65f;
         }
 
-        foreach (decimal factor in effects.OrbRolls.Values)
+        foreach (var (orbSlot, factor) in effects.OrbRolls)
         {
-            FloatText(timeline, FormattableString.Invariant($"Chaos Orb ×{factor}"), 588, 237, 20,
+            PulseArtifact(timeline, orbSlot, beat);
+            alreadyPulsed.Add(orbSlot);
+            FloatText(timeline, FormattableString.Invariant($"Chaos Orb ×{factor}"), AttackCenterX, 237, 20,
                 factor < 1 ? "ff9686" : "e4b4ff", beat, 0.62);
             beat += 0.65f;
         }
 
+        foreach (int artifactSlot in activeArtifacts.Where(index => !alreadyPulsed.Contains(index)).OrderBy(index => index))
+        {
+            PulseArtifact(timeline, artifactSlot, beat);
+            var artifact = _challenge.Artifacts[artifactSlot];
+            FloatText(timeline, artifact.Info().Name, AttackCenterX, 224, 16, "c6efad", beat, 0.43);
+            beat += 0.26f;
+        }
+
         timeline.TweenCallback(Callable.From(() =>
         {
-            SetCaption("Score", $"Hand Bonus   +{hit.HandBonus:0.##}");
-            SetCaption("Breakdown", FormatEnemyBreakdown(hit));
+            SetScoreComponent("CardPoints", hit.CardPoints);
+            SetScoreComponent("HandBonus", hit.HandBonus);
+            SetScoreComponent("Multiplier", hit.Multiplier, "×");
+            SetCaption("Breakdown", "Resolved components");
         })).SetDelay(beat);
         float impact = beat + 0.38f;
         timeline.TweenCallback(Callable.From(() =>
         {
             SetCaption("Score", $"Base Score   {EndlessCampaign.DisplayNumber(preview.TotalAmount)}");
-            SetCaption("Damage", $"Damage   {EndlessCampaign.DisplayNumber(damage)}");
-            SetCaption("Selection", enemy.Description);
-            SetCaption("Coins", $"Coins   {ScoreMath.ClampCoins((long)_challenge.Coins + effects.Coins - effects.PactCost)}");
+            SetCaption("Damage", EndlessCampaign.DisplayNumber(damage));
+            _battle.GetNode<Label>("Damage").TooltipText = $"Actual damage: {damage}";
+            SetCaption("DamageState", damage >= hp ? "FINISHING HIT" : "Damage dealt");
+            SetCaption("AttackZoneTitle", damage >= hp ? "Finishing hit" : "Attack resolved");
+            UpdateBattleCoins(ScoreMath.ClampCoins((long)_challenge.Coins + effects.Coins - effects.PactCost));
         })).SetDelay(impact);
-        FloatText(timeline, $"-{EndlessCampaign.DisplayNumber(damage)}", 588, 183, 36, "ff7969", impact, 0.58);
+        FloatText(timeline, $"-{EndlessCampaign.DisplayNumber(damage)}", 833, 141, 30, "ff8275", impact, 0.58);
+        timeline.TweenProperty(_enemyPortrait, "modulate", new Color("ffb0a6"), 0.08).SetDelay(impact);
+        timeline.TweenProperty(_enemyPortrait, "modulate", Colors.White, 0.28).SetDelay(impact + 0.08);
         timeline.TweenMethod(Callable.From<float>(value =>
         {
             UpdateHealth(enemy, hp - appliedDamage * (int)Math.Clamp(Math.Round(value * 10000), 0, 10000) / 10000);
@@ -152,6 +179,15 @@ public partial class Game
             _challenge.ActiveSkills.ConsumeAttack();
             ReplaceAndAnimate(kept);
         };
+    }
+
+    private void PulseArtifact(Tween timeline, int index, float beat)
+    {
+        var slot = BattleArtifactSlot(index);
+        if (slot == null || !slot.Visible) return;
+        timeline.TweenCallback(Callable.From(() => slot.HighlightActivation(true))).SetDelay(beat);
+        timeline.TweenProperty(slot, "modulate", new Color("d9ffbc"), 0.09).SetDelay(beat);
+        timeline.TweenProperty(slot, "modulate", Colors.White, 0.16).SetDelay(beat + 0.09f);
     }
 
     private void FloatText(Tween timeline, string text, float x, float y, int size, string color, float delay, double duration)
