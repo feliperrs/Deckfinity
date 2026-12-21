@@ -2,12 +2,12 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// The shared face renders existing Artifact and Spell data over independent artwork. It is visually
+// The shared face renders existing Artifact and consumable data over independent artwork. It is visually
 // passive so the containing slot, pack choice or collection card retains all inputs.
 public partial class ArtifactCardFace : Control
 {
     private Artifact? _artifact;
-    private Consumable? _spell;
+    private Consumable? _consumable;
     private ArtifactProgress _progress;
     private ArtifactEssence _essence;
     private string _effect;
@@ -15,6 +15,7 @@ public partial class ArtifactCardFace : Control
     private static readonly Color Gold = new("d9b977");
     private static readonly Color Paper = new("fff2cf");
     private static readonly Color Silver = new("d8efff");
+    private static readonly Color Jade = new("8ef4c4");
 
     public override void _Ready()
     {
@@ -26,7 +27,7 @@ public partial class ArtifactCardFace : Control
     public void Display(Artifact artifact, ArtifactProgress progress = null, ArtifactEssence essence = ArtifactEssence.None, string effect = null)
     {
         _artifact = artifact;
-        _spell = null;
+        _consumable = null;
         _art = ArtifactArt.Get(artifact);
         _progress = progress;
         _essence = essence;
@@ -34,14 +35,14 @@ public partial class ArtifactCardFace : Control
         QueueRedraw();
     }
 
-    public void Display(Consumable spell, string effect = null)
+    public void Display(Consumable item, string effect = null)
     {
         _artifact = null;
-        _spell = spell.IsSpell() ? spell : null;
-        _art = ArtifactArt.Get(spell);
+        _consumable = item;
+        _art = ArtifactArt.Get(item);
         _progress = null;
         _essence = ArtifactEssence.None;
-        _effect = effect ?? spell.Info().Description;
+        _effect = effect ?? item.Info().Description;
         QueueRedraw();
     }
 
@@ -67,18 +68,20 @@ public partial class ArtifactCardFace : Control
         face.MoveToFront();
     }
 
-    internal static ArtifactCardFace SetSpellPreview(Control parent, Consumable? item, string effect = null,
+    internal static ArtifactCardFace SetConsumablePreview(Control parent, Consumable? item, string effect = null,
         float inset = 0, Rect2? bounds = null)
     {
-        var face = parent.GetNodeOrNull<ArtifactCardFace>("SpellArtFace");
-        if (!item.HasValue || !item.Value.IsSpell())
+        string name = item.HasValue ? item.Value.IsSpell() ? "SpellArtFace" : "ConstellationArtFace" : null;
+        foreach (string other in new[] { "SpellArtFace", "ConstellationArtFace" })
         {
-            if (face != null) { parent.RemoveChild(face); face.QueueFree(); }
-            return null;
+            if (other != name && parent.GetNodeOrNull<ArtifactCardFace>(other) is ArtifactCardFace previous)
+            { parent.RemoveChild(previous); previous.QueueFree(); }
         }
+        if (name == null) return null;
+        var face = parent.GetNodeOrNull<ArtifactCardFace>(name);
         if (face == null)
         {
-            face = new ArtifactCardFace { Name = "SpellArtFace", MouseFilter = MouseFilterEnum.Ignore };
+            face = new ArtifactCardFace { Name = name, MouseFilter = MouseFilterEnum.Ignore };
             parent.AddChild(face);
         }
         if (bounds is Rect2 rect)
@@ -101,21 +104,22 @@ public partial class ArtifactCardFace : Control
 
     public override void _Draw()
     {
-        bool spell = _spell.HasValue;
-        if ((!_artifact.HasValue && !spell) || Size.X <= 4 || Size.Y <= 4) return;
-        var trim = spell ? Silver : Gold;
-        var paper = spell ? Silver : Paper;
+        bool spell = _consumable?.IsSpell() == true;
+        bool constellation = _consumable.HasValue && !spell;
+        if ((!_artifact.HasValue && !_consumable.HasValue) || Size.X <= 4 || Size.Y <= 4) return;
+        var trim = constellation ? Jade : spell ? Silver : Gold;
+        var paper = constellation ? new Color("dcfff0") : spell ? Silver : Paper;
         float width = Size.X, height = Size.Y;
         Rect2 Area(float x, float y, float w, float h) => new(width * x, height * y, width * w, height * h);
         var bounds = new Rect2(Vector2.Zero, Size);
-        if ((spell ? ArtifactArt.SpellFrame : ArtifactArt.Frame) is Texture2D frame) DrawTextureRect(frame, bounds, false);
+        if ((constellation ? ArtifactArt.ConstellationFrame : spell ? ArtifactArt.SpellFrame : ArtifactArt.Frame) is Texture2D frame) DrawTextureRect(frame, bounds, false);
         else
         {
             var skin = new StyleBoxFlat { BgColor = new Color("121a2c"), BorderColor = trim };
             skin.SetCornerRadiusAll(4);
             skin.SetBorderWidthAll(2);
             DrawStyleBox(skin, bounds);
-            DrawRect(Area(.035f, .04f, .93f, .09f), new Color(spell ? "221b72" : "4b202b"));
+            DrawRect(Area(.035f, .04f, .93f, .09f), new Color(constellation ? "14543e" : spell ? "221b72" : "4b202b"));
             DrawRect(Area(.045f, .77f, .91f, .19f), new Color("121a2c"));
             DrawLine(new(width * .07f, height * .77f), new(width * .93f, height * .77f), trim);
         }
@@ -132,16 +136,16 @@ public partial class ArtifactCardFace : Control
         }
         else
         {
-            DrawRect(artBounds, new Color(spell ? "242967" : _artifact.Value.Info().Color).Darkened(.4f));
-            FitLine(spell ? "✦" : _artifact.Value.Info().Symbol, artBounds, Mathf.Max(10, (int)(width * .30f)), paper);
+            DrawRect(artBounds, new Color(constellation ? "165746" : spell ? "242967" : _artifact.Value.Info().Color).Darkened(.4f));
+            FitLine(_consumable.HasValue ? "✦" : _artifact.Value.Info().Symbol, artBounds, Mathf.Max(10, (int)(width * .30f)), paper);
         }
 
-        string name = spell ? _spell.Value.DisplayName() : _artifact.Value.Info().Name;
+        string name = _consumable?.DisplayName() ?? _artifact.Value.Info().Name;
         FitLine(name.ToUpperInvariant(), Area(.095f, .022f, .81f, .082f), Mathf.Clamp((int)(width * .105f), 6, 48), paper);
-        var badge = Area(.15f, .655f, .70f, .085f);
-        DrawRect(badge, new Color(spell ? "211c69ee" : "411e27ee"));
+        var badge = constellation ? Area(.065f, .655f, .87f, .085f) : Area(.15f, .655f, .70f, .085f);
+        DrawRect(badge, new Color(constellation ? "104a39ee" : spell ? "211c69ee" : "411e27ee"));
         DrawRect(badge, trim, false, Mathf.Max(1, width * .012f));
-        FitLine(spell ? "SPELL" : "ARTIFACT", badge, Mathf.Clamp((int)(width * .12f), 6, 38), paper);
+        FitLine(constellation ? "CONSTELLATION" : spell ? "SPELL" : "ARTIFACT", badge, Mathf.Clamp((int)(width * .12f), 6, 38), paper);
         if (width >= 48)
         {
             DrawEffect(Area(.075f, .785f, .85f, .135f), Mathf.Clamp((int)(width * .095f), 6, 45), paper);
@@ -149,6 +153,9 @@ public partial class ArtifactCardFace : Control
                 FitLine($"LV. {_progress.Level} · P{ProgressionUi.Compact(_progress.Prestige)}", Area(.14f, .925f, .72f, .055f),
                     Mathf.Clamp((int)(width * .075f), 5, 32), Paper);
         }
+        if (constellation)
+            FitLine(new string('★', _consumable.Value.Tier()), Area(.14f, .925f, .72f, .055f),
+                Mathf.Clamp((int)(width * .085f), 5, 32), paper);
         if (_essence != ArtifactEssence.None)
         {
             var color = _essence switch

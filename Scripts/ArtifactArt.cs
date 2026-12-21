@@ -13,10 +13,12 @@ internal static class ArtifactArt
     private static bool _frameLoaded;
     private static Texture2D _spellFrame;
     private static bool _spellFrameLoaded;
+    private static Texture2D _constellationFrame;
+    private static bool _constellationFrameLoaded;
 
     internal static Texture2D Get(Artifact artifact) => Get("Artifacts", (int)artifact);
 
-    internal static Texture2D Get(Consumable spell) => spell.IsSpell() ? Get("Spells", (int)spell) : null;
+    internal static Texture2D Get(Consumable item) => Get(item.IsSpell() ? "Spells" : "Constellations", (int)item);
 
     private static Texture2D Get(string category, int id)
     {
@@ -56,6 +58,15 @@ internal static class ArtifactArt
         {
             if (!_spellFrameLoaded) { _spellFrame = Load("Spells", "Frame.png", true); _spellFrameLoaded = true; }
             return _spellFrame;
+        }
+    }
+
+    internal static Texture2D ConstellationFrame
+    {
+        get
+        {
+            if (!_constellationFrameLoaded) { _constellationFrame = Load("Constellations", "Frame.png", true); _constellationFrameLoaded = true; }
+            return _constellationFrame;
         }
     }
 

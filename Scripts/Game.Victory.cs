@@ -6,6 +6,7 @@ public partial class Game
 {
     private Control _victory;
     private ArtifactCardFace _legacyArt;
+    private ArtifactCardFace _wisdomArt;
     private Button _next, _victoryMenu, _victoryGear;
     private Button _experienceButton;
     private AcceptDialog _experienceDialog;
@@ -43,6 +44,8 @@ public partial class Game
         var panel = Place(new Panel(), "Panel", 238, 31, 484, 478, _victory);
         _legacyArt = Place(new ArtifactCardFace { Visible = false, MouseFilter = MouseFilterEnum.Ignore },
             "LegacyArtifactArt", 69, 177, 120, 160, _victory);
+        _wisdomArt = Place(new ArtifactCardFace { Visible = false, MouseFilter = MouseFilterEnum.Ignore },
+            "WisdomConstellationArt", 771, 177, 120, 160, _victory);
         var frame = CardStyle("0a1629f8");
         frame.SetBorderWidthAll(3);
         frame.BorderColor = new Color("efbf68");
@@ -158,10 +161,13 @@ public partial class Game
         _victory.GetNode<Label>("DifficultyValue").Visible = campaignBonus > 0;
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :
             reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
-        _legacyArt.Visible = reward.Legacy.HasValue || reward.Gift is Consumable giftSpell && giftSpell.IsSpell();
+        _legacyArt.Visible = reward.Legacy.HasValue || reward.Gift.HasValue;
         if (reward.Legacy is Artifact received) _legacyArt.Display(received, _challenge.ProgressOf(received));
-        else if (reward.Gift is Consumable receivedSpell && receivedSpell.IsSpell())
-            _legacyArt.Display(receivedSpell, _challenge.ConsumableDescription(receivedSpell));
+        else if (reward.Gift is Consumable receivedGift)
+            _legacyArt.Display(receivedGift, _challenge.ConsumableDescription(receivedGift));
+        _wisdomArt.Visible = reward.WisdomCard.HasValue && reward.WisdomGranted > 0;
+        if (_wisdomArt.Visible)
+            _wisdomArt.Display(reward.WisdomCard.Value, _challenge.ConsumableDescription(reward.WisdomCard.Value));
         Set("Wisdom", reward.WisdomCard is Consumable card
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")

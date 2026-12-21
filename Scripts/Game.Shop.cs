@@ -193,11 +193,11 @@ public partial class Game
         ArtifactCardFace.SetPreview(face, offer.Artifact, offer.Artifact.HasValue ? _challenge.ProgressOf(offer.Artifact.Value) : null, offer.Finish);
         if (face.GetNodeOrNull<ArtifactCardFace>("ArtifactArtFace") is ArtifactCardFace illustrated)
             illustrated.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
-        var spellFace = ArtifactCardFace.SetSpellPreview(face, offer.Consumable,
-            offer.Consumable is Consumable spellItem && spellItem.IsSpell() ? _challenge.ConsumableDescription(spellItem) : null);
-        if (spellFace != null) spellFace.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
+        var consumableFace = ArtifactCardFace.SetConsumablePreview(face, offer.Consumable,
+            offer.Consumable is Consumable itemPreview ? _challenge.ConsumableDescription(itemPreview) : null);
+        if (consumableFace != null) consumableFace.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
         foreach (var key in new[] { "Kind", "Name", "Effect" })
-            face.GetNode<Label>(key).Visible = offer.Playing == null && !offer.Artifact.HasValue && spellFace == null;
+            face.GetNode<Label>(key).Visible = offer.Playing == null && !offer.Artifact.HasValue && consumableFace == null;
         var description = face.GetNode<Label>("Effect");
         buy.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
@@ -246,7 +246,7 @@ public partial class Game
             var item = offer.Consumable.Value;
             bool spell = item.IsSpell();
             kind = spell ? "SPELL" : "CONSTELLATION";
-            color = spell ? "155461" : "493676";
+            color = spell ? "155461" : "14543e";
             name = item.DisplayName();
             effect = _challenge.ConsumableDescription(item);
             price = _challenge.CardPrice(item.Info().Price);

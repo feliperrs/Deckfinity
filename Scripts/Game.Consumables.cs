@@ -161,17 +161,17 @@ public partial class Game
             title.Show();
             if (start + i >= items.Count)
             {
-                ArtifactCardFace.SetSpellPreview(slot, null);
+                ArtifactCardFace.SetConsumablePreview(slot, null);
                 title.Text = "·";
                 slot.TooltipText = "";
                 continue;
             }
             var item = items[start + i];
             title.Text = item.DisplayName();
-            var spellBounds = new Vector2((slot.Size.Y - 26) * 0.75f, slot.Size.Y - 26);
-            var spellFace = ArtifactCardFace.SetSpellPreview(slot, item, _challenge.ConsumableDescription(item),
-                bounds: new Rect2(new Vector2((slot.Size.X - spellBounds.X) / 2, 0), spellBounds));
-            if (spellFace != null)
+            var previewSize = new Vector2((slot.Size.Y - 26) * 0.75f, slot.Size.Y - 26);
+            var consumableFace = ArtifactCardFace.SetConsumablePreview(slot, item, _challenge.ConsumableDescription(item),
+                bounds: new Rect2(new Vector2((slot.Size.X - previewSize.X) / 2, 0), previewSize));
+            if (consumableFace != null)
             {
                 title.Hide();
                 var buttonWidth = (slot.Size.X - 4) / 2;
@@ -220,7 +220,7 @@ public partial class Game
             use.AddThemeFontSizeOverride("font_size", visible == 3 && item.IsEconomy() ? 11 : 13);
             sell.Text = $"Sell · {_challenge.SalePrice(item.Info().Resale)}";
             sell.TooltipText = $"Sell {item.DisplayName()} for {_challenge.SalePrice(item.Info().Resale)} coins";
-            if (spellFace != null)
+            if (consumableFace != null)
             {
                 use.AddThemeFontSizeOverride("font_size", 10);
                 sell.AddThemeFontSizeOverride("font_size", 10);

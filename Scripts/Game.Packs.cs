@@ -14,7 +14,7 @@ public partial class Game
         PackKind.Spell => "136166",
         PackKind.ForbiddenMagic => "702342",
         PackKind.PlayingCard => "205179",
-        _ => "503887"
+        _ => "14543e"
     };
 
     private static string PackSymbol(PackKind kind) => kind switch
@@ -184,10 +184,10 @@ public partial class Game
             if (block != null) button.TooltipText = block;
             SetPlayingCardPreview(button, card.Playing, new Vector2(14, 15), 1.5f);
             ArtifactCardFace.SetPreview(button, card.Artifact, card.Artifact.HasValue ? _challenge.ProgressOf(card.Artifact.Value) : null, card.Finish, inset: 8);
-            var spellFace = ArtifactCardFace.SetSpellPreview(button, card.Consumable,
-                card.Consumable is Consumable spell && spell.IsSpell() ? _challenge.ConsumableDescription(spell) : null, inset: 8);
+            var consumableFace = ArtifactCardFace.SetConsumablePreview(button, card.Consumable,
+                card.Consumable is Consumable consumable ? _challenge.ConsumableDescription(consumable) : null, inset: 8);
             foreach (var label in new[] { "Symbol", "Name", "Effect" })
-                button.GetNode<Label>(label).Visible = card.Playing == null && !card.Artifact.HasValue && spellFace == null;
+                button.GetNode<Label>(label).Visible = card.Playing == null && !card.Artifact.HasValue && consumableFace == null;
             if (card.Playing != null) continue;
             var artifact = card.Artifact?.Info();
             if (_challenge.ArtifactStatus(card.Artifact) is string status)
@@ -201,7 +201,7 @@ public partial class Game
             button.GetNode<Label>("Effect").Text = artifact?.Effect ?? magic?.Effect ??
                 _challenge.ConsumableDescription(card.Consumable.Value).Replace("\n", " ");
             if (artifact != null) button.TooltipText = $"{artifact.Name}\n{artifact.Effect}\n{button.TooltipText}".TrimEnd();
-            if (spellFace != null) button.TooltipText = $"{name}\n{_challenge.ConsumableDescription(card.Consumable.Value)}";
+            if (consumableFace != null) button.TooltipText = $"{name}\n{_challenge.ConsumableDescription(card.Consumable.Value)}";
         }
         if (pack.Kind == PackKind.ForbiddenMagic && opening.Claimed > 0 && _challenge.LastEssenceCast != null)
             _packHint.Text = $"{_challenge.LastEssenceCast}     ·     Choose your next card";

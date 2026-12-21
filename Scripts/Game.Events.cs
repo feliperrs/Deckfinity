@@ -7,7 +7,7 @@ public partial class Game
     private Control _eventScreen;
     private Label _eventTitle, _eventDescription, _eventStatus;
     private readonly Button[] _eventChoices = new Button[2];
-    private ArtifactCardFace _eventSpellArt;
+    private ArtifactCardFace _eventConsumableArt;
     private Button _eventContinue, _eventRetry;
     private AcceptDialog _eventHistoryDialog;
     private RichTextLabel _eventHistoryText;
@@ -32,8 +32,8 @@ public partial class Game
         _eventDescription.Size = new Vector2(664, 92);
         _eventDescription.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _eventDescription.VerticalAlignment = VerticalAlignment.Center;
-        _eventSpellArt = Place(new ArtifactCardFace { Visible = false, MouseFilter = MouseFilterEnum.Ignore },
-            "SpellReward", 312, 181, 100, 134, panel);
+        _eventConsumableArt = Place(new ArtifactCardFace { Visible = false, MouseFilter = MouseFilterEnum.Ignore },
+            "ConsumableReward", 312, 181, 100, 134, panel);
         for (int i = 0; i < 2; i++)
         {
             int choice = i;
@@ -55,7 +55,7 @@ public partial class Game
 
     private void ShowPendingEvent()
     {
-        _eventSpellArt.Hide();
+        _eventConsumableArt.Hide();
         var pending = _challenge.PendingEvent;
         if (pending == null) return;
         var info = CampaignEvents.Info(pending.Kind);
@@ -124,12 +124,11 @@ public partial class Game
             _eventContinue.Show();
             _eventContinue.GrabFocus();
             _eventStatus.Text = $"Event completed · Coin balance: {_challenge.Coins}";
-            _eventSpellArt.Visible = claimed.Outcome.Consumable is Consumable reward && reward.IsSpell();
-            if (_eventSpellArt.Visible)
+            _eventConsumableArt.Visible = claimed.Outcome.Consumable.HasValue;
+            if (claimed.Outcome.Consumable is Consumable reward)
             {
-                var spell = claimed.Outcome.Consumable.Value;
-                _eventSpellArt.Display(spell, _challenge.ConsumableDescription(spell));
-                _eventSpellArt.TooltipText = $"{spell.DisplayName()}\n{_challenge.ConsumableDescription(spell)}";
+                _eventConsumableArt.Display(reward, _challenge.ConsumableDescription(reward));
+                _eventConsumableArt.TooltipText = $"{reward.DisplayName()}\n{_challenge.ConsumableDescription(reward)}";
             }
             WriteCurrentRun();
         }

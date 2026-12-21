@@ -48,7 +48,7 @@ public partial class Game
         {
             var offers = _challenge.SpellOptions(item);
             var buttons = new Button[offers.Length];
-            string ColorFor(int i) => offers[i].Artifact?.Info().Color ?? "48328c";
+            string ColorFor(int i) => offers[i].Artifact?.Info().Color ?? "14543e";
             for (int i = 0; i < offers.Length; i++)
             {
                 int index = i;
@@ -73,6 +73,11 @@ public partial class Game
                 {
                     foreach (string key in new[] { "Symbol", "Name", "Effect" }) card.GetNode<Label>(key).Hide();
                     ArtifactCardFace.SetPreview(card, artifactId, _challenge.ProgressOf(artifactId), offer.Finish, inset: 5);
+                }
+                else if (offer.Consumable is Consumable consumable)
+                {
+                    foreach (string key in new[] { "Symbol", "Name", "Effect" }) card.GetNode<Label>(key).Hide();
+                    ArtifactCardFace.SetConsumablePreview(card, consumable, effect, inset: 5);
                 }
                 card.Pressed += () =>
                 {

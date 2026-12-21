@@ -4,7 +4,7 @@ using System.Linq;
 
 public enum AlbumSection { Artifacts, Spells, Constellations, Blessings, ForbiddenMagic }
 public record AlbumEntry(int Id, string Name, string Effect, string Category, int Price, string Color,
-    string Symbol = null, Artifact? Artifact = null, int Tier = 0, Consumable? Spell = null);
+    string Symbol = null, Artifact? Artifact = null, int Tier = 0, Consumable? Spell = null, Consumable? Constellation = null);
 
 public partial class ArtifactCollection : Control
 {
@@ -46,7 +46,8 @@ public partial class ArtifactCollection : Control
                 Suit.Hearts => "♥", Suit.Clubs => "♣", Suit.Diamonds => "♦", Suit.Spades => "♠", _ => null
             };
             return new AlbumEntry((int)(spells ? item : item.BaseStar()), item.DisplayName(), info.Description, spells ? "Spell" : "Constellation",
-                info.Price, spells ? "127672" : "48328c", symbol, Tier: spells ? 0 : item.Tier(), Spell: spells ? item : null);
+                info.Price, spells ? "127672" : "48328c", symbol, Tier: spells ? 0 : item.Tier(),
+                Spell: spells ? item : null, Constellation: spells ? null : item);
         }).ToArray();
     }
     private int Pages => (Catalog.Length + PageSize - 1) / PageSize;
