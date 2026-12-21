@@ -17,6 +17,7 @@ public partial class ActiveSkillsView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(920, 0);
+        Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 10);
         var heading = new Label { Text = "Active Skills", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 32);
@@ -29,13 +30,14 @@ public partial class ActiveSkillsView : VBoxContainer
         foreach (var branch in Enum.GetValues<ActiveSkillBranch>())
         {
             var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 5);
+            column.AddThemeConstantOverride("separation", 1);
             columns.AddChild(column);
             var title = new Label { Text = branch.ToString(), HorizontalAlignment = HorizontalAlignment.Center };
             title.AddThemeFontSizeOverride("font_size", 18);
             column.AddChild(title);
             for (int rank = 1; rank <= 3; rank++)
             {
+                if (rank > 1) ProgressionUi.Connect(column);
                 var skill = ActiveSkillTree.SkillAt(branch, rank);
                 var button = new Button { CustomMinimumSize = new Vector2(0, 66), ClipText = true };
                 button.AddThemeFontSizeOverride("font_size", 13);
@@ -161,10 +163,9 @@ public partial class ActiveSkillsView : VBoxContainer
             int cost = ActiveSkillTree.Cost(skill);
             bool learned = tree.Learned.Contains(skill), available = tree.CanLearn(skill);
             var node = _skills[(int)skill];
-            node.Text = $"{info.Name}\n{info.Effect}\n{(learned ? "Learned" : available ? $"Learn · {cost} pt" : $"Locked · {cost} pt")}";
+            node.Text = $"{info.Name}\n{ProgressionUi.WrapWords(info.Effect, 26)}\n{(learned ? cost == 3 ? "Mastered" : "Learned" : available ? $"Learn · {cost} pt" : $"Locked · {cost} pt")}";
             node.TooltipText = info.Effect + (cost > 1 ? $"\nRequires {ActiveSkillTree.Info((ActiveSkill)((int)skill - 1)).Name}" : "");
-            node.Disabled = !available;
-            node.Modulate = learned ? new Color("9be5bd") : Colors.White;
+            ProgressionUi.Skill(node, learned, available, learned && cost == 3);
         }
         for (int i = 0; i < _slots.Length; i++)
         {

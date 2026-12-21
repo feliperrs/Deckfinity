@@ -5,10 +5,14 @@ public partial class DeckSkillsView : VBoxContainer
 {
     public DeckKind Kind { get; set; }
     public bool Demo { get; set; }
+    public bool AllowDeckSelection { get; set; }
     public event Action Closed;
 
     private EquipmentInventory _profile;
     private Label _summary, _status, _bonuses;
+    private Label _xp;
+    private ProgressBar _xpBar;
+    private OptionButton _deckSelector;
     private Button _reset, _prestige, _testExperience;
     private ConfirmationDialog _confirmation, _prestigeConfirmation;
     private DeckProgress _pendingPrestige;
@@ -17,14 +21,27 @@ public partial class DeckSkillsView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(920, 0);
+        Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = Demo ? "Deck Skills Demo (Test)" : "Deck Skills", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 28);
         AddChild(heading);
+        if (AllowDeckSelection)
+        {
+            _deckSelector = new OptionButton { CustomMinimumSize = new Vector2(270, 30), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+            foreach (var kind in DeckCatalog.Kinds) _deckSelector.AddItem(DeckCatalog.Info(kind).Name, (int)kind);
+            _deckSelector.Select((int)Kind);
+            _deckSelector.ItemSelected += index => { Kind = (DeckKind)_deckSelector.GetItemId((int)index); if (_profile != null) Refresh(); };
+            AddChild(_deckSelector);
+        }
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
         AddChild(_summary);
         _bonuses = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
         AddChild(_bonuses);
+        _xp = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        AddChild(_xp);
+        _xpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 12) };
+        AddChild(_xpBar);
 
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", 8);
@@ -32,7 +49,7 @@ public partial class DeckSkillsView : VBoxContainer
         foreach (var branch in Enum.GetValues<DeckSkillBranch>())
         {
             var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 4);
+            column.AddThemeConstantOverride("separation", 1);
             columns.AddChild(column);
             var title = new Label { Text = branch.ToString(), HorizontalAlignment = HorizontalAlignment.Center };
             title.AddThemeFontSizeOverride("font_size", 18);
@@ -40,7 +57,8 @@ public partial class DeckSkillsView : VBoxContainer
             for (int rank = 1; rank <= DeckSkillTree.MaxRank; rank++)
             {
                 int selectedRank = rank;
-                var button = new Button { CustomMinimumSize = new Vector2(0, 50), ClipText = true };
+                if (rank > 1) ProgressionUi.Connect(column);
+                var button = new Button { CustomMinimumSize = new Vector2(0, 52), ClipText = true };
                 button.AddThemeFontSizeOverride("font_size", 12);
                 button.Pressed += () => Learn(branch, selectedRank);
                 _nodes[(int)branch, rank - 1] = button;
@@ -140,11 +158,23 @@ public partial class DeckSkillsView : VBoxContainer
     private void Refresh()
     {
         var deck = _profile.DeckAt(Kind);
+        bool unlocked = _profile.IsDeckUnlocked(Kind);
+        if (_deckSelector != null)
+            foreach (var kind in DeckCatalog.Kinds)
+            {
+                int index = _deckSelector.GetItemIndex((int)kind);
+                _deckSelector.SetItemText(index, DeckCatalog.Info(kind).Name + (_profile.IsDeckUnlocked(kind) ? "" : " · Locked"));
+                _deckSelector.SetItemTooltip(index, DeckCatalog.Info(kind).Requirement);
+            }
+        int required = DeckProgression.RequiredExperience(deck.Level);
+        _xp.Text = required == 0 ? "Max level · Prestige available" : $"XP {deck.Experience}/{required} · {required - deck.Experience} to next";
+        _xpBar.MaxValue = Math.Max(1, required);
+        _xpBar.Value = required == 0 ? 1 : deck.Experience;
         _summary.Text = $"{deck.Name} · Lv. {deck.Level} · P{deck.Prestige} · Points: {deck.AvailableSkillPoints} available / {deck.Skills.Spent} invested · Credits: {_profile.Credits}";
         _summary.TooltipText = _summary.Text;
         _bonuses.Text = $"Score bonus {deck.ScoreBonusDisplay} · Permanent {deck.PrestigeBonusDisplay} · Next prestige {deck.NextPrestigeBonusDisplay}";
         _bonuses.TooltipText = _bonuses.Text;
-        _status.Text = Demo ? "Isolated test profile. Changes are discarded on exit." : "Learned skills apply at the next encounter. Redistribute between runs.";
+        _status.Text = Demo ? "Isolated test profile. Changes are discarded on exit." : !unlocked ? $"Locked · {DeckCatalog.Info(Kind).Requirement}" : "Learned skills apply at the next encounter. Redistribute between runs.";
         foreach (var branch in Enum.GetValues<DeckSkillBranch>())
         {
             int learned = deck.Skills.Rank(branch);
@@ -152,18 +182,17 @@ public partial class DeckSkillsView : VBoxContainer
             {
                 var button = _nodes[(int)branch, rank - 1];
                 bool acquired = rank <= learned;
-                bool available = rank == learned + 1 && DeckSkillTree.CanLearn(deck, branch);
+                bool available = unlocked && rank == learned + 1 && DeckSkillTree.CanLearn(deck, branch);
                 string effect = DeckSkillTree.Effect(branch, rank);
-                string status = acquired ? "Learned" : available ? $"Learn · {rank} pt" : $"Locked · {rank} pt";
+                string status = acquired ? rank == DeckSkillTree.MaxRank ? "Mastered" : "Learned" : available ? $"Learn · {rank} pt" : $"Locked · {rank} pt";
                 string displayEffect = effect.Replace(" after discard", "\nafter discard");
                 button.Text = $"{rank}. {displayEffect}\n{status}";
                 button.TooltipText = $"{branch} {rank}: {effect}\n{status}" + (rank > 1 ? $"\nRequires {branch} {rank - 1}" : "");
-                button.Disabled = !available;
-                button.Modulate = acquired ? new Color("9be5bd") : Colors.White;
+                ProgressionUi.Skill(button, acquired, available, acquired && rank == DeckSkillTree.MaxRank);
             }
         }
-        _reset.Disabled = deck.Skills.Spent == 0 || _profile.Credits < DeckSkillTree.ResetPrice;
-        _prestige.Disabled = deck.Level != DeckProgression.MaxLevel;
+        _reset.Disabled = !unlocked || deck.Skills.Spent == 0 || _profile.Credits < DeckSkillTree.ResetPrice;
+        _prestige.Disabled = !unlocked || deck.Level != DeckProgression.MaxLevel;
         _prestige.TooltipText = DeckProgression.PrestigePreview(deck) + (_prestige.Disabled ? "\nRequires level 100." : "");
         if (_testExperience != null) _testExperience.Disabled = deck.Level == DeckProgression.MaxLevel;
     }

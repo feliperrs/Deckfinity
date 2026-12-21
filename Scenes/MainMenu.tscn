@@ -72,7 +72,7 @@ text = "Passive Skills"
 custom_minimum_size = Vector2(210, 32)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Player Progression"
+text = "Progression"
 
 [node name="EquipmentDemoButton" type="Button" parent="Layout"]
 visible = false

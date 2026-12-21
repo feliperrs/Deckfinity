@@ -8,6 +8,8 @@ public partial class EquipmentInventoryView : Control
     public event Action Closed;
     public EquipmentItem Offer { get; set; }
     public EquipmentStone StoneOffer { get; set; }
+    public bool InitialStones { get; set; }
+    public event Action<bool> StoneScreenChanged;
     internal EquipmentInventory DemoInventory { get; set; }
 
     private EquipmentInventory _inventory;
@@ -15,8 +17,15 @@ public partial class EquipmentInventoryView : Control
     private Button _stonesButton, _skillsButton;
     private readonly Button[] _slots = new Button[10];
     private readonly List<Guid> _visibleItems = new();
-    private OptionButton _slotFilter, _rarityFilter, _sort;
-    private ItemList _list;
+    private OptionButton _slotFilter, _rarityFilter, _sort, _levelFilter, _prestigeFilter;
+    private LineEdit _search;
+    private GridContainer _list;
+    private Label _totals;
+    private ButtonGroup _itemGroup;
+    private const int InventoryPageSize = 6;
+    private int _equipmentPage;
+    private Label _equipmentPageLabel;
+    private Button _equipmentPrevious, _equipmentNext, _prestigeEquipment;
     private Label _capacity, _credits, _name, _meta, _experience, _stats, _nextStats, _comparison, _offerText, _message;
     private ProgressBar _experienceBar;
     private Button _equip, _offHand, _unequip, _sell, _buy;
@@ -27,6 +36,7 @@ public partial class EquipmentInventoryView : Control
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(960, 540);
+        Theme = ProgressionUi.Theme();
         _gearContent = new Control { Size = new Vector2(960, 540) };
         AddChild(_gearContent);
         Place(new ColorRect { Color = new Color("071427") }, 0, 0, 960, 540);
@@ -39,18 +49,43 @@ public partial class EquipmentInventoryView : Control
         PanelAt(12, 65, 278, 431);
         PanelAt(300, 65, 321, 431);
         PanelAt(631, 65, 317, 431);
-        Text("Equipped", 25, 72, 250, 24, 18, "93e9dc");
+        Text("Loadout", 25, 72, 85, 24, 18, "93e9dc");
         _skillsButton = ButtonAt("Skills", 106, 69, 70, 27);
         _skillsButton.Pressed += OpenSkillScreen;
         _stonesButton = ButtonAt("Stones", 180, 69, 98, 27);
         _stonesButton.Pressed += OpenStoneScreen;
-        foreach (var slot in Enum.GetValues<EquipmentSlot>())
+        var mannequin = Place(new Control { MouseFilter = MouseFilterEnum.Ignore }, 116, 100, 70, 274);
+        mannequin.Draw += () =>
         {
-            var button = ButtonAt("", 24, 100 + (int)slot * 38, 254, 34);
+            var color = new Color("536174");
+            var rim = new Color("ac9270");
+            mannequin.DrawCircle(new Vector2(35, 24), 16, color);
+            mannequin.DrawArc(new Vector2(35, 24), 16, 0, Mathf.Tau, 32, rim, 1.5f, true);
+            mannequin.DrawColoredPolygon(new Vector2[] { new(17, 46), new(53, 46), new(61, 79), new(50, 130), new(20, 130), new(9, 79) }, color);
+            mannequin.DrawLine(new Vector2(15, 53), new Vector2(4, 117), rim, 5, true);
+            mannequin.DrawLine(new Vector2(55, 53), new Vector2(66, 117), rim, 5, true);
+            mannequin.DrawLine(new Vector2(25, 132), new Vector2(19, 219), color, 14, true);
+            mannequin.DrawLine(new Vector2(45, 132), new Vector2(51, 219), color, 14, true);
+            mannequin.DrawLine(new Vector2(19, 219), new Vector2(10, 230), rim, 7, true);
+            mannequin.DrawLine(new Vector2(51, 219), new Vector2(60, 230), rim, 7, true);
+        };
+        var left = new[] { EquipmentSlot.Head, EquipmentSlot.LeftHand, EquipmentSlot.Chest, EquipmentSlot.LeftFoot, EquipmentSlot.MainWeapon };
+        var right = new[] { EquipmentSlot.Eyewear, EquipmentSlot.RightHand, EquipmentSlot.Legs, EquipmentSlot.RightFoot, EquipmentSlot.OffHand };
+        foreach (var side in new[] { left, right })
+        for (int row = 0; row < side.Length; row++)
+        {
+            var slot = side[row];
+            var button = ButtonAt("", side == left ? 22 : 184, 102 + row * 54, 95, 49);
+            button.AddThemeFontSizeOverride("font_size", 10);
             button.Pressed += () => SelectSlot(slot);
             _slots[(int)slot] = button;
         }
-        Text("Off-Hand: weapon at 50% or shield at full power.", 24, 480, 254, 16, 10, "aebbc9");
+        Text("Total equipment bonuses", 24, 375, 254, 22, 14, "ffda85");
+        _totals = Text("", 24, 400, 254, 67, 12, "c0d8e7");
+        _totals.MouseFilter = MouseFilterEnum.Stop;
+        _totals.MaxLinesVisible = 4;
+        _totals.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        Text("Off-Hand: ½ weapon or full shield", 24, 475, 254, 16, 11, "aebbc9");
 
         _slotFilter = Place(new OptionButton(), 310, 76, 148, 32);
         _slotFilter.AddItem("All slots");
@@ -58,15 +93,31 @@ public partial class EquipmentInventoryView : Control
         _rarityFilter = Place(new OptionButton(), 463, 76, 148, 32);
         _rarityFilter.AddItem("All rarities");
         foreach (var rarity in Enum.GetValues<EquipmentRarity>()) _rarityFilter.AddItem(rarity.ToString());
-        _sort = Place(new OptionButton(), 310, 113, 301, 32);
-        foreach (string order in new[] { "Rarity: high to low", "Level: high to low", "Prestige: high to low", "Potency: high to low" })
+        _search = Place(new LineEdit { Name = "EquipmentSearch", PlaceholderText = "Search equipment", ClearButtonEnabled = true }, 310, 112, 301, 30);
+        _levelFilter = Place(new OptionButton { FitToLongestItem = false }, 310, 146, 148, 29);
+        _prestigeFilter = Place(new OptionButton { FitToLongestItem = false }, 463, 146, 148, 29);
+        ProgressionUi.AddLevelOptions(_levelFilter);
+        ProgressionUi.AddPrestigeOptions(_prestigeFilter);
+        _sort = Place(new OptionButton(), 310, 179, 301, 30);
+        foreach (string order in new[] { "Rarity: high to low", "Level: high to low", "Prestige: high to low", "Potency: high to low", "Value: high to low" })
             _sort.AddItem(order);
-        _slotFilter.ItemSelected += _ => Refresh();
-        _rarityFilter.ItemSelected += _ => Refresh();
-        _sort.ItemSelected += _ => Refresh();
-        _list = Place(new ItemList(), 310, 151, 301, 333);
-        _list.AddThemeFontSizeOverride("font_size", 14);
-        _list.ItemSelected += index => SelectItem(_visibleItems[(int)index]);
+        void Filter() { _equipmentPage = 0; Refresh(); }
+        _slotFilter.ItemSelected += _ => Filter();
+        _rarityFilter.ItemSelected += _ => Filter();
+        _levelFilter.ItemSelected += _ => Filter();
+        _prestigeFilter.ItemSelected += _ => Filter();
+        _search.TextChanged += _ => Filter();
+        _sort.ItemSelected += _ => Filter();
+        _list = BuildInventoryGrid(310, 214, 301, 246, _gearContent);
+        _list.Name = "EquipmentTiles";
+        _equipmentPrevious = ButtonAt("‹", 310, 465, 44, 24);
+        _equipmentNext = ButtonAt("›", 567, 465, 44, 24);
+        _equipmentPrevious.Name = "EquipmentPreviousPage";
+        _equipmentNext.Name = "EquipmentNextPage";
+        _equipmentPageLabel = Text("", 357, 468, 207, 20, 12, "aebbc9");
+        _equipmentPageLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _equipmentPrevious.Pressed += () => { _equipmentPage--; _selectedId = Guid.Empty; Refresh(); };
+        _equipmentNext.Pressed += () => { _equipmentPage++; _selectedId = Guid.Empty; Refresh(); };
 
         _name = Text("Select an equipment item", 643, 72, 294, 27, 20, "ffda85");
         _meta = Text("", 643, 102, 294, 20, 13, "aebbc9");
@@ -95,8 +146,12 @@ public partial class EquipmentInventoryView : Control
         };
         _sell = ButtonAt("Sell", 792, 347, 145, 35);
         _sell.Pressed += ConfirmSale;
-        _offerText = Text("", 643, 391, 294, 50, 13, "ffda85");
-        _buy = ButtonAt("Buy equipment", 643, 446, 294, 38);
+        _prestigeEquipment = ButtonAt("Prestige", 643, 386, 294, 32);
+        _prestigeEquipment.Pressed += () => { _skillEquipmentId = _selectedId; ConfirmEquipmentPrestige(); };
+        _offerText = Text("", 643, 422, 294, 32, 12, "ffda85");
+        _offerText.MaxLinesVisible = 2;
+        _offerText.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _buy = ButtonAt("Buy equipment", 643, 457, 294, 28);
         _buy.Pressed += () =>
         {
             if (Offer != null) Change(inventory => inventory.TryPurchase(Offer), "Equipment purchased.");
@@ -114,11 +169,12 @@ public partial class EquipmentInventoryView : Control
             }
         };
         AddChild(_confirmSale);
+        SetupEquipmentPrestigeDialog();
 
         try
         {
             _inventory = DemoInventory ?? EquipmentStore.Load();
-            Refresh();
+            Refresh(revealSelected: true);
             if (DemoInventory != null)
             {
                 _message.Text = "Demo inventory · sample items only. Changes reset on exit.";
@@ -134,6 +190,42 @@ public partial class EquipmentInventoryView : Control
             Refresh();
         }
         back.GrabFocus();
+        if (InitialStones) OpenStoneScreen();
+    }
+
+    private GridContainer BuildInventoryGrid(int x, int y, int width, int height, Control parent)
+    {
+        var scroll = Place(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, x, y, width, height, parent);
+        var grid = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        grid.AddThemeConstantOverride("h_separation", 5);
+        grid.AddThemeConstantOverride("v_separation", 5);
+        scroll.AddChild(grid);
+        return grid;
+    }
+
+    private static void ClearGrid(GridContainer grid)
+    {
+        foreach (Node child in grid.GetChildren()) { grid.RemoveChild(child); child.QueueFree(); }
+    }
+
+    private static Button InventoryTile(GridContainer grid, ButtonGroup group, string text, string tooltip, string color,
+        bool selected, Action pressed, int experience, int required)
+    {
+        var button = new Button { Text = text, TooltipText = tooltip, ButtonGroup = group, ToggleMode = true,
+            ClipText = true, CustomMinimumSize = new Vector2(0, 78), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        button.AddThemeFontSizeOverride("font_size", 11);
+        ProgressionUi.Tile(button, color);
+        button.Pressed += pressed;
+        grid.AddChild(button);
+        button.SetPressedNoSignal(selected);
+        var xp = new ProgressBar { ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore,
+            MaxValue = Math.Max(1, required), Value = required == 0 ? 1 : experience,
+            AnchorLeft = 0, AnchorRight = 1, AnchorTop = 1, AnchorBottom = 1,
+            OffsetLeft = 7, OffsetRight = -7, OffsetTop = -7, OffsetBottom = -3 };
+        xp.AddThemeStyleboxOverride("background", ProgressionUi.Panel("101827", "465467", 0));
+        xp.AddThemeStyleboxOverride("fill", ProgressionUi.Panel("398d78", "80cdb5", 0));
+        button.AddChild(xp);
+        return button;
     }
 
     private EquipmentItem SelectedItem => _inventory?.Find(_selectedId);
@@ -193,7 +285,11 @@ public partial class EquipmentInventoryView : Control
         _targetSlot = slot;
         _selectedId = _inventory?.At(slot)?.Id ?? Guid.Empty;
         _slotFilter.Select((int)slot + 1);
-        Refresh();
+        _rarityFilter.Select(0);
+        _levelFilter.Select(0);
+        _prestigeFilter.Select(0);
+        _search.Text = "";
+        Refresh(revealSelected: true);
     }
 
     private void SelectItem(Guid id)
@@ -241,7 +337,7 @@ public partial class EquipmentInventoryView : Control
             }
             _message.Text = (DemoInventory != null ? "Demo · " : "") +
                 (changed ? success : "Equipment action unavailable.");
-            Refresh();
+            Refresh(revealSelected: true);
             return changed;
         }
         catch (Exception error)
@@ -254,7 +350,7 @@ public partial class EquipmentInventoryView : Control
         }
     }
 
-    private void Refresh()
+    private void Refresh(bool revealSelected = false)
     {
         _capacity.Text = $"Inventory  {_inventory?.Items.Count ?? 0} / {EquipmentInventory.Capacity}";
         _credits.Text = $"Equipment Credits  {_inventory?.Credits ?? 0}";
@@ -262,34 +358,53 @@ public partial class EquipmentInventoryView : Control
         {
             var item = _inventory?.At(slot);
             var button = _slots[(int)slot];
-            button.Text = $"{EquipmentCatalog.SlotName(slot)}  ·  {(item == null ? "Empty" : $"{EquipmentCatalog.Name(item)} Lv.{item.Level}")}";
-            button.TooltipText = item == null ? "" : $"{EquipmentCatalog.Name(item)} · Level {item.Level}\n" +
+            button.Text = $"{EquipmentCatalog.SlotName(slot)}\n{(item == null ? "Empty" : $"{item.Rarity}\nLv.{item.Level} · P{ProgressionUi.Compact(item.Prestige)}")}";
+            button.TooltipText = item == null ? "Empty · Select to filter inventory" : $"{EquipmentCatalog.Name(item)} · Level {item.Level} · Prestige {item.Prestige}\n" +
                 EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot, _inventory.SocketsFor(item.Id)));
             button.AddThemeColorOverride("font_color", new Color(item == null ? "aebbc9" : EquipmentCatalog.Color(item.Rarity)));
+            ProgressionUi.Tile(button, item == null ? "596577" : EquipmentCatalog.Color(item.Rarity));
         }
+        var total = _inventory?.Snapshot().Stats ?? default;
+        _totals.Text = $"Points +{total.CardPoints:0.##} · Hand +{total.HandBonus:0.##}\nMult +{total.Multiplier:0.##} · Damage +{total.DamageBonus:P0}\nPlays +{total.Plays} · Discards +{total.Discards}\nResistance +{total.ShieldResistance:P0} · Hand size +{total.HandSize}";
+        _totals.TooltipText = EquipmentCatalog.Describe(total);
         _visibleItems.Clear();
-        _list.Clear();
+        ClearGrid(_list);
+        _itemGroup = new ButtonGroup();
         if (_inventory != null)
         {
             IEnumerable<EquipmentItem> items = _inventory.Items;
             if (_slotFilter.Selected > 0) items = items.Where(item => EquipmentCatalog.Fits(item.Kind, (EquipmentSlot)(_slotFilter.Selected - 1)));
             if (_rarityFilter.Selected > 0) items = items.Where(item => (int)item.Rarity == _rarityFilter.Selected - 1);
+            items = items.Where(item => ProgressionUi.LevelMatches(_levelFilter.Selected, item.Level) && ProgressionUi.PrestigeMatches(_prestigeFilter.Selected, item.Prestige) &&
+                EquipmentCatalog.Name(item).Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase));
             var ordered = _sort.Selected switch
             {
                 1 => items.OrderByDescending(item => item.Level).ThenByDescending(item => item.Rarity),
                 2 => items.OrderByDescending(item => item.Prestige).ThenByDescending(item => item.Rarity),
                 3 => items.OrderByDescending(EquipmentCatalog.Potency),
+                4 => items.OrderByDescending(item => EquipmentCatalog.Resale(item.Rarity)),
                 _ => items.OrderByDescending(item => item.Rarity)
             };
-            foreach (var item in ordered.ThenBy(item => item.Kind).ThenBy(item => item.Id))
+            var entries = ordered.ThenBy(item => item.Kind).ThenBy(item => item.Id).ToArray();
+            _visibleItems.AddRange(entries.Select(item => item.Id));
+            int pages = Math.Max(1, (entries.Length + InventoryPageSize - 1) / InventoryPageSize);
+            if (revealSelected && _visibleItems.Contains(_selectedId)) _equipmentPage = _visibleItems.IndexOf(_selectedId) / InventoryPageSize;
+            _equipmentPage = Math.Clamp(_equipmentPage, 0, pages - 1);
+            foreach (var item in entries.Skip(_equipmentPage * InventoryPageSize).Take(InventoryPageSize))
             {
                 string badge = _inventory.SlotOf(item.Id) is EquipmentSlot slot ? $" [{EquipmentCatalog.SlotName(slot)}]" : "";
-                int index = _list.AddItem($"{EquipmentCatalog.Name(item)}  Lv.{item.Level}{badge}");
-                _list.SetItemCustomFgColor(index, new Color(EquipmentCatalog.Color(item.Rarity)));
-                _visibleItems.Add(item.Id);
-                if (item.Id == _selectedId) _list.Select(index);
+                string socketCount = $"Stones {_inventory.SocketsFor(item.Id).Length}/{StoneCatalog.UnlockedSockets(item)}";
+                string kindName = EquipmentCatalog.Name(item)[(item.Rarity.ToString().Length + 1)..];
+                InventoryTile(_list, _itemGroup, $"{item.Rarity}\n{kindName}\nLv.{item.Level} · P{ProgressionUi.Compact(item.Prestige)}\n{socketCount}{(_inventory.SlotOf(item.Id).HasValue ? " · Equipped" : "")}",
+                    $"{EquipmentCatalog.Name(item)} · Lv.{item.Level} · Prestige {item.Prestige}{badge}\n{socketCount}", EquipmentCatalog.Color(item.Rarity), item.Id == _selectedId, () => SelectItem(item.Id),
+                    item.Experience, EquipmentProgression.RequiredExperience(item.Level));
             }
         }
+        int pageCount = Math.Max(1, (_visibleItems.Count + InventoryPageSize - 1) / InventoryPageSize);
+        _equipmentPageLabel.Text = $"{_visibleItems.Count} items · Page {_equipmentPage + 1}/{pageCount}";
+        _equipmentPrevious.Disabled = _equipmentPage == 0;
+        _equipmentNext.Disabled = _equipmentPage >= pageCount - 1;
+        if (_visibleItems.Count == 0) _list.AddChild(new Label { Text = "No matching equipment", SizeFlagsHorizontal = SizeFlags.ExpandFill });
         if (!_visibleItems.Contains(_selectedId)) _selectedId = Guid.Empty;
         RenderDetails();
         if (_stoneScreen?.Visible == true) RefreshStoneScreen();
@@ -302,7 +417,10 @@ public partial class EquipmentInventoryView : Control
         bool valid = item != null;
         _name.Text = valid ? EquipmentCatalog.Name(item) : "Select an equipment item";
         _name.AddThemeColorOverride("font_color", new Color(valid ? EquipmentCatalog.Color(item.Rarity) : "ffda85"));
-        _meta.Text = valid ? $"Lv.{item.Level} · P{item.Prestige} · ×{EquipmentCatalog.Potency(item):0.###}" : "";
+        _meta.Text = valid ? $"Lv.{item.Level} · P{ProgressionUi.Compact(item.Prestige)} · ×{EquipmentCatalog.Potency(item):0.###}" : "";
+        _meta.ClipText = true;
+        _meta.MouseFilter = MouseFilterEnum.Stop;
+        _meta.TooltipText = valid ? $"Level {item.Level} · Prestige {item.Prestige} · ×{EquipmentCatalog.Potency(item):0.###}" : "";
         int required = valid ? EquipmentProgression.RequiredExperience(item.Level) : 0;
         _experience.Text = !valid ? "" : required == 0 ? "MAX LEVEL · 100" :
             $"XP {item.Experience}/{required} · {required - item.Experience} to next";
@@ -323,6 +441,25 @@ public partial class EquipmentInventoryView : Control
         _stats.TooltipText = _stats.Text;
         _nextStats.TooltipText = _nextStats.Text;
         _comparison.TooltipText = _comparison.Text;
+        if (valid)
+        {
+            var previous = current == null ? default : EquipmentCatalog.Stats(current, _targetSlot, _inventory.SocketsFor(current.Id));
+            var proposed = EquipmentCatalog.Stats(item, _targetSlot, sockets);
+            string difference = DescribeStatChange(previous, proposed);
+            _comparison.Text = $"{EquipmentCatalog.SlotName(_targetSlot)} · {difference}";
+            _comparison.TooltipText += $"\nAfter: {EquipmentCatalog.Describe(proposed)}\nChange: {difference}";
+            if (item.Kind == EquipmentKind.Weapon)
+            {
+                var main = _inventory.At(EquipmentSlot.MainWeapon);
+                var off = _inventory.At(EquipmentSlot.OffHand);
+                var mainBefore = main == null ? default : EquipmentCatalog.Stats(main, EquipmentSlot.MainWeapon, _inventory.SocketsFor(main.Id));
+                var offBefore = off == null ? default : EquipmentCatalog.Stats(off, EquipmentSlot.OffHand, _inventory.SocketsFor(off.Id));
+                string mainChange = DescribeStatChange(mainBefore, EquipmentCatalog.Stats(item, EquipmentSlot.MainWeapon, sockets));
+                string offChange = DescribeStatChange(offBefore, EquipmentCatalog.Stats(item, EquipmentSlot.OffHand, sockets));
+                _comparison.Text = $"Main: {mainChange}\nOff-Hand: {offChange}";
+                _comparison.TooltipText += $"\nMain Weapon: {mainChange}\nOff-Hand: {offChange}";
+            }
+        }
         _equip.Text = valid && item.Kind == EquipmentKind.Weapon ? "Equip Main" : "Equip";
         _equip.Disabled = !valid;
         _offHand.Visible = valid && item.Kind == EquipmentKind.Weapon;
@@ -330,6 +467,9 @@ public partial class EquipmentInventoryView : Control
         _unequip.Disabled = !valid || !_inventory.SlotOf(_selectedId).HasValue;
         _sell.Disabled = !valid;
         _sell.Text = valid ? $"Sell · {EquipmentCatalog.Resale(item.Rarity)} credits" : "Sell";
+        _prestigeEquipment.Disabled = !valid || item.Level != EquipmentProgression.MaxLevel;
+        _prestigeEquipment.Text = valid ? $"Prestige to P{ProgressionUi.Compact(item.Prestige + 1)}" : "Prestige";
+        _prestigeEquipment.TooltipText = valid ? $"Level 100 required. Next prestige: {item.Prestige + 1}. Skills and sockets retained." : "Select equipment.";
         _offerText.Visible = Offer != null;
         _buy.Visible = Offer != null;
         if (Offer != null)
@@ -344,6 +484,22 @@ public partial class EquipmentInventoryView : Control
             _buy.Disabled = _inventory == null || sold || _inventory.Items.Count >= EquipmentInventory.Capacity || _inventory.Credits < price;
             _buy.TooltipText = $"{EquipmentCatalog.Name(Offer)}\n{stats}\nPrice: {price} Equipment Credits";
         }
+    }
+
+    private static string DescribeStatChange(EquipmentStats before, EquipmentStats after)
+    {
+        var values = new List<string>();
+        void Add(decimal from, decimal to, string label, bool percentage = false)
+        {
+            decimal change = to - from;
+            if (change != 0) values.Add($"{(change > 0 ? "+" : "")}{(percentage ? change.ToString("P2") : change.ToString("0.##"))} {label}");
+        }
+        Add(before.CardPoints, after.CardPoints, "points"); Add(before.HandBonus, after.HandBonus, "hand bonus");
+        Add(before.Multiplier, after.Multiplier, "mult"); Add(before.DiscardBonus, after.DiscardBonus, "discard bonus");
+        Add(before.Plays, after.Plays, "plays"); Add(before.Discards, after.Discards, "discards");
+        Add(before.HandSize, after.HandSize, "hand size"); Add(before.VictoryCoins, after.VictoryCoins, "coins");
+        Add(before.DamageBonus, after.DamageBonus, "damage", true); Add(before.ShieldResistance, after.ShieldResistance, "resistance", true);
+        return values.Count == 0 ? "No attribute change" : string.Join(" · ", values);
     }
 
     private void DemoVictory()

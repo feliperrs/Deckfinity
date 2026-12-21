@@ -21,13 +21,14 @@ public partial class ArtifactProgressionView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(900, 0);
+        Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = "Artifact Progression", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 30);
         AddChild(heading);
         var filters = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         AddChild(filters);
-        _search = new LineEdit { PlaceholderText = "Search Artifacts", CustomMinimumSize = new Vector2(240, 32), ClearButtonEnabled = true };
+        _search = new LineEdit { Name = "ArtifactSearch", PlaceholderText = "Search Artifacts", CustomMinimumSize = new Vector2(240, 32), ClearButtonEnabled = true };
         _search.TextChanged += _ => ResetPage();
         filters.AddChild(_search);
         _categoryFilter = new OptionButton { CustomMinimumSize = new Vector2(200, 32) };
@@ -221,9 +222,9 @@ public partial class ArtifactProgressionView : VBoxContainer
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
         box.AddThemeConstantOverride("separation", 1);
         panel.AddChild(box);
-        var title = new Label { Text = $"{info.Name} · Lv.{artifact.Level} · P{artifact.Prestige}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+        var title = new Label { Text = $"{info.Name} · Lv.{artifact.Level} · P{ProgressionUi.Compact(artifact.Prestige)}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
         title.AddThemeFontSizeOverride("font_size", 14);
-        title.TooltipText = title.Text + "\n" + info.Effect;
+        title.TooltipText = $"{info.Name} · Level {artifact.Level} · Prestige {artifact.Prestige}\n{info.Effect}";
         box.AddChild(title);
         var bonus = new Label { Text = $"{ArtifactCollection.Category(artifact.Identity)} · {artifact.MultiplierDisplay} Mult", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
         bonus.TooltipText = $"Total bonus {artifact.MultiplierDisplay} Mult";
@@ -235,7 +236,7 @@ public partial class ArtifactProgressionView : VBoxContainer
         box.AddChild(permanent);
         int required = ArtifactProgression.RequiredExperience(artifact.Level);
         box.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : artifact.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 9) });
-        var xp = new Label { Text = required == 0 ? "Max level" : $"{artifact.Experience}/{required} XP" };
+        var xp = new Label { Text = required == 0 ? "Max level" : $"{artifact.Experience}/{required} XP · {required - artifact.Experience} left" };
         xp.AddThemeFontSizeOverride("font_size", 12);
         box.AddChild(xp);
         var prestige = new Button { Text = "Prestige", Disabled = artifact.Level != ArtifactProgression.MaxLevel, CustomMinimumSize = new Vector2(0, 24) };

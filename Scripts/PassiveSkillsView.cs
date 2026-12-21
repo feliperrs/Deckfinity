@@ -16,6 +16,7 @@ public partial class PassiveSkillsView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(920, 0);
+        Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = "Passive Skills", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 30);
@@ -28,15 +29,16 @@ public partial class PassiveSkillsView : VBoxContainer
         foreach (var branch in Enum.GetValues<PassiveSkillBranch>())
         {
             var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 4);
+            column.AddThemeConstantOverride("separation", 1);
             columns.AddChild(column);
             var title = new Label { Text = branch.ToString(), HorizontalAlignment = HorizontalAlignment.Center };
             title.AddThemeFontSizeOverride("font_size", 18);
             column.AddChild(title);
             for (int rank = 1; rank <= PassiveSkillTree.MaxRank; rank++)
             {
+                if (rank > 1) ProgressionUi.Connect(column);
                 int selectedRank = rank;
-                var button = new Button { CustomMinimumSize = new Vector2(0, 50), ClipText = true };
+                var button = new Button { CustomMinimumSize = new Vector2(0, 48), ClipText = true };
                 button.AddThemeFontSizeOverride("font_size", 12);
                 button.Pressed += () => Change(profile => profile.PlayerPassives.Ranks.Rank(branch) == selectedRank - 1 &&
                     profile.PlayerPassives.TryLearn(branch), $"{branch} {selectedRank} learned.");
@@ -152,10 +154,9 @@ public partial class PassiveSkillsView : VBoxContainer
                 string effect = PassiveSkillTree.Effect(branch, rank);
                 string display = effect.Replace(" after discard", "\nafter discard").Replace(" with five cards", "\nwith five cards")
                     .Replace(" on first attack", "\non first attack").Replace(" on last play", "\non last play");
-                button.Text = $"{rank}. {display}\n{(acquired ? "Learned" : available ? $"Learn · {rank} pt" : $"Locked · {rank} pt")}";
+                button.Text = $"{rank}. {display}\n{(acquired ? rank == PassiveSkillTree.MaxRank ? "Mastered" : "Learned" : available ? $"Learn · {rank} pt" : $"Locked · {rank} pt")}";
                 button.TooltipText = effect + (rank > 1 ? $"\nRequires {branch} {rank - 1}" : "");
-                button.Disabled = !available;
-                button.Modulate = acquired ? new Color("9be5bd") : Colors.White;
+                ProgressionUi.Skill(button, acquired, available, acquired && rank == PassiveSkillTree.MaxRank);
             }
         }
         _reset.Disabled = tree.Ranks.Spent == 0 || _profile.Credits < PassiveSkillTree.ResetPrice;

@@ -4,6 +4,7 @@ using Godot;
 public partial class PlayerProgressionView : VBoxContainer
 {
     public event Action Closed;
+    public event Action ActiveSkillsRequested, PassiveSkillsRequested;
     private EquipmentInventory _profile;
     private bool _demoMode;
     private Label _identity, _xp, _bonus, _active, _passive, _status;
@@ -15,6 +16,7 @@ public partial class PlayerProgressionView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(720, 0);
+        Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 12);
         var heading = new Label { Text = "Player Progression", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 32);
@@ -26,6 +28,17 @@ public partial class PlayerProgressionView : VBoxContainer
         _bonus = Line(17);
         _active = Line(16);
         _passive = Line(16);
+        if (ActiveSkillsRequested != null || PassiveSkillsRequested != null)
+        {
+            var skillActions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            AddChild(skillActions);
+            var active = new Button { Text = "Active Skills", CustomMinimumSize = new Vector2(160, 34) };
+            active.Pressed += () => ActiveSkillsRequested?.Invoke();
+            skillActions.AddChild(active);
+            var passive = new Button { Text = "Passive Skills", CustomMinimumSize = new Vector2(160, 34) };
+            passive.Pressed += () => PassiveSkillsRequested?.Invoke();
+            skillActions.AddChild(passive);
+        }
         _status = Line(14);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         actions.AddThemeConstantOverride("separation", 8);
@@ -130,14 +143,15 @@ public partial class PlayerProgressionView : VBoxContainer
         }
         var player = _profile.Player;
         int required = PlayerProgression.RequiredExperience(player.Level);
-        _identity.Text = $"Level {player.Level} · Prestige {player.Prestige}";
+        _identity.Text = $"Level {player.Level} · Prestige {ProgressionUi.Compact(player.Prestige)}";
         _bar.MaxValue = required == 0 ? 1 : required;
         _bar.Value = required == 0 ? 1 : player.Experience;
-        _xp.Text = required == 0 ? "Max level · prestige available" : $"{player.Experience} / {required} XP";
+        _xp.Text = required == 0 ? "Max level · prestige available" : $"{player.Experience} / {required} XP · {required - player.Experience} to next";
         _bonus.Text = $"Score bonus {player.ScoreBonusDisplay}  ·  Permanent {player.PrestigeBonusDisplay}  ·  Next {player.NextPrestigeBonusDisplay}";
         _active.Text = $"Active skill points: {_profile.PlayerSkills.Available} available · {_profile.PlayerSkills.Spent} invested · {player.SkillPointsPerTree} from player levels";
         _passive.Text = $"Passive skill points: {_profile.PlayerPassives.Available} available · {_profile.PlayerPassives.Ranks.Spent} invested · {player.SkillPointsPerTree} from player levels";
         foreach (var line in new[] { _identity, _bonus, _active, _passive }) line.TooltipText = line.Text;
+        _identity.TooltipText = $"Level {player.Level} · Prestige {player.Prestige}";
         _prestige.Disabled = required != 0;
         _prestige.TooltipText = PlayerProgression.PrestigePreview(player) + (_prestige.Disabled ? "\nRequires level 100." : "");
         if (_testVictory != null) _testVictory.Disabled = _testLevel.Disabled = required == 0;

@@ -8,6 +8,10 @@ public partial class CardProgressionView : VBoxContainer
     private EquipmentInventory _profile;
     private GridContainer _cards;
     private OptionButton _suitFilter, _levelFilter, _prestigeFilter;
+    private LineEdit _search;
+    private const int PageSize = 8;
+    private int _page;
+    private Button _previous, _next;
     private Label _status;
     private Button _demo, _testVictory, _testMaxLevel;
     private bool _demoMode;
@@ -17,6 +21,7 @@ public partial class CardProgressionView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(900, 0);
+        Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = "Card Progression", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 30);
@@ -28,26 +33,36 @@ public partial class CardProgressionView : VBoxContainer
         _suitFilter = new OptionButton { CustomMinimumSize = new Vector2(160, 32) };
         _suitFilter.AddItem("All suits");
         foreach (var suit in Enum.GetValues<Suit>()) _suitFilter.AddItem(suit.ToString());
-        _suitFilter.ItemSelected += _ => Refresh();
+        void Filter() { _page = 0; Refresh(); }
+        _suitFilter.ItemSelected += _ => Filter();
         filters.AddChild(_suitFilter);
         _levelFilter = new OptionButton { CustomMinimumSize = new Vector2(180, 32) };
         foreach (string label in new[] { "All levels", "Level 1", "Levels 2–24", "Levels 25–49", "Levels 50–99", "Level 100" })
             _levelFilter.AddItem(label);
-        _levelFilter.ItemSelected += _ => Refresh();
+        _levelFilter.ItemSelected += _ => Filter();
         filters.AddChild(_levelFilter);
         _prestigeFilter = new OptionButton { CustomMinimumSize = new Vector2(170, 32) };
         foreach (string label in new[] { "All prestige", "Prestige 0", "Prestige 1–9", "Prestige 10–99", "Prestige 100+" })
             _prestigeFilter.AddItem(label);
-        _prestigeFilter.ItemSelected += _ => Refresh();
+        _prestigeFilter.ItemSelected += _ => Filter();
         filters.AddChild(_prestigeFilter);
+        _search = new LineEdit { Name = "CardSearch", PlaceholderText = "Search card", CustomMinimumSize = new Vector2(190, 32) };
+        _search.TextChanged += _ => Filter();
+        filters.AddChild(_search);
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(900, 347), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         AddChild(scroll);
         _cards = new GridContainer { Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _cards.AddThemeConstantOverride("h_separation", 8);
         _cards.AddThemeConstantOverride("v_separation", 6);
         scroll.AddChild(_cards);
-        _status = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        AddChild(_status);
+        var pages = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _previous = new Button { Name = "CardPreviousPage", Text = "‹ Previous", CustomMinimumSize = new Vector2(115, 30) };
+        _previous.Pressed += () => { _page--; Refresh(); };
+        _status = new Label { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(300, 0) };
+        _next = new Button { Name = "CardNextPage", Text = "Next ›", CustomMinimumSize = new Vector2(115, 30) };
+        _next.Pressed += () => { _page++; Refresh(); };
+        pages.AddChild(_previous); pages.AddChild(_status); pages.AddChild(_next);
+        AddChild(pages);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         AddChild(actions);
         if (OS.IsDebugBuild())
@@ -108,6 +123,7 @@ public partial class CardProgressionView : VBoxContainer
         try
         {
             _profile = _demoMode ? CreateDemoProfile() : EquipmentStore.Load();
+            _page = 0;
             Refresh();
         }
         catch (Exception error)
@@ -170,25 +186,32 @@ public partial class CardProgressionView : VBoxContainer
             _cards.RemoveChild(child);
             child.QueueFree();
         }
-        if (_profile == null) return;
+        if (_profile == null)
+        {
+            _previous.Disabled = _next.Disabled = true;
+            return;
+        }
         var entries = CardIdentity.Standard.Select(_profile.CardAt)
             .Where(card => (_suitFilter.Selected == 0 || (int)card.Identity.Suit == _suitFilter.Selected - 1) &&
-                MatchesLevel(card.Level) && MatchesPrestige(card)).ToArray();
-        foreach (var card in entries)
+                MatchesLevel(card.Level) && MatchesPrestige(card) &&
+                $"{card.Identity.Name} {card.Identity.Rank} of {card.Identity.Suit}".Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+        int pageCount = Math.Max(1, (entries.Length + PageSize - 1) / PageSize);
+        _page = Math.Clamp(_page, 0, pageCount - 1);
+        foreach (var card in entries.Skip(_page * PageSize).Take(PageSize))
         {
             var identity = card.Identity;
             var box = new VBoxContainer { CustomMinimumSize = new Vector2(192, 0) };
             box.AddThemeConstantOverride("separation", 2);
             var panel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            var style = new StyleBoxFlat { BgColor = new Color("19263b"), CornerRadiusTopLeft = 5, CornerRadiusTopRight = 5, CornerRadiusBottomLeft = 5, CornerRadiusBottomRight = 5 };
+            var style = ProgressionUi.Panel("19263b", identity.Suit is Suit.Hearts or Suit.Diamonds ? "b66b7b" : "829db7");
             style.ContentMarginLeft = style.ContentMarginRight = 8;
             style.ContentMarginTop = style.ContentMarginBottom = 4;
             panel.AddThemeStyleboxOverride("panel", style);
             panel.AddChild(box);
             _cards.AddChild(panel);
-            var title = new Label { Text = $"{identity.Name} · Lv. {card.Level} · P{card.Prestige}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+            var title = new Label { Text = $"{identity.Name} · Lv. {card.Level} · P{ProgressionUi.Compact(card.Prestige)}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
             title.AddThemeColorOverride("font_color", new Color(identity.Suit is Suit.Hearts or Suit.Diamonds ? "ffa7b3" : "edf4ff"));
-            title.TooltipText = title.Text;
+            title.TooltipText = $"{identity.Name} · Level {card.Level} · Prestige {card.Prestige}";
             box.AddChild(title);
             int basePoints = new Card(identity.Rank, identity.Suit).BasePoints;
             var points = new Label { Text = $"{basePoints} base · +{card.PointBonus} bonus", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
@@ -201,7 +224,7 @@ public partial class CardProgressionView : VBoxContainer
             box.AddChild(permanent);
             int required = CardProgression.RequiredExperience(card.Level);
             box.AddChild(new ProgressBar { MaxValue = required == 0 ? 1 : required, Value = required == 0 ? 1 : card.Experience, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 10) });
-            var xp = new Label { Text = required == 0 ? "Max level" : $"{card.Experience} / {required} XP" };
+            var xp = new Label { Text = required == 0 ? "Max level" : $"{card.Experience} / {required} XP · {required - card.Experience} left" };
             xp.AddThemeFontSizeOverride("font_size", 12);
             box.AddChild(xp);
             var prestige = new Button { Text = "Prestige", Disabled = card.Level != CardProgression.MaxLevel, CustomMinimumSize = new Vector2(0, 28) };
@@ -210,6 +233,8 @@ public partial class CardProgressionView : VBoxContainer
             prestige.Pressed += () => ConfirmPrestige(card);
             box.AddChild(prestige);
         }
-        _status.Text = $"{entries.Length} of 52 cards" + (_demoMode ? " · Isolated demo profile" : " · Permanent progression");
+        _previous.Disabled = _page == 0;
+        _next.Disabled = _page == pageCount - 1;
+        _status.Text = $"{entries.Length} of 52 · Page {_page + 1}/{pageCount}" + (_demoMode ? " · Demo" : "");
     }
 }

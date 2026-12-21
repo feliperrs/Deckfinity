@@ -34,9 +34,12 @@ public partial class EquipmentInventoryView
         {
             _slotFilter.Select(0);
             _rarityFilter.Select(0);
+            _levelFilter.Select(0);
+            _prestigeFilter.Select(0);
+            _search.Text = "";
             SelectItem(_skillEquipmentId);
         }
-        Refresh();
+        Refresh(revealSelected: true);
         _skillsButton.GrabFocus();
     }
 
@@ -85,6 +88,8 @@ public partial class EquipmentInventoryView
             _skillDescriptions[column] = Text("", x + 12, 105, 181, 46, 13, "aebbc9", _skillScreen);
             for (int rank = 1; rank <= EquipmentSkillTree.MaxRank; rank++)
             {
+                if (rank > 1) Place(new ColorRect { Color = new Color("91754e"), MouseFilter = MouseFilterEnum.Ignore },
+                    x + 101, 153 + (rank - 1) * 66 - 8, 3, 8, _skillScreen);
                 int nodeRank = rank;
                 var button = ButtonAt("", x + 12, 153 + (rank - 1) * 66, 181, 58, _skillScreen);
                 button.Pressed += () => LearnSkill(branch, nodeRank);
@@ -95,14 +100,18 @@ public partial class EquipmentInventoryView
         _skillMessage = Text("", 20, 506, DemoInventory == null ? 920 : 710, 28, 15, "ffda85", _skillScreen);
         if (DemoInventory != null)
             ButtonAt("Test Equipped Lv.100", 745, 501, 197, 34, _skillScreen).Pressed += DemoSkillLevels;
-        _confirmEquipmentPrestige = new ConfirmationDialog { Title = "Prestige Equipment", OkButtonText = "Prestige" };
-        _confirmEquipmentPrestige.Confirmed += () =>
-            Change(inventory => inventory.TryPrestigeEquipment(_pendingEquipmentPrestige), "Equipment prestiged. Skills and sockets retained.");
-        AddChild(_confirmEquipmentPrestige);
         _confirmSkillReset = new ConfirmationDialog { Title = "Reset Equipment Skills", OkButtonText = "Reset" };
         _confirmSkillReset.Confirmed += () =>
             Change(inventory => inventory.TryResetEquipmentSkills(_pendingSkillReset), "Skill points returned.");
         AddChild(_confirmSkillReset);
+    }
+
+    private void SetupEquipmentPrestigeDialog()
+    {
+        _confirmEquipmentPrestige = new ConfirmationDialog { Title = "Prestige Equipment", OkButtonText = "Prestige" };
+        _confirmEquipmentPrestige.Confirmed += () =>
+            Change(inventory => inventory.TryPrestigeEquipment(_pendingEquipmentPrestige), "Equipment prestiged. Skills and sockets retained.");
+        AddChild(_confirmEquipmentPrestige);
     }
 
     private void RefreshSkillScreen()
@@ -153,12 +162,11 @@ public partial class EquipmentInventoryView
                 bool bought = rank <= current;
                 bool next = item != null && rank == current + 1;
                 bool canBuy = next && available >= rank;
-                string state = bought ? "Learned" : canBuy ? "Learn" : next ? "Not enough points" : "Locked";
+                string state = bought ? rank == EquipmentSkillTree.MaxRank ? "Mastered" : "Learned" : canBuy ? "Learn" : next ? "Not enough points" : "Locked";
                 button.Text = $"Rank {rank} · {rank} {(rank == 1 ? "point" : "points")}\n{state}";
                 button.Disabled = !canBuy;
                 button.TooltipText = $"{effect}. Requires previous rank.";
-                button.AddThemeStyleboxOverride("disabled", Skin(bought ? "174b40" : "172637",
-                    bought ? "54cf9a" : "35495c"));
+                ProgressionUi.Skill(button, bought, canBuy, bought && rank == EquipmentSkillTree.MaxRank);
             }
         }
     }

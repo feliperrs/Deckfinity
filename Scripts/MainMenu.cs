@@ -7,15 +7,12 @@ public partial class MainMenu : CenterContainer
     private StatisticsView _statisticsView;
     private BestiaryView _bestiaryView;
     private Label _message;
-    private EquipmentInventoryView _equipmentView;
+    private ProgressionHub _progressionHub;
     private VBoxContainer _deckSelection;
     private ScrollContainer _deckScroll;
     private DeckSkillsView _deckSkillsView;
-    private CardProgressionView _cardProgressionView;
-    private ArtifactProgressionView _artifactProgressionView;
     private ActiveSkillsView _activeSkillsView;
     private PassiveSkillsView _passiveSkillsView;
-    private PlayerProgressionView _playerProgressionView;
     private DeckKind _selectedDeckKind = DeckKind.Standard;
     private int _selectedDifficulty = 1;
     private CampaignMode _selectedMode = CampaignMode.Procedural;
@@ -81,18 +78,6 @@ public partial class MainMenu : CenterContainer
         {
             GetViewport().SetInputAsHandled();
             CloseStatistics();
-            return;
-        }
-        if (_artifactProgressionView != null && input.IsActionPressed("ui_cancel"))
-        {
-            GetViewport().SetInputAsHandled();
-            CloseArtifactProgression();
-            return;
-        }
-        if (_cardProgressionView != null && input.IsActionPressed("ui_cancel"))
-        {
-            GetViewport().SetInputAsHandled();
-            CloseCardProgression();
             return;
         }
         if (_deckSkillsView != null && input.IsActionPressed("ui_cancel"))
@@ -450,54 +435,23 @@ public partial class MainMenu : CenterContainer
         ShowMainMenu();
     }
 
-    private void OpenEquipment()
+    private void OpenEquipment() => OpenProgression(ProgressionHub.Page.Equipment);
+    private void OpenCardProgression() => OpenProgression(ProgressionHub.Page.Cards);
+    private void OpenArtifactProgression() => OpenProgression(ProgressionHub.Page.Artifacts);
+
+    private void OpenProgression(ProgressionHub.Page page)
     {
-        if (_equipmentView != null) return;
+        if (_progressionHub != null) return;
         GetNode<Control>("Layout").Hide();
-        _equipmentView = new EquipmentInventoryView { CustomMinimumSize = new Vector2(960, 540) };
-        _equipmentView.Closed += () =>
+        _progressionHub = new ProgressionHub { InitialPage = page };
+        _progressionHub.Closed += () =>
         {
-            _equipmentView.Hide();
-            _equipmentView.QueueFree();
-            _equipmentView = null;
-            GetNode<Control>("Layout").Show();
+            _progressionHub.Hide();
+            _progressionHub.QueueFree();
+            _progressionHub = null;
             ShowMainMenu();
         };
-        AddChild(_equipmentView);
-    }
-
-    private void OpenCardProgression()
-    {
-        if (_cardProgressionView != null) return;
-        GetNode<Control>("Layout").Hide();
-        _cardProgressionView = new CardProgressionView();
-        _cardProgressionView.Closed += CloseCardProgression;
-        AddChild(_cardProgressionView);
-    }
-
-    private void CloseCardProgression()
-    {
-        _cardProgressionView.Hide();
-        _cardProgressionView.QueueFree();
-        _cardProgressionView = null;
-        ShowMainMenu();
-    }
-
-    private void OpenArtifactProgression()
-    {
-        if (_artifactProgressionView != null) return;
-        GetNode<Control>("Layout").Hide();
-        _artifactProgressionView = new ArtifactProgressionView();
-        _artifactProgressionView.Closed += CloseArtifactProgression;
-        AddChild(_artifactProgressionView);
-    }
-
-    private void CloseArtifactProgression()
-    {
-        _artifactProgressionView.Hide();
-        _artifactProgressionView.QueueFree();
-        _artifactProgressionView = null;
-        ShowMainMenu();
+        AddChild(_progressionHub);
     }
 
     private void OpenActiveSkills()
@@ -530,20 +484,7 @@ public partial class MainMenu : CenterContainer
         AddChild(_passiveSkillsView);
     }
 
-    private void OpenPlayerProgression()
-    {
-        if (_playerProgressionView != null) return;
-        GetNode<Control>("Layout").Hide();
-        _playerProgressionView = new PlayerProgressionView();
-        _playerProgressionView.Closed += () =>
-        {
-            _playerProgressionView.Hide();
-            _playerProgressionView.QueueFree();
-            _playerProgressionView = null;
-            ShowMainMenu();
-        };
-        AddChild(_playerProgressionView);
-    }
+    private void OpenPlayerProgression() => OpenProgression(ProgressionHub.Page.Player);
 
     private void OnQuitPressed()
     {
