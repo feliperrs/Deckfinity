@@ -5,6 +5,7 @@ using System.Linq;
 public partial class Game
 {
     private Control _victory;
+    private ArtifactCardFace _legacyArt;
     private Button _next, _victoryMenu, _victoryGear;
     private Button _experienceButton;
     private AcceptDialog _experienceDialog;
@@ -40,6 +41,8 @@ public partial class Game
         }, "Arena", 0, 0, 960, 540, _victory);
 
         var panel = Place(new Panel(), "Panel", 238, 31, 484, 478, _victory);
+        _legacyArt = Place(new ArtifactCardFace { Visible = false, MouseFilter = MouseFilterEnum.Ignore },
+            "LegacyArtifactArt", 69, 177, 120, 160, _victory);
         var frame = CardStyle("0a1629f8");
         frame.SetBorderWidthAll(3);
         frame.BorderColor = new Color("efbf68");
@@ -155,6 +158,8 @@ public partial class Game
         _victory.GetNode<Label>("DifficultyValue").Visible = campaignBonus > 0;
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :
             reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
+        _legacyArt.Visible = reward.Legacy.HasValue;
+        if (reward.Legacy is Artifact received) _legacyArt.Display(received, _challenge.ProgressOf(received));
         Set("Wisdom", reward.WisdomCard is Consumable card
             ? $"Wisdom   ·   {card.DisplayName()}   +{reward.WisdomGranted}" +
                 (reward.WisdomGranted < reward.WisdomTotal ? $"   ·   {reward.WisdomTotal - reward.WisdomGranted} lost (full)" : "")

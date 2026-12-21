@@ -5,5 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets/Battle/*.png" />
+    <EmbeddedResource Include="Assets/Artifacts/*.jpg" LogicalName="Deckfinity.Assets.Artifacts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Artifacts/*.png" LogicalName="Deckfinity.Assets.Artifacts.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

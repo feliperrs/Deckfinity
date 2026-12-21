@@ -9,12 +9,14 @@ public partial class ArtifactSlot : Button
 
     private ArtifactEssence _essence;
     private Color _rim;
+    private ArtifactProgress _progress;
 
     public void Display(Artifact? item, int salePrice, ArtifactEssence essence, bool stacked, string evolution = null,
-        string wildRank = null, string copyStatus = null, string effectStatus = null)
+        string wildRank = null, string copyStatus = null, string effectStatus = null, ArtifactProgress progress = null)
     {
         Item = item;
         _essence = essence;
+        _progress = progress;
         var info = item?.Info();
         if (copyStatus != null) info = info with { Effect = $"{info.Effect}\n{copyStatus}" };
         if (effectStatus != null) info = info with { Effect = $"{info.Effect}\n{effectStatus}" };
@@ -56,6 +58,12 @@ public partial class ArtifactSlot : Button
             skin.SetBorderWidthAll(info == null ? 1 : 2);
             AddThemeStyleboxOverride(state, skin);
         }
+        if (item.HasValue)
+        {
+            Text = "";
+            ArtifactCardFace.SetPreview(this, item, progress, essence, evolution ?? (wildRank != null ? $"Rank {wildRank} matches every suit" : item.Value.Info().Effect), 2f);
+        }
+        else ArtifactCardFace.SetPreview(this, null);
         QueueRedraw();
     }
 
@@ -93,10 +101,32 @@ public partial class ArtifactSlot : Button
     public override Variant _GetDragData(Vector2 atPosition)
     {
         if (Item == null) return default;
-        var preview = new Button { Text = Item.Value.Info().Name, Size = new Vector2(78, 48) };
-        preview.AddThemeStyleboxOverride("normal", GetThemeStylebox("normal"));
+        var preview = new Control { Size = new Vector2(78, 104), MouseFilter = MouseFilterEnum.Ignore };
+        ArtifactCardFace.SetPreview(preview, Item, _progress, _essence);
         SetDragPreview(preview);
         return this;
+    }
+
+    public override GodotObject _MakeCustomTooltip(string forText)
+    {
+        if (!Item.HasValue) return null;
+        var panel = new PanelContainer();
+        var style = new StyleBoxFlat { BgColor = new Color("111c2f"), BorderColor = new Color("b99760") };
+        style.SetBorderWidthAll(2);
+        style.SetCornerRadiusAll(7);
+        style.SetContentMarginAll(8);
+        panel.AddThemeStyleboxOverride("panel", style);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 8);
+        panel.AddChild(row);
+        var card = new ArtifactCardFace { CustomMinimumSize = new Vector2(126, 168), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        row.AddChild(card);
+        card.Display(Item.Value, _progress, _essence);
+        var detail = new Label { Text = forText, CustomMinimumSize = new Vector2(230, 0),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center };
+        detail.AddThemeFontSizeOverride("font_size", 13);
+        row.AddChild(detail);
+        return panel;
     }
 
     public override bool _CanDropData(Vector2 atPosition, Variant data) =>

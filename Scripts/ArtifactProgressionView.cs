@@ -219,9 +219,16 @@ public partial class ArtifactProgressionView : VBoxContainer
         style.SetContentMarginAll(4);
         panel.AddThemeStyleboxOverride("panel", style);
         _cards.AddChild(panel);
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
+        var row = new HBoxContainer { CustomMinimumSize = new Vector2(270, 0) };
+        row.AddThemeConstantOverride("separation", 5);
+        panel.AddChild(row);
+        var face = new ArtifactCardFace { CustomMinimumSize = new Vector2(72, 96), SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore };
+        row.AddChild(face);
+        face.Display(artifact.Identity, artifact);
+        var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(190, 0) };
         box.AddThemeConstantOverride("separation", 1);
-        panel.AddChild(box);
+        row.AddChild(box);
         var title = new Label { Text = $"{info.Name} · Lv.{artifact.Level} · P{ProgressionUi.Compact(artifact.Prestige)}", ClipText = true, MouseFilter = MouseFilterEnum.Pass };
         title.AddThemeFontSizeOverride("font_size", 14);
         title.TooltipText = $"{info.Name} · Level {artifact.Level} · Prestige {artifact.Prestige}\n{info.Effect}";

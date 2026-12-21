@@ -11,6 +11,7 @@ public partial class ArtifactCollection : Control
     private const int Columns = 5, PageSize = Columns * 3;
     private AlbumEntry[] Catalog = [];
     private Button _previous, _next;
+    private EquipmentInventory _profile;
 
     private static AlbumEntry[] Entries(AlbumSection section)
     {
@@ -56,6 +57,8 @@ public partial class ArtifactCollection : Control
 
     public override void _Ready()
     {
+        try { _profile = EquipmentStore.Load(); }
+        catch (Exception error) { GD.PushError($"Could not read artifact progression: {error.Message}"); }
         Add(new TextureRect {
             Texture = Game.BattleTexture("Arena"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -175,7 +178,8 @@ public partial class ArtifactCollection : Control
             var card = _cards[i];
             card.Position = new Vector2(436 + offset * 104, 162 + (row - (rows - 1) / 2f) * 131 + offset * offset);
             card.RotationDegrees = offset * 1.25f;
-            card.Display(Catalog[index]);
+            var entry = Catalog[index];
+            card.Display(entry, entry.Artifact is Artifact artifact ? _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact) : null);
         }
         Hover(_hover >= 0 && _cards[_hover].Visible ? _hover : -1);
     }
@@ -192,10 +196,18 @@ public partial class ArtifactCollection : Control
         _title.Text = item.Name;
         _description.Text = item.Effect;
         _footer.Text = $"{item.Category}   ·   {item.Price} coins";
+        if (item.Artifact is Artifact artifact)
+        {
+            var progress = _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact);
+            _footer.Text += $"\nLv. {progress.Level} · P{ProgressionUi.Compact(progress.Prestige)}";
+            _footer.TooltipText = $"Prestige {progress.Prestige} · {progress.MultiplierDisplay} Mult";
+        }
+        else _footer.TooltipText = "";
         float height = Mathf.Max(52, _description.GetCombinedMinimumSize().Y);
         _description.Size = new Vector2(226, height);
         _footer.Position = new Vector2(4, 35 + height);
-        _tip.Size = new Vector2(246, height + 69);
+        _footer.Size = new Vector2(238, item.Artifact.HasValue ? 46 : 30);
+        _tip.Size = new Vector2(246, height + (item.Artifact.HasValue ? 85 : 69));
         var center = card.Position + card.Size / 2;
         float top = slot < Columns ? center.Y + 74 : center.Y - 74 - _tip.Size.Y;
         _tip.Position = new Vector2(center.X - 123, Mathf.Clamp(top, 5, 535 - _tip.Size.Y));

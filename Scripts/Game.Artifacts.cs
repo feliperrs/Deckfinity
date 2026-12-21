@@ -140,20 +140,18 @@ public partial class Game
             bool battleSlot = slot.GetParent() == _battleCount.GetParent();
             Artifact? item = slot.Index < items.Count ? items[slot.Index] : null;
             var effect = _challenge.ResolveEffect(slot.Index);
+            var progress = item.HasValue ? _challenge.ProgressOf(item.Value) : null;
             slot.Display(item, item.HasValue ? _challenge.SalePrice(item.Value.Info().Resale) : 0,
                 item.HasValue ? _challenge.EssenceAt(slot.Index) : ArtifactEssence.None,
                 bounds.Size.X < 58 || (battleSlot && bounds.Size.Y < 78), item.HasValue ? _challenge.EvolutionLabel(item.Value) : null,
                 item == Artifact.Chameleon && _challenge.ChameleonRank is Rank rank ? RankLabel(rank) : null,
                 item.HasValue ? _challenge.CopyStatus(slot.Index) : null,
-                item.HasValue ? _challenge.DiscardStatus(slot.Index) ?? _challenge.ArtifactStatus(effect) : null);
+                item.HasValue ? _challenge.DiscardStatus(slot.Index) ?? _challenge.ArtifactStatus(effect) : null, progress);
             slot.Size = bounds.Size;
             if (battleSlot) slot.ClipText = true;
             if (item.HasValue)
             {
-                var progress = _challenge.ProgressOf(item.Value);
                 slot.TooltipText += $"\nLv. {progress.Level} · P{progress.Prestige} · {progress.MultiplierDisplay} Mult";
-                if (battleSlot && bounds.Size.Y >= 83 && bounds.Size.X >= 53)
-                    slot.Text += $"\nLv.{progress.Level} P{EndlessCampaign.DisplayNumber(progress.Prestige)}";
             }
         }
     }

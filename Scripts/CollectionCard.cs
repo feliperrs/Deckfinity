@@ -1,6 +1,6 @@
 using Godot;
 
-// Original, text-free card faces for the collection until individual artwork is available.
+// The non-Artifact sections retain their original procedural emblems.
 public partial class CollectionCard : Control
 {
     private AlbumEntry _item;
@@ -8,9 +8,10 @@ public partial class CollectionCard : Control
     private static readonly Vector2 Center = new(44, 60);
     private static readonly Color Ink = new("10142c"), Gold = new("ffc065"), Light = new("fff5cf");
 
-    public void Display(AlbumEntry item)
+    public void Display(AlbumEntry item, ArtifactProgress progress = null)
     {
         _item = item;
+        ArtifactCardFace.SetPreview(this, item.Artifact, progress, ArtifactEssence.None, item.Effect);
         QueueRedraw();
     }
 
@@ -53,6 +54,7 @@ public partial class CollectionCard : Control
     public override void _Draw()
     {
         if (_item == null) return;
+        if (_item.Artifact.HasValue) return;
         int id = _item.Id;
         var baseColor = new Color(_item.Color);
         var bright = Color.FromHsv((baseColor.H + 0.04f * (id % 3)) % 1, 0.68f, 1);

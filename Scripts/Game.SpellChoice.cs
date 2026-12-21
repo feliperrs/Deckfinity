@@ -69,6 +69,11 @@ public partial class Game
                 }
                 Line(name, "Name", 62, 50, 17);
                 Line(effect, "Effect", 113, 106, 14);
+                if (offer.Artifact is Artifact artifactId)
+                {
+                    foreach (string key in new[] { "Symbol", "Name", "Effect" }) card.GetNode<Label>(key).Hide();
+                    ArtifactCardFace.SetPreview(card, artifactId, _challenge.ProgressOf(artifactId), offer.Finish, inset: 5);
+                }
                 card.Pressed += () =>
                 {
                     Select(offer, name);

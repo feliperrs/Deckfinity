@@ -190,8 +190,11 @@ public partial class Game
         face.Size = HandCardSize;
         slot.GetNode<Label>("Price").Size = new Vector2(width, 0);
         SetPlayingCardPreview(face, offer.Playing, Vector2.Zero, 1f);
+        ArtifactCardFace.SetPreview(face, offer.Artifact, offer.Artifact.HasValue ? _challenge.ProgressOf(offer.Artifact.Value) : null, offer.Finish);
+        if (face.GetNodeOrNull<ArtifactCardFace>("ArtifactArtFace") is ArtifactCardFace illustrated)
+            illustrated.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
         foreach (var key in new[] { "Kind", "Name", "Effect" })
-            face.GetNode<Label>(key).Visible = offer.Playing == null;
+            face.GetNode<Label>(key).Visible = offer.Playing == null && !offer.Artifact.HasValue;
         var description = face.GetNode<Label>("Effect");
         buy.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
         apply.AddThemeFontSizeOverride("font_size", compact ? 13 : 16);
