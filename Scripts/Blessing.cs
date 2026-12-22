@@ -65,7 +65,7 @@ public partial class ScoreChallenge
 {
     // One world per run until branching worlds are available.
     [JsonInclude] public Blessing WorldBlessing { get; private set; } =
-        Random.Shared.GetItems(Enum.GetValues<Blessing>(), 1)[0];
+        CardRarityCatalog.Pick(Enum.GetValues<Blessing>(), CardRarityCatalog.Info);
     [JsonInclude] public bool BlessingPurchased { get; private set; }
 
     private int Bonus(Blessing item) => BlessingPurchased && WorldBlessing == item ? 1 : 0;
@@ -129,7 +129,7 @@ public partial class ScoreChallenge
             return null;
         var pool = SummonPool();
         if (pool.Length == 0) return null;
-        var gift = pool[MagicRoll(pool.Length)];
+        var gift = CardRarityCatalog.Pick(pool, CardRarityCatalog.Info, MagicRoll);
         Artifacts.Add(gift);
         return gift;
     }
@@ -140,7 +140,7 @@ public partial class ScoreChallenge
             WorldBlessing is not (Blessing.Spellbook or Blessing.CelestialGift)) return null;
         bool spells = WorldBlessing == Blessing.Spellbook;
         var pool = Enum.GetValues<Consumable>().Where(item => item.IsSpell() == spells && item.IncludeInRoll()).ToArray();
-        var gift = pool[MagicRoll(pool.Length)];
+        var gift = CardRarityCatalog.Pick(pool, CardRarityCatalog.Info, MagicRoll);
         Consumables.Add(gift);
         return gift;
     }

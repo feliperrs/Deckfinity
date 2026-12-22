@@ -105,7 +105,7 @@ public class Shop
                 source = pool.Where(o => o.Consumable is Consumable c && c.IsSpell() == spells).ToList();
             else if (magic.Count > 0 && Random.Shared.Next(100) < MagicCatalog.OfferPercent) source = magic;
             else if (playing.Count > 0 && Random.Shared.Next(100) < PlayingCard.OfferPercent) source = playing;
-            int index = Random.Shared.Next(source.Count);
+            int index = CardRarityCatalog.PickIndex(source, CardRarityCatalog.Info);
             next[i] = source[index].RollEssence(run.DoubleEssence);
             source.RemoveAt(index);
         }

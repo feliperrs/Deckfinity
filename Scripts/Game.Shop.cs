@@ -118,7 +118,7 @@ public partial class Game
         buy.Disabled = active || _challenge.Coins < _challenge.ShopPrice(info.Price);
         _buyBlessing.TooltipText = active ? "Already active" :
             buy.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
-        _buyBlessing.TooltipText = $"{info.Name}\n{info.Effect}\n{_buyBlessing.TooltipText}";
+        _buyBlessing.TooltipText = $"{info.Name}\n{CardRarityCatalog.Label(CardRarityCatalog.Info(_challenge.WorldBlessing))}\n{info.Effect}\n{_buyBlessing.TooltipText}";
     }
 
     private Label CardLabel(Control face, string key, int y, int height, int fontSize)
@@ -293,6 +293,8 @@ public partial class Game
             ? effect.Split('\n')[0]
             : effect.Replace("\n", " ");
         face.TooltipText = $"{name}\n{effect}";
+        if (CardRarityCatalog.Info(offer) is CardRarityInfo rarity)
+            face.TooltipText += "\n" + CardRarityCatalog.Label(rarity);
         if (offer.Magic is ForbiddenMagic forbidden && !offer.Sold && _challenge.MagicBlock(forbidden) is string magicBlock)
             face.TooltipText += "\n" + magicBlock;
         if (_challenge.ArtifactStatus(offer.Artifact, offer.Sold ? 0 : price) is string status)

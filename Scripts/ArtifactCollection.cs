@@ -4,13 +4,22 @@ using System.Linq;
 
 public enum AlbumSection { Artifacts, Spells, Constellations, Blessings, ForbiddenMagic }
 public record AlbumEntry(int Id, string Name, string Effect, string Category, int Price, string Color,
-    string Symbol = null, Artifact? Artifact = null, int Tier = 0, Consumable? Spell = null, Consumable? Constellation = null, Blessing? Blessing = null, ForbiddenMagic? Magic = null);
+    string Symbol = null, Artifact? Artifact = null, int Tier = 0, Consumable? Spell = null, Consumable? Constellation = null, Blessing? Blessing = null, ForbiddenMagic? Magic = null)
+{
+    public CardRarityInfo Rarity => Artifact is Artifact artifact ? CardRarityCatalog.Info(artifact)
+        : Spell is Consumable spell ? CardRarityCatalog.Info(spell)
+        : Constellation is Consumable constellation ? CardRarityCatalog.Info(constellation)
+        : Blessing is Blessing blessing ? CardRarityCatalog.Info(blessing)
+        : Magic is ForbiddenMagic magic ? CardRarityCatalog.Info(magic) : null;
+}
 
 public partial class ArtifactCollection : Control
 {
     private const int Columns = 5, PageSize = Columns * 3;
     private AlbumEntry[] Catalog = [];
     private Button _previous, _next;
+    private OptionButton _rarityFilter;
+    private AlbumSection _section;
     private EquipmentInventory _profile;
 
     private static AlbumEntry[] Entries(AlbumSection section)
@@ -107,13 +116,21 @@ public partial class ArtifactCollection : Control
             tab.AddThemeStyleboxOverride("pressed", Skin("844224", "ffce70", 8));
             tab.ButtonPressed = section == AlbumSection.Artifacts;
         }
+        _rarityFilter = Add(new OptionButton(), "RarityFilter", 12, 402, 174, 35);
+        _rarityFilter.AddThemeFontSizeOverride("font_size", 14);
+        _rarityFilter.AddItem("All rarities");
+        foreach (var rarity in Enum.GetValues<CardRarity>()) _rarityFilter.AddItem(rarity.ToString());
+        _rarityFilter.Select(0);
+        _rarityFilter.ItemSelected += _ => SelectSection(_section);
         SelectSection(AlbumSection.Artifacts);
     }
 
     private void SelectSection(AlbumSection section)
     {
         Hover(-1);
-        Catalog = Entries(section);
+        _section = section;
+        Catalog = Entries(section).Where(item => _rarityFilter.Selected == 0 ||
+            item.Rarity is CardRarityInfo rarity && (int)rarity.Rarity == _rarityFilter.Selected - 1).ToArray();
         _page = 0;
         _previous.Visible = _next.Visible = Pages > 1;
         Turn(0);
@@ -164,6 +181,12 @@ public partial class ArtifactCollection : Control
 
     private void Turn(int delta)
     {
+        if (Pages == 0)
+        {
+            foreach (var card in _cards) card.Hide();
+            _pageLabel.Text = "0 cards";
+            return;
+        }
         _page = (_page + delta + Pages) % Pages;
         int count = Math.Min(PageSize, Catalog.Length - _page * PageSize);
         int rows = (count + Columns - 1) / Columns;
@@ -196,7 +219,7 @@ public partial class ArtifactCollection : Control
         var item = Catalog[_page * PageSize + slot];
         _title.Text = item.Name;
         _description.Text = item.Effect;
-        _footer.Text = $"{item.Category}   ·   {item.Price} coins";
+        _footer.Text = $"{item.Category}   ·   {item.Price} coins\n{CardRarityCatalog.Label(item.Rarity)}";
         if (item.Artifact is Artifact artifact)
         {
             var progress = _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact);
@@ -207,8 +230,8 @@ public partial class ArtifactCollection : Control
         float height = Mathf.Max(52, _description.GetCombinedMinimumSize().Y);
         _description.Size = new Vector2(226, height);
         _footer.Position = new Vector2(4, 35 + height);
-        _footer.Size = new Vector2(238, item.Artifact.HasValue ? 46 : 30);
-        _tip.Size = new Vector2(246, height + (item.Artifact.HasValue ? 85 : 69));
+        _footer.Size = new Vector2(238, item.Artifact.HasValue ? 62 : 46);
+        _tip.Size = new Vector2(246, height + (item.Artifact.HasValue ? 101 : 85));
         var center = card.Position + card.Size / 2;
         float top = slot < Columns ? center.Y + 74 : center.Y - 74 - _tip.Size.Y;
         _tip.Position = new Vector2(center.X - 123, Mathf.Clamp(top, 5, 535 - _tip.Size.Y));

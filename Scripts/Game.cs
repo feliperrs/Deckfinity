@@ -60,6 +60,7 @@ public partial class Game : CenterContainer
         {
             _challenge.SetDifficultyForNewRun(difficulty);
             _challenge.SetCampaignForNewRunVersion(mode, seed, generatorVersion);
+            _challenge.EnableRarityEventsForNewRun();
             _challenge.InitializeDeck(selected);
             StartRun();
         }
@@ -86,6 +87,7 @@ public partial class Game : CenterContainer
             CampaignMode mode = _challenge.Mode;
             _challenge = new ScoreChallenge();
             _challenge.SetCampaignForNewRun(mode);
+            _challenge.EnableRarityEventsForNewRun();
             _challenge.SetDifficultyForNewRun(difficulty);
             _challenge.InitializeDeck(selected);
             _bagPage = 0;

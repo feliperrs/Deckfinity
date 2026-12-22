@@ -291,7 +291,7 @@ public partial class Game
         if (_activeBlessing.Visible)
         {
             ArtifactCardFace.SetBlessingPreview(_activeBlessing, _challenge.WorldBlessing);
-            _activeBlessing.TooltipText = $"{blessing}\n{_challenge.WorldBlessing.Info().Effect}";
+            _activeBlessing.TooltipText = $"{blessing}\n{CardRarityCatalog.Label(CardRarityCatalog.Info(_challenge.WorldBlessing))}\n{_challenge.WorldBlessing.Info().Effect}";
         }
         var magic = _challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0;
         var bonus = _challenge.CurrentEventBonus;

@@ -184,7 +184,7 @@ public partial class Game
             int size = title.GetThemeFontSize("font_size");
             while (size > 10 && font.GetStringSize(title.Text, fontSize: size).X > slot.Size.X - 2) size--;
             title.AddThemeFontSizeOverride("font_size", size);
-            slot.TooltipText = $"{item.DisplayName()}\n{_challenge.ConsumableDescription(item)}";
+            slot.TooltipText = $"{item.DisplayName()}\n{CardRarityCatalog.Label(CardRarityCatalog.Info(item))}\n{_challenge.ConsumableDescription(item)}";
             use.Disabled = !_challenge.CanUse(start + i, _selectedCards);
             use.TooltipText = use.Disabled ? $"Select valid cards in battle.\n{slot.TooltipText}" : slot.TooltipText;
             use.Text = "Use";

@@ -205,6 +205,8 @@ public partial class Game
             if (artifact != null) button.TooltipText = $"{artifact.Name}\n{artifact.Effect}\n{button.TooltipText}".TrimEnd();
             if (consumableFace != null) button.TooltipText = $"{name}\n{_challenge.ConsumableDescription(card.Consumable.Value)}";
             if (magicFace != null) button.TooltipText = $"{name}\n{magic.Effect}\n{block}".TrimEnd();
+            if (CardRarityCatalog.Info(card) is CardRarityInfo rarity)
+                button.TooltipText = (button.TooltipText + "\n" + CardRarityCatalog.Label(rarity)).TrimStart();
         }
         if (pack.Kind == PackKind.ForbiddenMagic && opening.Claimed > 0 && _challenge.LastEssenceCast != null)
             _packHint.Text = $"{_challenge.LastEssenceCast}     ·     Choose your next card";

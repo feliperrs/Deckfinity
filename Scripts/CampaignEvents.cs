@@ -105,8 +105,9 @@ public static class CampaignEvents
 {
     public const int LegacyVersion = 1;
     public const int Version = 2;
+    public const int RarityVersion = 3;
     private const int LegacyEventCount = 12;
-    public static bool IsSupportedVersion(int version) => version is LegacyVersion or Version;
+    public static bool IsSupportedVersion(int version) => version is LegacyVersion or Version or RarityVersion;
     private static readonly CampaignEventInfo[] Infos =
     {
         new("Lost Chest", "An abandoned chest holds a choice of useful treasure.", "Take 4 coins", "Take a random equipment item"),
@@ -167,7 +168,7 @@ public static class CampaignEvents
             !IsSupportedVersion(version)) return null;
         int stage = Campaign.StageOf(node);
         if (stage is not (2 or 3)) return null;
-        string key = version == LegacyVersion ? $"{runId:N}:{world}:map-events" : $"{runId:N}:{world}:map-events-v{version}";
+        string key = version == LegacyVersion ? $"{runId:N}:{world}:map-events" : $"{runId:N}:{world}:map-events-v{Version}";
         var random = RandomFor(key);
         int stageTwoNode = 2 + random.Next(3), stageThreeNode = 5 + random.Next(2);
         var pool = WorldPool(world, version);
@@ -187,14 +188,17 @@ public static class CampaignEvents
             with { Id = EquipmentCatalog.StableId($"{id:N}:equipment") };
         Consumable Card(bool spell)
         {
-            var pool = (spell ? Enum.GetValues<Consumable>().Where(item => item.IsSpell() &&
-                (!item.FixedEssence().HasValue || random.Next(2) == 0)) : ConsumableCatalog.Constellations()).ToArray();
-            return pool[random.Next(pool.Length)];
+            var candidates = spell ? Enum.GetValues<Consumable>().Where(item => item.IsSpell()) : ConsumableCatalog.Constellations();
+            candidates = candidates.Where(CardRarityCatalog.IsEventIdentity);
+            var pool = candidates.Where(item => !spell || !item.FixedEssence().HasValue || random.Next(2) == 0).ToArray();
+            return version >= RarityVersion ? CardRarityCatalog.PickEvent(pool, random) : pool[random.Next(pool.Length)];
         }
         Consumable Constellation(int tier)
         {
-            var pool = ConsumableCatalog.Constellations().Where(item => item.Tier() == tier).ToArray();
-            return pool[random.Next(pool.Length)];
+            var candidates = ConsumableCatalog.Constellations().Where(item => item.Tier() == tier);
+            candidates = candidates.Where(CardRarityCatalog.IsEventIdentity);
+            var pool = candidates.ToArray();
+            return version >= RarityVersion ? CardRarityCatalog.PickEvent(pool, random) : pool[random.Next(pool.Length)];
         }
         EquipmentStone Stone() => new(EquipmentCatalog.StableId($"{id:N}:stone"), (StoneKind)random.Next(Enum.GetValues<StoneKind>().Length));
         EventCardUpgrade Upgrade(EventUpgradeKind type, int fallbackCoins = 0) => new(type, random.Next(), random.Next(), fallbackCoins);

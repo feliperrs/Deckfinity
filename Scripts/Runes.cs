@@ -38,7 +38,7 @@ public partial class ScoreChallenge
         var spells = Enum.GetValues<Consumable>().Where(item => item.IsSpell() && item.IncludeInRoll()).ToArray();
         AddStat("Runes", Rune.Mystic, "Rewards granted", count);
         for (int i = 0; i < count; i++)
-            Consumables.Add(spells[Random.Shared.Next(spells.Length)]);
+            Consumables.Add(CardRarityCatalog.Pick(spells, CardRarityCatalog.Info));
         return count;
     }
 }

@@ -151,7 +151,7 @@ public partial class Game
             if (battleSlot) slot.ClipText = true;
             if (item.HasValue)
             {
-                slot.TooltipText += $"\nLv. {progress.Level} · P{progress.Prestige} · {progress.MultiplierDisplay} Mult";
+                slot.TooltipText += $"\n{CardRarityCatalog.Label(CardRarityCatalog.Info(item.Value))}\nLv. {progress.Level} · P{progress.Prestige} · {progress.MultiplierDisplay} Mult";
             }
         }
     }

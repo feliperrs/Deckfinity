@@ -58,7 +58,7 @@ public partial class Game
                 string effect = artifact?.Effect ?? _challenge.ConsumableDescription(offer.Consumable.Value);
                 var card = ActionButton($"Card{i}", "", 107 + i * 200, 96, 166, 228, ColorFor(i), panel);
                 buttons[i] = card;
-                card.TooltipText = $"{name}\n{effect}";
+                card.TooltipText = $"{name}\n{CardRarityCatalog.Label(CardRarityCatalog.Info(offer))}\n{effect}";
                 ShopText(card, "Symbol", artifact?.Symbol ?? PackSymbol(PackKind.Constellation), 0, 10, 166, 38, "ffda85");
                 void Line(string text, string key, int y, int height, int size)
                 {

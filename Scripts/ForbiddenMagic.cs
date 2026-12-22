@@ -155,14 +155,14 @@ public partial class ScoreChallenge
     {
         // Select both rewards before removing anything so the sacrifice cannot return.
         var pool = SummonPool();
-        Random.Shared.Shuffle(pool);
+        var rewards = CardRarityCatalog.Draw(pool, 2, CardRarityCatalog.Info);
         if (!protectedCast)
         {
             int index = MagicRoll(Artifacts.Count);
             LastEssenceCast = $"Lost {Artifacts[index].Info().Name}";
             RemoveArtifactAt(index);
         }
-        Artifacts.AddRange(pool.Take(2));
+        Artifacts.AddRange(rewards);
     }
 
     private void CollapseStars(bool protectedCast)
@@ -242,8 +242,7 @@ public partial class ScoreChallenge
                 break;
             case ForbiddenMagic.AstralSacrifice:
                 var stars = ConsumableCatalog.Constellations().Where(c => c.Tier() == 3).ToArray();
-                Random.Shared.Shuffle(stars);
-                Consumables.AddRange(stars.Take(2));
+                Consumables.AddRange(CardRarityCatalog.Draw(stars, 2, CardRarityCatalog.Info));
                 if (!protectedCast) AddCoins(-(Coins / 2));
                 break;
             case ForbiddenMagic.SoulHarvest:

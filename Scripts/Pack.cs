@@ -81,11 +81,11 @@ public partial class ScoreChallenge
         if (pack.Kind == PackKind.Spell)
             pool = pool.Where(o => o.Consumable.Value.IncludeInRoll()).ToArray();
         if (pool.Length < PackSize(pack)) return false;
-        Random.Shared.Shuffle(pool);
         PayForPurchase(PackPrice(pack.Price));
         CountStat("Packs", $"{pack.Kind} / {pack.Tier}", "Opened");
         CurrentShop.Packs[slot] = pack with { Sold = true };
-        var choices = pool.Take(PackSize(pack)).Select(offer => offer.RollEssence(DoubleEssence)).ToArray();
+        var choices = CardRarityCatalog.Draw(pool, PackSize(pack), CardRarityCatalog.Info)
+            .Select(offer => offer.RollEssence(DoubleEssence)).ToArray();
         bool extra = (!pack.NeedsSlots || FreePackSlots(pack) > pack.Picks) && RollBlessing(Blessing.DoubleFortune, 20);
         CurrentShop.Opening = new PackOpening(slot, choices, new List<int>(), ExtraPick: extra);
         Grow(Artifact.Hoarder);

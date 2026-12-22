@@ -13,7 +13,7 @@ public partial class ScoreChallenge
         if (kind == DeckKind.Arcane)
         {
             var pool = Enum.GetValues<Consumable>().Where(item => item.IsSpell() && item.IncludeInRoll()).ToArray();
-            Consumables.Add(pool[(roll ?? Random.Shared.Next)(pool.Length)]);
+            Consumables.Add(CardRarityCatalog.Pick(pool, CardRarityCatalog.Info, roll));
         }
     }
 }

@@ -1,0 +1,786 @@
+{
+  "TierWeights": [
+    4000,
+    2500,
+    1500,
+    900,
+    500,
+    300,
+    150,
+    100,
+    40,
+    10
+  ],
+  "Entries": [
+    {
+      "Category": "Spells",
+      "Key": "VoidIII",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -67.797
+    },
+    {
+      "Category": "Spells",
+      "Key": "VoidII",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -51.787
+    },
+    {
+      "Category": "Spells",
+      "Key": "Charm",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -28.626
+    },
+    {
+      "Category": "Spells",
+      "Key": "Gild",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -28.626
+    },
+    {
+      "Category": "Spells",
+      "Key": "BloodRitual",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -21.297
+    },
+    {
+      "Category": "Spells",
+      "Key": "Rewrite",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -21.099
+    },
+    {
+      "Category": "Spells",
+      "Key": "Enlighten",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -19.385
+    },
+    {
+      "Category": "Spells",
+      "Key": "Mint",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -19.385
+    },
+    {
+      "Category": "Spells",
+      "Key": "Scribe",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -19.385
+    },
+    {
+      "Category": "Spells",
+      "Key": "Void",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -15.407
+    },
+    {
+      "Category": "Spells",
+      "Key": "Reforge",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -12.701
+    },
+    {
+      "Category": "Spells",
+      "Key": "Reinforce",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": -1
+    },
+    {
+      "Category": "Spells",
+      "Key": "Duplicate",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 2.464
+    },
+    {
+      "Category": "Spells",
+      "Key": "Distortion",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 2.474
+    },
+    {
+      "Category": "Spells",
+      "Key": "Reshuffle",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 4
+    },
+    {
+      "Category": "Spells",
+      "Key": "Foresight",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 6
+    },
+    {
+      "Category": "Spells",
+      "Key": "MidasTouch",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 6
+    },
+    {
+      "Category": "Spells",
+      "Key": "Forge",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 6.696
+    },
+    {
+      "Category": "Spells",
+      "Key": "Genesis",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 7.25
+    },
+    {
+      "Category": "Spells",
+      "Key": "Rewind",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 7.5
+    },
+    {
+      "Category": "Spells",
+      "Key": "Prismatic",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 7.799
+    },
+    {
+      "Category": "Spells",
+      "Key": "Prosperity",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 8.1
+    },
+    {
+      "Category": "Spells",
+      "Key": "Divination",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 9.5
+    },
+    {
+      "Category": "Spells",
+      "Key": "Echoes",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 9.5
+    },
+    {
+      "Category": "Spells",
+      "Key": "Sacrifice",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 9.964
+    },
+    {
+      "Category": "Spells",
+      "Key": "Orbit",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 10
+    },
+    {
+      "Category": "Spells",
+      "Key": "FreshStart",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 12
+    },
+    {
+      "Category": "Spells",
+      "Key": "Engrave",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 15.443
+    },
+    {
+      "Category": "Spells",
+      "Key": "Expansion",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 17.5
+    },
+    {
+      "Category": "Spells",
+      "Key": "Empower",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 19.131
+    },
+    {
+      "Category": "Spells",
+      "Key": "SecondWind",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 19.5
+    },
+    {
+      "Category": "Spells",
+      "Key": "Inscription",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 19.801
+    },
+    {
+      "Category": "Spells",
+      "Key": "Reflection",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 19.81
+    },
+    {
+      "Category": "Spells",
+      "Key": "Refraction",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 19.966
+    },
+    {
+      "Category": "Spells",
+      "Key": "Alchemy",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 22
+    },
+    {
+      "Category": "Spells",
+      "Key": "Conjure",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 22
+    },
+    {
+      "Category": "Spells",
+      "Key": "Stargaze",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 22
+    },
+    {
+      "Category": "Spells",
+      "Key": "Treasure",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 24.1
+    },
+    {
+      "Category": "Spells",
+      "Key": "Resonate",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 24.323
+    },
+    {
+      "Category": "Spells",
+      "Key": "Abyss",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 25
+    },
+    {
+      "Category": "Spells",
+      "Key": "Clover",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 26.206
+    },
+    {
+      "Category": "Spells",
+      "Key": "Rose",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 35.168
+    },
+    {
+      "Category": "Spells",
+      "Key": "Replicate",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 40.235
+    },
+    {
+      "Category": "Spells",
+      "Key": "Fortune",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 40.786
+    },
+    {
+      "Category": "Spells",
+      "Key": "CloverII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 49.656
+    },
+    {
+      "Category": "Spells",
+      "Key": "Exchange",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 51.169
+    },
+    {
+      "Category": "Spells",
+      "Key": "Crystallize",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 56.392
+    },
+    {
+      "Category": "Spells",
+      "Key": "Ruby",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 56.399
+    },
+    {
+      "Category": "Spells",
+      "Key": "RubyII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 56.72
+    },
+    {
+      "Category": "Spells",
+      "Key": "Illuminate",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 61.653
+    },
+    {
+      "Category": "Spells",
+      "Key": "RoseII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 61.891
+    },
+    {
+      "Category": "Spells",
+      "Key": "CloverIII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 66.662
+    },
+    {
+      "Category": "Spells",
+      "Key": "RubyIII",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 72.232
+    },
+    {
+      "Category": "Spells",
+      "Key": "Infuse",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 79.196
+    },
+    {
+      "Category": "Spells",
+      "Key": "Surge",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 82.196
+    },
+    {
+      "Category": "Spells",
+      "Key": "Enchant",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 83.66
+    },
+    {
+      "Category": "Spells",
+      "Key": "Descent",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 84.729
+    },
+    {
+      "Category": "Spells",
+      "Key": "Transmute",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 89.094
+    },
+    {
+      "Category": "Spells",
+      "Key": "Ascend",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 91.901
+    },
+    {
+      "Category": "Spells",
+      "Key": "Plunge",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 92.768
+    },
+    {
+      "Category": "Spells",
+      "Key": "Rise",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 95.602
+    },
+    {
+      "Category": "Spells",
+      "Key": "Decline",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 95.967
+    },
+    {
+      "Category": "Spells",
+      "Key": "Shade",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 100.845
+    },
+    {
+      "Category": "Spells",
+      "Key": "Refashion",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 101.421
+    },
+    {
+      "Category": "Spells",
+      "Key": "Rebirth",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 102.279
+    },
+    {
+      "Category": "Spells",
+      "Key": "Leap",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 110.085
+    },
+    {
+      "Category": "Spells",
+      "Key": "Discovery",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 112.22
+    },
+    {
+      "Category": "Spells",
+      "Key": "Summon",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 114.465
+    },
+    {
+      "Category": "Spells",
+      "Key": "Ascension",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 115.821
+    },
+    {
+      "Category": "Spells",
+      "Key": "RoyalBlood",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 115.859
+    },
+    {
+      "Category": "Spells",
+      "Key": "LastStand",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 116.383
+    },
+    {
+      "Category": "Spells",
+      "Key": "RoseIII",
+      "Rarity": "Ancient",
+      "Weight": 100,
+      "Power": 121.896
+    },
+    {
+      "Category": "Spells",
+      "Key": "Supremacy",
+      "Rarity": "Ancient",
+      "Weight": 100,
+      "Power": 130.133
+    },
+    {
+      "Category": "Spells",
+      "Key": "Overload",
+      "Rarity": "Ancient",
+      "Weight": 100,
+      "Power": 142.006
+    },
+    {
+      "Category": "Spells",
+      "Key": "Mirror",
+      "Rarity": "Divine",
+      "Weight": 100,
+      "Power": 142.065
+    },
+    {
+      "Category": "Spells",
+      "Key": "ShadeII",
+      "Rarity": "Divine",
+      "Weight": 100,
+      "Power": 142.969
+    },
+    {
+      "Category": "Spells",
+      "Key": "Awakening",
+      "Rarity": "Divine",
+      "Weight": 100,
+      "Power": 154.634
+    },
+    {
+      "Category": "Spells",
+      "Key": "Amplify",
+      "Rarity": "Celestial",
+      "Weight": 100,
+      "Power": 173.786
+    },
+    {
+      "Category": "Spells",
+      "Key": "ShadeIII",
+      "Rarity": "Celestial",
+      "Weight": 100,
+      "Power": 174.71
+    },
+    {
+      "Category": "Spells",
+      "Key": "Impersonate",
+      "Rarity": "Transcendent",
+      "Weight": 100,
+      "Power": 188.54
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Sovereign",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 1.867
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Comet",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 2.995
+    },
+    {
+      "Category": "Constellations",
+      "Key": "SovereignII",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 3.636
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Fortress",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 3.739
+    },
+    {
+      "Category": "Constellations",
+      "Key": "SovereignIII",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 5.325
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Hearth",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 5.634
+    },
+    {
+      "Category": "Constellations",
+      "Key": "CometII",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 5.753
+    },
+    {
+      "Category": "Constellations",
+      "Key": "FortressII",
+      "Rarity": "Common",
+      "Weight": 100,
+      "Power": 7.109
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Arrow",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 7.542
+    },
+    {
+      "Category": "Constellations",
+      "Key": "River",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 7.688
+    },
+    {
+      "Category": "Constellations",
+      "Key": "CometIII",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 8.311
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Trinity",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 10.026
+    },
+    {
+      "Category": "Constellations",
+      "Key": "FortressIII",
+      "Rarity": "Uncommon",
+      "Weight": 100,
+      "Power": 10.183
+    },
+    {
+      "Category": "Constellations",
+      "Key": "HearthII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 10.554
+    },
+    {
+      "Category": "Constellations",
+      "Key": "ArrowII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 13.671
+    },
+    {
+      "Category": "Constellations",
+      "Key": "RiverII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 13.925
+    },
+    {
+      "Category": "Constellations",
+      "Key": "HearthIII",
+      "Rarity": "Rare",
+      "Weight": 100,
+      "Power": 14.968
+    },
+    {
+      "Category": "Constellations",
+      "Key": "TrinityII",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 17.493
+    },
+    {
+      "Category": "Constellations",
+      "Key": "ArrowIII",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 18.883
+    },
+    {
+      "Category": "Constellations",
+      "Key": "RiverIII",
+      "Rarity": "Epic",
+      "Weight": 100,
+      "Power": 19.214
+    },
+    {
+      "Category": "Constellations",
+      "Key": "TrinityIII",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 23.52
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Scales",
+      "Rarity": "Legendary",
+      "Weight": 100,
+      "Power": 27.344
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Beacon",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 35.674
+    },
+    {
+      "Category": "Constellations",
+      "Key": "Twins",
+      "Rarity": "Mythic",
+      "Weight": 100,
+      "Power": 37.537
+    },
+    {
+      "Category": "Constellations",
+      "Key": "ScalesII",
+      "Rarity": "Ancient",
+      "Weight": 100,
+      "Power": 46.653
+    },
+    {
+      "Category": "Constellations",
+      "Key": "ScalesIII",
+      "Rarity": "Ancient",
+      "Weight": 100,
+      "Power": 61.974
+    },
+    {
+      "Category": "Constellations",
+      "Key": "TwinsII",
+      "Rarity": "Divine",
+      "Weight": 100,
+      "Power": 65.151
+    },
+    {
+      "Category": "Constellations",
+      "Key": "BeaconII",
+      "Rarity": "Divine",
+      "Weight": 100,
+      "Power": 71.595
+    },
+    {
+      "Category": "Constellations",
+      "Key": "TwinsIII",
+      "Rarity": "Celestial",
+      "Weight": 100,
+      "Power": 87.826
+    },
+    {
+      "Category": "Constellations",
+      "Key": "BeaconIII",
+      "Rarity": "Transcendent",
+      "Weight": 100,
+      "Power": 102.115
+    }
+  ]
+}

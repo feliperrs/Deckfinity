@@ -14,6 +14,7 @@ public partial class ArtifactCardFace : Control
     private ArtifactEssence _essence;
     private string _effect;
     private Texture2D _art;
+    private CardRarityInfo _rarity;
     private static readonly Color Gold = new("d9b977");
     private static readonly Color Paper = new("fff2cf");
     private static readonly Color Silver = new("d8efff");
@@ -37,6 +38,7 @@ public partial class ArtifactCardFace : Control
         _blessing = null;
         _magic = null;
         _art = ArtifactArt.Get(artifact);
+        _rarity = CardRarityCatalog.Info(artifact);
         _progress = progress;
         _essence = essence;
         _effect = effect ?? artifact.Info().Effect;
@@ -50,6 +52,7 @@ public partial class ArtifactCardFace : Control
         _blessing = null;
         _magic = null;
         _art = ArtifactArt.Get(item);
+        _rarity = CardRarityCatalog.Info(item);
         _progress = null;
         _essence = ArtifactEssence.None;
         _effect = effect ?? item.Info().Description;
@@ -63,6 +66,7 @@ public partial class ArtifactCardFace : Control
         _blessing = blessing;
         _magic = null;
         _art = ArtifactArt.Get(blessing);
+        _rarity = CardRarityCatalog.Info(blessing);
         _progress = null;
         _essence = ArtifactEssence.None;
         _effect = blessing.Info().Effect;
@@ -76,6 +80,7 @@ public partial class ArtifactCardFace : Control
         _blessing = null;
         _magic = magic;
         _art = ArtifactArt.Get(magic);
+        _rarity = CardRarityCatalog.Info(magic);
         _progress = null;
         _essence = ArtifactEssence.None;
         _effect = magic.Info().Effect;
@@ -215,6 +220,14 @@ public partial class ArtifactCardFace : Control
 
         string name = _magic?.DisplayName() ?? _blessing?.Info().Name ?? _consumable?.DisplayName() ?? _artifact.Value.Info().Name;
         FitLine(name.ToUpperInvariant(), Area(.095f, .022f, .81f, .082f), Mathf.Clamp((int)(width * .105f), 6, 48), paper);
+        if (_rarity != null)
+        {
+            var rarityColor = new Color(CardRarityCatalog.Color(_rarity.Rarity));
+            var rarityBadge = Area(.12f, .12f, .76f, .073f);
+            DrawRect(rarityBadge, new Color("09101be8"));
+            DrawRect(rarityBadge, rarityColor, false, Mathf.Max(1, width * .008f));
+            FitLine(_rarity.Rarity.ToString().ToUpperInvariant(), rarityBadge, Mathf.Clamp((int)(width * .10f), 6, 32), rarityColor);
+        }
         var badge = magic ? Area(.065f, .582f, .87f, .085f) : constellation ? Area(.065f, .655f, .87f, .085f) : Area(.15f, .655f, .70f, .085f);
         DrawRect(badge, new Color(magic ? "27080fee" : blessing ? "fff4deee" : constellation ? "104a39ee" : spell ? "211c69ee" : "411e27ee"));
         DrawRect(badge, trim, false, Mathf.Max(1, width * .012f));

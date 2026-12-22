@@ -4,6 +4,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Tools/CardRaritySimulation/**/*.cs" />
     <EmbeddedResource Include="Assets/Battle/*.png" />
     <EmbeddedResource Include="Assets/Artifacts/*.jpg" LogicalName="Deckfinity.Assets.Artifacts.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Artifacts/*.png" LogicalName="Deckfinity.Assets.Artifacts.%(Filename)%(Extension)" />
@@ -15,5 +16,6 @@
     <EmbeddedResource Include="Assets/Blessings/*.png" LogicalName="Deckfinity.Assets.Blessings.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/ForbiddenMagic/*.jpg" LogicalName="Deckfinity.Assets.ForbiddenMagic.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/ForbiddenMagic/*.png" LogicalName="Deckfinity.Assets.ForbiddenMagic.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/CardRarity/*.json" LogicalName="Deckfinity.Assets.CardRarity.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

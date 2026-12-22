@@ -59,8 +59,9 @@ public partial class ScoreChallenge
 
     internal bool HasValidEventVersion(int saveVersion) => CampaignEvents.IsSupportedVersion(EventVersion) &&
         (EventVersion == CampaignEvents.LegacyVersion || saveVersion >= 28) &&
-        (!CampaignSeed.HasValue || EventVersion == (GeneratorVersion >= ProceduralCampaign.BiomeVersion
-            ? CampaignEvents.Version : CampaignEvents.LegacyVersion));
+        (EventVersion < CampaignEvents.RarityVersion || saveVersion >= 30) &&
+        (!CampaignSeed.HasValue || (GeneratorVersion >= ProceduralCampaign.BiomeVersion
+            ? EventVersion >= CampaignEvents.Version : EventVersion == CampaignEvents.LegacyVersion));
 
     public bool TryApplyEvent(CampaignEventResolution resolution)
     {

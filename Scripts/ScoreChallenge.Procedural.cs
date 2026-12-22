@@ -30,6 +30,12 @@ public partial class ScoreChallenge
         _generatedWorlds.Clear();
     }
 
+    internal void EnableRarityEventsForNewRun()
+    {
+        if (Number == 1 && Route.Count == 0 && EventVersion == CampaignEvents.Version)
+            EventVersion = CampaignEvents.RarityVersion;
+    }
+
     internal bool HasValidCampaign(int saveVersion) => CampaignSeed.HasValue
         ? saveVersion >= (IsEndless ? 24 : 23) && CampaignSeed != Guid.Empty && ProceduralCampaign.IsSupportedVersion(GeneratorVersion) &&
             (GeneratorVersion == ProceduralCampaign.LegacyVersion || GeneratorVersion == ProceduralCampaign.RosterVersion && saveVersion >= 27 ||

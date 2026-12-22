@@ -37,8 +37,7 @@ public partial class ScoreChallenge
             var kept = DiscoveryOptions.Intersect(pool).ToArray();
             if (kept.Length < 3)
             {
-                Random.Shared.Shuffle(pool);
-                DiscoveryOptions = kept.Union(pool).Take(3).ToArray();
+                DiscoveryOptions = kept.Concat(CardRarityCatalog.Draw(pool.Except(kept), 3 - kept.Length, CardRarityCatalog.Info)).ToArray();
             }
             return DiscoveryOptions.Select(a => new ShopOffer(Artifact: a)).ToArray();
         }
@@ -46,8 +45,7 @@ public partial class ScoreChallenge
         if (DivinationOptions.Length == 0)
         {
             var pool = ConsumableCatalog.Constellations().ToArray();
-            Random.Shared.Shuffle(pool);
-            DivinationOptions = pool.Take(3).ToArray();
+            DivinationOptions = CardRarityCatalog.Draw(pool, 3, CardRarityCatalog.Info);
         }
         return DivinationOptions.Select(c => new ShopOffer(Consumable: c)).ToArray();
     }
@@ -85,8 +83,7 @@ public partial class ScoreChallenge
         {
             int count = Math.Min(limit, ConsumableSlots - Consumables.Count);
             var pool = Enum.GetValues<Consumable>().Where(c => c.IsSpell() == spells && c.IncludeInRoll()).ToArray();
-            Random.Shared.Shuffle(pool);
-            Consumables.AddRange(pool.Take(count));
+            Consumables.AddRange(CardRarityCatalog.Draw(pool, count, CardRarityCatalog.Info));
         }
 
         switch (item)
@@ -123,7 +120,7 @@ public partial class ScoreChallenge
                 break;
             case Consumable.Summon:
                 var pool = SummonPool();
-                Artifacts.Add(pool[Random.Shared.Next(pool.Length)]);
+                Artifacts.Add(CardRarityCatalog.Pick(pool, CardRarityCatalog.Info));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(item));

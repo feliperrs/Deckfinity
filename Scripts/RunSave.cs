@@ -9,7 +9,7 @@ public record RunSave(ScoreChallenge Challenge, ChallengeState State, [property:
     Card[] Played = null, Card[] Discarded = null, BattleHand[] BattleHands = null,
     int RecycledPlayed = 0, int RecycledDiscarded = 0, int CampaignVersion = 0)
 {
-    private const int CurrentCampaignVersion = 29;
+    private const int CurrentCampaignVersion = 30;
     private static string SavePath => ProjectSettings.GlobalizePath("user://run.json");
     public static bool Exists => File.Exists(SavePath);
 
