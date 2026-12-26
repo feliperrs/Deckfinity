@@ -7,7 +7,10 @@ public partial class ActiveSkillsView : VBoxContainer
     public event Action Closed;
     public event Action PassiveRequested;
     private EquipmentInventory _profile;
+    private PlayerSkillPanel _details;
     private bool _demoMode;
+    private ActiveSkill _selectedSkill;
+    private (ActiveSkill Skill, System.Numerics.BigInteger Before, System.Numerics.BigInteger After)? _receipt;
     private Label _summary, _status;
     private Button _reset, _demo;
     private ConfirmationDialog _resetDialog;
@@ -25,26 +28,18 @@ public partial class ActiveSkillsView : VBoxContainer
         AddChild(heading);
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         AddChild(_summary);
-        var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", 8);
-        AddChild(columns);
+        _details = new PlayerSkillPanel(this, LearnSelected);
         foreach (var branch in Enum.GetValues<ActiveSkillBranch>())
         {
-            var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 1);
-            columns.AddChild(column);
-            var title = new Label { Text = branch.ToString(), HorizontalAlignment = HorizontalAlignment.Center };
-            title.AddThemeFontSizeOverride("font_size", 18);
-            column.AddChild(title);
+            var branchRow = _details.AddBranch(branch.ToString());
             for (int rank = 1; rank <= 3; rank++)
             {
-                if (rank > 1) ProgressionUi.Connect(column);
                 var skill = ActiveSkillTree.SkillAt(branch, rank);
-                var button = new Button { CustomMinimumSize = new Vector2(0, 66), ClipText = true };
-                button.AddThemeFontSizeOverride("font_size", 13);
-                button.Pressed += () => Change(profile => profile.PlayerSkills.TryLearn(skill), $"{ActiveSkillTree.Info(skill).Name} learned.");
-                _skills[(int)skill] = button;
-                column.AddChild(button);
+                _skills[(int)skill] = PlayerSkillPanel.AddNode(branchRow, $"Active{branch}Rank{rank}", () =>
+                {
+                    _selectedSkill = skill;
+                    Refresh();
+                });
             }
         }
         AddChild(new Label { Text = "EQUIPPED SKILLS · Once per battle", HorizontalAlignment = HorizontalAlignment.Center });
@@ -54,7 +49,7 @@ public partial class ActiveSkillsView : VBoxContainer
         for (int i = 0; i < _slots.Length; i++)
         {
             int slot = i;
-            var option = new OptionButton { CustomMinimumSize = new Vector2(245, 38) };
+            var option = new OptionButton { Name = $"ActiveSkillSlot{slot + 1}", CustomMinimumSize = new Vector2(245, 38) };
             _slots[i] = option;
             option.ItemSelected += index =>
             {
@@ -115,6 +110,7 @@ public partial class ActiveSkillsView : VBoxContainer
     {
         try
         {
+            _receipt = null;
             _profile = _demoMode ? CreateDemoProfile() : EquipmentStore.Load();
             Refresh();
         }
@@ -127,19 +123,35 @@ public partial class ActiveSkillsView : VBoxContainer
         }
     }
 
-    private void Change(Func<EquipmentInventory, bool> change, string success)
+    private bool Change(Func<EquipmentInventory, bool> change, string success)
     {
-        if (_profile == null) return;
+        if (_profile == null) return false;
         try
         {
             bool changed = _demoMode ? change(_profile) : EquipmentStore.Update(change, out _profile);
             Refresh();
-            _status.Text = changed ? success : "Requirements are no longer met.";
+            if (!changed || success.Length > 0) _status.Text = changed ? success : "Requirements are no longer met.";
+            return changed;
         }
         catch (Exception error)
         {
             GD.PushError(error.Message);
             _status.Text = "Could not save active skills. Try again.";
+            return false;
+        }
+    }
+
+    private void LearnSelected()
+    {
+        var skill = _selectedSkill;
+        var tree = _profile?.PlayerSkills;
+        if (tree?.CanLearn(skill) != true) return;
+        var before = tree.Available;
+        if (Change(profile => profile.PlayerSkills.Available == before && profile.PlayerSkills.TryLearn(skill), ""))
+        {
+            _receipt = (skill, before, _profile.PlayerSkills.Available);
+            Refresh();
+            _skills[(int)skill].GrabFocus();
         }
     }
 
@@ -147,6 +159,7 @@ public partial class ActiveSkillsView : VBoxContainer
     {
         if (_profile == null)
         {
+            _details.Disable();
             foreach (var button in _skills) button.Disabled = true;
             foreach (var option in _slots) option.Disabled = true;
             _reset.Disabled = true;
@@ -161,25 +174,49 @@ public partial class ActiveSkillsView : VBoxContainer
         foreach (var skill in Enum.GetValues<ActiveSkill>())
         {
             var info = ActiveSkillTree.Info(skill);
-            int cost = ActiveSkillTree.Cost(skill);
             bool learned = tree.Learned.Contains(skill), available = tree.CanLearn(skill);
             var node = _skills[(int)skill];
-            node.Text = $"{info.Name}\n{ProgressionUi.WrapWords(info.Effect, 26)}\n{(learned ? cost == 3 ? "Mastered" : "Learned" : available ? $"Learn · {cost} pt" : $"Locked · {cost} pt")}";
-            node.TooltipText = info.Effect + (cost > 1 ? $"\nRequires {ActiveSkillTree.Info((ActiveSkill)((int)skill - 1)).Name}" : "");
-            ProgressionUi.Skill(node, learned, available, learned && cost == 3);
+            node.Text = $"{info.Name}\n{(tree.Slots.Contains(skill) ? "Equipped" : learned ? "Learned" : available ? "Available" : "Locked")}";
+            node.TooltipText = info.Effect;
+            PlayerSkillPanel.StyleNode(node, skill == _selectedSkill, learned, available);
         }
+        var selected = _selectedSkill;
+        var selectedInfo = ActiveSkillTree.Info(selected);
+        int selectedCost = ActiveSkillTree.Cost(selected);
+        bool acquired = tree.Learned.Contains(selected);
+        bool canLearn = tree.CanLearn(selected);
+        int equippedSlot = Array.IndexOf(tree.Slots, (ActiveSkill?)selected);
+        var branch = (ActiveSkillBranch)((int)selected / 3);
+        string requirement = selectedCost == 1 ? "No earlier rank required." :
+            $"Requires {branch} {PlayerSkillPanel.Rank(selectedCost - 1)} · " +
+            (ActiveSkillTree.HasPrerequisite(tree.Learned, selected) ? "Learned" : "Missing");
+        if (!acquired && tree.Available < selectedCost)
+            requirement += $"\nNeed {selectedCost - tree.Available} more {(selectedCost - tree.Available == 1 ? "point" : "points")}.";
+        var receipt = _receipt is { } purchase && purchase.Skill == selected && acquired
+            ? (purchase.Before, purchase.After) : ((System.Numerics.BigInteger, System.Numerics.BigInteger)?)null;
+        string state = equippedSlot >= 0 ? $"Equipped · Slot {equippedSlot + 1}" :
+            acquired ? "Learned · Select a slot below" : canLearn ? "Available" : "Locked";
+        _details.Show($"{branch} {PlayerSkillPanel.Rank(selectedCost)} · {selectedInfo.Name}", state,
+            $"{selectedInfo.Effect}\nManual activation · Once per encounter" +
+            (selected == ActiveSkill.DrawTwo ? "\nRequires at least 2 cards in the deck." : ""), requirement,
+            selectedCost, tree.Available, canLearn, acquired, receipt);
         for (int i = 0; i < _slots.Length; i++)
         {
             var option = _slots[i];
             option.Clear();
             option.AddItem($"Slot {i + 1} · Empty", 1000);
-            int selected = 0;
+            int selectedOption = 0;
             foreach (var skill in tree.Learned.OrderBy(skill => skill))
             {
                 option.AddItem($"{i + 1} · {ActiveSkillTree.Info(skill).Name}", (int)skill);
-                if (tree.Slots[i] == skill) selected = option.ItemCount - 1;
+                int from = Array.IndexOf(tree.Slots, (ActiveSkill?)skill);
+                string replacement = tree.Slots[i] is ActiveSkill prior && prior != skill
+                    ? $"Replaces {ActiveSkillTree.Info(prior).Name} in slot {i + 1}. " : "";
+                string move = from >= 0 && from != i ? $"Moves from slot {from + 1}." : "";
+                option.SetItemTooltip(option.ItemCount - 1, $"{replacement}{move}".Trim());
+                if (tree.Slots[i] == skill) selectedOption = option.ItemCount - 1;
             }
-            option.Select(selected);
+            option.Select(selectedOption);
             option.Disabled = false;
             option.TooltipText = tree.Slots[i] is ActiveSkill equipped ? ActiveSkillTree.Info(equipped).Effect : "Select a learned skill.";
         }

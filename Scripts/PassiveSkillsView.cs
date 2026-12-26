@@ -6,7 +6,11 @@ public partial class PassiveSkillsView : VBoxContainer
     public event Action Closed;
     public event Action ActiveRequested;
     private EquipmentInventory _profile;
+    private PlayerSkillPanel _details;
     private bool _demoMode;
+    private PassiveSkillBranch _selectedBranch;
+    private int _selectedRank = 1;
+    private (PassiveSkillBranch Branch, int Rank, System.Numerics.BigInteger Before, System.Numerics.BigInteger After)? _receipt;
     private Label _summary, _status;
     private Button _reset, _demo, _benefits;
     private ConfirmationDialog _resetDialog;
@@ -24,27 +28,19 @@ public partial class PassiveSkillsView : VBoxContainer
         AddChild(heading);
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         AddChild(_summary);
-        var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", 8);
-        AddChild(columns);
+        _details = new PlayerSkillPanel(this, LearnSelected);
         foreach (var branch in Enum.GetValues<PassiveSkillBranch>())
         {
-            var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 1);
-            columns.AddChild(column);
-            var title = new Label { Text = branch.ToString(), HorizontalAlignment = HorizontalAlignment.Center };
-            title.AddThemeFontSizeOverride("font_size", 18);
-            column.AddChild(title);
+            var row = _details.AddBranch(branch.ToString());
             for (int rank = 1; rank <= PassiveSkillTree.MaxRank; rank++)
             {
-                if (rank > 1) ProgressionUi.Connect(column);
                 int selectedRank = rank;
-                var button = new Button { CustomMinimumSize = new Vector2(0, 48), ClipText = true };
-                button.AddThemeFontSizeOverride("font_size", 12);
-                button.Pressed += () => Change(profile => profile.PlayerPassives.Ranks.Rank(branch) == selectedRank - 1 &&
-                    profile.PlayerPassives.TryLearn(branch), $"{branch} {selectedRank} learned.");
-                column.AddChild(button);
-                _nodes[(int)branch, rank - 1] = button;
+                _nodes[(int)branch, rank - 1] = PlayerSkillPanel.AddNode(row, $"Passive{branch}Rank{rank}", () =>
+                {
+                    _selectedBranch = branch;
+                    _selectedRank = selectedRank;
+                    Refresh();
+                });
             }
         }
         _status = new Label { HorizontalAlignment = HorizontalAlignment.Center };
@@ -103,6 +99,7 @@ public partial class PassiveSkillsView : VBoxContainer
     {
         try
         {
+            _receipt = null;
             _profile = _demoMode ? CreateDemoProfile() : EquipmentStore.Load();
             Refresh();
         }
@@ -115,19 +112,77 @@ public partial class PassiveSkillsView : VBoxContainer
         }
     }
 
-    private void Change(Func<EquipmentInventory, bool> change, string success)
+    private bool Change(Func<EquipmentInventory, bool> change, string success)
     {
-        if (_profile == null) return;
+        if (_profile == null) return false;
         try
         {
             bool changed = _demoMode ? change(_profile) : EquipmentStore.Update(change, out _profile);
             Refresh();
-            _status.Text = changed ? success : "Requirements are no longer met.";
+            if (!changed || success.Length > 0) _status.Text = changed ? success : "Requirements are no longer met.";
+            return changed;
         }
         catch (Exception error)
         {
             GD.PushError(error.Message);
             _status.Text = "Could not save passive skills. Try again.";
+            return false;
+        }
+    }
+
+    private static string PreviewBonus(PassiveSkillRanks ranks, PassiveSkillBranch branch, int rank)
+    {
+        var before = ranks.WithRank(branch, rank - 1);
+        var after = ranks.WithRank(branch, rank);
+        var regular = new BattleContext(0, 1, 1, null, 2);
+        var discarded = regular with { HasDiscarded = true };
+        string Compare(string title, Func<PassiveSkillRanks, decimal> metric, string unit = "", string condition = "")
+        {
+            return $"{title}\n+{metric(before):0.##}{unit} → +{metric(after):0.##}{unit}" +
+                (condition.Length > 0 ? $"\n{condition}" : "");
+        }
+
+        return (branch, rank) switch
+        {
+            (PassiveSkillBranch.Power, 1) => Compare("Card Points", value => PassiveSkillTree.CardPoints(value, regular)),
+            (PassiveSkillBranch.Power, 2) => Compare("Hand Bonus", value => PassiveSkillTree.HandBonus(value, regular)),
+            (PassiveSkillBranch.Power, 3) => Compare("Multiplier", value => PassiveSkillTree.Multiplier(value, 1)),
+            (PassiveSkillBranch.Power, _) => Compare("Damage bonus", value => PassiveSkillTree.DamageBonus(value, regular) * 100, "%"),
+            (PassiveSkillBranch.Endurance, 2) => Compare("Discards", value => PassiveSkillTree.Discards(value)),
+            (PassiveSkillBranch.Endurance, 3) => Compare("Hand size", value => PassiveSkillTree.HandSize(value)),
+            (PassiveSkillBranch.Endurance, 4) => Compare("Plays", value => PassiveSkillTree.Plays(value)),
+            (PassiveSkillBranch.Endurance, _) =>
+                $"Enemy penalty resistance\n{PassiveSkillTree.Resistance(before) * 100:0.##}% → {PassiveSkillTree.Resistance(after) * 100:0.##}%",
+            (PassiveSkillBranch.Mastery, 1) => Compare("Card Points", value => PassiveSkillTree.CardPoints(value, discarded), condition: "After a discard"),
+            (PassiveSkillBranch.Mastery, 2) => Compare("Multiplier", value => PassiveSkillTree.Multiplier(value, 5), condition: "On exactly five-card plays"),
+            (PassiveSkillBranch.Mastery, 3) => Compare("Hand Bonus", value => PassiveSkillTree.HandBonus(value, regular with { PreviousPlays = 0 }),
+                condition: "On the first attack"),
+            (PassiveSkillBranch.Mastery, 4) => Compare("Damage bonus", value => PassiveSkillTree.DamageBonus(value, discarded) * 100, "%", "After a discard"),
+            (PassiveSkillBranch.Mastery, _) => Compare("Damage bonus", value => PassiveSkillTree.DamageBonus(value, regular with { PlaysRemaining = 1 }) * 100,
+                "%", "On the last play, with no discard used"),
+            (PassiveSkillBranch.Fortune, <= 3) => Compare(rank == 1 ? "Coins per victory" : rank == 2 ? "Coins per elite victory" : "Coins per boss victory",
+                value => PassiveSkillTree.VictoryCoins(value, rank == 1 ? "Normal" : rank == 2 ? "Elite" : "Boss")),
+            (PassiveSkillBranch.Fortune, 4) => Compare("Reroll discount in coins", value => PassiveSkillTree.RerollDiscount(value),
+                condition: "Price cannot go below zero"),
+            (PassiveSkillBranch.Fortune, _) => Compare("Victory coins", value => PassiveSkillTree.VictoryCoinBonus(value, 100), "%"),
+            _ => Compare(rank switch { 1 => "Deck XP", 2 => "Card XP", 3 => "Artifact XP", 4 => "Equipment XP", _ => "Stone XP" },
+                value => PassiveSkillTree.BonusExperience(value, rank, 100) - 100, "%")
+        };
+    }
+
+    private void LearnSelected()
+    {
+        var branch = _selectedBranch;
+        int rank = _selectedRank;
+        var tree = _profile?.PlayerPassives;
+        if (tree == null || tree.Ranks.Rank(branch) != rank - 1 || !tree.CanLearn(branch)) return;
+        var before = tree.Available;
+        if (Change(profile => profile.PlayerPassives.Ranks.Rank(branch) == rank - 1 &&
+            profile.PlayerPassives.Available == before && profile.PlayerPassives.TryLearn(branch), ""))
+        {
+            _receipt = (branch, rank, before, _profile.PlayerPassives.Available);
+            Refresh();
+            _nodes[(int)branch, rank - 1].GrabFocus();
         }
     }
 
@@ -135,6 +190,7 @@ public partial class PassiveSkillsView : VBoxContainer
     {
         if (_profile == null)
         {
+            _details.Disable();
             foreach (var button in _nodes) button.Disabled = true;
             _reset.Disabled = _benefits.Disabled = true;
             return;
@@ -153,13 +209,25 @@ public partial class PassiveSkillsView : VBoxContainer
                 var button = _nodes[(int)branch, rank - 1];
                 bool acquired = rank <= learned, available = rank == learned + 1 && tree.CanLearn(branch);
                 string effect = PassiveSkillTree.Effect(branch, rank);
-                string display = effect.Replace(" after discard", "\nafter discard").Replace(" with five cards", "\nwith five cards")
-                    .Replace(" on first attack", "\non first attack").Replace(" on last play", "\non last play");
-                button.Text = $"{rank}. {display}\n{(acquired ? rank == PassiveSkillTree.MaxRank ? "Mastered" : "Learned" : available ? $"Learn · {rank} pt" : $"Locked · {rank} pt")}";
-                button.TooltipText = effect + (rank > 1 ? $"\nRequires {branch} {rank - 1}" : "");
-                ProgressionUi.Skill(button, acquired, available, acquired && rank == PassiveSkillTree.MaxRank);
+                button.Text = $"{PlayerSkillPanel.Rank(rank)}\n{(acquired ? "Learned" : available ? "Available" : "Locked")}";
+                button.TooltipText = effect;
+                PlayerSkillPanel.StyleNode(button, branch == _selectedBranch && rank == _selectedRank, acquired, available);
             }
         }
+        var selectedBranch = _selectedBranch;
+        int selectedRank = _selectedRank;
+        int current = tree.Ranks.Rank(selectedBranch);
+        bool learnedRank = current >= selectedRank;
+        bool canLearn = selectedRank == current + 1 && tree.CanLearn(selectedBranch);
+        string requirement = selectedRank == 1 ? "No earlier rank required." :
+            $"Requires {selectedBranch} {PlayerSkillPanel.Rank(selectedRank - 1)} · " + (current >= selectedRank - 1 ? "Learned" : "Missing");
+        if (!learnedRank && tree.Available < selectedRank)
+            requirement += $"\nNeed {selectedRank - tree.Available} more points.";
+        var receipt = _receipt is { } purchase && purchase.Branch == selectedBranch && purchase.Rank == selectedRank && learnedRank
+            ? (purchase.Before, purchase.After) : ((System.Numerics.BigInteger, System.Numerics.BigInteger)?)null;
+        _details.Show($"{selectedBranch} {PlayerSkillPanel.Rank(selectedRank)}",
+            learnedRank ? (receipt.HasValue ? "Upgrade applied" : "Learned") : canLearn ? "Available" : "Locked",
+            PreviewBonus(tree.Ranks, selectedBranch, selectedRank), requirement, selectedRank, tree.Available, canLearn, learnedRank, receipt);
         _reset.Disabled = tree.Ranks.Spent == 0 || _profile.Credits < PassiveSkillTree.ResetPrice;
         _benefits.Disabled = false;
     }
