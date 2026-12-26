@@ -77,7 +77,8 @@ public partial class Game
                 else if (offer.Consumable is Consumable consumable)
                 {
                     foreach (string key in new[] { "Symbol", "Name", "Effect" }) card.GetNode<Label>(key).Hide();
-                    ArtifactCardFace.SetConsumablePreview(card, consumable, effect, inset: 5);
+                    ArtifactCardFace.SetConsumablePreview(card, consumable, effect, inset: 5,
+                        progress: _challenge.MagicProgressAt(MagicCardIdentity.Of(consumable)));
                 }
                 card.Pressed += () =>
                 {

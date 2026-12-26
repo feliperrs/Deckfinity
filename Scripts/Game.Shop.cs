@@ -129,7 +129,8 @@ public partial class Game
         _buyBlessing.GetNode<Label>("Name").Text = info.Name;
         _buyBlessing.GetNode<Label>("Name").Hide();
         _buyBlessing.GetNode<Label>("Icon").Hide();
-        ArtifactCardFace.SetBlessingPreview(_buyBlessing, _challenge.WorldBlessing);
+        ArtifactCardFace.SetBlessingPreview(_buyBlessing, _challenge.WorldBlessing,
+            progress: _challenge.MagicProgressAt(MagicCardIdentity.Of(_challenge.WorldBlessing)));
         var shelf = _buyBlessing.GetParent<Panel>();
         shelf.GetNode<Label>("Effect").Text = info.Effect;
         var buy = shelf.GetNode<Button>("Purchase");
@@ -222,9 +223,11 @@ public partial class Game
         if (face.GetNodeOrNull<ArtifactCardFace>("ArtifactArtFace") is ArtifactCardFace illustrated)
             illustrated.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
         var consumableFace = ArtifactCardFace.SetConsumablePreview(face, offer.Consumable,
-            offer.Consumable is Consumable itemPreview ? _challenge.ConsumableDescription(itemPreview) : null);
+            offer.Consumable is Consumable itemPreview ? _challenge.ConsumableDescription(itemPreview) : null,
+            progress: offer.Consumable is Consumable itemProgress ? _challenge.MagicProgressAt(MagicCardIdentity.Of(itemProgress)) : null);
         if (consumableFace != null) consumableFace.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
-        var magicFace = ArtifactCardFace.SetMagicPreview(face, offer.Magic);
+        var magicFace = ArtifactCardFace.SetMagicPreview(face, offer.Magic,
+            progress: offer.Magic is ForbiddenMagic magicProgress ? _challenge.MagicProgressAt(MagicCardIdentity.Of(magicProgress)) : null);
         if (magicFace != null) magicFace.Modulate = offer.Sold ? new Color("87909d") : Colors.White;
         foreach (var key in new[] { "Kind", "Name", "Effect" })
             face.GetNode<Label>(key).Visible = offer.Playing == null && !offer.Artifact.HasValue && consumableFace == null && magicFace == null;

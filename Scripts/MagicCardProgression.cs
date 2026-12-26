@@ -67,12 +67,12 @@ public sealed record MagicCardProgress(MagicCardIdentity Identity, int Level = 1
         return this with { Level = level, Experience = level == MaxLevel ? 0 : (int)remaining };
     }
 
-    public string BonusDisplay() => Identity.Family switch
+    public string BonusDisplay(bool includeUnit = true) => Identity.Family switch
     {
-        MagicCardFamily.Spell => $"+{BonusSteps} Card Points",
-        MagicCardFamily.Constellation => $"+{BonusSteps * 2} Hand Bonus",
-        MagicCardFamily.Blessing => $"+{BigInteger.DivRem(BonusSteps, 10, out var tenths)}.{tenths} Mult",
-        _ => $"+{BigInteger.DivRem(BonusSteps, 4, out var quarters)}.{(int)quarters * 25:00}% damage"
+        MagicCardFamily.Spell => $"+{BonusSteps}" + (includeUnit ? " Card Points" : ""),
+        MagicCardFamily.Constellation => $"+{BonusSteps * 2}" + (includeUnit ? " Hand Bonus" : ""),
+        MagicCardFamily.Blessing => $"+{BigInteger.DivRem(BonusSteps, 10, out var tenths)}.{tenths}" + (includeUnit ? " Mult" : ""),
+        _ => $"+{BigInteger.DivRem(BonusSteps, 4, out var quarters)}.{(int)quarters * 25:00}%" + (includeUnit ? " damage" : "")
     };
 
     internal decimal CombatBonus => Identity.Family switch

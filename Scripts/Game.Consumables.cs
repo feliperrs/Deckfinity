@@ -170,7 +170,8 @@ public partial class Game
             title.Text = item.DisplayName();
             var previewSize = new Vector2((slot.Size.Y - 26) * 0.75f, slot.Size.Y - 26);
             var consumableFace = ArtifactCardFace.SetConsumablePreview(slot, item, _challenge.ConsumableDescription(item),
-                bounds: new Rect2(new Vector2((slot.Size.X - previewSize.X) / 2, 0), previewSize));
+                bounds: new Rect2(new Vector2((slot.Size.X - previewSize.X) / 2, 0), previewSize),
+                progress: _challenge.MagicProgressAt(MagicCardIdentity.Of(item)));
             if (consumableFace != null)
             {
                 title.Hide();

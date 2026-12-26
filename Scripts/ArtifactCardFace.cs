@@ -1,20 +1,17 @@
 using Godot;
 using System;
-using System.Collections.Generic;
 
 // The shared face renders existing collection data over independent artwork. It is visually
 // passive so the containing slot, pack choice or collection card retains all inputs.
 public partial class ArtifactCardFace : Control
 {
-    internal bool ShowEffect { get; set; } = true;
-    internal MagicCardProgress MagicProgress { get; set; }
+    private MagicCardProgress _magicProgress;
     private Artifact? _artifact;
     private Consumable? _consumable;
     private Blessing? _blessing;
     private ForbiddenMagic? _magic;
     private ArtifactProgress _progress;
     private ArtifactEssence _essence;
-    private string _effect;
     private Texture2D _art;
     private CardRarityInfo _rarity;
     private static readonly Color Gold = new("d9b977");
@@ -43,11 +40,12 @@ public partial class ArtifactCardFace : Control
         _rarity = CardRarityCatalog.Info(artifact);
         _progress = progress;
         _essence = essence;
-        _effect = effect ?? artifact.Info().Effect;
+        _magicProgress = null;
+        TooltipText = effect ?? artifact.Info().Effect;
         QueueRedraw();
     }
 
-    public void Display(Consumable item, string effect = null)
+    public void Display(Consumable item, string effect = null, MagicCardProgress progress = null)
     {
         _artifact = null;
         _consumable = item;
@@ -57,11 +55,12 @@ public partial class ArtifactCardFace : Control
         _rarity = CardRarityCatalog.Info(item);
         _progress = null;
         _essence = ArtifactEssence.None;
-        _effect = effect ?? item.Info().Description;
+        _magicProgress = progress;
+        TooltipText = effect ?? item.Info().Description;
         QueueRedraw();
     }
 
-    public void Display(Blessing blessing)
+    public void Display(Blessing blessing, MagicCardProgress progress = null)
     {
         _artifact = null;
         _consumable = null;
@@ -71,11 +70,12 @@ public partial class ArtifactCardFace : Control
         _rarity = CardRarityCatalog.Info(blessing);
         _progress = null;
         _essence = ArtifactEssence.None;
-        _effect = blessing.Info().Effect;
+        _magicProgress = progress;
+        TooltipText = blessing.Info().Effect;
         QueueRedraw();
     }
 
-    public void Display(ForbiddenMagic magic)
+    public void Display(ForbiddenMagic magic, MagicCardProgress progress = null)
     {
         _artifact = null;
         _consumable = null;
@@ -85,7 +85,8 @@ public partial class ArtifactCardFace : Control
         _rarity = CardRarityCatalog.Info(magic);
         _progress = null;
         _essence = ArtifactEssence.None;
-        _effect = magic.Info().Effect;
+        _magicProgress = progress;
+        TooltipText = magic.Info().Effect;
         QueueRedraw();
     }
 
@@ -112,7 +113,7 @@ public partial class ArtifactCardFace : Control
     }
 
     internal static ArtifactCardFace SetConsumablePreview(Control parent, Consumable? item, string effect = null,
-        float inset = 0, Rect2? bounds = null)
+        float inset = 0, Rect2? bounds = null, MagicCardProgress progress = null)
     {
         string name = item.HasValue ? item.Value.IsSpell() ? "SpellArtFace" : "ConstellationArtFace" : null;
         foreach (string other in new[] { "SpellArtFace", "ConstellationArtFace" })
@@ -122,11 +123,11 @@ public partial class ArtifactCardFace : Control
         }
         if (name == null) return null;
         var face = AttachPreview(parent, name, inset, bounds);
-        face.Display(item.Value, effect);
+        face.Display(item.Value, effect, progress);
         return face;
     }
 
-    internal static ArtifactCardFace SetBlessingPreview(Control parent, Blessing? blessing, float inset = 0, Rect2? bounds = null)
+    internal static ArtifactCardFace SetBlessingPreview(Control parent, Blessing? blessing, float inset = 0, Rect2? bounds = null, MagicCardProgress progress = null)
     {
         const string name = "BlessingArtFace";
         if (!blessing.HasValue)
@@ -136,11 +137,11 @@ public partial class ArtifactCardFace : Control
             return null;
         }
         var face = AttachPreview(parent, name, inset, bounds);
-        face.Display(blessing.Value);
+        face.Display(blessing.Value, progress);
         return face;
     }
 
-    internal static ArtifactCardFace SetMagicPreview(Control parent, ForbiddenMagic? magic, float inset = 0)
+    internal static ArtifactCardFace SetMagicPreview(Control parent, ForbiddenMagic? magic, float inset = 0, MagicCardProgress progress = null)
     {
         const string name = "ForbiddenMagicArtFace";
         if (!magic.HasValue)
@@ -150,7 +151,7 @@ public partial class ArtifactCardFace : Control
             return null;
         }
         var face = AttachPreview(parent, name, inset, null);
-        face.Display(magic.Value);
+        face.Display(magic.Value, progress);
         return face;
     }
 
@@ -233,26 +234,19 @@ public partial class ArtifactCardFace : Control
             FitLine(_rarity.Rarity.ToString(), rarityBadge.Grow(-Mathf.Max(1, width * .012f)),
                 Mathf.Clamp((int)(width * .10f), 6, 32), rarityColor, headingFont);
         }
-        var badge = ShowEffect
-            ? (magic ? Area(.085f, .589f, .83f, .079f) : Area(.15f, .668f, .70f, .077f))
-            : (magic ? Area(.10f, .755f, .80f, .105f) : Area(.13f, .797f, .74f, .103f));
+        var badge = magic ? Area(.10f, .755f, .80f, .105f) : Area(.13f, .797f, .74f, .103f);
         DrawRect(badge, new Color(magic ? "27080fee" : blessing ? "fff4deee" : constellation ? "104a39ee" : spell ? "211c69ee" : "411e27ee"));
         DrawRect(badge, trim, false, Mathf.Clamp(width * .009f, 1, 3));
         FitLine(magic ? "Forbidden Magic" : blessing ? "Blessing" : constellation ? "Constellation" : spell ? "Spell" : "Artifact",
-            badge.Grow(-Mathf.Max(1, width * .012f)), Mathf.Clamp((int)(width * (ShowEffect ? .105f : .09f)), 6, 38), paper, headingFont);
+            badge.Grow(-Mathf.Max(1, width * .012f)), Mathf.Clamp((int)(width * .09f), 6, 38), paper, headingFont);
         if (width >= 48)
         {
-            float effectBottom = _progress != null || MagicProgress != null || constellation ? .914f : .955f;
-            float effectTop = magic ? .695f : .773f;
-            if (ShowEffect)
-                DrawEffect(Area(.075f, effectTop, .85f, effectBottom - effectTop),
-                    Mathf.Clamp((int)(width * .101f), 6, 45), paper, magic || _progress == null && !constellation ? 3 : 2);
             if (_progress != null)
                 DrawProgressFooter(Area(.10f, .918f, .80f, .062f), headingFont, _progress.Level, _progress.Prestige);
-            else if (MagicProgress != null)
-                DrawProgressFooter(Area(.10f, .918f, .80f, .062f), headingFont, MagicProgress.Level, MagicProgress.Prestige);
+            else if (_magicProgress != null)
+                DrawProgressFooter(Area(.10f, .918f, .80f, .062f), headingFont, _magicProgress.Level, _magicProgress.Prestige);
         }
-        if (constellation && MagicProgress == null)
+        if (constellation && _magicProgress == null)
             FitLine(new string('★', _consumable.Value.Tier()), Area(.14f, .925f, .72f, .055f),
                 Mathf.Clamp((int)(width * .085f), 5, 32), paper);
         if (_essence != ArtifactEssence.None)
@@ -316,38 +310,6 @@ public partial class ArtifactCardFace : Control
                 points[point] = center + Vector2.Up.Rotated(point * Mathf.Tau / points.Length) * starSize * (point % 2 == 0 ? .50f : .22f);
             DrawColoredPolygon(points, tint);
         }
-    }
-
-    private void DrawEffect(Rect2 area, int preferred, Color color, int maxLines)
-    {
-        var font = UiTypography.Interface.DefaultFont;
-        var words = (_effect ?? "").Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        int size = preferred;
-        List<string> lines = new();
-        for (; size >= 6; size--)
-        {
-            lines.Clear();
-            string line = "";
-            foreach (string word in words)
-            {
-                string combined = line.Length == 0 ? word : line + " " + word;
-                if (line.Length > 0 && font.GetStringSize(combined, fontSize: size).X > area.Size.X)
-                { lines.Add(line); line = word; }
-                else line = combined;
-            }
-            if (line.Length > 0) lines.Add(line);
-            if (lines.Count <= maxLines && lines.Count * font.GetHeight(size) <= area.Size.Y) break;
-        }
-        if (lines.Count > maxLines)
-        {
-            lines.RemoveRange(maxLines, lines.Count - maxLines);
-            lines[^1] += "…";
-        }
-        size = Math.Max(5, size);
-        float lineHeight = Math.Min(font.GetHeight(size) + 1, area.Size.Y / Math.Max(1, lines.Count));
-        float offset = Math.Max(0, (area.Size.Y - lines.Count * lineHeight) / 2);
-        for (int i = 0; i < lines.Count; i++)
-            FitLine(lines[i], new Rect2(area.Position.X, area.Position.Y + offset + i * lineHeight, area.Size.X, lineHeight), size, color, font);
     }
 
     private void FitLine(string text, Rect2 area, int size, Color color, Font font = null)

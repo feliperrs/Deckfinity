@@ -16,16 +16,9 @@ public partial class CollectionCard : Control
         _progress = progress;
         _magicProgress = magicProgress;
         ArtifactCardFace.SetPreview(this, item.Artifact, progress, ArtifactEssence.None, item.Effect);
-        ArtifactCardFace.SetConsumablePreview(this, item.Spell ?? item.Constellation, item.Effect);
-        ArtifactCardFace.SetBlessingPreview(this, item.Blessing);
-        ArtifactCardFace.SetMagicPreview(this, item.Magic);
-        foreach (var child in GetChildren())
-            if (child is ArtifactCardFace face)
-            {
-                face.ShowEffect = false;
-                face.MagicProgress = magicProgress;
-                face.QueueRedraw();
-            }
+        ArtifactCardFace.SetConsumablePreview(this, item.Spell ?? item.Constellation, item.Effect, progress: magicProgress);
+        ArtifactCardFace.SetBlessingPreview(this, item.Blessing, progress: magicProgress);
+        ArtifactCardFace.SetMagicPreview(this, item.Magic, progress: magicProgress);
         QueueRedraw();
     }
 

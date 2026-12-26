@@ -22,7 +22,7 @@ public partial class ProgressionHub : Control
         var group = new ButtonGroup();
         foreach (Page page in Enum.GetValues<Page>())
         {
-            var tab = new Button { Name = page.ToString(), Text = page.ToString(), ToggleMode = true, ButtonGroup = group,
+            var tab = new Button { Name = page.ToString(), Text = page == Page.Artifacts ? "Special Cards" : page.ToString(), ToggleMode = true, ButtonGroup = group,
                 Position = new Vector2(14 + (int)page * 135, 9), Size = new Vector2(130, 31) };
             tab.Pressed += () => Open(page);
             AddChild(tab);

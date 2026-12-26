@@ -198,8 +198,10 @@ public partial class Game
             SetPlayingCardPreview(button, card.Playing, new Vector2(14, 15), 1.5f);
             ArtifactCardFace.SetPreview(button, card.Artifact, card.Artifact.HasValue ? _challenge.ProgressOf(card.Artifact.Value) : null, card.Finish, inset: 8);
             var consumableFace = ArtifactCardFace.SetConsumablePreview(button, card.Consumable,
-                card.Consumable is Consumable consumable ? _challenge.ConsumableDescription(consumable) : null, inset: 8);
-            var magicFace = ArtifactCardFace.SetMagicPreview(button, card.Magic, inset: 8);
+                card.Consumable is Consumable consumable ? _challenge.ConsumableDescription(consumable) : null, inset: 8,
+                progress: card.Consumable is Consumable progressItem ? _challenge.MagicProgressAt(MagicCardIdentity.Of(progressItem)) : null);
+            var magicFace = ArtifactCardFace.SetMagicPreview(button, card.Magic, inset: 8,
+                progress: card.Magic is ForbiddenMagic spell ? _challenge.MagicProgressAt(MagicCardIdentity.Of(spell)) : null);
             if (magicFace != null) magicFace.Modulate = block != null ? new Color("87909d") : Colors.White;
             foreach (var label in new[] { "Symbol", "Name", "Effect" })
                 button.GetNode<Label>(label).Visible = card.Playing == null && !card.Artifact.HasValue && consumableFace == null && magicFace == null;

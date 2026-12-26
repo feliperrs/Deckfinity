@@ -220,7 +220,9 @@ public partial class Game
             _eventConsumableArt.Visible = claimed.Outcome.Consumable.HasValue;
             if (claimed.Outcome.Consumable is Consumable reward)
             {
-                _eventConsumableArt.Display(reward, _challenge.ConsumableDescription(reward));
+                _eventConsumableArt.Display(reward, _challenge.ConsumableDescription(reward),
+                    _challenge.MagicProgressAt(MagicCardIdentity.Of(reward)));
+                _eventConsumableArt.MouseFilter = MouseFilterEnum.Pass;
                 _eventConsumableArt.TooltipText = $"{reward.DisplayName()}\n{_challenge.ConsumableDescription(reward)}";
             }
             WriteCurrentRun();

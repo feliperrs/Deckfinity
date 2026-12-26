@@ -19,7 +19,7 @@ public partial class ScoreChallenge
         MagicBoostCards.All(card => card.Family != MagicCardFamily.Blessing && MagicCardIdentity.Catalog.Contains(card)) &&
         MagicBoostCards.Select(card => card.Family).Distinct().Count() == MagicBoostCards.Count;
 
-    private MagicCardProgress MagicProgressAt(MagicCardIdentity identity) =>
+    internal MagicCardProgress MagicProgressAt(MagicCardIdentity identity) =>
         MagicProgressSnapshot.Find(card => card.Identity == identity) ?? new MagicCardProgress(identity);
 
     internal string MagicProgressTip(MagicCardIdentity identity)
