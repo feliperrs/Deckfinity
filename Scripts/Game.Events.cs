@@ -17,7 +17,7 @@ public partial class Game
 
     private void SetupMapEvents()
     {
-        ActionButton("EventHistory", "History", 844, 49, 103, 27, "294268", _mapScreen).Pressed += ShowEventHistory;
+        ActionButton("EventHistory", "History", 551, 62, 101, 32, "26354b", _mapScreen).Pressed += ShowEventHistory;
         _eventHistoryDialog = new AcceptDialog { Title = "Campaign Event History" };
         _eventHistoryText = new RichTextLabel { CustomMinimumSize = new Vector2(720, 340), ScrollActive = true };
         _eventHistoryDialog.AddChild(_eventHistoryText);
