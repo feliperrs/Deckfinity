@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using Godot;
 
 public partial class DeckSkillsView : VBoxContainer
@@ -18,9 +19,16 @@ public partial class DeckSkillsView : VBoxContainer
     private DeckProgress _pendingPrestige;
     private readonly Button[,] _nodes = new Button[5, DeckSkillTree.MaxRank];
 
+    private readonly Label[] _branchLabels = new Label[5];
+    private DeckSkillBranch _selectedBranch;
+    private int _selectedRank = 1;
+    private Label _detailTitle, _detailStatus, _detailBonus, _detailRequirements, _detailCost;
+    private Button _upgrade;
+    private (DeckKind Kind, DeckSkillBranch Branch, int Rank, BigInteger Before, BigInteger After)? _purchase;
+
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(920, 0);
+        CustomMinimumSize = new Godot.Vector2(920, 0);
         Theme = ProgressionUi.Theme();
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = Demo ? "Deck Skills Demo (Test)" : "Deck Skills", HorizontalAlignment = HorizontalAlignment.Center };
@@ -29,10 +37,10 @@ public partial class DeckSkillsView : VBoxContainer
         AddChild(heading);
         if (AllowDeckSelection)
         {
-            _deckSelector = new OptionButton { CustomMinimumSize = new Vector2(270, 30), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+            _deckSelector = new OptionButton { CustomMinimumSize = new Godot.Vector2(270, 30), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
             foreach (var kind in DeckCatalog.Kinds) _deckSelector.AddItem(DeckCatalog.Info(kind).Name, (int)kind);
             _deckSelector.Select((int)Kind);
-            _deckSelector.ItemSelected += index => { Kind = (DeckKind)_deckSelector.GetItemId((int)index); if (_profile != null) Refresh(); };
+            _deckSelector.ItemSelected += index => { Kind = (DeckKind)_deckSelector.GetItemId((int)index); _purchase = null; if (_profile != null) Refresh(); };
             AddChild(_deckSelector);
         }
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true };
@@ -41,53 +49,72 @@ public partial class DeckSkillsView : VBoxContainer
         AddChild(_bonuses);
         _xp = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         AddChild(_xp);
-        _xpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 12) };
+        _xpBar = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Godot.Vector2(0, 12) };
         AddChild(_xpBar);
 
-        var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", 8);
-        AddChild(columns);
+        var content = new HBoxContainer();
+        content.AddThemeConstantOverride("separation", 10);
+        AddChild(content);
+        var tree = AddSkillPanel(content, 574);
         foreach (var branch in Enum.GetValues<DeckSkillBranch>())
         {
-            var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            column.AddThemeConstantOverride("separation", 1);
-            columns.AddChild(column);
-            var title = new Label { Text = branch.ToString(), HorizontalAlignment = HorizontalAlignment.Center };
-            title.AddThemeFontSizeOverride("font_size", 18);
-            column.AddChild(title);
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 5);
+            tree.AddChild(row);
+            var title = new Label { CustomMinimumSize = new Godot.Vector2(106, 0), VerticalAlignment = VerticalAlignment.Center };
+            title.AddThemeFontSizeOverride("font_size", 13);
+            _branchLabels[(int)branch] = title;
+            row.AddChild(title);
             for (int rank = 1; rank <= DeckSkillTree.MaxRank; rank++)
             {
                 int selectedRank = rank;
-                if (rank > 1) ProgressionUi.Connect(column);
-                var button = new Button { CustomMinimumSize = new Vector2(0, 52), ClipText = true };
+                var button = new Button
+                {
+                    Name = $"{branch}Rank{rank}", CustomMinimumSize = new Godot.Vector2(0, 44),
+                    SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true
+                };
                 button.AddThemeFontSizeOverride("font_size", 12);
-                button.Pressed += () => Learn(branch, selectedRank);
+                button.Pressed += () => SelectRank(branch, selectedRank);
                 _nodes[(int)branch, rank - 1] = button;
-                column.AddChild(button);
+                row.AddChild(button);
             }
         }
+        var detail = AddSkillPanel(content, 328);
+        _detailTitle = DetailLabel(detail, "DeckSkillTitle", 21, "ffda85");
+        _detailTitle.AddThemeFontOverride("font", UiTypography.Display);
+        _detailStatus = DetailLabel(detail, "DeckSkillState", 13, "b9c8d6");
+        detail.AddChild(new HSeparator());
+        _detailBonus = DetailLabel(detail, "DeckSkillBonus", 15, "e2edff");
+        _detailBonus.CustomMinimumSize = new Godot.Vector2(0, 62);
+        _detailRequirements = DetailLabel(detail, "DeckSkillRequirements", 13, "c1d1df");
+        _detailRequirements.CustomMinimumSize = new Godot.Vector2(0, 42);
+        _detailCost = DetailLabel(detail, "DeckSkillCost", 13, "ffda85");
+        _detailCost.CustomMinimumSize = new Godot.Vector2(0, 41);
+        _upgrade = new Button { Name = "UpgradeDeckSkill", Text = "Upgrade", Disabled = true };
+        _upgrade.Pressed += UpgradeRank;
+        detail.AddChild(_upgrade);
 
         _status = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         AddChild(_status);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         AddChild(actions);
-        _reset = new Button { Text = "Reset Skills · 5 Credits", CustomMinimumSize = new Vector2(220, 40) };
+        _reset = new Button { Text = "Reset Skills · 5 Credits", CustomMinimumSize = new Godot.Vector2(220, 40) };
         _reset.Pressed += () => _confirmation.PopupCentered();
         actions.AddChild(_reset);
-        _prestige = new Button { Text = "Prestige", CustomMinimumSize = new Vector2(140, 40) };
+        _prestige = new Button { Text = "Prestige", CustomMinimumSize = new Godot.Vector2(140, 40) };
         _prestige.Pressed += ConfirmPrestige;
         actions.AddChild(_prestige);
         if (Demo)
         {
-            _testExperience = new Button { Text = "Test Level 100", CustomMinimumSize = new Vector2(180, 40) };
+            _testExperience = new Button { Text = "Test Level 100", CustomMinimumSize = new Godot.Vector2(180, 40) };
             _testExperience.Pressed += () => Change(profile => profile.TryAwardDeckExperience(Guid.NewGuid(), Kind, 58410), "Test deck reached level 100.");
             actions.AddChild(_testExperience);
         }
-        var back = new Button { Text = "Back", CustomMinimumSize = new Vector2(130, 40) };
+        var back = new Button { Text = "Back", CustomMinimumSize = new Godot.Vector2(130, 40) };
         back.Pressed += () => Closed?.Invoke();
         actions.AddChild(back);
         _confirmation = new ConfirmationDialog { Title = "Reset Deck Skills", DialogText = "Spend 5 Equipment Credits and return all invested skill points?" };
-        _confirmation.Confirmed += () => Change(profile => profile.TryResetDeckSkills(Kind), "All skill points returned.");
+        _confirmation.Confirmed += () => { _purchase = null; Change(profile => profile.TryResetDeckSkills(Kind), "All skill points returned."); };
         AddChild(_confirmation);
         _prestigeConfirmation = new ConfirmationDialog { Title = "Prestige Deck", DialogAutowrap = true };
         _prestigeConfirmation.Confirmed += () => Change(profile => profile.DeckAt(Kind) == _pendingPrestige &&
@@ -127,10 +154,119 @@ public partial class DeckSkillsView : VBoxContainer
         return profile;
     }
 
-    private void Learn(DeckSkillBranch branch, int rank)
+    private static VBoxContainer AddSkillPanel(Control parent, int width)
     {
-        Change(profile => profile.DeckAt(Kind).Skills.Rank(branch) == rank - 1 &&
-            profile.TryLearnDeckSkill(Kind, branch), $"{branch} {rank} learned.");
+        var panel = new PanelContainer { CustomMinimumSize = new Godot.Vector2(width, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var skin = ProgressionUi.Panel("192638", "46596a");
+        skin.ContentMarginLeft = skin.ContentMarginRight = 10;
+        skin.ContentMarginTop = skin.ContentMarginBottom = 8;
+        panel.AddThemeStyleboxOverride("panel", skin);
+        parent.AddChild(panel);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(column);
+        return column;
+    }
+
+    private static Label DetailLabel(Control parent, string name, int size, string color)
+    {
+        var label = new Label { Name = name, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", new Color(color));
+        parent.AddChild(label);
+        return label;
+    }
+
+    private static string Roman(int rank) => rank switch
+    {
+        1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", _ => ""
+    };
+
+    private void SelectRank(DeckSkillBranch branch, int rank)
+    {
+        if (_selectedRank != rank || _selectedBranch != branch) _purchase = null;
+        _selectedBranch = branch;
+        _selectedRank = rank;
+        Refresh();
+    }
+
+    private void UpgradeRank()
+    {
+        DeckKind kind = Kind;
+        var deck = _profile.DeckAt(kind);
+        var branch = _selectedBranch;
+        int rank = _selectedRank;
+        if (!_profile.IsDeckUnlocked(kind) || rank != DeckSkillTree.NextCost(deck, branch) ||
+            !DeckSkillTree.CanLearn(deck, branch)) return;
+        if (Change(profile => profile.DeckAt(kind) == deck && profile.TryLearnDeckSkill(kind, branch), ""))
+        {
+            _purchase = (kind, branch, rank, deck.AvailableSkillPoints, _profile.DeckAt(kind).AvailableSkillPoints);
+            RenderRankDetails(_profile.DeckAt(kind), unlocked: true);
+            _nodes[(int)branch, rank - 1].GrabFocus();
+        }
+    }
+
+    private void RenderRankDetails(DeckProgress deck, bool unlocked)
+    {
+        var branch = _selectedBranch;
+        int rank = _selectedRank;
+        int current = deck.Skills.Rank(branch);
+        var points = deck.AvailableSkillPoints;
+        bool acquired = rank <= current;
+        bool prerequisite = current >= rank - 1;
+        bool available = unlocked && !acquired && prerequisite && points >= rank;
+        bool purchased = acquired && _purchase is { } purchase && purchase.Kind == Kind && purchase.Branch == branch && purchase.Rank == rank;
+        _detailTitle.Text = $"{branch} {Roman(rank)}";
+        _detailStatus.Text = acquired ? (purchased ? "Upgrade applied" : "Learned") : available ? "Available" : "Locked";
+        _detailStatus.AddThemeColorOverride("font_color", new Color(acquired || available ? "a4ddba" : "ffb6a5"));
+        _detailBonus.Text = BonusPreview(deck.Skills, branch, rank);
+        _detailRequirements.Text = !unlocked ? DeckCatalog.Info(Kind).Requirement : rank == 1 ? "No earlier rank required." :
+            $"Requires {branch} {Roman(rank - 1)} · {(prerequisite ? "Learned" : "Missing")}";
+        if (unlocked && !acquired && points < rank)
+            _detailRequirements.Text += $"\nNeed {rank - points} more skill {(rank - points == 1 ? "point" : "points")}.";
+        string balance = purchased ? $"{_purchase.Value.Before} → {_purchase.Value.After}" :
+            available ? $"{points} → {points - rank}" : $"{points} available";
+        _detailCost.Text = $"Cost  {rank} skill {(rank == 1 ? "point" : "points")}\nBalance  {balance}";
+        _upgrade.Text = acquired ? "Learned" : "Upgrade";
+        _upgrade.Disabled = !available;
+    }
+
+    private static string BonusPreview(DeckSkillRanks ranks, DeckSkillBranch branch, int rank)
+    {
+        var before = ranks.WithRank(branch, rank - 1);
+        var after = ranks.WithRank(branch, rank);
+        string Compare(string label, Func<DeckSkillRanks, decimal> get, string unit = "", string condition = "")
+        {
+            string values = $"+{get(before):0.##}{unit} → +{get(after):0.##}{unit}";
+            return $"{label}\n{values}" + (condition.Length == 0 ? "" : $"\n{condition}");
+        }
+
+        return (branch, rank) switch
+        {
+            (DeckSkillBranch.Power, 1) => Compare("Card Points", skills => DeckSkillTree.CardPoints(skills, discarded: false)),
+            (DeckSkillBranch.Power, 2) => Compare("Hand Bonus", skills => DeckSkillTree.HandBonus(skills)),
+            (DeckSkillBranch.Power, 3) => Compare("Multiplier", DeckSkillTree.Multiplier),
+            (DeckSkillBranch.Power, _) => Compare("Damage bonus", skills => DeckSkillTree.DamageBonus(skills, discarded: false) * 100, "%"),
+            (DeckSkillBranch.Endurance, 1 or 2) => Compare("Enemy penalty resistance", skills => DeckSkillTree.Resistance(skills) * 100, "%"),
+            (DeckSkillBranch.Endurance, 3) => Compare("Hand size", skills => DeckSkillTree.HandSize(skills)),
+            (DeckSkillBranch.Endurance, _) => Compare("Plays", skills => DeckSkillTree.Plays(skills)),
+            (DeckSkillBranch.Mastery, 1 or 3) => Compare("Discards", skills => DeckSkillTree.Discards(skills)),
+            (DeckSkillBranch.Mastery, 2) => Compare("Card Points", skills => DeckSkillTree.CardPoints(skills, discarded: true),
+                condition: "After a discard"),
+            (DeckSkillBranch.Mastery, 4) => Compare("Hand size", skills => DeckSkillTree.HandSize(skills)),
+            (DeckSkillBranch.Mastery, _) => Compare("Damage bonus", skills => DeckSkillTree.DamageBonus(skills, discarded: true) * 100,
+                "%", "After a discard"),
+            (DeckSkillBranch.Fortune, <= 3) => Compare(
+                rank == 1 ? "Coins per victory" : rank == 2 ? "Coins per elite victory" : "Coins per boss victory",
+                skills => DeckSkillTree.VictoryCoins(skills, rank == 1 ? "Normal" : rank == 2 ? "Elite" : "Boss")),
+            (DeckSkillBranch.Fortune, 4) => Compare("Reroll discount in coins", skills => DeckSkillTree.RerollDiscount(skills),
+                condition: "Price cannot go below zero."),
+            (DeckSkillBranch.Fortune, _) => Compare("Victory coins", skills => DeckSkillTree.VictoryCoinBonus(skills, 100), "%",
+                "Applied to the victory reward."),
+            (DeckSkillBranch.Progression, 2) => Compare("Equipment XP", skills => DeckSkillTree.EquipmentExperience(skills, 100) - 100, "%"),
+            (DeckSkillBranch.Progression, 3) => Compare("Stone XP", skills => DeckSkillTree.StoneExperience(skills, 100) - 100, "%"),
+            _ => Compare("Deck XP", skills => DeckSkillTree.DeckExperience(skills, 100) - 100, "%")
+        };
     }
 
     private void ConfirmPrestige()
@@ -141,18 +277,21 @@ public partial class DeckSkillsView : VBoxContainer
         _prestigeConfirmation.PopupCentered(new Vector2I(620, 250));
     }
 
-    private void Change(Func<EquipmentInventory, bool> change, string success)
+    private bool Change(Func<EquipmentInventory, bool> change, string success)
     {
         try
         {
             bool changed = Demo ? change(_profile) : EquipmentStore.Update(change, out _profile);
             Refresh();
-            _status.Text = changed ? success : "Requirements are no longer met.";
+            if (!changed) _status.Text = "Requirements are no longer met.";
+            else if (success.Length > 0) _status.Text = success;
+            return changed;
         }
         catch (Exception error)
         {
             GD.PushError(error.Message);
             _status.Text = "Could not save deck progression. Try again.";
+            return false;
         }
     }
 
@@ -184,14 +323,17 @@ public partial class DeckSkillsView : VBoxContainer
                 var button = _nodes[(int)branch, rank - 1];
                 bool acquired = rank <= learned;
                 bool available = unlocked && rank == learned + 1 && DeckSkillTree.CanLearn(deck, branch);
-                string effect = DeckSkillTree.Effect(branch, rank);
-                string status = acquired ? rank == DeckSkillTree.MaxRank ? "Mastered" : "Learned" : available ? $"Learn · {rank} pt" : $"Locked · {rank} pt";
-                string displayEffect = effect.Replace(" after discard", "\nafter discard");
-                button.Text = $"{rank}. {displayEffect}\n{status}";
-                button.TooltipText = $"{branch} {rank}: {effect}\n{status}" + (rank > 1 ? $"\nRequires {branch} {rank - 1}" : "");
-                ProgressionUi.Skill(button, acquired, available, acquired && rank == DeckSkillTree.MaxRank);
+                bool selected = branch == _selectedBranch && rank == _selectedRank;
+                button.Text = $"{Roman(rank)}\n{(acquired ? "Learned" : available ? "Available" : "Locked")}";
+                button.TooltipText = $"{branch} {Roman(rank)} · {DeckSkillTree.Effect(branch, rank)}";
+                button.AddThemeStyleboxOverride("normal", ProgressionUi.Panel(selected ? "293e51" :
+                    acquired ? "233e35" : available ? "254238" : "1a2636",
+                    selected ? "dcb67e" : acquired || available ? "70a796" : "485568"));
+                button.AddThemeColorOverride("font_color", new Color(selected ? "ffdfac" : acquired || available ? "bae4d1" : "aab9ca"));
             }
+            _branchLabels[(int)branch].Text = $"{branch} {learned}/5";
         }
+        RenderRankDetails(deck, unlocked);
         _reset.Disabled = !unlocked || deck.Skills.Spent == 0 || _profile.Credits < DeckSkillTree.ResetPrice;
         _prestige.Disabled = !unlocked || deck.Level != DeckProgression.MaxLevel;
         _prestige.TooltipText = DeckProgression.PrestigePreview(deck) + (_prestige.Disabled ? "\nRequires level 100." : "");
