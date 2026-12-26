@@ -5,6 +5,11 @@ public partial class Game
     private void AnimateDiscard()
     {
         var kept = BeginHandAnimation();
+        if (_reducedEffects)
+        {
+            CommitDiscard();
+            return;
+        }
         var outgoing = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         float delay = 0;
         for (int i = 0; i < _hand.Count; i++)
@@ -18,13 +23,15 @@ public partial class Game
             delay += 0.025f;
         }
 
-        outgoing.Finished += () =>
+        outgoing.Finished += CommitDiscard;
+
+        void CommitDiscard()
         {
             _challenge.RecordDiscard(_selectedCards);
             _discardsRemaining -= _challenge.ResolveDiscard(_selectedCards, System.Random.Shared.Next);
             _discardedCards.AddRange(_selectedCards.ConvertAll(_challenge.TransformDiscardedCard));
             _challenge.BattleSpells.LastDiscard = _selectedCards.Count;
             ReplaceAndAnimate(kept);
-        };
+        }
     }
 }

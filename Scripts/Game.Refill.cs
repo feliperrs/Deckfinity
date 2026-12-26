@@ -41,6 +41,11 @@ public partial class Game
             _animatingHand = false;
             return;
         }
+        if (_reducedEffects)
+        {
+            FinishDealAnimation();
+            return;
+        }
 
         // The model has already dealt and sorted the hand. Animate to those exact slots.
         _animatingHand = true;
@@ -82,18 +87,20 @@ public partial class Game
             incoming.TweenProperty(button, "rotation_degrees", angle, 0.29).SetDelay(start);
             incoming.TweenProperty(button, "scale", scale, 0.29).SetDelay(start);
         }
-        incoming.Finished += () =>
+        incoming.Finished += FinishDealAnimation;
+    }
+
+    private void FinishDealAnimation()
+    {
+        _animatingHand = false;
+        UpdateSelection();
+        if (_cards.GetChildCount() > 0) _cards.GetChild<HandCardButton>(0).GrabFocus(hideFocus: true);
+        if (GetViewport().GuiGetHoveredControl() is HandCardButton hovered && hovered.GetParent() == _cards)
         {
-            _animatingHand = false;
-            UpdateSelection();
-            if (_cards.GetChildCount() > 0) _cards.GetChild<HandCardButton>(0).GrabFocus(hideFocus: true);
-            if (GetViewport().GuiGetHoveredControl() is HandCardButton hovered && hovered.GetParent() == _cards)
-            {
-                _hoveredButton = hovered;
-                _hoveredCard = _hand[hovered.GetIndex()];
-                hovered.Hover(true);
-                ShowCardInfo();
-            }
-        };
+            _hoveredButton = hovered;
+            _hoveredCard = _hand[hovered.GetIndex()];
+            hovered.Hover(true);
+            ShowCardInfo();
+        }
     }
 }

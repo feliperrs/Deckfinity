@@ -73,6 +73,12 @@ custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 text = "Fullscreen"
 
+[node name="ReducedEffects" type="CheckButton" parent="GameMenu"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+text = "Reduced Battle Effects"
+visible = false
+
 [node name="Cancel" type="Button" parent="GameMenu"]
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2

@@ -8,6 +8,8 @@ public partial class Game
     private VBoxContainer _menu;
     private Control _previousFocus;
     private bool _loadFailed;
+    private bool _reducedEffects;
+    private const string PreferencesPath = "user://battle-effects.cfg";
     private bool RunEnded => _state is ChallengeState.Victory or ChallengeState.GameOver;
 
     private void SetupMenu()
@@ -22,6 +24,20 @@ public partial class Game
         _menu.GetNode<Button>("Confirm").Pressed += ReturnToMainMenu;
         _menu.GetNode<CheckButton>("Fullscreen").Toggled += enabled =>
             GetWindow().Mode = enabled ? Window.ModeEnum.Fullscreen : Window.ModeEnum.Windowed;
+        var preferences = new ConfigFile();
+        if (preferences.Load(PreferencesPath) == Error.Ok)
+            _reducedEffects = preferences.GetValue("battle", "reduced_effects", false).AsBool();
+        _menu.GetNode<CheckButton>("ReducedEffects").Toggled += enabled =>
+        {
+            preferences.SetValue("battle", "reduced_effects", enabled);
+            if (preferences.Save(PreferencesPath) == Error.Ok)
+                _reducedEffects = enabled;
+            else
+            {
+                _menu.GetNode<CheckButton>("ReducedEffects").SetPressedNoSignal(_reducedEffects);
+                _menu.GetNode<Label>("Message").Text = "Could not save battle effects settings.";
+            }
+        };
     }
 
     public override void _Input(InputEvent input)
@@ -95,6 +111,9 @@ public partial class Game
         var fullscreen = _menu.GetNode<CheckButton>("Fullscreen");
         fullscreen.Visible = page == "Settings";
         fullscreen.SetPressedNoSignal(GetWindow().Mode == Window.ModeEnum.Fullscreen);
+        var reduced = _menu.GetNode<CheckButton>("ReducedEffects");
+        reduced.Visible = page == "Settings";
+        reduced.SetPressedNoSignal(_reducedEffects);
         var cancel = _menu.GetNode<Button>("Cancel");
         cancel.Visible = !main;
         cancel.Text = confirm ? "Cancel" : "Back";

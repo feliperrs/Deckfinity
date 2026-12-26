@@ -17,6 +17,7 @@ public enum Passive
 public readonly record struct EnemyHit(decimal CardPoints, decimal HandBonus, decimal Multiplier, decimal Damage)
 {
     public System.Numerics.BigInteger? ExactDamage { get; init; }
+    internal decimal PassiveDamageFactor { get; init; }
     public System.Numerics.BigInteger DamageAmount => ExactDamage ?? new System.Numerics.BigInteger(Damage);
 }
 
@@ -181,6 +182,7 @@ public record Enemy(string Name, string Category, int MaxHp, Passive Ability)
         damage = ScoreMath.Multiply(damage, hand.PlayerFactor);
         return new EnemyHit(cardPoints, handBonus, multiplier, decimal.Truncate(ScoreMath.Multiply(damage, factor)))
         {
+            PassiveDamageFactor = factor,
             ExactDamage = hand.EndlessFactors == null ? null : EndlessCampaign.Damage(cardPoints, handBonus,
                 multiplier, hand.EndlessFactors, ScoreMath.Add(1, damageBonus), factor)
         };

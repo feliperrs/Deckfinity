@@ -180,7 +180,12 @@ public partial class Game
         caption.Text = $"{EndlessCampaign.DisplayNumber(hp)} / {EndlessCampaign.DisplayNumber(enemy.Health)} · {ratio:P0}";
         caption.TooltipText = $"{hp} / {enemy.Health} HP";
         caption.MouseFilter = MouseFilterEnum.Stop;
-        var phase = enemy.Ability switch
+        string phase = EnemyPhase(enemy, hp);
+        SetCaption("EnemyPhase", string.IsNullOrEmpty(phase) ? enemy.Category : $"{enemy.Category} · {phase}");
+    }
+
+    private static string EnemyPhase(Enemy enemy, System.Numerics.BigInteger hp) =>
+        enemy.Ability switch
         {
             Passive.TriplePhase => hp * 4 > enemy.Health * 3 ? "Phase I" : hp * 4 > enemy.Health ? "Phase II" : "Phase III",
             Passive.VoidPhases => hp * 2 > enemy.Health ? "Phase I" : "Phase II",
@@ -189,8 +194,6 @@ public partial class Game
             Passive.FortifiedCrown => hp * 2 > enemy.Health ? "Fortified" : "Crown weakened",
             _ => System.Text.RegularExpressions.Regex.Replace(enemy.Ability.ToString(), "(?<=[a-z])(?=[A-Z])", " ").Replace("None", "")
         };
-        SetCaption("EnemyPhase", string.IsNullOrEmpty(phase) ? enemy.Category : $"{enemy.Category} · {phase}");
-    }
 
     private void ShowHealthPreview(Enemy enemy, System.Numerics.BigInteger damage)
     {
@@ -252,6 +255,7 @@ public partial class Game
         _battle.GetNode<Label>("Enemy").TooltipText = enemy.Name;
         _enemyPortrait.Texture = EnemyPortrait(_challenge.Number);
         RenderBattleArena(enemy);
+        AnimateBossEntrance(enemy);
         _battle.GetNode<Control>("Trait").Show();
         _battle.GetNode<Control>("Passive").Show();
         SetCaption("Passive", enemy.Description);

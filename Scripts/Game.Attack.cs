@@ -21,6 +21,7 @@ public partial class Game
         var hp = System.Numerics.BigInteger.Max(0, enemy.Health - _damageDealt);
         var damage = System.Numerics.BigInteger.Max(0, hit.DamageAmount);
         var appliedDamage = System.Numerics.BigInteger.Min(hp, damage);
+        bool fullEffects = !_reducedEffects;
 
         HighlightBattleArtifacts(new System.Collections.Generic.HashSet<int>());
         SetCaption("Selection", preview.Combination);
@@ -34,6 +35,8 @@ public partial class Game
         SetCaption("DamageState", "Resolving…");
 
         var timeline = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        int activations = scoring.Sum(plan.Count);
+        timeline.SetSpeedScale(Math.Clamp(activations / 6f, 1f, 2f) * (fullEffects ? 1f : 1.45f));
         int slot = 0;
         decimal points = 0;
         var alreadyPulsed = new System.Collections.Generic.HashSet<int>();
@@ -47,9 +50,10 @@ public partial class Game
             button.ZIndex = 3;
             float x = SlotX(slot++);
             var target = new Vector2(x, AttackCenterY) - _cards.Position - button.PivotOffset;
-            timeline.TweenProperty(button, "position", target, 0.23);
-            timeline.TweenProperty(button, "rotation_degrees", 0f, 0.23);
-            timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.23);
+            double moveDuration = fullEffects ? 0.23 : 0;
+            timeline.TweenProperty(button, "position", target, moveDuration);
+            timeline.TweenProperty(button, "rotation_degrees", 0f, moveDuration);
+            timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, moveDuration);
 
             if (!_scoring.Contains(card))
             {
@@ -61,7 +65,8 @@ public partial class Game
                 if (activation > 0)
                 {
                     beat += 0.3f;
-                    FloatText(timeline, plan.Source(card, activation), x, 236, 15, "ff9ba6", beat, 0.46);
+                    string source = plan.Source(card, activation);
+                    FloatText(timeline, $"×{activation + 1}  {source}", x, 236, 15, "ff9ba6", beat, 0.46);
                     if (plan.ArtifactSlotSource(card, activation) is int repeatSlot && repeatSlot >= 0)
                     {
                         PulseArtifact(timeline, repeatSlot, beat);
@@ -73,8 +78,11 @@ public partial class Game
                 points = ScoreMath.Add(points, cardPoints);
                 decimal subtotal = points;
                 timeline.TweenCallback(Callable.From(() => SetScoreComponent("CardPoints", subtotal))).SetDelay(beat);
-                timeline.TweenProperty(button, "scale", Vector2.One * 0.78f, 0.09).SetDelay(beat);
-                timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.1).SetDelay(beat + 0.09);
+                if (fullEffects)
+                {
+                    timeline.TweenProperty(button, "scale", Vector2.One * 0.78f, 0.09).SetDelay(beat);
+                    timeline.TweenProperty(button, "scale", Vector2.One * 0.68f, 0.1).SetDelay(beat + 0.09);
+                }
                 FloatText(timeline, $"+{CompactNumber(cardPoints)}", x, 218, 20, "8bd9ef", beat, 0.43);
                 if (card.BonusMultiplier > 0)
                     FloatText(timeline, $"+{card.BonusMultiplier} mult", x, 236, 15, "e5baff", beat, 0.43);
@@ -118,8 +126,13 @@ public partial class Game
         {
             PulseArtifact(timeline, artifactSlot, beat);
             var artifact = _challenge.Artifacts[artifactSlot];
-            FloatText(timeline, artifact.Info().Name, AttackCenterX, 224, 16, "c6efad", beat, 0.43);
-            beat += 0.26f;
+            FloatText(timeline, artifact.Info().Name, AttackCenterX, 238, 16, "c6efad", beat, 0.43);
+            beat += 0.43f;
+        }
+
+        if (AnimateResolvedPassive(timeline, enemy, preview, hit, beat))
+        {
+            beat += 0.46f;
         }
 
         timeline.TweenCallback(Callable.From(() =>
@@ -140,12 +153,18 @@ public partial class Game
             UpdateBattleCoins(ScoreMath.ClampCoins((long)_challenge.Coins + effects.Coins - effects.PactCost));
         })).SetDelay(impact);
         FloatText(timeline, $"-{EndlessCampaign.DisplayNumber(damage)}", 833, 141, 30, "ff8275", impact, 0.58);
-        timeline.TweenProperty(_enemyPortrait, "modulate", new Color("ffb0a6"), 0.08).SetDelay(impact);
-        timeline.TweenProperty(_enemyPortrait, "modulate", Colors.White, 0.28).SetDelay(impact + 0.08);
-        timeline.TweenMethod(Callable.From<float>(value =>
+        if (fullEffects && appliedDamage > 0)
         {
-            UpdateHealth(enemy, hp - appliedDamage * (int)Math.Clamp(Math.Round(value * 10000), 0, 10000) / 10000);
-        }), 0f, 1f, 0.4).SetDelay(impact);
+            AnimateEnemyImpact(timeline, enemy, hp, appliedDamage, impact);
+            timeline.TweenProperty(_enemyPortrait, "modulate", new Color("ffb0a6"), 0.08).SetDelay(impact);
+            timeline.TweenProperty(_enemyPortrait, "modulate", Colors.White, 0.28).SetDelay(impact + 0.08);
+            timeline.TweenMethod(Callable.From<float>(value =>
+                UpdateHealth(enemy, hp - appliedDamage * (int)Math.Clamp(Math.Round(value * 10000), 0, 10000) / 10000)),
+                0f, 1f, 0.4).SetDelay(impact);
+        }
+        else
+            timeline.TweenCallback(Callable.From(() => UpdateHealth(enemy, hp - appliedDamage))).SetDelay(impact);
+        AnimatePhaseChange(timeline, enemy, hp, hp - appliedDamage, impact + 0.4f);
 
         slot = 0;
         for (int i = 0; i < _hand.Count; i++)
@@ -158,7 +177,8 @@ public partial class Game
             {
                 FloatText(timeline, consumed ? "Consumed" : "Broken", x, 231, 16,
                     consumed ? "ff9bdc" : "9befff", impact + 0.38f, 0.65);
-                timeline.TweenProperty(button, "scale", Vector2.Zero, 0.28).SetDelay(impact + 0.4);
+                if (fullEffects)
+                    timeline.TweenProperty(button, "scale", Vector2.Zero, 0.28).SetDelay(impact + 0.4);
             }
             timeline.TweenProperty(button, "modulate:a", 0f, 0.17).SetDelay(impact + 0.4);
         }
@@ -186,8 +206,12 @@ public partial class Game
         var slot = BattleArtifactSlot(index);
         if (slot == null || !slot.Visible) return;
         timeline.TweenCallback(Callable.From(() => slot.HighlightActivation(true))).SetDelay(beat);
-        timeline.TweenProperty(slot, "modulate", new Color("d9ffbc"), 0.09).SetDelay(beat);
-        timeline.TweenProperty(slot, "modulate", Colors.White, 0.16).SetDelay(beat + 0.09f);
+        if (!_reducedEffects)
+        {
+            PulseArtifactRing(timeline, slot, beat);
+            timeline.TweenProperty(slot, "modulate", new Color("d9ffbc"), 0.09).SetDelay(beat);
+            timeline.TweenProperty(slot, "modulate", Colors.White, 0.16).SetDelay(beat + 0.09f);
+        }
     }
 
     private void FloatText(Tween timeline, string text, float x, float y, int size, string color, float delay, double duration)
@@ -204,7 +228,8 @@ public partial class Game
         label.AddThemeConstantOverride("outline_size", 6);
         _battle.AddChild(label);
         timeline.TweenProperty(label, "modulate", Colors.White, 0.05).SetDelay(delay);
-        timeline.TweenProperty(label, "position:y", y - 26, duration).SetDelay(delay);
+        if (!_reducedEffects)
+            timeline.TweenProperty(label, "position:y", y - 26, duration).SetDelay(delay);
         timeline.TweenProperty(label, "modulate:a", 0f, 0.12).SetDelay(delay + duration - 0.12);
         timeline.Finished += label.QueueFree;
     }
