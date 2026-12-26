@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 public enum AlbumSection { Artifacts, Spells, Constellations, Blessings, ForbiddenMagic }
@@ -15,10 +16,13 @@ public record AlbumEntry(int Id, string Name, string Effect, string Category, in
 
 public partial class ArtifactCollection : Control
 {
-    private const int Columns = 5, PageSize = Columns * 3;
+    private const int Columns = 4, PageSize = Columns * 3;
     private AlbumEntry[] Catalog = [];
+    private readonly Dictionary<AlbumSection, AlbumEntry[]> _sections = new();
     private Button _previous, _next;
-    private OptionButton _rarityFilter;
+    private OptionButton _rarityFilter, _categoryFilter, _sort;
+    private LineEdit _search;
+    private Label _matches;
     private AlbumSection _section;
     private EquipmentInventory _profile;
 
@@ -62,8 +66,7 @@ public partial class ArtifactCollection : Control
     private int Pages => (Catalog.Length + PageSize - 1) / PageSize;
     private readonly CollectionCard[] _cards = new CollectionCard[PageSize];
     private int _page, _hover = -1;
-    private Panel _tip;
-    private Label _title, _description, _footer, _pageLabel;
+    private Label _pageLabel;
 
     public override void _Ready()
     {
@@ -75,9 +78,9 @@ public partial class ArtifactCollection : Control
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered
         }, "Arena", 0, 0, 960, 540);
         Add(new ColorRect { Color = new Color("040e20a8") }, "Shade", 0, 0, 960, 540);
-        var frame = Add(new Panel(), "Album", 198, 7, 564, 523);
+        var frame = Add(new Panel(), "Album", 158, 7, 420, 523);
         frame.AddThemeStyleboxOverride("panel", Skin("091a2af5", "65aba9", 16));
-        var tray = Add(new Panel(), "Tray", 213, 20, 534, 409);
+        var tray = Add(new Panel(), "Tray", 169, 76, 398, 390);
         tray.AddThemeStyleboxOverride("panel", Skin("061320", "214152", 12));
 
         for (int i = 0; i < PageSize; i++)
@@ -87,52 +90,110 @@ public partial class ArtifactCollection : Control
             card.PivotOffset = card.Size / 2;
             card.MouseEntered += () => Hover(slot);
             card.MouseExited += () => { if (_hover == slot) Hover(-1); };
+            card.FocusMode = FocusModeEnum.All;
+            card.MouseDefaultCursorShape = CursorShape.PointingHand;
+            card.GuiInput += input =>
+            {
+                if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } ||
+                    input.IsActionPressed("ui_accept"))
+                {
+                    card.AcceptEvent();
+                    SelectCard(slot);
+                }
+            };
             _cards[i] = card;
         }
-        _previous = Nav("Previous", "‹", 324, 440, 52, () => Turn(-1));
-        _next = Nav("Next", "›", 584, 440, 52, () => Turn(1));
-        _pageLabel = Caption(this, "Page", 380, 440, 200, 35, 18, "fff1cf");
-        Nav("Back", "Back", 216, 483, 528, Back);
-
-        _tip = Add(new Panel { ZIndex = 10, MouseFilter = MouseFilterEnum.Ignore }, "Details", 0, 0, 246, 140);
-        _tip.AddThemeStyleboxOverride("panel", Skin("101c30", "ffda85", 12));
-        _title = Caption(_tip, "Title", 5, 4, 236, 30, 17, "ffdf95");
-        _description = Caption(_tip, "Description", 10, 35, 226, 70, 14, "122539");
-        _description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        var paper = Skin("fff7e5", "fff7e5", 7);
-        paper.ShadowSize = 0;
-        paper.SetContentMarginAll(6);
-        _description.AddThemeStyleboxOverride("normal", paper);
-        _footer = Caption(_tip, "Footer", 4, 105, 238, 30, 14, "86e3d4");
-        var heading = Caption(this, "Heading", 10, 103, 178, 36, 21, "ffda85");
+        _previous = Nav("Previous", "‹", 170, 481, 36, () => Turn(-1));
+        _next = Nav("Next", "›", 531, 481, 36, () => Turn(1));
+        _pageLabel = Caption(this, "Page", 209, 481, 76, 35, 13, "fff1cf");
+        Nav("Back", "Back", 12, 481, 132, Back);
+        var heading = Caption(this, "Heading", 6, 23, 145, 36, 20, "ffda85");
         heading.Text = "Collection";
         heading.AddThemeFontOverride("font", UiTypography.Display);
         var tabs = new ButtonGroup();
         foreach (var section in Enum.GetValues<AlbumSection>())
         {
             string text = section == AlbumSection.ForbiddenMagic ? "Forbidden Magic" : section.ToString();
-            var tab = Nav(section.ToString(), text, 12, 150 + (int)section * 48, 174, () => SelectSection(section));
-            tab.AddThemeFontSizeOverride("font_size", 16);
+            var tab = Nav(section.ToString(), text, 12, 83 + (int)section * 49, 132, () => SelectSection(section));
+            tab.AddThemeFontSizeOverride("font_size", 13);
             tab.ToggleMode = true;
             tab.ButtonGroup = tabs;
             tab.AddThemeStyleboxOverride("pressed", Skin("844224", "ffce70", 8));
             tab.ButtonPressed = section == AlbumSection.Artifacts;
         }
-        _rarityFilter = Add(new OptionButton(), "RarityFilter", 12, 402, 174, 35);
-        _rarityFilter.AddThemeFontSizeOverride("font_size", 14);
+        _rarityFilter = Add(new OptionButton { FitToLongestItem = false }, "RarityFilter", 12, 344, 132, 35);
+        _rarityFilter.AddThemeFontSizeOverride("font_size", 13);
         _rarityFilter.AddItem("All rarities");
         foreach (var rarity in Enum.GetValues<CardRarity>()) _rarityFilter.AddItem(rarity.ToString());
         _rarityFilter.Select(0);
         _rarityFilter.ItemSelected += _ => SelectSection(_section);
+        _categoryFilter = Add(new OptionButton { FitToLongestItem = false }, "CategoryFilter", 12, 386, 132, 35);
+        _categoryFilter.AddThemeFontSizeOverride("font_size", 13);
+        _categoryFilter.AddItem("All categories");
+        foreach (string category in SectionEntries(AlbumSection.Artifacts).Select(entry => entry.Category)
+            .Distinct().OrderBy(name => name, StringComparer.OrdinalIgnoreCase))
+            _categoryFilter.AddItem(category);
+        _categoryFilter.Select(0);
+        _categoryFilter.ItemSelected += _ => SelectSection(_section);
+        _search = Add(new LineEdit { PlaceholderText = "Search by name or effect", ClearButtonEnabled = true },
+            "Search", 169, 17, 249, 31);
+        _search.TextChanged += _ => SelectSection(_section);
+        _sort = Add(new OptionButton { FitToLongestItem = false }, "Sort", 426, 17, 141, 31);
+        _sort.AddThemeFontSizeOverride("font_size", 13);
+        foreach (string order in new[] { "Catalog order", "Name A–Z", "Name Z–A", "Rarest first", "Common first" })
+            _sort.AddItem(order);
+        _sort.Select(0);
+        _sort.ItemSelected += _ => SelectSection(_section);
+        var reset = Nav("ClearFilters", "Clear Filters", 12, 433, 132, ClearFilters);
+        reset.AddThemeFontSizeOverride("font_size", 13);
+        _matches = Caption(this, "Matches", 169, 50, 398, 24, 13, "b6cad7");
+        SetupComparison();
         SelectSection(AlbumSection.Artifacts);
+    }
+
+    private AlbumEntry[] SectionEntries(AlbumSection section)
+    {
+        if (!_sections.TryGetValue(section, out var entries))
+            _sections[section] = entries = Entries(section);
+        return entries;
+    }
+
+    private void ClearFilters()
+    {
+        _search.Text = "";
+        _rarityFilter.Select(0);
+        _categoryFilter.Select(0);
+        SelectSection(_section);
     }
 
     private void SelectSection(AlbumSection section)
     {
         Hover(-1);
         _section = section;
-        Catalog = Entries(section).Where(item => _rarityFilter.Selected == 0 ||
-            item.Rarity is CardRarityInfo rarity && (int)rarity.Rarity == _rarityFilter.Selected - 1).ToArray();
+        foreach (var tab in Enum.GetValues<AlbumSection>())
+            GetNode<Button>(tab.ToString()).SetPressedNoSignal(tab == section);
+        _categoryFilter.Visible = section == AlbumSection.Artifacts;
+        string category = _categoryFilter.Visible && _categoryFilter.Selected > 0
+            ? _categoryFilter.GetItemText(_categoryFilter.Selected) : null;
+        var terms = _search.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        var filtered = SectionEntries(section).Where(item => (_rarityFilter.Selected == 0 ||
+            item.Rarity is CardRarityInfo rarity && (int)rarity.Rarity == _rarityFilter.Selected - 1) &&
+            (category == null || item.Category == category) &&
+            terms.All(term => item.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                item.Effect.Contains(term, StringComparison.OrdinalIgnoreCase)));
+        Catalog = (_sort.Selected switch
+        {
+            1 => filtered.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            2 => filtered.OrderByDescending(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            3 => filtered.OrderByDescending(item => item.Rarity?.Rarity)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            4 => filtered.OrderBy(item => item.Rarity?.Rarity)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase),
+            _ => filtered
+        }).ToArray();
+        _matches.Text = $"{Catalog.Length} {(Catalog.Length == 1 ? "match" : "matches")}";
+        _selectedEntry = null;
+        RefreshComparison();
         _page = 0;
         _previous.Visible = _next.Visible = Pages > 1;
         Turn(0);
@@ -170,7 +231,7 @@ public partial class ArtifactCollection : Control
     private Button Nav(string name, string text, int x, int y, int width, Action action)
     {
         bool back = name == "Back";
-        var button = Add(new Button { Text = text, FocusMode = FocusModeEnum.None,
+        var button = Add(new Button { Text = text,
             MouseDefaultCursorShape = CursorShape.PointingHand }, name, x, y, width, 35);
         button.AddThemeFontSizeOverride("font_size", back ? 17 : 23);
         string rim = back ? "ffce70" : "64cfc5";
@@ -186,58 +247,35 @@ public partial class ArtifactCollection : Control
         if (Pages == 0)
         {
             foreach (var card in _cards) card.Hide();
-            _pageLabel.Text = "0 cards";
+            _pageLabel.Text = "0 / 0";
             return;
         }
         _page = (_page + delta + Pages) % Pages;
-        int count = Math.Min(PageSize, Catalog.Length - _page * PageSize);
-        int rows = (count + Columns - 1) / Columns;
-        _pageLabel.Text = Pages == 1 ? $"{count} cards" : $"Page  {_page + 1} / {Pages}";
+        _pageLabel.Text = $"{_page + 1} / {Pages}";
         for (int i = 0; i < PageSize; i++)
         {
             int index = _page * PageSize + i;
             _cards[i].Visible = index < Catalog.Length;
             if (!_cards[i].Visible) continue;
             int row = i / Columns;
-            int width = Math.Min(Columns, count - row * Columns);
-            float offset = i % Columns - (width - 1) / 2f;
             var card = _cards[i];
-            card.Position = new Vector2(436 + offset * 104, 162 + (row - (rows - 1) / 2f) * 131 + offset * offset);
-            card.RotationDegrees = offset * 1.25f;
+            card.Position = new Vector2(181 + i % Columns * 95, 82 + row * 127);
             var entry = Catalog[index];
-            card.Display(entry, entry.Artifact is Artifact artifact ? _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact) : null);
+            var progress = entry.Artifact is Artifact artifact ? _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact) : null;
+            card.Display(entry, progress);
+            card.TooltipText = $"{entry.Name}\n{entry.Effect}\n{entry.Category} · {entry.Price} coins · {CardRarityCatalog.Label(entry.Rarity)}" +
+                (progress == null ? "" : $"\nLv. {progress.Level} · Prestige {progress.Prestige}");
         }
         Hover(_hover >= 0 && _cards[_hover].Visible ? _hover : -1);
+        UpdateGridSelection();
     }
 
     private void Hover(int slot)
     {
         if (_hover >= 0) _cards[_hover].Highlight(false);
         _hover = slot;
-        _tip.Hide();
         if (slot < 0) return;
-        var card = _cards[slot];
-        card.Highlight(true);
-        var item = Catalog[_page * PageSize + slot];
-        _title.Text = item.Name;
-        _description.Text = item.Effect;
-        _footer.Text = $"{item.Category}   ·   {item.Price} coins\n{CardRarityCatalog.Label(item.Rarity)}";
-        if (item.Artifact is Artifact artifact)
-        {
-            var progress = _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact);
-            _footer.Text += $"\nLv. {progress.Level} · P{ProgressionUi.Compact(progress.Prestige)}";
-            _footer.TooltipText = $"Prestige {progress.Prestige} · {progress.MultiplierDisplay} Mult";
-        }
-        else _footer.TooltipText = "";
-        float height = Mathf.Max(52, _description.GetCombinedMinimumSize().Y);
-        _description.Size = new Vector2(226, height);
-        _footer.Position = new Vector2(4, 35 + height);
-        _footer.Size = new Vector2(238, item.Artifact.HasValue ? 62 : 46);
-        _tip.Size = new Vector2(246, height + (item.Artifact.HasValue ? 101 : 85));
-        var center = card.Position + card.Size / 2;
-        float top = slot < Columns ? center.Y + 74 : center.Y - 74 - _tip.Size.Y;
-        _tip.Position = new Vector2(center.X - 123, Mathf.Clamp(top, 5, 535 - _tip.Size.Y));
-        _tip.Show();
+        _cards[slot].Highlight(true);
     }
 
     internal static string Category(Artifact item)
@@ -263,7 +301,7 @@ public partial class ArtifactCollection : Control
 
     private void Back() => GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
 
-    public override void _Input(InputEvent input)
+    public override void _UnhandledInput(InputEvent input)
     {
         if (input.IsActionPressed("ui_cancel")) Back();
         else if (input.IsActionPressed("ui_left") || input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp }) Turn(-1);
