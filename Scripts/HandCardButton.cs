@@ -7,6 +7,24 @@ public partial class HandCardButton : Button
     private float _baseScale;
     private bool _hovered;
     private bool _initialized;
+    private Label _selectionBadge;
+
+    public override void _Ready()
+    {
+        _selectionBadge = new Label
+        {
+            Name = "SelectionBadge",
+            Position = new Vector2(1, -20),
+            Size = new Vector2(Size.X - 2, 19),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false
+        };
+        _selectionBadge.AddThemeFontSizeOverride("font_size", 12);
+        _selectionBadge.AddThemeColorOverride("font_outline_color", new Color("0b1425"));
+        _selectionBadge.AddThemeConstantOverride("outline_size", 6);
+        AddChild(_selectionBadge);
+    }
 
     // Keep the original bottom edge active while the card rises under the pointer.
     public override bool _HasPoint(Vector2 point)
@@ -15,10 +33,13 @@ public partial class HandCardButton : Button
         return new Rect2(0, 0, Size.X, Size.Y + extra).HasPoint(point);
     }
 
-    public void Arrange(Vector2 rest, float scale, bool scoring)
+    public void Arrange(Vector2 rest, float scale, bool scoring, bool discardOnly)
     {
         _rest = rest;
         _baseScale = scale;
+        _selectionBadge.Visible = ButtonPressed;
+        _selectionBadge.Text = discardOnly ? "DISCARD ONLY" : scoring ? "SCORES" : "NO SCORE";
+        _selectionBadge.AddThemeColorOverride("font_color", new Color(scoring ? "ffdd82" : "acdfff"));
         foreach (string state in new[] { "pressed", "hover_pressed" })
         {
             var skin = (StyleBoxFlat)GetThemeStylebox(state);

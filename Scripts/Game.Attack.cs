@@ -33,6 +33,7 @@ public partial class Game
         SetCaption("Score", "Base Score   —");
         SetCaption("Damage", "—");
         SetCaption("DamageState", "Resolving…");
+        SetCaption("PassiveForecast", "");
 
         var timeline = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         int activations = scoring.Sum(plan.Count);
@@ -145,7 +146,7 @@ public partial class Game
         float impact = beat + 0.38f;
         timeline.TweenCallback(Callable.From(() =>
         {
-            SetCaption("Score", $"Base Score   {EndlessCampaign.DisplayNumber(preview.TotalAmount)}");
+            SetCaption("Score", $"HP remaining: {EndlessCampaign.DisplayNumber(hp - appliedDamage)}");
             SetCaption("Damage", EndlessCampaign.DisplayNumber(damage));
             _battle.GetNode<Label>("Damage").TooltipText = $"Actual damage: {damage}";
             SetCaption("DamageState", damage >= hp ? "FINISHING HIT" : "Damage dealt");

@@ -27,32 +27,34 @@ public partial class Game
         AttackRing(timeline, center, new Vector2(36, 43), new Color("d9ffbc"), beat, 0.32f);
     }
 
+    private static string PassiveAdjustment(ScorePreview preview, EnemyHit hit)
+    {
+        if (preview.Multiplier == 0) return null;
+        var adjustments = new System.Collections.Generic.List<string>(2);
+        if (hit.Multiplier < preview.Multiplier)
+            adjustments.Add($"Mult ×{CompactNumber(preview.Multiplier)} → ×{CompactNumber(hit.Multiplier)}");
+        if (hit.CardPoints < preview.CardPoints)
+            adjustments.Add($"Points {CompactNumber(preview.CardPoints)} → {CompactNumber(hit.CardPoints)}");
+        if (hit.HandBonus < preview.HandBonus)
+            adjustments.Add($"Hand {CompactNumber(preview.HandBonus)} → {CompactNumber(hit.HandBonus)}");
+        if (hit.PassiveDamageFactor < 1)
+            adjustments.Add($"Damage −{CompactNumber((1 - hit.PassiveDamageFactor) * 100)}%");
+        return adjustments.Count > 0 ? string.Join(" · ", adjustments) : null;
+    }
+
     private bool AnimateResolvedPassive(Tween timeline, Enemy enemy, ScorePreview preview, EnemyHit hit, float beat)
     {
-        if (preview.Multiplier == 0) return false;
-        string adjustment;
-        if (hit.Multiplier < preview.Multiplier)
-            adjustment = $"×{CompactNumber(preview.Multiplier)} → ×{CompactNumber(hit.Multiplier)}";
-        else if (hit.CardPoints < preview.CardPoints)
-            adjustment = $"Points {CompactNumber(preview.CardPoints)} → {CompactNumber(hit.CardPoints)}";
-        else if (hit.HandBonus < preview.HandBonus)
-            adjustment = $"Hand {CompactNumber(preview.HandBonus)} → {CompactNumber(hit.HandBonus)}";
-        else if (hit.PassiveDamageFactor < 1)
-            adjustment = $"Damage −{CompactNumber((1 - hit.PassiveDamageFactor) * 100)}%";
-        else
-            return false;
-
+        string adjustment = PassiveAdjustment(preview, hit);
+        if (adjustment == null) return false;
         string passive = BestiaryCatalog.PassiveName(enemy.Ability);
         if (!_reducedEffects)
             PulseBattlePanel(timeline, "Trait", new Color("df9dff"), beat);
         timeline.TweenCallback(Callable.From(() =>
         {
             SetCaption("AttackZoneTitle", passive);
-            SetCaption("Passive", $"{passive}\n{adjustment}");
+            SetCaption("PassiveForecast", adjustment);
             SetScoreComponent("Multiplier", preview.Multiplier, "×");
         })).SetDelay(beat);
-        timeline.TweenCallback(Callable.From(() =>
-            SetCaption("Passive", enemy.Description))).SetDelay(beat + 0.72f);
         return true;
     }
 

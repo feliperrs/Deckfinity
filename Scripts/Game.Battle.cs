@@ -107,7 +107,10 @@ public partial class Game
         Caption("Breakdown", 14, 274, 206, 11, "", "aebdce");
         Caption("Score", 14, 290, 206, 13, "", "dce7f5");
         Caption("Damage", 14, 307, 206, 24, "", "ffce76");
-        Caption("DamageState", 14, 341, 206, 12, "", "8fdfad");
+        Caption("DamageState", 14, 338, 206, 11, "", "8fdfad");
+        var damageState = _battle.GetNode<Label>("DamageState");
+        damageState.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        damageState.MaxLinesVisible = 2;
         Box("Skills", 8, 372, 218, 115, "111d2f", "5a6b84");
         Caption("SkillTitle", 14, 374, 206, 11, "ACTIVE SKILLS", "b9c9dc");
         ActionButton("PokerHands", "Hands", 8, 497, 72, 35, "30445a").TooltipText = "Poker Hands (H)";
@@ -134,14 +137,20 @@ public partial class Game
         _healthPreview = Place(new ColorRect { Color = new Color("ffcb70"), MouseFilter = MouseFilterEnum.Ignore },
             "HealthPreview", HealthLeft, HealthTop, 0, 18);
         Caption("HP", 724, 178, 214, 13);
-        Box("Trait", 724, 208, 218, 55, "242033", "735b66");
-        Caption("Passive", 730, 210, 206, 12, "", "f4d9cf");
+        Box("Trait", 724, 208, 218, 64, "242033", "735b66");
+        Caption("Passive", 730, 210, 206, 11, "", "f4d9cf");
         var passive = _battle.GetNode<Label>("Passive");
-        passive.Size = new Vector2(206, 49);
+        passive.Size = new Vector2(206, 40);
         passive.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         passive.VerticalAlignment = VerticalAlignment.Center;
-        Caption("BattleEffects", 722, 265, 222, 11, "", "adb8e5");
-        Caption("Gear", 722, 285, 222, 11, "", "d0c1a3");
+        passive.MaxLinesVisible = 3;
+        Caption("PassiveForecast", 730, 249, 206, 13, "", "e8afff");
+        var passiveForecast = _battle.GetNode<Label>("PassiveForecast");
+        passiveForecast.ClipText = true;
+        passiveForecast.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        passiveForecast.MouseFilter = MouseFilterEnum.Stop;
+        Caption("BattleEffects", 722, 276, 222, 11, "", "adb8e5");
+        Caption("Gear", 722, 294, 222, 11, "", "d0c1a3");
         _battle.GetNode<Label>("BattleEffects").MouseFilter = MouseFilterEnum.Stop;
         _battle.GetNode<Label>("Gear").MouseFilter = MouseFilterEnum.Stop;
         Box("AttackZone", 236, 198, 470, 122, "111d2eb8", "5e6375");
@@ -177,11 +186,16 @@ public partial class Game
         _health.Size = new Vector2(HealthWidth * ratio, 18);
         _healthPreview.Hide();
         var caption = _battle.GetNode<Label>("HP");
-        caption.Text = $"{EndlessCampaign.DisplayNumber(hp)} / {EndlessCampaign.DisplayNumber(enemy.Health)} · {ratio:P0}";
+        caption.Text = $"{EndlessCampaign.DisplayNumber(hp)} / {EndlessCampaign.DisplayNumber(enemy.Health)} · {ratio:P1}";
         caption.TooltipText = $"{hp} / {enemy.Health} HP";
         caption.MouseFilter = MouseFilterEnum.Stop;
         string phase = EnemyPhase(enemy, hp);
-        SetCaption("EnemyPhase", string.IsNullOrEmpty(phase) ? enemy.Category : $"{enemy.Category} · {phase}");
+        string next = NextPhaseThreshold(enemy, hp);
+        var phaseLabel = _battle.GetNode<Label>("EnemyPhase");
+        phaseLabel.Text = $"{enemy.Category} · {phase}" + (next == null ? "" : $" · Next {next}");
+        phaseLabel.TooltipText = enemy.Description + (next == null ? "" : $"\nNext phase at {next} HP.");
+        phaseLabel.MouseFilter = MouseFilterEnum.Stop;
+        SetCaption("Passive", CurrentPassiveDescription(enemy, hp));
     }
 
     private static string EnemyPhase(Enemy enemy, System.Numerics.BigInteger hp) =>
@@ -192,7 +206,29 @@ public partial class Game
             Passive.BloodFury => hp * 4 < enemy.Health ? "Fury active" : "Fury dormant",
             Passive.LastStandGuard => hp * 2 < enemy.Health ? "Last Stand active" : "Last Stand dormant",
             Passive.FortifiedCrown => hp * 2 > enemy.Health ? "Fortified" : "Crown weakened",
-            _ => System.Text.RegularExpressions.Regex.Replace(enemy.Ability.ToString(), "(?<=[a-z])(?=[A-Z])", " ").Replace("None", "")
+            _ => BestiaryCatalog.PassiveName(enemy.Ability)
+        };
+
+    private static string NextPhaseThreshold(Enemy enemy, System.Numerics.BigInteger hp) =>
+        enemy.Ability switch
+        {
+            Passive.TriplePhase when hp * 4 > enemy.Health * 3 => "≤75%",
+            Passive.TriplePhase when hp * 4 > enemy.Health => "≤25%",
+            Passive.VoidPhases or Passive.FortifiedCrown when hp * 2 > enemy.Health => "≤50%",
+            Passive.BloodFury when hp * 4 >= enemy.Health => "<25%",
+            Passive.LastStandGuard when hp * 2 >= enemy.Health => "<50%",
+            _ => null
+        };
+
+    private static string CurrentPassiveDescription(Enemy enemy, System.Numerics.BigInteger hp) =>
+        enemy.Ability switch
+        {
+            Passive.VoidPhases when hp * 2 > enemy.Health => "Above 50% HP: −20% damage.",
+            Passive.VoidPhases => "At 50% HP or lower: −2 Mult (min ×1).",
+            Passive.TriplePhase when hp * 4 > enemy.Health * 3 => "Above 75% HP: −30% damage.",
+            Passive.TriplePhase when hp * 4 > enemy.Health => "Above 25% through 75% HP: −2 Mult (min ×1).",
+            Passive.TriplePhase => "At 25% HP or lower: −35% Card Points.",
+            _ => enemy.Description
         };
 
     private void ShowHealthPreview(Enemy enemy, System.Numerics.BigInteger damage)
@@ -203,7 +239,8 @@ public partial class Game
         _healthPreview.Position = new Vector2(HealthLeft + start, HealthTop);
         _healthPreview.Size = new Vector2(Mathf.Max(0, _health.Size.X - start), 18);
         _healthPreview.Visible = damage > 0 && !_animatingHand;
-        _battle.GetNode<Label>("HP").TooltipText = $"{hp} / {enemy.Health} HP\nEstimated after attack: {after} HP";
+        _battle.GetNode<Label>("HP").TooltipText = $"{hp} / {enemy.Health} HP" +
+            (damage > 0 ? $"\nEstimated after attack: {after} HP" : "");
     }
 
     internal static Texture2D EnemyPortrait(string modelName, int portrait, Texture2D atlas)
@@ -359,26 +396,58 @@ public partial class Game
 
     private void RenderPreview(ScorePreview preview, EnemyHit hit)
     {
-        SetCaption("Combination", preview.Multiplier == 0 ? preview.Combination
-            : $"{preview.Combination}  Lv.{_challenge.HandLevel(preview.Combination)}");
+        var enemy = _challenge.Opponent;
+        var hp = System.Numerics.BigInteger.Max(0, enemy.Health - _damageDealt);
+        var after = System.Numerics.BigInteger.Max(0, hp - hit.DamageAmount);
+        bool hasPreview = preview.Multiplier > 0 && CanPlaySelection && _playsRemaining > 0;
+        var lastHit = _selectedCards.Count == 0 ? _battleHands.LastOrDefault() : null;
+        var possibleRandom = new System.Collections.Generic.List<string>();
+        if (hasPreview)
+        {
+            if (_challenge.EffectCount(Artifact.ChaosOrb) > 0) possibleRandom.Add("Chaos Orb");
+            if (_challenge.EffectCount(Artifact.Repetition) > 0) possibleRandom.Add("Repetition");
+            if (_scoring.Any(card => card.Enhancements.Copies(Enhancement.Lucky) > 0)) possibleRandom.Add("Lucky");
+        }
+        bool random = possibleRandom.Count > 0;
+        bool lethal = hasPreview && hit.DamageAmount >= hp && hit.DamageAmount > 0;
+        SetCaption("Combination", hasPreview ? $"{preview.Combination}  Lv.{_challenge.HandLevel(preview.Combination)}"
+            : lastHit?.Combination ?? (_selectedCards.Count > PlayCardLimit ? "Discard only" : "Hand Preview"));
         SetScoreComponent("CardPoints", hit.CardPoints);
         SetScoreComponent("HandBonus", hit.HandBonus);
         SetScoreComponent("Multiplier", hit.Multiplier, "×");
-        SetCaption("Breakdown", "Resolved components");
+        if (!hasPreview)
+            foreach (string component in new[] { "CardPoints", "HandBonus", "Multiplier" })
+            {
+                SetCaption(component, "—");
+                _battle.GetNode<Label>(component).TooltipText = "";
+            }
+        int nonScoring = _selectedCards.Count - _scoring.Count;
+        SetCaption("Breakdown", hasPreview ? $"{_scoring.Count} score · {nonScoring} do not score" : lastHit != null ? "Last attack" : "");
         _battle.GetNode<Label>("Breakdown").TooltipText = FormatEnemyBreakdown(hit);
-        SetCaption("Score", $"Base Score   {EndlessCampaign.DisplayNumber(preview.TotalAmount)}");
+        SetCaption("Score", hasPreview ? $"HP after play: {EndlessCampaign.DisplayNumber(after)}" :
+            lastHit != null ? $"HP remaining: {EndlessCampaign.DisplayNumber(hp)}" : "");
         _battle.GetNode<Label>("Score").MouseFilter = MouseFilterEnum.Stop;
-        _battle.GetNode<Label>("Score").TooltipText = $"Base Score: {preview.TotalAmount}";
-        SetCaption("Damage", EndlessCampaign.DisplayNumber(hit.DamageAmount));
+        _battle.GetNode<Label>("Score").TooltipText = hasPreview ? $"Base Score: {preview.TotalAmount}\nPredicted HP: {after}" : $"HP: {hp}";
+        SetCaption("Damage", hasPreview ? EndlessCampaign.DisplayNumber(hit.DamageAmount) :
+            lastHit != null ? EndlessCampaign.DisplayNumber(lastHit.DamageAmount) : "—");
         _battle.GetNode<Label>("Damage").MouseFilter = MouseFilterEnum.Stop;
-        _battle.GetNode<Label>("Damage").TooltipText = $"Estimated damage: {hit.DamageAmount}";
-        bool random = _challenge.EffectCount(Artifact.ChaosOrb) > 0 || _challenge.EffectCount(Artifact.Repetition) > 0 ||
-            _scoring.Any(card => card.Enhancements.Copies(Enhancement.Lucky) > 0);
-        bool lethal = hit.DamageAmount >= _challenge.Opponent.Health - _damageDealt && hit.DamageAmount > 0;
-        SetCaption("DamageState", _selectedCards.Count == 0 ? "Select cards to preview" :
-            lethal ? random ? "POTENTIAL FINISH" : "LETHAL PREVIEW" : random && _scoring.Count > 0 ? "Before random effects" : "Estimated damage");
+        _battle.GetNode<Label>("Damage").TooltipText = hasPreview
+            ? $"Predicted damage: {hit.DamageAmount}" + (random ? $"\nMay vary: {string.Join(", ", possibleRandom)}" : "")
+            : lastHit != null ? $"Actual damage: {lastHit.DamageAmount}" : "";
+        SetCaption("DamageState", hasPreview ? (random ? $"Varies: {string.Join(", ", possibleRandom)}" : "Predicted damage")
+            : lastHit != null ? "Damage dealt" : "Select cards to preview");
         _battle.GetNode<Label>("DamageState").AddThemeColorOverride("font_color", new Color(lethal ? "a2ed9e" : "aebdce"));
-        ShowHealthPreview(_challenge.Opponent, hit.DamageAmount);
+        string passive = enemy.Ability switch
+        {
+            Passive.FewerPlays or Passive.FewerDiscards or Passive.TwoFewerDiscards => "Applies to this battle's limits",
+            _ when hasPreview => PassiveAdjustment(preview, hit) ?? "No damage adjustment",
+            _ => ""
+        };
+        SetCaption("PassiveForecast", passive);
+        _battle.GetNode<Label>("PassiveForecast").TooltipText = passive;
+        _playHandButton.Text = lethal ? random ? "Possible Finish" : "Play Finishing Hand" : "Play Hand";
+        _playHandButton.ClipText = true;
+        ShowHealthPreview(enemy, hasPreview ? hit.DamageAmount : 0);
         RefreshBattleEffects();
     }
 }

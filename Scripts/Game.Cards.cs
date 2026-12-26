@@ -54,9 +54,7 @@ public partial class Game
 
     private void ShowCardInfo()
     {
-        string hint = _selectedCards.Count > 0 && _challenge.EffectCount(Artifact.ChaosOrb) > 0
-            ? "   ·   Damage shown before Chaos Orb" : "";
-        if (_selectedCards.Count > PlayCardLimit) hint = "   -   Discard only";
+        string hint = _selectedCards.Count > PlayCardLimit ? "   ·   Discard only" : "";
         var spells = _challenge.BattleSpells;
         if (spells.Points > 0) hint += $"   +{spells.Points} pts";
         if (spells.Mult > 0) hint += $"   +{spells.Mult} Mult";
@@ -198,7 +196,7 @@ public partial class Game
 
             button.RotationDegrees = tilt * 8;
             button.Arrange(new Vector2((_cards.Size.X - 92) / 2 + gap * offset,
-                3 + tilt * tilt * 9), scale, _scoring.Contains(_hand[i]));
+                3 + tilt * tilt * 9), scale, _scoring.Contains(_hand[i]), _selectedCards.Count > PlayCardLimit);
         }
     }
 
