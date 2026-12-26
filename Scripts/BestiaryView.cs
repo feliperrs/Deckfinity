@@ -15,10 +15,19 @@ public partial class BestiaryView : VBoxContainer
     private OptionButton _mode, _category, _biome, _passive, _discovery;
     private LineEdit _search;
     private Label _progress;
+    private Label _detailHeading;
+    private Label _detailSubtitle;
+    private Button _returnToResults, _openPassive;
+    private Button _clearFilters;
+    private OptionButton _passiveLinks;
+    private Passive[] _linkedPassives = [];
+    private Passive? _passiveJump;
+    private string _enemyBeforeJump;
     private ItemList _list;
     private RichTextLabel _details;
     private TextureRect _portrait;
     private Texture2D _atlas;
+    private readonly Button[] _pageButtons = new Button[3];
     private readonly List<BestiaryProgress> _visibleEnemies = new();
     private readonly List<BestiaryBiomeProgress> _visibleBiomes = new();
     private readonly List<Passive> _visiblePassives = new();
@@ -27,10 +36,11 @@ public partial class BestiaryView : VBoxContainer
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(940, 510);
-        AddThemeConstantOverride("separation", 5);
-        var title = new Label { Text = "Bestiary", HorizontalAlignment = HorizontalAlignment.Center };
+        AddThemeConstantOverride("separation", 7);
+        var title = new Label { Text = "Bestiary" };
         title.AddThemeFontSizeOverride("font_size", 28);
         title.AddThemeFontOverride("font", UiTypography.Display);
+        title.AddThemeColorOverride("font_color", new Color("f4d89f"));
         AddChild(title);
         try
         {
@@ -51,45 +61,102 @@ public partial class BestiaryView : VBoxContainer
         AddChild(pages);
         foreach (Page page in Enum.GetValues<Page>())
         {
-            var button = new Button { Text = page.ToString(), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            button.Pressed += () => { _page = page; Refresh(); };
+            var button = new Button { Text = page.ToString(), ToggleMode = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            button.AddThemeStyleboxOverride("pressed", Frame("263848", "9b8052", 5));
+            button.AddThemeColorOverride("font_pressed_color", new Color("f4d89f"));
+            button.Pressed += () => { _passiveJump = null; _page = page; Refresh(); };
             pages.AddChild(button);
+            _pageButtons[(int)page] = button;
         }
 
-        var filters = new HBoxContainer();
-        AddChild(filters);
-        _mode = Picker(filters, "All Modes", Enum.GetNames<CampaignMode>());
-        _category = Picker(filters, "All Categories", Categories);
-        _biome = Picker(filters, "All Biomes", BestiaryCatalog.Biomes.Select(b => b.Name));
-        _discovery = Picker(filters, "All Discovery States", Enum.GetNames<BestiaryDiscovery>());
         var searchRow = new HBoxContainer();
         AddChild(searchRow);
-        _passive = Picker(searchRow, "All Passives", Enum.GetValues<Passive>().Select(BestiaryCatalog.PassiveName));
-        _search = new LineEdit { PlaceholderText = "Search discovered entries", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _search = new LineEdit { Name = "BestiarySearch", PlaceholderText = "Search name, passive or effect",
+            ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 3 };
         searchRow.AddChild(_search);
+        _category = Picker(searchRow, "All Categories", Categories);
+        _category.Name = "CategoryFilter";
         _search.TextChanged += _ => Refresh();
 
-        _progress = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        var moreFilters = new Button { Text = "More filters", ToggleMode = true };
+        searchRow.AddChild(moreFilters);
+        var filters = new HBoxContainer { Visible = false };
+        AddChild(filters);
+        moreFilters.Toggled += expanded =>
+        {
+            filters.Visible = expanded;
+            moreFilters.Text = expanded ? "Hide filters" : "More filters";
+        };
+        _mode = Picker(filters, "All Modes", Enum.GetNames<CampaignMode>());
+        _biome = Picker(filters, "All Biomes", BestiaryCatalog.Biomes.Select(b => b.Name));
+        _passive = Picker(filters, "All Passives", Enum.GetValues<Passive>().Select(BestiaryCatalog.PassiveName));
+        _discovery = Picker(filters, "All Discovery States", Enum.GetNames<BestiaryDiscovery>());
+        _clearFilters = new Button { Name = "BestiaryClearFilters", Text = "Clear filters" };
+        _clearFilters.Pressed += ClearFilters;
+        searchRow.AddChild(_clearFilters);
+
+        _progress = new Label();
         _progress.AddThemeFontSizeOverride("font_size", 13);
+        _progress.AddThemeColorOverride("font_color", new Color("b5bfcb"));
         AddChild(_progress);
 
         var content = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        content.AddThemeConstantOverride("separation", 12);
         AddChild(content);
-        _list = new ItemList { CustomMinimumSize = new Vector2(310, 300), SizeFlagsVertical = SizeFlags.ExpandFill };
+        _list = new ItemList { Name = "BestiaryResults", CustomMinimumSize = new Vector2(252, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
+        _list.AddThemeStyleboxOverride("panel", Frame("151f2c", "384959", 8));
+        _list.AddThemeStyleboxOverride("selected", Frame("384354", "b99657", 4));
+        _list.AddThemeStyleboxOverride("selected_focus", Frame("384354", "f4d89f", 4));
+        _list.AddThemeStyleboxOverride("focus", Frame("151f2c00", "718398", 0));
+        _list.AddThemeConstantOverride("v_separation", 14);
         _list.ItemSelected += index => Select((int)index);
         content.AddChild(_list);
 
-        var imagePanel = new PanelContainer { CustomMinimumSize = new Vector2(112, 126), SizeFlagsVertical = SizeFlags.ShrinkBegin };
-        var panelStyle = new StyleBoxFlat { BgColor = new Color("26394d") };
-        panelStyle.SetCornerRadiusAll(8);
-        imagePanel.AddThemeStyleboxOverride("panel", panelStyle);
-        _portrait = new TextureRect { CustomMinimumSize = new Vector2(106, 122), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        var dossierPanel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        dossierPanel.AddThemeStyleboxOverride("panel", Frame("192533", "46596a", 12));
+        content.AddChild(dossierPanel);
+        var dossier = new VBoxContainer();
+        dossier.AddThemeConstantOverride("separation", 9);
+        dossierPanel.AddChild(dossier);
+        var identity = new HBoxContainer();
+        identity.AddThemeConstantOverride("separation", 14);
+        dossier.AddChild(identity);
+        var imagePanel = new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        imagePanel.AddThemeStyleboxOverride("panel", Frame("25394c", "4d6377", 2));
+        _portrait = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
         imagePanel.AddChild(_portrait);
-        content.AddChild(imagePanel);
-        _details = new RichTextLabel { CustomMinimumSize = new Vector2(485, 300), SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            SizeFlagsVertical = SizeFlags.ExpandFill, ScrollActive = true, SelectionEnabled = true };
-        content.AddChild(_details);
+        identity.AddChild(imagePanel);
+        var heading = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        identity.AddChild(heading);
+        _detailHeading = new Label { Name = "DetailHeading", ClipText = true };
+        _detailHeading.AddThemeFontOverride("font", UiTypography.Display);
+        _detailHeading.AddThemeFontSizeOverride("font_size", 26);
+        _detailHeading.AddThemeColorOverride("font_color", new Color("f4d89f"));
+        heading.AddChild(_detailHeading);
+        _detailSubtitle = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _detailSubtitle.AddThemeFontSizeOverride("font_size", 14);
+        _detailSubtitle.AddThemeColorOverride("font_color", new Color("bdcad8"));
+        heading.AddChild(_detailSubtitle);
+        var navigation = new HBoxContainer();
+        heading.AddChild(navigation);
+        _passiveLinks = new OptionButton { Name = "PassiveLinks", Visible = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        navigation.AddChild(_passiveLinks);
+        _openPassive = new Button { Name = "OpenPassive", Visible = false };
+        _openPassive.AddThemeStyleboxOverride("normal", Frame("334957", "ba975c", 5));
+        _openPassive.AddThemeStyleboxOverride("hover", Frame("425d6b", "f4d89f", 5));
+        _openPassive.AddThemeColorOverride("font_color", new Color("ffe7b7"));
+        _openPassive.Pressed += JumpToPassive;
+        navigation.AddChild(_openPassive);
+        _returnToResults = new Button { Name = "ReturnToResults", Text = "Back to enemy results", Visible = false };
+        _returnToResults.Pressed += ReturnToEnemyResults;
+        navigation.AddChild(_returnToResults);
+        dossier.AddChild(new HSeparator());
+        _details = new RichTextLabel { Name = "BestiaryDetails", SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill, ScrollActive = true, SelectionEnabled = true, BbcodeEnabled = true };
+        _details.AddThemeConstantOverride("line_separation", 5);
+        _details.AddThemeColorOverride("default_color", new Color("e2eaf3"));
+        dossier.AddChild(_details);
 
         AddBack();
         foreach (var picker in new[] { _category, _biome, _passive, _discovery }) picker.ItemSelected += _ => Refresh();
@@ -100,6 +167,24 @@ public partial class BestiaryView : VBoxContainer
             Refresh();
         };
         Refresh();
+    }
+
+    private void ClearFilters()
+    {
+        _search.Clear();
+        foreach (var picker in new[] { _category, _biome, _passive, _discovery, _mode })
+            picker.Select(0);
+        _filtered = _all;
+        Refresh();
+    }
+
+    private static StyleBoxFlat Frame(string background, string border, int padding)
+    {
+        var style = new StyleBoxFlat { BgColor = new Color(background), BorderColor = new Color(border) };
+        style.SetBorderWidthAll(1);
+        style.SetCornerRadiusAll(8);
+        foreach (Side side in Enum.GetValues<Side>()) style.SetContentMargin(side, padding);
+        return style;
     }
 
     private void AddBack()
@@ -118,28 +203,47 @@ public partial class BestiaryView : VBoxContainer
         return picker;
     }
 
-    private bool SearchMatches(string text) => text.Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase);
+    private bool SearchMatches(string text) => _search.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
+        .All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
     private bool DiscoveryMatches(BestiaryDiscovery discovery) => _discovery.Selected == 0 ||
         _discovery.Selected - 1 == (int)discovery;
     private bool ModeMatches(BestiaryEnemy entry) => _mode.Selected == 0 || entry.Supports((CampaignMode)(_mode.Selected - 1));
     private bool CategoryMatches(BestiaryEnemy entry) => _category.Selected == 0 || entry.Category == Categories[_category.Selected - 1];
-    private bool BiomeMatches(BestiaryEnemy entry) => _biome.Selected == 0 || entry.Biomes.Contains(BestiaryCatalog.Biomes[_biome.Selected - 1].Name);
-    private bool PassiveMatches(BestiaryProgress progress) => _passive.Selected == 0 ||
-        progress.Enemy.Passives.Contains((Passive)(_passive.Selected - 1)) ||
-        progress.Variants.Values.Any(v => v.Passive == (Passive)(_passive.Selected - 1));
+    private bool BiomeMatches(BestiaryProgress progress)
+    {
+        if (_biome.Selected == 0) return true;
+        string name = BestiaryCatalog.Biomes[_biome.Selected - 1].Name;
+        return progress.Enemy.Biomes.Contains(name) || progress.Variants.Values.Any(variant => variant.Biome == name);
+    }
+    private static Passive[] VisiblePassives(BestiaryProgress progress)
+    {
+        if (progress.Discovery == BestiaryDiscovery.Undiscovered) return [];
+        var observed = progress.Variants.Values.Select(variant => variant.Passive).Distinct().Order().ToArray();
+        return observed.Length == 0 && progress.Enemy.Classic ? progress.Enemy.Passives : observed;
+    }
 
-    private void Refresh()
+    private void Refresh(string enemyToRestore = null)
     {
         if (_list == null) return;
+        for (int i = 0; i < _pageButtons.Length; i++)
+            _pageButtons[i].SetPressedNoSignal(i == (int)_page);
         _category.Disabled = _page != Page.Enemies;
         _biome.Disabled = _page == Page.Passives;
         _passive.Disabled = _page != Page.Enemies;
+        _search.Editable = !_passiveJump.HasValue;
+        _mode.Disabled = _passiveJump.HasValue;
+        _discovery.Disabled = _passiveJump.HasValue;
+        _clearFilters.Disabled = _passiveJump.HasValue;
+        _openPassive.Hide();
+        _passiveLinks.Hide();
+        _returnToResults.Visible = _passiveJump.HasValue;
+        _detailHeading.Text = "";
+        _detailSubtitle.Text = "";
         _list.Clear(); _visibleEnemies.Clear(); _visibleBiomes.Clear(); _visiblePassives.Clear();
         bool biomes = _page == Page.Biomes;
         var imagePanel = _portrait.GetParent<PanelContainer>();
         imagePanel.Visible = _page != Page.Passives;
-        imagePanel.CustomMinimumSize = biomes ? new Vector2(224, 132) : new Vector2(112, 126);
-        _details.CustomMinimumSize = new Vector2(biomes ? 390 : 485, 300);
+        imagePanel.CustomMinimumSize = biomes ? new Vector2(150, 85) : new Vector2(80, 82);
         _portrait.Texture = null;
         switch (_page)
         {
@@ -149,10 +253,21 @@ public partial class BestiaryView : VBoxContainer
         }
         if (_list.ItemCount > 0)
         {
-            _list.Select(0);
-            Select(0);
+            int restored = enemyToRestore == null ? -1 : _visibleEnemies.FindIndex(entry => entry.Enemy.Id == enemyToRestore);
+            int index = Math.Max(0, restored);
+            _list.Select(index);
+            _list.EnsureCurrentIsVisible();
+            Select(index);
         }
-        else _details.Text = "No entries match the current filters.";
+        else
+        {
+            imagePanel.Hide();
+            _detailHeading.Text = "No results";
+            _details.Text = "Try another search or clear the filters.";
+        }
+        _progress.Text = _page == Page.Enemies
+            ? $"{_list.ItemCount} results   ·   {ProgressText(_all.Enemies.Values.Where(entry => ModeMatches(entry.Enemy)))} discovered"
+            : $"{_list.ItemCount} results   ·   {_progress.Text}";
     }
 
     private static string ProgressText(IEnumerable<BestiaryProgress> entries)
@@ -165,19 +280,20 @@ public partial class BestiaryView : VBoxContainer
     private void ShowEnemies()
     {
         var eligible = _all.Enemies.Values.Where(progress => ModeMatches(progress.Enemy)).ToArray();
-        _progress.Text = $"Discovered {ProgressText(eligible)}    |    Normal {ProgressText(eligible.Where(e => e.Enemy.Category == "Normal"))}    |    " +
-            $"Elite {ProgressText(eligible.Where(e => e.Enemy.Category == "Elite"))}    |    Boss {ProgressText(eligible.Where(e => e.Enemy.Category == "Boss"))}";
         foreach (var progress in eligible.OrderBy(entry => entry.Enemy.Classic ? 0 : 1).ThenBy(entry => entry.Enemy.Group)
             .ThenBy(entry => Array.IndexOf(Categories, entry.Enemy.Category)).ThenBy(entry => entry.Enemy.Name))
         {
             var enemy = progress.Enemy;
             string name = progress.Discovery == BestiaryDiscovery.Undiscovered ? "Undiscovered" : enemy.Name;
-            if (!CategoryMatches(enemy) || !BiomeMatches(enemy) || !PassiveMatches(progress) || !DiscoveryMatches(progress.Discovery) ||
-                !SearchMatches($"{enemy.Category} {name} {progress.Discovery}")) continue;
+            if (!CategoryMatches(enemy) || !BiomeMatches(progress) || !DiscoveryMatches(progress.Discovery)) continue;
+            var passives = VisiblePassives(progress);
+            if (_passive.Selected != 0 && !passives.Contains((Passive)(_passive.Selected - 1))) continue;
+            string keywords = string.Join(" ", passives.Select(PassiveKeywords));
+            if (!SearchMatches($"{enemy.Category} {name} {progress.Discovery} {keywords}")) continue;
             _visibleEnemies.Add(progress);
-            string text = $"{name} · {enemy.Category} · {(enemy.Classic ? "Classic" : "Model")} · {progress.Discovery}";
+            string text = _category.Selected == 0 ? $"{name} · {enemy.Category}" : name;
             _list.AddItem(text);
-            _list.SetItemTooltip(_list.ItemCount - 1, text);
+            _list.SetItemTooltip(_list.ItemCount - 1, $"{name} · {enemy.Category} · {progress.Discovery}");
         }
     }
 
@@ -215,7 +331,9 @@ public partial class BestiaryView : VBoxContainer
         _progress.Text = $"Passives encountered: {passives.Count(p => PassiveDiscovery(p) != BestiaryDiscovery.Undiscovered)}/{passives.Length}";
         foreach (var passive in passives)
         {
-            if (!DiscoveryMatches(PassiveDiscovery(passive)) || !SearchMatches(BestiaryCatalog.PassiveName(passive))) continue;
+            if (_passiveJump is Passive target ? passive != target :
+                !DiscoveryMatches(PassiveDiscovery(passive)) ||
+                !SearchMatches(PassiveKeywords(passive))) continue;
             _visiblePassives.Add(passive);
             _list.AddItem(BestiaryCatalog.PassiveName(passive));
         }
@@ -229,11 +347,17 @@ public partial class BestiaryView : VBoxContainer
             case Page.Biomes: if (index < _visibleBiomes.Count) BiomeDetails(_visibleBiomes[index]); break;
             case Page.Passives: if (index < _visiblePassives.Count) PassiveDetails(_visiblePassives[index]); break;
         }
+        _details.ScrollToLine(0);
     }
 
     private void EnemyDetails(BestiaryProgress progress)
     {
         var enemy = progress.Enemy;
+        _enemyBeforeJump = enemy.Id;
+        _detailHeading.Text = progress.Discovery == BestiaryDiscovery.Undiscovered ? "Undiscovered" : enemy.Name;
+        _detailSubtitle.Text = $"{enemy.Category}  ·  {progress.Discovery}  ·  {(enemy.Classic ? "Classic campaign" : "Procedural / Endless")}";
+        _openPassive.Hide();
+        _passiveLinks.Hide();
         _portrait.Texture = Game.EnemyPortrait(enemy.Name, enemy.Portrait, _atlas);
         _portrait.Modulate = progress.Discovery == BestiaryDiscovery.Undiscovered ? new Color("080d16") : Colors.White;
         if (progress.Discovery == BestiaryDiscovery.Undiscovered)
@@ -242,24 +366,23 @@ public partial class BestiaryView : VBoxContainer
             return;
         }
         var selected = _filtered.Enemies[enemy.Id];
-        var lines = new List<string>
-        {
-            $"{enemy.Name.ToUpperInvariant()}  ·  {progress.Discovery}",
-            $"Category: {enemy.Category}",
-            "Discovery is shared across modes; the battle record follows the selected mode.",
-            $"Source: {(enemy.Classic ? "Classic campaign" : "Procedural / Endless")}",
-            $"Reference HP (Difficulty I): {HpRange(enemy, 1)}",
-            $"Highest encountered HP: {(selected.HighestHp > 0 ? selected.HighestHp.ToString("N0") : "No detailed record")}",
-            $"Encounters: {selected.Encounters:N0}"
-        };
-        var knownPassives = selected.Variants.Values.Select(variant => variant.Passive).Distinct().Order().ToArray();
-        if (enemy.Classic && knownPassives.Length == 0) knownPassives = enemy.Passives;
+        var lines = new List<string>();
+        var knownPassives = VisiblePassives(progress);
+        ConfigurePassiveLinks(knownPassives);
         if (knownPassives.Length > 0)
         {
-            lines.Add("\nPASSIVES");
+            lines.Add(Section(knownPassives.Length == 1 ? "Passive" : "Passives"));
             foreach (var passive in knownPassives)
-                lines.Add($"{BestiaryCatalog.PassiveName(passive)} — {BestiaryCatalog.PassiveDescription(passive)}");
+            {
+                lines.Add($"[b]{BestiaryCatalog.PassiveName(passive)}[/b]");
+                lines.AddRange(PassiveRules(passive));
+            }
         }
+        lines.Add("\n" + Section("Habitat and health"));
+        lines.Add(string.Join(", ", enemy.Biomes));
+        lines.Add($"Difficulty I  ·  {HpRange(enemy, 1)} HP");
+        lines.Add("\n" + Section("Battle record"));
+        lines.Add($"Encounters: {selected.Encounters:N0} · Highest HP: {(selected.HighestHp > 0 ? selected.HighestHp.ToString("N0") : "—")}");
         if (progress.Discovery == BestiaryDiscovery.Encountered)
         {
             if (knownPassives.Length == 0) lines.Add("Passive observations begin with detailed bestiary encounters.");
@@ -273,14 +396,12 @@ public partial class BestiaryView : VBoxContainer
         string winRate = resolved == 0 ? "—" : $"{(int)(selected.Wins * 1000 / resolved) / 10.0:0.0}%";
         lines.AddRange(new[]
         {
-            "\nBATTLE RECORD",
             $"Victories: {selected.Wins:N0}   |   Defeats: {selected.Losses:N0}   |   Win rate: {winRate}",
             $"Highest difficulty defeated: {(selected.HighestDifficultyWon > 0 ? CampaignDifficulty.Name(selected.HighestDifficultyWon) : "—")}",
             $"Largest recorded hit: {(selected.BestHit > 0 ? selected.BestHit.ToString("N0") : "—")}",
             $"Decks: {(selected.Decks.Count > 0 ? string.Join(", ", selected.Decks.Order().Select(deck => DeckCatalog.Info(deck).Name)) : "—")}",
             $"Modes encountered: {(selected.Modes.Count > 0 ? string.Join(", ", selected.Modes.Order()) : "—")}",
-            $"Eligible biomes: {string.Join(", ", enemy.Biomes)}",
-            "\nREFERENCE VICTORY REWARDS",
+            "\n" + Section("Reference victory rewards"),
             ReferenceRewards(enemy),
             $"Maximum equipment rarity: {EquipmentCatalog.MaximumRarity(enemy.Group, enemy.Category == "Boss")}",
             $"Endless late-world rarity cap: {EquipmentCatalog.MaximumRarity(Campaign.WorldCount, enemy.Category == "Boss")}"
@@ -288,7 +409,7 @@ public partial class BestiaryView : VBoxContainer
         for (int tier = 1; tier <= CampaignDifficulty.MaxLevel; tier++)
             lines.Add($"{CampaignDifficulty.Name(tier)} · HP {HpRange(enemy, tier)} · Gear {EquipmentCatalog.DropChance(enemy.Category, tier)}% · Stone {StoneCatalog.DropChance(enemy.Category, tier)}%");
         if (!enemy.Classic) lines.Add("Procedural HP includes seeded variation. Endless HP scales further after world III.");
-        lines.Add("\nOBSERVED VARIANTS");
+        lines.Add("\n" + Section("Observed variants"));
         foreach (var variant in selected.Variants.Values.OrderBy(v => v.Biome).ThenBy(v => v.Name).ThenBy(v => v.Passive))
             lines.Add($"{variant.Name} · {variant.Biome} · {variant.Category}\n{BestiaryCatalog.PassiveName(variant.Passive)} | {variant.Encounters:N0} seen / {variant.Wins:N0} won / {variant.Losses:N0} lost | HP up to {variant.HighestHp:N0}");
         if (selected.Encounters > selected.DetailedEncounters)
@@ -298,6 +419,8 @@ public partial class BestiaryView : VBoxContainer
         }
         _details.Text = string.Join("\n", lines);
     }
+
+    private static string Section(string title) => $"[color=#f4d89f][b]{title}[/b][/color]";
 
     private static string ReferenceRewards(BestiaryEnemy enemy)
     {
@@ -310,6 +433,50 @@ public partial class BestiaryView : VBoxContainer
         return $"Base coins: {coinRange} | Base player XP: {xp}";
     }
 
+    private void ConfigurePassiveLinks(Passive[] passives)
+    {
+        _linkedPassives = passives;
+        _passiveLinks.Clear();
+        foreach (var passive in passives)
+            _passiveLinks.AddItem(BestiaryCatalog.PassiveName(passive));
+        _passiveLinks.Visible = passives.Length > 1;
+        _openPassive.Visible = passives.Length > 0;
+        _openPassive.Text = passives.Length == 1
+            ? $"Open {BestiaryCatalog.PassiveName(passives[0])}"
+            : "Open Passive";
+    }
+
+    private void JumpToPassive()
+    {
+        if (_linkedPassives.Length == 0) return;
+        _passiveJump = _linkedPassives[Math.Max(0, _passiveLinks.Selected)];
+        _page = Page.Passives;
+        Refresh();
+        _returnToResults.GrabFocus();
+    }
+
+    private void ReturnToEnemyResults()
+    {
+        _passiveJump = null;
+        _page = Page.Enemies;
+        Refresh(_enemyBeforeJump);
+        _list.GrabFocus();
+    }
+
+    private static string[] PassiveRules(Passive passive) => passive switch
+    {
+        Passive.LowerMultiplier => ["Every attack: −1 multiplier (minimum ×1)."],
+        Passive.VoidPhases =>
+        [
+            "Phase I · Above 50% HP: −20% damage.",
+            "Phase II · At 50% HP or lower: −2 multiplier (minimum ×1)."
+        ],
+        _ => [BestiaryCatalog.PassiveDescription(passive)]
+    };
+
+    private static string PassiveKeywords(Passive passive) =>
+        $"{BestiaryCatalog.PassiveName(passive)} {BestiaryCatalog.PassiveDescription(passive)} {string.Join(" ", PassiveRules(passive))}";
+
     private static string HpRange(BestiaryEnemy enemy, int tier)
     {
         int min = CampaignDifficulty.EnemyHp(enemy.MinimumHp, tier);
@@ -320,30 +487,34 @@ public partial class BestiaryView : VBoxContainer
     private void BiomeDetails(BestiaryBiomeProgress progress)
     {
         var biome = progress.Biome;
+        _detailHeading.Text = biome.Name;
+        _detailSubtitle.Text = $"{BiomeStatus(progress)}  ·  Progression group {biome.Group}";
         _portrait.Texture = BattleScenery.Find(biome.Name);
         _portrait.Modulate = Colors.White;
         var record = _filtered.Biomes[biome.Name];
         var entries = biome.EnemyIds.Concat(progress.FoundModels).Distinct().Select(id => _all.Enemies[id]).Where(e => ModeMatches(e.Enemy)).ToArray();
         var lines = new List<string>
         {
-            $"{biome.Name.ToUpperInvariant()} · {BiomeStatus(progress)}",
-            $"Progression group: {biome.Group}",
+            Section("Exploration record"),
             $"Visits: {record.Visits:N0}   |   Completed: {record.Completed:N0}",
             $"Highest recorded Endless world: {(record.BestEndlessWorld > 0 ? record.BestEndlessWorld.ToString() : "—")}",
             $"Highest recorded Endless world cleared: {(record.BestEndlessCleared > 0 ? record.BestEndlessCleared.ToString() : "—")}",
             $"Models discovered here: {record.FoundModels.Count}/{entries.Length}",
-            "\nELIGIBLE ENEMIES"
+            "\n" + Section("Eligible enemies")
         };
         foreach (string category in Categories)
         {
-            lines.Add($"\n{category.ToUpperInvariant()}");
-            foreach (var enemy in entries.Where(entry => entry.Enemy.Category == category))
+            var group = entries.Where(entry => entry.Enemy.Category == category).ToArray();
+            if (group.Length == 0) continue;
+            lines.Add($"[b]{category}[/b]");
+            foreach (var enemy in group.Where(entry => entry.Discovery != BestiaryDiscovery.Undiscovered))
             {
-                string name = enemy.Discovery == BestiaryDiscovery.Undiscovered ? "Undiscovered" : enemy.Enemy.Name;
-                lines.Add($"{name} · {(enemy.Enemy.Classic ? "Classic" : "Model")} {(record.FoundModels.Contains(enemy.Enemy.Id) ? "· Found here" : "")}");
+                lines.Add($"{enemy.Enemy.Name} · {(enemy.Enemy.Classic ? "Classic" : "Model")} {(record.FoundModels.Contains(enemy.Enemy.Id) ? "· Found here" : "")}");
             }
+            int hidden = group.Count(entry => entry.Discovery == BestiaryDiscovery.Undiscovered);
+            if (hidden > 0) lines.Add($"{hidden} undiscovered");
         }
-        lines.Add("\nASSOCIATED EVENTS");
+        lines.Add("\n" + Section("Associated events"));
         foreach (var kind in biome.Events) lines.Add($"{CampaignEvents.Info(kind).Name} — {CampaignEvents.Info(kind).Description}");
         lines.Add("Expanded Endless worlds after III draw from all 36 event types; earlier generators retain their original pools.");
         _details.Text = string.Join("\n", lines);
@@ -351,24 +522,20 @@ public partial class BestiaryView : VBoxContainer
 
     private void PassiveDetails(Passive passive)
     {
+        _detailHeading.Text = BestiaryCatalog.PassiveName(passive);
+        _detailSubtitle.Text = "Enemy passive";
         var matching = _all.Enemies.Values.Where(progress => ModeMatches(progress.Enemy) &&
-            (progress.Enemy.Passives.Contains(passive) || progress.Variants.Values.Any(variant => variant.Passive == passive))).ToArray();
-        var lines = new List<string>
-        {
-            BestiaryCatalog.PassiveName(passive).ToUpperInvariant(),
-            BestiaryCatalog.PassiveDescription(passive),
-            $"Encountered: {_filtered.PassiveEncounters.GetValueOrDefault(passive):N0}",
-            $"Defeated: {_filtered.PassiveVictories.GetValueOrDefault(passive):N0}",
-            $"Discovered eligible enemies: {matching.Count(e => e.Discovery != BestiaryDiscovery.Undiscovered)}/{matching.Length}",
-            "\nENEMY CATALOG"
-        };
-        foreach (var entry in matching.Where(entry => entry.Discovery != BestiaryDiscovery.Undiscovered))
+            VisiblePassives(progress).Contains(passive)).ToArray();
+        var lines = new List<string> { Section("Effect") };
+        lines.AddRange(PassiveRules(passive));
+        lines.Add("\n" + Section($"Discovered enemies · {matching.Length}"));
+        foreach (var entry in matching)
         {
             bool observed = entry.Variants.Values.Any(v => v.Passive == passive);
             lines.Add($"{entry.Enemy.Name} · {entry.Enemy.Category} · {(observed ? "Observed" : "Eligible")}");
         }
-        int locked = matching.Count(entry => entry.Discovery == BestiaryDiscovery.Undiscovered);
-        if (locked > 0) lines.Add($"{locked} undiscovered eligible entries.");
+        lines.Add("\n" + Section("Battle record"));
+        lines.Add($"Encountered: {_filtered.PassiveEncounters.GetValueOrDefault(passive):N0}  ·  Defeated: {_filtered.PassiveVictories.GetValueOrDefault(passive):N0}");
         _details.Text = string.Join("\n", lines);
     }
 }
