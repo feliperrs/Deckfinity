@@ -10,9 +10,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="Layout" type="Control" parent="."]
+custom_minimum_size = Vector2(920, 500)
 layout_mode = 2
-theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Layout"]
 layout_mode = 2
@@ -37,36 +37,6 @@ custom_minimum_size = Vector2(160, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Collection"
-
-[node name="EquipmentButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(160, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Equipment"
-
-[node name="CardProgressionButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Card Progression"
-
-[node name="ArtifactProgressionButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Artifact Progression"
-
-[node name="ActiveSkillsButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Active Skills"
-
-[node name="PassiveSkillsButton" type="Button" parent="Layout"]
-custom_minimum_size = Vector2(210, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Passive Skills"
 
 [node name="PlayerProgressionButton" type="Button" parent="Layout"]
 custom_minimum_size = Vector2(210, 32)
