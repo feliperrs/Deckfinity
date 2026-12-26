@@ -36,11 +36,25 @@ public partial class ScoreChallenge
     public CampaignEventResolution EventChoice(int choice) => PendingEvent == null ? null :
         CampaignEvents.Resolve(RunId, PendingEvent.Battle, PendingEvent.Node, PendingEvent.Kind, choice, CampaignSeed, IsEndless, EventVersion);
 
-    public bool CanApplyEvent(CampaignEventResolution resolution) => PendingEvent != null && resolution != null && resolution.IsValid() &&
-        resolution.RunId == RunId && resolution.Seed == CampaignSeed && resolution.Endless == IsEndless && resolution.Version == EventVersion && resolution.Battle == PendingEvent.Battle && resolution.Node == PendingEvent.Node &&
-        resolution.Kind == PendingEvent.Kind && AvailableEncounters().Contains(resolution.Node) &&
-        Coins >= EventCost(resolution) && (resolution.Outcome.Consumable == null || Consumables.Count < ConsumableSlots) &&
-        (resolution.Outcome.Upgrade == null || resolution.Outcome.Upgrade.FallbackCoins > 0 || resolution.Outcome.Upgrade.Select(RunCards) != null);
+    public bool CanApplyEvent(CampaignEventResolution resolution) => EventChoiceBlock(resolution) == null;
+
+    internal string EventChoiceBlock(CampaignEventResolution resolution)
+    {
+        if (PendingEvent == null || resolution == null || !resolution.IsValid() || resolution.RunId != RunId ||
+            resolution.Seed != CampaignSeed || resolution.Endless != IsEndless || resolution.Version != EventVersion ||
+            resolution.Battle != PendingEvent.Battle || resolution.Node != PendingEvent.Node ||
+            resolution.Kind != PendingEvent.Kind || !AvailableEncounters().Contains(resolution.Node))
+            return "This choice is no longer available.";
+
+        int cost = EventCost(resolution);
+        if (Coins < cost) return $"Requires {cost} coins. You have {Coins}.";
+        if (resolution.Outcome.Consumable != null && Consumables.Count >= ConsumableSlots)
+            return "Requires one free consumable slot.";
+        var upgrade = resolution.Outcome.Upgrade;
+        if (upgrade != null && upgrade.FallbackCoins <= 0 && upgrade.Select(RunCards) == null)
+            return "No eligible card in this run's deck.";
+        return null;
+    }
 
     private static int EventCost(CampaignEventResolution resolution) => (resolution.Kind, resolution.Choice) switch
     {
