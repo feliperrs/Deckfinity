@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Tools/CardRaritySimulation/**/*.cs" />
+    <Compile Remove="Tools/BalanceAudit/**/*.cs" />
     <EmbeddedResource Include="Assets/Battle/*.png" />
     <EmbeddedResource Include="Assets/Typography/*/*.ttf" LogicalName="Deckfinity.Assets.Typography.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Battle/Biomes/*.jpg" LogicalName="Deckfinity.Assets.Biomes.%(Filename)%(Extension)" />
