@@ -13,6 +13,10 @@ public partial class StatisticsView : VBoxContainer
     private ItemList _list;
     private RichTextLabel _details;
     private Button _copySeed;
+    private Button _backToRuns;
+    private Label _detailTitle, _detailSubtitle, _count;
+    private Button _statisticsTab, _historyTab;
+    private string _statisticsQuery = "", _historyQuery = "";
     private RunStatistics _selectedRun;
     private readonly List<StatisticRow> _shownRows = new();
     private readonly List<RunStatistics> _shownRuns = new();
@@ -30,7 +34,8 @@ public partial class StatisticsView : VBoxContainer
     {
         CustomMinimumSize = new Vector2(940, 510);
         AddThemeConstantOverride("separation", 5);
-        var heading = new Label { Text = "Statistics & Run History", HorizontalAlignment = HorizontalAlignment.Center };
+        var heading = new Label { Text = "Statistics & Run History" };
+        heading.AddThemeColorOverride("font_color", new Color("f4d89f"));
         heading.AddThemeFontSizeOverride("font_size", 26);
         heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
@@ -42,33 +47,63 @@ public partial class StatisticsView : VBoxContainer
             AddBack();
             return;
         }
+        var tabs = new HBoxContainer();
+        AddChild(tabs);
+        _statisticsTab = AddTab(tabs, "Statistics", false);
+        _historyTab = AddTab(tabs, "Run History", true);
+        var searchRow = new HBoxContainer();
+        AddChild(searchRow);
+        _search = new LineEdit { Name = "StatisticsSearch", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 3 };
+        searchRow.AddChild(_search);
+        _category = Picker(searchRow, "All Categories", _categories);
+        _category.Name = "StatisticsCategory";
+        var clear = new Button { Name = "StatisticsClearFilters", Text = "Clear filters" };
+        clear.Pressed += ClearFilters;
+        searchRow.AddChild(clear);
+        _search.TextChanged += _ => Refresh();
         var filters = new HBoxContainer();
         AddChild(filters);
         _mode = Picker(filters, "All Modes", Enum.GetNames<CampaignMode>());
+        _mode.Name = "StatisticsMode";
         _deck = Picker(filters, "All Decks", DeckCatalog.Kinds.Select(kind => DeckCatalog.Info(kind).Name));
         _difficulty = Picker(filters, "All Difficulties", Enumerable.Range(1, CampaignDifficulty.MaxLevel).Select(CampaignDifficulty.Name));
         _result = Picker(filters, "All Results", Enum.GetNames<RunResult>());
-        var tabs = new HBoxContainer();
-        AddChild(tabs);
-        var totals = new Button { Text = "Statistics", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var history = new Button { Text = "Run History", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        tabs.AddChild(totals); tabs.AddChild(history);
-        totals.Pressed += () => { _history = false; Refresh(); };
-        history.Pressed += () => { _history = true; Refresh(); };
-        var searchRow = new HBoxContainer();
-        AddChild(searchRow);
-        _category = Picker(searchRow, "All Categories", _categories);
-        _search = new LineEdit { PlaceholderText = "Search identity, seed or deck", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        searchRow.AddChild(_search);
-        _search.TextChanged += _ => Refresh();
+        _result.Name = "StatisticsResult";
+        _count = new Label();
+        _count.AddThemeFontSizeOverride("font_size", 13);
+        AddChild(_count);
         var content = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        content.AddThemeConstantOverride("separation", 12);
         AddChild(content);
-        _list = new ItemList { CustomMinimumSize = new Vector2(355, 335), SizeFlagsVertical = SizeFlags.ExpandFill };
+        _list = new ItemList { Name = "StatisticsResults", CustomMinimumSize = new Vector2(345, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
+        _list.AddThemeStyleboxOverride("panel", PanelStyle("151f2c", "384959", 8));
+        _list.AddThemeStyleboxOverride("selected", PanelStyle("384354", "b99657", 4));
+        _list.AddThemeStyleboxOverride("selected_focus", PanelStyle("384354", "f4d89f", 4));
+        _list.AddThemeConstantOverride("v_separation", 12);
         _list.ItemSelected += index => ShowSelection((int)index);
         content.AddChild(_list);
-        _details = new RichTextLabel { CustomMinimumSize = new Vector2(560, 335), SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            SizeFlagsVertical = SizeFlags.ExpandFill, ScrollActive = true, SelectionEnabled = true };
-        content.AddChild(_details);
+        var panel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        panel.AddThemeStyleboxOverride("panel", PanelStyle("192533", "46596a", 12));
+        content.AddChild(panel);
+        var dossier = new VBoxContainer();
+        dossier.AddThemeConstantOverride("separation", 8);
+        panel.AddChild(dossier);
+        _detailTitle = new Label { Name = "StatisticsDetailTitle", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _detailTitle.AddThemeFontOverride("font", UiTypography.Display);
+        _detailTitle.AddThemeFontSizeOverride("font_size", 24);
+        _detailTitle.AddThemeColorOverride("font_color", new Color("f4d89f"));
+        dossier.AddChild(_detailTitle);
+        _detailSubtitle = new Label { Name = "StatisticsHighlight", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _detailSubtitle.AddThemeColorOverride("font_color", new Color("d6e2ed"));
+        dossier.AddChild(_detailSubtitle);
+        _backToRuns = new Button { Name = "BackToRuns", Text = "Back to runs", SizeFlagsHorizontal = SizeFlags.ShrinkBegin, Visible = false };
+        _backToRuns.Pressed += () => ShowRunList(_selectedRun?.RunId);
+        dossier.AddChild(_backToRuns);
+        dossier.AddChild(new HSeparator());
+        _details = new RichTextLabel { Name = "StatisticsDetails", SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill, ScrollActive = true, SelectionEnabled = true, BbcodeEnabled = true };
+        _details.AddThemeConstantOverride("line_separation", 4);
+        dossier.AddChild(_details);
         var buttons = new HBoxContainer();
         AddChild(buttons);
         _copySeed = new Button { Text = "Copy Seed", Disabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -88,6 +123,67 @@ public partial class StatisticsView : VBoxContainer
         Refresh();
     }
 
+    private void ClearFilters()
+    {
+        _search.Text = "";
+        foreach (var picker in new[] { _mode, _deck, _difficulty, _result })
+            picker.Select(0);
+        if (!_history) _category.Select(0);
+        Refresh();
+    }
+
+    private static StyleBoxFlat PanelStyle(string background, string border, int padding)
+    {
+        var style = new StyleBoxFlat { BgColor = new Color(background), BorderColor = new Color(border) };
+        style.SetBorderWidthAll(1);
+        style.SetCornerRadiusAll(8);
+        foreach (Side side in Enum.GetValues<Side>()) style.SetContentMargin(side, padding);
+        return style;
+    }
+
+    private Button AddTab(HBoxContainer tabs, string name, bool history)
+    {
+        var tab = new Button { Text = name, ToggleMode = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        tab.AddThemeStyleboxOverride("pressed", PanelStyle("263848", "9b8052", 5));
+        tab.AddThemeColorOverride("font_pressed_color", new Color("f4d89f"));
+        tab.Pressed += () => OpenTab(history);
+        tabs.AddChild(tab);
+        return tab;
+    }
+
+    private void OpenTab(bool history)
+    {
+        if (_history == history)
+        {
+            (history ? _historyTab : _statisticsTab).SetPressedNoSignal(true);
+            return;
+        }
+        if (_history) _historyQuery = _search.Text;
+        else _statisticsQuery = _search.Text;
+        _history = history;
+        _search.Text = history ? _historyQuery : _statisticsQuery;
+        Refresh();
+    }
+
+    private void ShowRunList(Guid? selectedId = null)
+    {
+        _selectedRun = null;
+        _copySeed.Disabled = true;
+        _backToRuns.Hide();
+        _detailTitle.Text = "Run History";
+        _detailSubtitle.Text = string.Join("  ·  ", new[] { _mode, _deck, _difficulty, _result }
+            .Where(picker => picker.Selected > 0).Select(picker => picker.GetItemText(picker.Selected)));
+        _details.Text = _shownRuns.Count == 0 ? "No matching recorded runs." : "Select a run to view its record and seed.";
+        int index = selectedId.HasValue ? _shownRuns.FindIndex(run => run.RunId == selectedId.Value) : -1;
+        if (index >= 0)
+        {
+            _list.Select(index);
+            _list.EnsureCurrentIsVisible();
+            _list.GrabFocus();
+            _list.DeselectAll();
+        }
+    }
+
     private void AddBack()
     {
         var back = new Button { Text = "Back" };
@@ -97,7 +193,7 @@ public partial class StatisticsView : VBoxContainer
 
     private static OptionButton Picker(Control parent, string all, IEnumerable<string> options)
     {
-        var picker = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var picker = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
         picker.AddItem(all);
         foreach (string option in options) picker.AddItem(option);
         parent.AddChild(picker);
@@ -112,28 +208,37 @@ public partial class StatisticsView : VBoxContainer
             (_result.Selected == 0 || (int)run.Result == _result.Selected - 1));
 
     private bool Unfiltered => _mode.Selected == 0 && _deck.Selected == 0 && _difficulty.Selected == 0 && _result.Selected == 0;
-    private bool SearchMatches(string text) => text.Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase);
-
     private void Refresh()
     {
         if (_list == null) return;
+        _statisticsTab.SetPressedNoSignal(!_history);
+        _historyTab.SetPressedNoSignal(_history);
         _selectedRun = null;
         _copySeed.Disabled = true;
         _list.Clear();
         _shownRows.Clear();
         _shownRuns.Clear();
         var runs = FilteredRuns().ToArray();
-        _category.Disabled = _history;
+        _category.Visible = !_history;
+        _search.PlaceholderText = _history ? "Search date, deck or seed" : "Search statistics by name";
+        _backToRuns.Hide();
+        var terms = _search.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        bool SearchMatches(string text) => terms.All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
         if (_history)
         {
             foreach (var run in runs.OrderByDescending(run => run.Started))
             {
-                string name = $"{run.Started.ToLocalTime():MM/dd HH:mm} | {run.Mode} | {run.Deck} | {CampaignDifficulty.Name(run.Difficulty)} | {run.Result}";
-                if (!SearchMatches(name + " " + (run.Seed is Guid seed ? ProceduralCampaign.FormatSeed(seed, run.SeedVersion) : "") + " " + run.Started)) continue;
+                var started = run.Started.ToLocalTime();
+                string name = $"{started:g} · {run.Result}";
+                if (!SearchMatches($"{name} {started:yyyy-MM-dd} {run.Mode} {run.Deck} {DeckCatalog.Info(run.Deck).Name} " +
+                    $"{CampaignDifficulty.Name(run.Difficulty)} World {run.WorldReached} " +
+                    (run.Seed is Guid seed ? ProceduralCampaign.FormatSeed(seed, run.SeedVersion) : ""))) continue;
                 _shownRuns.Add(run);
-                _list.AddItem(name);
+                _list.AddItem($"{started:MM/dd HH:mm} · {run.Mode} · {run.Result} · W{run.WorldReached}");
+                _list.SetItemTooltip(_list.ItemCount - 1, $"{name} · {run.Mode} · World {run.WorldReached} · {DeckCatalog.Info(run.Deck).Name}");
             }
-            _details.Text = _shownRuns.Count == 0 ? "No matching recorded runs." : "Select a run to view its history and seed.";
+            _count.Text = _shownRuns.Count == 1 ? "1 matching run" : $"{_shownRuns.Count} matching runs";
+            ShowRunList();
             return;
         }
         _aggregate = new StatisticsBook();
@@ -156,14 +261,24 @@ public partial class StatisticsView : VBoxContainer
             if (_category.Selected != 0 && row.Category != _categories[_category.Selected - 1]) continue;
             if (!SearchMatches(row.Category + " " + row.Identity + " " + StatisticsIdentity.Display(row.Category, row.Identity))) continue;
             _shownRows.Add(row);
-            _list.AddItem($"{row.Category} | {StatisticsIdentity.Display(row.Category, row.Identity)}");
+            string name = StatisticsIdentity.Display(row.Category, row.Identity);
+            _list.AddItem(_category.Selected == 0 ? $"{name} · {row.Category}" : name);
+        }
+        _count.Text = $"{_shownRows.Count} entries  ·  {runs.Length} recorded runs";
+        _detailTitle.Text = _shownRows.Count == 0 ? "No results" : "Campaign overview";
+        _detailSubtitle.Text = "";
+        if (_shownRows.Count == 0)
+        {
+            _details.Text = "Try another name or category.";
+            return;
         }
         var general = _aggregate.At("General", "Campaign");
-        _details.Text = $"RECORDED RUNS ({runs.Length})\n\n" +
+        _details.Text = Section($"Recorded runs · {runs.Length}") + "\n" +
             $"Victories: {runs.Count(run => run.Result == RunResult.Victory)}\n" +
             $"Defeats: {runs.Count(run => run.Result == RunResult.Defeat)}\n" +
             $"Abandoned: {runs.Count(run => run.Result == RunResult.Abandoned)}\n" +
             $"Active: {runs.Count(run => run.Result == RunResult.Active)}\n" +
+            "\n" + Section("Combat and economy") + "\n" +
             $"Battles won: {general.Get("Battles won")}\n" +
             $"Normal enemies defeated: {_aggregate.At("Enemy categories", "Normal").Get("Defeated")}\n" +
             $"Elites defeated: {_aggregate.At("Enemy categories", "Elite").Get("Defeated")}\n" +
@@ -171,6 +286,7 @@ public partial class StatisticsView : VBoxContainer
             $"Coins received: {_aggregate.At("Economy", "Campaign coins").Get("Received")}\n" +
             $"Total damage: {general.Get("Damage")}\n" +
             $"Best damage: {general.Get("Best damage")}\n" +
+            "\n" + Section("Progress and coverage") + "\n" +
             $"Highest world: {runs.Select(run => run.WorldReached).DefaultIfEmpty(0).Max()}\n" +
             $"Highest recorded cleared difficulty: {DifficultyRecord(runs)}\n" +
             $"Play time: {Duration(runs.Sum(run => run.Seconds))}\n" +
@@ -185,28 +301,49 @@ public partial class StatisticsView : VBoxContainer
             if (index < 0 || index >= _shownRuns.Count) return;
             var run = _selectedRun = _shownRuns[index];
             _copySeed.Disabled = !run.Seed.HasValue;
-            _details.Text = $"{run.Mode} | {run.Deck} | Difficulty {CampaignDifficulty.Name(run.Difficulty)}\n" +
-                $"Result: {run.Result}\nStarted: {run.Started.ToLocalTime():g}\n" +
-                $"Last recorded: {run.Updated.ToLocalTime():g}\nWorld reached: {run.WorldReached}\n" +
+            _backToRuns.Show();
+            _detailTitle.Text = $"{run.Mode} · {run.Result}";
+            _detailSubtitle.Text = $"{DeckCatalog.Info(run.Deck).Name}  ·  Difficulty {CampaignDifficulty.Name(run.Difficulty)}  ·  World {run.WorldReached}";
+            _details.Text = Section("Run summary") + "\n" +
+                $"Battles won: {RecordedMetric(run.General, "Battles won")}\n" +
+                $"Total damage: {RecordedMetric(run.General, "Damage")}\n" +
                 $"Duration: {Duration(run.Seconds)}\nSeed: {(run.Seed is Guid seed ? ProceduralCampaign.FormatSeed(seed, run.SeedVersion) : "Classic")}\n" +
+                $"Started: {run.Started.ToLocalTime():g}\nLast recorded: {run.Updated.ToLocalTime():g}\n" +
                 (run.Partial ? "Partial tracking: run began before statistics were available.\n" : "") +
-                "\n" + FormatRow(run.General) + "\n\n" +
-                string.Join("\n\n", run.Book.Rows.Values.Where(row => row.Category != "General").OrderBy(row => row.Category).ThenBy(row => row.Identity).Select(FormatRow));
+                "\n" + string.Join("\n\n", run.Book.Rows.Values.Where(row => row.Values.Count > 0)
+                    .OrderBy(row => row.Category == "General" ? 0 : 1).ThenBy(row => row.Category).ThenBy(row => row.Identity).Select(FormatRow));
+            _details.ScrollToLine(0);
             return;
         }
         if (index < 0 || index >= _shownRows.Count) return;
         var row = _shownRows[index];
         var matching = FilteredRuns().Where(run => run.Book.Rows.TryGetValue(StatisticsBook.Key(row.Category, row.Identity), out var observed)
-            && (observed.Get("Used") > 0 || observed.Get("Played") > 0 || observed.Get("Activations") > 0)).ToArray();
-        var bestHand = row.Values.Where(pair => pair.Key.StartsWith("Hand: ")).OrderByDescending(pair => pair.Value.Value).FirstOrDefault();
-        _details.Text = FormatRow(row) +
-            (bestHand.Key != null ? $"\n\nMost frequent hand: {bestHand.Key[6..]} ({bestHand.Value.Value})" : "") +
-            $"\n\nTracked runs used: {matching.Length}\nVictorious runs: {matching.Count(run => run.Result == RunResult.Victory)}\nDefeated runs: {matching.Count(run => run.Result == RunResult.Defeat)}";
+            && (row.Category == "Cards" ? observed.Get("Played") > 0 :
+                observed.Get("Used") > 0 || observed.Get("Played") > 0 || observed.Get("Activations") > 0)).ToArray();
+        var hands = row.Values.Where(pair => pair.Key.StartsWith("Hand: ") && pair.Value.Value > 0)
+            .OrderByDescending(pair => pair.Value.Value).ThenBy(pair => pair.Key).ToArray();
+        _detailTitle.Text = StatisticsIdentity.Display(row.Category, row.Identity);
+        _detailSubtitle.Text = row.Category;
+        if (hands.Length > 0)
+        {
+            var leaders = hands.TakeWhile(pair => pair.Value.Value == hands[0].Value.Value).Select(pair => pair.Key[6..]);
+            _detailSubtitle.Text += $"\nMost frequent hand: {string.Join(", ", leaders)} ({hands[0].Value.Value:N0})";
+        }
+        else if (row.Category == "Cards") _detailSubtitle.Text += "\nMost frequent hand: Not recorded";
+        string activity = row.Category == "Cards"
+            ? $"Times played: {(row.Values.ContainsKey("Played") ? row.Get("Played").ToString("N0") : "Not recorded")}\nRuns played in: {(row.Values.ContainsKey("Played") ? matching.Length.ToString("N0") : "Not recorded")}"
+            : matching.Length > 0 ? $"Tracked runs used: {matching.Length}" : "Tracked run usage: Not recorded";
+        _details.Text = Section("Usage") + "\n" + activity +
+            $"\nVictorious runs: {matching.Count(run => run.Result == RunResult.Victory)}\nDefeated runs: {matching.Count(run => run.Result == RunResult.Defeat)}" +
+            (row.Values.Count == 0 ? "" : "\n\n" + Section("Recorded metrics") + "\n" + string.Join("\n", row.Values
+                .OrderBy(pair => pair.Key).Select(pair => FormatMetric(pair.Key, pair.Value.Value))));
+        _details.ScrollToLine(0);
         if (row.Category == "Decks")
         {
             var records = FilteredRuns().Where(run => run.Deck.ToString() == row.Identity &&
                 (_difficulty.Selected == 0 || run.Difficulty == _difficulty.Selected)).ToArray();
-            _details.Text += $"\nBest world: {records.Select(run => run.WorldReached).DefaultIfEmpty(0).Max()}\n" +
+            _details.Text += "\n\n" + Section("Deck records") + "\n" +
+                $"Best world: {records.Select(run => run.WorldReached).DefaultIfEmpty(0).Max()}\n" +
                 $"Best battles won: {records.Select(run => run.General.Get("Battles won")).DefaultIfEmpty(0).Max()}\n" +
                 $"Best damage: {records.Select(run => run.General.Get("Best damage")).DefaultIfEmpty(0).Max()}\n" +
                 $"Most coins received: {records.Select(run => run.Book.At("Economy", "Campaign coins").Get("Received")).DefaultIfEmpty(0).Max()}\n";
@@ -221,17 +358,24 @@ public partial class StatisticsView : VBoxContainer
         }
     }
 
-    private static string FormatRow(StatisticRow row) => $"{row.Category.ToUpperInvariant()} | {StatisticsIdentity.Display(row.Category, row.Identity)}\n" +
+    private static string RecordedMetric(StatisticRow row, string metric) =>
+        row.Values.ContainsKey(metric) ? row.Get(metric).ToString("N0") : "Not recorded";
+
+    private static string Section(string title) => $"[color=#f4d89f][b]{Escape(title)}[/b][/color]";
+
+    private static string Escape(string text) => text.Replace("[", "[lb]");
+
+    private static string FormatRow(StatisticRow row) => Section($"{row.Category} · {StatisticsIdentity.Display(row.Category, row.Identity)}") + "\n" +
         (row.Values.Count == 0 ? "No recorded activity." : string.Join("\n", row.Values.OrderBy(pair => pair.Key).Select(pair => FormatMetric(pair.Key, pair.Value.Value))));
 
     private static string FormatMetric(string name, System.Numerics.BigInteger value)
     {
         bool fractional = name.Contains("hundredths", StringComparison.Ordinal) || name.Contains("basis points", StringComparison.Ordinal);
-        if (!fractional) return $"{name}: {value:N0}";
+        if (!fractional) return $"{Escape(name)}: {value:N0}";
         string label = name.Replace(" hundredths", "").Replace("basis points", "percentage points");
         var whole = System.Numerics.BigInteger.DivRem(value, 100, out var remainder);
         string fraction = remainder.IsZero ? "" : "." + ((int)remainder).ToString("00").TrimEnd('0');
-        return $"{label}: {whole:N0}{fraction}";
+        return $"{Escape(label)}: {whole:N0}{fraction}";
     }
 
     private static string DifficultyRecord(IEnumerable<RunStatistics> runs)
