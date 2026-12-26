@@ -4,17 +4,28 @@ using Godot;
 public partial class CollectionCard : Control
 {
     private AlbumEntry _item;
+    private ArtifactProgress _progress;
+    private MagicCardProgress _magicProgress;
     private bool _lit;
     private static readonly Vector2 Center = new(44, 60);
     private static readonly Color Ink = new("10142c"), Gold = new("ffc065"), Light = new("fff5cf");
 
-    public void Display(AlbumEntry item, ArtifactProgress progress = null)
+    public void Display(AlbumEntry item, ArtifactProgress progress = null, MagicCardProgress magicProgress = null)
     {
         _item = item;
+        _progress = progress;
+        _magicProgress = magicProgress;
         ArtifactCardFace.SetPreview(this, item.Artifact, progress, ArtifactEssence.None, item.Effect);
         ArtifactCardFace.SetConsumablePreview(this, item.Spell ?? item.Constellation, item.Effect);
         ArtifactCardFace.SetBlessingPreview(this, item.Blessing);
         ArtifactCardFace.SetMagicPreview(this, item.Magic);
+        foreach (var child in GetChildren())
+            if (child is ArtifactCardFace face)
+            {
+                face.ShowEffect = false;
+                face.MagicProgress = magicProgress;
+                face.QueueRedraw();
+            }
         QueueRedraw();
     }
 
@@ -24,6 +35,60 @@ public partial class CollectionCard : Control
         ZIndex = active ? 2 : 0;
         Scale = Vector2.One * (active ? 1.07f : 1);
         QueueRedraw();
+    }
+
+    public override GodotObject _MakeCustomTooltip(string forText)
+    {
+        if (_item == null) return null;
+        var bodyFont = UiTypography.Interface.DefaultFont;
+        string metadata = $"{_item.Price} coins";
+        if (_progress != null)
+            metadata += $"  ·  Lv. {_progress.Level}  ·  Prestige {_progress.Prestige}";
+        if (_magicProgress != null)
+            metadata += $"  ·  Lv. {_magicProgress.Level}  ·  Prestige {_magicProgress.Prestige}";
+        float width = Mathf.Max(
+            bodyFont.GetStringSize(_item.Effect.Replace('\n', ' '), fontSize: 13).X,
+            bodyFont.GetStringSize(metadata, fontSize: 10).X);
+        float panelWidth = Mathf.Clamp(width + 18, 150, 224);
+        var panel = new PanelContainer { CustomMinimumSize = new Vector2(panelWidth, 0) };
+        var style = ProgressionUi.Panel("111c2d", "92774e");
+        style.ContentMarginLeft = style.ContentMarginRight = 9;
+        style.ContentMarginTop = style.ContentMarginBottom = 7;
+        style.ShadowSize = 6;
+        style.ShadowColor = new Color("050810a8");
+        panel.AddThemeStyleboxOverride("panel", style);
+        var content = new VBoxContainer();
+        content.AddThemeConstantOverride("separation", 3);
+        panel.AddChild(content);
+
+        Label Line(string text, int size, Color color, Font font = null, bool wrap = true)
+        {
+            var label = new Label
+            {
+                Text = text,
+                AutowrapMode = wrap ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off,
+                CustomMinimumSize = new Vector2(wrap ? panelWidth - 18 : 0, 0)
+            };
+            label.AddThemeFontOverride("font", font ?? bodyFont);
+            label.AddThemeFontSizeOverride("font_size", size);
+            label.AddThemeColorOverride("font_color", color);
+            return label;
+        }
+
+        content.AddChild(Line(_item.Name, 15, new Color("f4d89f"), UiTypography.Display));
+        var tags = new HBoxContainer();
+        tags.AddThemeConstantOverride("separation", 9);
+        content.AddChild(tags);
+        if (_item.Rarity is CardRarityInfo rarity)
+            tags.AddChild(Line(rarity.Rarity.ToString(), 10, new Color(CardRarityCatalog.Color(rarity.Rarity)), wrap: false));
+        tags.AddChild(Line(_item.Category, 10, new Color("aabbce"), wrap: false));
+        content.AddChild(new HSeparator());
+        content.AddChild(Line(_item.Effect, 13, new Color("f1f4f9")));
+        if (_magicProgress?.BonusSteps > 0)
+            content.AddChild(Line(_magicProgress.BonusDisplay(), 11, new Color("f4d89f")));
+        content.AddChild(new HSeparator());
+        content.AddChild(Line(metadata, 10, new Color("aabbce")));
+        return panel;
     }
 
     private void Frame(float inset, Color color, float drop = 0)

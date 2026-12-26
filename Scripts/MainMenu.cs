@@ -181,7 +181,7 @@ public partial class MainMenu : CenterContainer
                     abandoned.RecoverBestiaryHistory();
                     EquipmentStore.Update(inventory =>
                     {
-                        bool updated = inventory.Statistics.Update(abandoned.Statistics);
+                        bool updated = inventory.SaveRunStatistics(abandoned.Statistics);
                         bool closed = inventory.Statistics.Abandon(abandoned.RunId);
                         return updated || closed;
                     }, out _);

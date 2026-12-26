@@ -16,7 +16,7 @@ public record AlbumEntry(int Id, string Name, string Effect, string Category, in
 
 public partial class ArtifactCollection : Control
 {
-    private const int Columns = 4, PageSize = Columns * 3;
+    private const int Columns = 6, PageSize = Columns * 2;
     private AlbumEntry[] Catalog = [];
     private readonly Dictionary<AlbumSection, AlbumEntry[]> _sections = new();
     private Button _previous, _next;
@@ -25,6 +25,7 @@ public partial class ArtifactCollection : Control
     private Label _matches;
     private AlbumSection _section;
     private EquipmentInventory _profile;
+    private Button _magicMasteryButton;
 
     private static AlbumEntry[] Entries(AlbumSection section)
     {
@@ -78,34 +79,25 @@ public partial class ArtifactCollection : Control
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered
         }, "Arena", 0, 0, 960, 540);
         Add(new ColorRect { Color = new Color("040e20a8") }, "Shade", 0, 0, 960, 540);
-        var frame = Add(new Panel(), "Album", 158, 7, 420, 523);
+        var frame = Add(new Panel(), "Album", 158, 7, 793, 523);
         frame.AddThemeStyleboxOverride("panel", Skin("091a2af5", "65aba9", 16));
-        var tray = Add(new Panel(), "Tray", 169, 76, 398, 390);
+        var tray = Add(new Panel(), "Tray", 169, 76, 771, 390);
         tray.AddThemeStyleboxOverride("panel", Skin("061320", "214152", 12));
 
         for (int i = 0; i < PageSize; i++)
         {
             int slot = i;
-            var card = Add(new CollectionCard(), $"Card{i}", 0, 0, 88, 121);
+            var card = Add(new CollectionCard(), $"Card{i}", 0, 0, 118, 176);
             card.PivotOffset = card.Size / 2;
             card.MouseEntered += () => Hover(slot);
             card.MouseExited += () => { if (_hover == slot) Hover(-1); };
-            card.FocusMode = FocusModeEnum.All;
-            card.MouseDefaultCursorShape = CursorShape.PointingHand;
-            card.GuiInput += input =>
-            {
-                if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } ||
-                    input.IsActionPressed("ui_accept"))
-                {
-                    card.AcceptEvent();
-                    SelectCard(slot);
-                }
-            };
             _cards[i] = card;
         }
         _previous = Nav("Previous", "‹", 170, 481, 36, () => Turn(-1));
-        _next = Nav("Next", "›", 531, 481, 36, () => Turn(1));
+        _next = Nav("Next", "›", 904, 481, 36, () => Turn(1));
         _pageLabel = Caption(this, "Page", 209, 481, 76, 35, 13, "fff1cf");
+        _magicMasteryButton = Nav("CardProgression", "Card Progression", 455, 481, 190, OpenMagicProgression);
+        _magicMasteryButton.AddThemeFontSizeOverride("font_size", 14);
         Nav("Back", "Back", 12, 481, 132, Back);
         var heading = Caption(this, "Heading", 6, 23, 145, 36, 20, "ffda85");
         heading.Text = "Collection";
@@ -136,9 +128,9 @@ public partial class ArtifactCollection : Control
         _categoryFilter.Select(0);
         _categoryFilter.ItemSelected += _ => SelectSection(_section);
         _search = Add(new LineEdit { PlaceholderText = "Search by name or effect", ClearButtonEnabled = true },
-            "Search", 169, 17, 249, 31);
+            "Search", 169, 17, 570, 31);
         _search.TextChanged += _ => SelectSection(_section);
-        _sort = Add(new OptionButton { FitToLongestItem = false }, "Sort", 426, 17, 141, 31);
+        _sort = Add(new OptionButton { FitToLongestItem = false }, "Sort", 749, 17, 191, 31);
         _sort.AddThemeFontSizeOverride("font_size", 13);
         foreach (string order in new[] { "Catalog order", "Name A–Z", "Name Z–A", "Rarest first", "Common first" })
             _sort.AddItem(order);
@@ -146,8 +138,7 @@ public partial class ArtifactCollection : Control
         _sort.ItemSelected += _ => SelectSection(_section);
         var reset = Nav("ClearFilters", "Clear Filters", 12, 433, 132, ClearFilters);
         reset.AddThemeFontSizeOverride("font_size", 13);
-        _matches = Caption(this, "Matches", 169, 50, 398, 24, 13, "b6cad7");
-        SetupComparison();
+        _matches = Caption(this, "Matches", 169, 50, 771, 24, 13, "b6cad7");
         SelectSection(AlbumSection.Artifacts);
     }
 
@@ -168,6 +159,7 @@ public partial class ArtifactCollection : Control
 
     private void SelectSection(AlbumSection section)
     {
+        _magicMasteryButton.Visible = section != AlbumSection.Artifacts;
         Hover(-1);
         _section = section;
         foreach (var tab in Enum.GetValues<AlbumSection>())
@@ -192,8 +184,6 @@ public partial class ArtifactCollection : Control
             _ => filtered
         }).ToArray();
         _matches.Text = $"{Catalog.Length} {(Catalog.Length == 1 ? "match" : "matches")}";
-        _selectedEntry = null;
-        RefreshComparison();
         _page = 0;
         _previous.Visible = _next.Visible = Pages > 1;
         Turn(0);
@@ -259,15 +249,17 @@ public partial class ArtifactCollection : Control
             if (!_cards[i].Visible) continue;
             int row = i / Columns;
             var card = _cards[i];
-            card.Position = new Vector2(181 + i % Columns * 95, 82 + row * 127);
+            card.Position = new Vector2(178 + i % Columns * 127, 89 + row * 184);
             var entry = Catalog[index];
             var progress = entry.Artifact is Artifact artifact ? _profile?.ArtifactAt(artifact) ?? new ArtifactProgress(artifact) : null;
-            card.Display(entry, progress);
-            card.TooltipText = $"{entry.Name}\n{entry.Effect}\n{entry.Category} · {entry.Price} coins · {CardRarityCatalog.Label(entry.Rarity)}" +
-                (progress == null ? "" : $"\nLv. {progress.Level} · Prestige {progress.Prestige}");
+            MagicCardProgress mastery = MagicIdentity(entry) is MagicCardIdentity identity
+                ? _profile?.MagicCardAt(identity) ?? new MagicCardProgress(identity) : null;
+            card.Display(entry, progress, mastery);
+            card.TooltipText = $"{entry.Name}\n{entry.Effect}\n{entry.Category} · {entry.Price} coins · {entry.Rarity?.Rarity}" +
+                (progress != null ? $"\nLv. {progress.Level} · Prestige {progress.Prestige}" :
+                 mastery != null ? $"\nLv. {mastery.Level} · Prestige {mastery.Prestige} · {mastery.BonusDisplay()}" : "");
         }
         Hover(_hover >= 0 && _cards[_hover].Visible ? _hover : -1);
-        UpdateGridSelection();
     }
 
     private void Hover(int slot)
@@ -276,6 +268,27 @@ public partial class ArtifactCollection : Control
         _hover = slot;
         if (slot < 0) return;
         _cards[slot].Highlight(true);
+    }
+
+    private static MagicCardIdentity? MagicIdentity(AlbumEntry entry)
+    {
+        if ((entry.Spell ?? entry.Constellation) is Consumable consumable) return MagicCardIdentity.Of(consumable);
+        if (entry.Blessing is Blessing blessing) return MagicCardIdentity.Of(blessing);
+        if (entry.Magic is ForbiddenMagic magic) return MagicCardIdentity.Of(magic);
+        return null;
+    }
+
+    private void OpenMagicProgression()
+    {
+        var family = _section switch
+        {
+            AlbumSection.Spells => MagicCardFamily.Spell, AlbumSection.Constellations => MagicCardFamily.Constellation,
+            AlbumSection.Blessings => MagicCardFamily.Blessing, _ => MagicCardFamily.ForbiddenMagic
+        };
+        var view = new MagicProgressionWindow { Family = family };
+        view.ProfileChanged += profile => { _profile = profile; Turn(0); };
+        AddChild(view);
+        view.PopupCentered();
     }
 
     internal static string Category(Artifact item)

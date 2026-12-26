@@ -138,7 +138,8 @@ public partial class Game
         buy.Disabled = active || _challenge.Coins < _challenge.ShopPrice(info.Price);
         _buyBlessing.TooltipText = active ? "Already active" :
             buy.Disabled ? "Not enough coins" : $"Buy {info.Name} for this run";
-        _buyBlessing.TooltipText = $"{info.Name}\n{CardRarityCatalog.Label(CardRarityCatalog.Info(_challenge.WorldBlessing))}\n{info.Effect}\n{_buyBlessing.TooltipText}";
+        _buyBlessing.TooltipText = $"{info.Name}\n{CardRarityCatalog.Label(CardRarityCatalog.Info(_challenge.WorldBlessing))}\n{info.Effect}\n" +
+            $"{_challenge.MagicProgressTip(MagicCardIdentity.Of(_challenge.WorldBlessing))}\n{_buyBlessing.TooltipText}";
     }
 
     private Label CardLabel(Control face, string key, int y, int height, int fontSize)

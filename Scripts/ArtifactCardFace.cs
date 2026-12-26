@@ -6,6 +6,8 @@ using System.Collections.Generic;
 // passive so the containing slot, pack choice or collection card retains all inputs.
 public partial class ArtifactCardFace : Control
 {
+    internal bool ShowEffect { get; set; } = true;
+    internal MagicCardProgress MagicProgress { get; set; }
     private Artifact? _artifact;
     private Consumable? _consumable;
     private Blessing? _blessing;
@@ -219,28 +221,38 @@ public partial class ArtifactCardFace : Control
         }
 
         string name = _magic?.DisplayName() ?? _blessing?.Info().Name ?? _consumable?.DisplayName() ?? _artifact.Value.Info().Name;
-        FitLine(name.ToUpperInvariant(), Area(.095f, .022f, .81f, .082f), Mathf.Clamp((int)(width * .105f), 6, 48), paper);
+        var headingFont = UiTypography.Numbers;
+        // Align the title box with the inset plaque in the frame, above the artwork.
+        FitLine(name, Area(.18f, .018f, .64f, .074f), Mathf.Clamp((int)(width * .125f), 6, 48), paper, headingFont);
         if (_rarity != null)
         {
             var rarityColor = new Color(CardRarityCatalog.Color(_rarity.Rarity));
-            var rarityBadge = Area(.12f, .12f, .76f, .073f);
-            DrawRect(rarityBadge, new Color("09101be8"));
-            DrawRect(rarityBadge, rarityColor, false, Mathf.Max(1, width * .008f));
-            FitLine(_rarity.Rarity.ToString().ToUpperInvariant(), rarityBadge, Mathf.Clamp((int)(width * .10f), 6, 32), rarityColor);
+            var rarityBadge = Area(.12f, .116f, .76f, .073f);
+            DrawRect(rarityBadge, new Color("09101bf2"));
+            DrawRect(rarityBadge, rarityColor, false, Mathf.Clamp(width * .008f, 1, 3));
+            FitLine(_rarity.Rarity.ToString(), rarityBadge.Grow(-Mathf.Max(1, width * .012f)),
+                Mathf.Clamp((int)(width * .10f), 6, 32), rarityColor, headingFont);
         }
-        var badge = magic ? Area(.065f, .582f, .87f, .085f) : constellation ? Area(.065f, .655f, .87f, .085f) : Area(.15f, .655f, .70f, .085f);
+        var badge = ShowEffect
+            ? (magic ? Area(.085f, .589f, .83f, .079f) : Area(.15f, .668f, .70f, .077f))
+            : (magic ? Area(.10f, .755f, .80f, .105f) : Area(.13f, .797f, .74f, .103f));
         DrawRect(badge, new Color(magic ? "27080fee" : blessing ? "fff4deee" : constellation ? "104a39ee" : spell ? "211c69ee" : "411e27ee"));
-        DrawRect(badge, trim, false, Mathf.Max(1, width * .012f));
-        FitLine(magic ? "FORBIDDEN MAGIC" : blessing ? "BLESSING" : constellation ? "CONSTELLATION" : spell ? "SPELL" : "ARTIFACT", badge, Mathf.Clamp((int)(width * .12f), 6, 38), paper);
+        DrawRect(badge, trim, false, Mathf.Clamp(width * .009f, 1, 3));
+        FitLine(magic ? "Forbidden Magic" : blessing ? "Blessing" : constellation ? "Constellation" : spell ? "Spell" : "Artifact",
+            badge.Grow(-Mathf.Max(1, width * .012f)), Mathf.Clamp((int)(width * (ShowEffect ? .105f : .09f)), 6, 38), paper, headingFont);
         if (width >= 48)
         {
-            DrawEffect(magic ? Area(.075f, .705f, .85f, .22f) : Area(.075f, .785f, .85f, .135f),
-                Mathf.Clamp((int)(width * .095f), 6, 45), paper, magic ? 3 : 2);
+            float effectBottom = _progress != null || MagicProgress != null || constellation ? .914f : .955f;
+            float effectTop = magic ? .695f : .773f;
+            if (ShowEffect)
+                DrawEffect(Area(.075f, effectTop, .85f, effectBottom - effectTop),
+                    Mathf.Clamp((int)(width * .101f), 6, 45), paper, magic || _progress == null && !constellation ? 3 : 2);
             if (_progress != null)
-                FitLine($"LV. {_progress.Level} · P{ProgressionUi.Compact(_progress.Prestige)}", Area(.14f, .925f, .72f, .055f),
-                    Mathf.Clamp((int)(width * .075f), 5, 32), Paper);
+                DrawProgressFooter(Area(.10f, .918f, .80f, .062f), headingFont, _progress.Level, _progress.Prestige);
+            else if (MagicProgress != null)
+                DrawProgressFooter(Area(.10f, .918f, .80f, .062f), headingFont, MagicProgress.Level, MagicProgress.Prestige);
         }
-        if (constellation)
+        if (constellation && MagicProgress == null)
             FitLine(new string('★', _consumable.Value.Tier()), Area(.14f, .925f, .72f, .055f),
                 Mathf.Clamp((int)(width * .085f), 5, 32), paper);
         if (_essence != ArtifactEssence.None)
@@ -254,9 +266,61 @@ public partial class ArtifactCardFace : Control
         }
     }
 
+    private void DrawProgressFooter(Rect2 area, Font font, int cardLevel, System.Numerics.BigInteger prestige)
+    {
+        DrawRect(area, new Color("171825f5"));
+        var inner = area.Grow(-1);
+        int size = Mathf.Clamp((int)(Size.X * .09f), 5, 32);
+        while (size > 4 && font.GetHeight(size) > inner.Size.Y) size--;
+        string level = $"Lv. {cardLevel} ·";
+        if (prestige.IsZero)
+        {
+            FitLine($"{level} P0", inner, size, Paper, font);
+            return;
+        }
+
+        var tint = new Color(prestige <= 5 ? "e6a878" : prestige <= 10 ? "d5e4ef" :
+            prestige <= 25 ? "ffdb75" : prestige <= 50 ? "d4a1ff" : "83ddff");
+        int stars = prestige <= 5 ? (int)prestige : 1;
+        string count = $"P{prestige}";
+        float TextWidth(string text) => font.GetStringSize(text, fontSize: size).X;
+        float starSize = size * .94f;
+        float gap = size * .32f;
+        float levelWidth = TextWidth(level);
+        if (TextWidth(count) + levelWidth + starSize + gap * 2 > inner.Size.X)
+            count = $"P{ProgressionUi.Compact(prestige)}";
+        float countWidth = TextWidth(count);
+        float starsWidth = stars * starSize + (stars - 1) * gap * .33f;
+        float groupWidth = starsWidth + levelWidth + countWidth + gap * 2;
+        if (groupWidth > inner.Size.X)
+        {
+            float scale = inner.Size.X / groupWidth;
+            starSize *= scale;
+            starsWidth *= scale;
+            gap *= scale;
+            levelWidth *= scale;
+            countWidth *= scale;
+            groupWidth = inner.Size.X;
+        }
+
+        float x = inner.GetCenter().X - groupWidth / 2;
+        FitLine(level, new Rect2(x, inner.Position.Y, levelWidth, inner.Size.Y), size, Paper, font);
+        x += levelWidth + gap;
+        FitLine(count, new Rect2(x, inner.Position.Y, countWidth, inner.Size.Y), size, tint, font);
+        x += countWidth + gap;
+        for (int index = 0; index < stars; index++)
+        {
+            var center = new Vector2(x + index * (starSize + gap * .33f) + starSize / 2, inner.GetCenter().Y);
+            var points = new Vector2[10];
+            for (int point = 0; point < points.Length; point++)
+                points[point] = center + Vector2.Up.Rotated(point * Mathf.Tau / points.Length) * starSize * (point % 2 == 0 ? .50f : .22f);
+            DrawColoredPolygon(points, tint);
+        }
+    }
+
     private void DrawEffect(Rect2 area, int preferred, Color color, int maxLines)
     {
-        var font = ThemeDB.FallbackFont;
+        var font = UiTypography.Interface.DefaultFont;
         var words = (_effect ?? "").Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
         int size = preferred;
         List<string> lines = new();
@@ -272,23 +336,29 @@ public partial class ArtifactCardFace : Control
                 else line = combined;
             }
             if (line.Length > 0) lines.Add(line);
-            if (lines.Count <= maxLines && lines.Count * size * 1.15f <= area.Size.Y) break;
+            if (lines.Count <= maxLines && lines.Count * font.GetHeight(size) <= area.Size.Y) break;
         }
         if (lines.Count > maxLines)
         {
             lines.RemoveRange(maxLines, lines.Count - maxLines);
             lines[^1] += "…";
         }
-        float lineHeight = area.Size.Y / Mathf.Max(1, lines.Count);
+        size = Math.Max(5, size);
+        float lineHeight = Math.Min(font.GetHeight(size) + 1, area.Size.Y / Math.Max(1, lines.Count));
+        float offset = Math.Max(0, (area.Size.Y - lines.Count * lineHeight) / 2);
         for (int i = 0; i < lines.Count; i++)
-            FitLine(lines[i], new Rect2(area.Position.X, area.Position.Y + i * lineHeight, area.Size.X, lineHeight), Math.Max(5, size), color);
+            FitLine(lines[i], new Rect2(area.Position.X, area.Position.Y + offset + i * lineHeight, area.Size.X, lineHeight), size, color, font);
     }
 
-    private void FitLine(string text, Rect2 area, int size, Color color)
+    private void FitLine(string text, Rect2 area, int size, Color color, Font font = null)
     {
-        var font = ThemeDB.FallbackFont;
+        font ??= ThemeDB.FallbackFont;
         while (size > 4 && (font.GetStringSize(text, fontSize: size).X > area.Size.X || font.GetHeight(size) > area.Size.Y)) size--;
-        while (text.Length > 1 && font.GetStringSize(text, fontSize: size).X > area.Size.X) text = text[..^1];
+        if (font.GetStringSize(text, fontSize: size).X > area.Size.X)
+        {
+            while (text.Length > 0 && font.GetStringSize(text + "…", fontSize: size).X > area.Size.X) text = text[..^1];
+            text += "…";
+        }
         float y = area.Position.Y + (area.Size.Y - font.GetHeight(size)) / 2 + font.GetAscent(size);
         DrawString(font, new Vector2(area.Position.X, y), text, HorizontalAlignment.Center, area.Size.X, size, color);
     }

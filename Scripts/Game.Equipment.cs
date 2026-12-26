@@ -64,6 +64,7 @@ public partial class Game
             _challenge.SetDeckProgress(inventory.DeckAt(_challenge.ActiveDeck.Kind));
             _challenge.SetCardProgress(inventory.Cards);
             _challenge.SetArtifactProgress(inventory.ArtifactLevels);
+            _challenge.SetMagicProgress(inventory.MagicCardLevels);
             _challenge.SetPassiveSkills(inventory.PlayerPassives.Ranks);
             _challenge.SetPlayerProgress(inventory.Player);
         }

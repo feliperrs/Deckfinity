@@ -186,6 +186,7 @@ public partial class ScoreChallenge
     {
         Statistics?.Use("Forbidden Magic", item.ToString(), Number);
         CountStat("Forbidden Magic", item, "Activations");
+        RecordMagicActivation(MagicCardIdentity.Of(item));
         int coinsBefore = Coins;
         int cardsBefore = RunCards.Count, artifactsBefore = Artifacts.Count, itemsBefore = Consumables.Count;
         int playsBefore = MaxPlays, discardsBefore = MaxDiscards, handBefore = HandSize;

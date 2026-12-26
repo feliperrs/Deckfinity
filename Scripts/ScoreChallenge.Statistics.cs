@@ -67,6 +67,7 @@ public partial class ScoreChallenge
         bool started = Statistics?.StartBattle(Number, WorldNumber) == true;
         RecordBestiaryEncounter(Number);
         if (!started) return;
+        if (BlessingPurchased) RecordMagicActivation(MagicCardIdentity.Of(WorldBlessing));
         Statistics.Use("Enemies", Opponent.Name, Number);
         Statistics.Use("Enemy models", Opponent.ModelName ?? Opponent.Name, Number);
         Statistics.Use("Enemy categories", Opponent.Category, Number);

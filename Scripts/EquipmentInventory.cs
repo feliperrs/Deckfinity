@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
 
-public sealed class EquipmentInventory
+public sealed partial class EquipmentInventory
 {
     public const int Capacity = 100;
     [JsonInclude] public List<EquipmentItem> Items { get; private set; } = new();
@@ -72,7 +72,7 @@ public sealed class EquipmentInventory
         CampaignDifficulty.IsValid(HighestDifficultyUnlocked) && DifficultyCompletions != null &&
         DifficultyCompletions.All(pair => CompletedCampaigns.Contains(pair.Key) && CampaignDifficulty.IsValid(pair.Value) &&
             HighestDifficultyUnlocked >= Math.Min(CampaignDifficulty.MaxLevel, pair.Value + 1)) &&
-        Statistics != null && Statistics.IsValid() &&
+        Statistics != null && Statistics.IsValid() && ValidMagicProgress() &&
         EndlessRecords != null && EndlessRecords.All(record => record != null && record.IsValid() &&
             IsDeckUnlocked(record.Deck) && IsDifficultyUnlocked(record.Difficulty)) &&
         EndlessRecords.Select(record => (record.Deck, record.Difficulty)).Distinct().Count() == EndlessRecords.Count &&

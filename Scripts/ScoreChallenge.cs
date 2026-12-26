@@ -268,6 +268,8 @@ public partial class ScoreChallenge
                 multiplier *= 1.5m;
         }
         var gear = GearStats + Equipment.AttackSpecializations(context, cards.Count, scoringCards.Length);
+        decimal magicDamage = ScoreMath.Add(1m, MagicCombatBonus(MagicCardFamily.ForbiddenMagic));
+        decimal eventAndMagicDamage = ScoreMath.Multiply(CurrentEventBonus.DamageFactor, magicDamage);
         return score with
         {
             PlayerFactor = ScoreMath.Add(1m, ActivePlayer.ScoreBonus),
@@ -275,15 +277,15 @@ public partial class ScoreChallenge
                 400 + ActivePlayer.ScoreBonusQuarterPercent,
                 ScoreMath.Multiply(ScoreMath.Multiply(1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded), ActiveSkills.DamageFactor),
                     ScoreMath.Multiply(ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context),
-                    DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), CurrentEventBonus.DamageFactor))) : null,
+                    DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), eventAndMagicDamage))) : null,
             DeckFactor = ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Multiply(ScoreMath.Add(1m, ActiveDeck.ScoreBonus),
                 1m + DeckSkillTree.DamageBonus(ActiveDeck.Skills, context.HasDiscarded)), ActiveSkills.DamageFactor),
-                ScoreMath.Multiply(ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context), DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), CurrentEventBonus.DamageFactor)),
-            CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, gear.CardPoints), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded) + ActiveSkills.Points + PassiveSkillTree.CardPoints(PassiveSkills, context)),
-            HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, gear.HandBonus),
+                ScoreMath.Multiply(ScoreMath.Multiply(1m + PassiveSkillTree.DamageBonus(PassiveSkills, context), DeckCatalog.DamageFactor(ActiveDeck.Kind, context.HasDiscarded)), eventAndMagicDamage)),
+            CardPoints = ScoreMath.Add(ScoreMath.Add(score.CardPoints, ScoreMath.Add(gear.CardPoints, MagicCombatBonus(MagicCardFamily.Spell))), DeckSkillTree.CardPoints(ActiveDeck.Skills, context.HasDiscarded) + ActiveSkills.Points + PassiveSkillTree.CardPoints(PassiveSkills, context)),
+            HandBonus = ScoreMath.Add(ScoreMath.Add(score.HandBonus + BattleSpells.Points, ScoreMath.Add(gear.HandBonus, MagicCombatBonus(MagicCardFamily.Constellation))),
                 ScoreMath.Add(context.HasDiscarded ? gear.DiscardBonus : 0, DeckSkillTree.HandBonus(ActiveDeck.Skills) + PassiveSkillTree.HandBonus(PassiveSkills, context) + DeckCatalog.HandBonus(ActiveDeck.Kind, combination, context.HasDiscarded))),
             Multiplier = ScoreMath.Add(ScoreMath.Add((multiplier + BattleSpells.Mult) * BattleSpells.Factor, gear.Multiplier),
-                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills) + ActiveSkills.Mult + PassiveSkillTree.Multiplier(PassiveSkills, cards.Count) + DeckCatalog.Multiplier(ActiveDeck.Kind, scoringCards, plan), ArtifactLevelMultiplier))
+                ScoreMath.Add(DeckSkillTree.Multiplier(ActiveDeck.Skills) + ActiveSkills.Mult + PassiveSkillTree.Multiplier(PassiveSkills, cards.Count) + DeckCatalog.Multiplier(ActiveDeck.Kind, scoringCards, plan), ScoreMath.Add(ArtifactLevelMultiplier, MagicCombatBonus(MagicCardFamily.Blessing))))
         };
     }
 

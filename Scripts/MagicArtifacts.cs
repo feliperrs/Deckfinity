@@ -51,6 +51,7 @@ public partial class ScoreChallenge
     {
         Statistics?.Use(StatisticsIdentity.ConsumableCategory(item), item.ToString(), Number);
         CountConsumable(item, "Activations");
+        RecordMagicActivation(MagicCardIdentity.Of(item));
         int previousCoins = Coins;
         int previousDeckSize = RunCards.Count;
         int previousArtifacts = Artifacts.Count;

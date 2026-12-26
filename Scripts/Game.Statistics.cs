@@ -47,7 +47,7 @@ public partial class Game
             if (!force && record.Revision == _statisticsRevision) return true;
             if (record.Result == RunResult.Active)
                 WriteCurrentRun();
-            EquipmentStore.Update(profile => profile.Statistics.Update(record), out var inventory);
+            EquipmentStore.Update(profile => profile.SaveRunStatistics(record), out var inventory);
             if (!inventory.Statistics.Runs.TryGetValue(record.RunId, out var saved) || saved.Revision < record.Revision)
                 throw new InvalidOperationException("Statistics checkpoint was not persisted.");
             _statisticsRevision = record.Revision;
