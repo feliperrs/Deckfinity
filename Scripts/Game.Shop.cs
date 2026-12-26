@@ -339,7 +339,7 @@ public partial class Game
         _state = ChallengeState.Shopping;
         SyncEquipment();
         if (ShowChameleonChoice()) return;
-        SetScreen(false, false);
+        SetScreen(false);
         if (_challenge.CurrentShop.Opening != null)
         {
             ShowPack();

@@ -43,7 +43,7 @@ public partial class Game
 
     public override void _Input(InputEvent input)
     {
-        if (_equipmentView != null || _activeSkillsView != null || _passiveSkillsView != null || _experienceDialog?.Visible == true || _eventHistoryDialog?.Visible == true) return;
+        if (_summaryHistory != null || _equipmentView != null || _activeSkillsView != null || _passiveSkillsView != null || _experienceDialog?.Visible == true || _eventHistoryDialog?.Visible == true) return;
         if (_rankChoice != null) return;
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
             DismissOutsideShopCard();

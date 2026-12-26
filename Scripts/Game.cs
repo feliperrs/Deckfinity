@@ -35,13 +35,13 @@ public partial class Game : CenterContainer
     {
         SetupBattle();
         SetupVictory();
-        SetupDefeat();
         SetupMap();
         _playHandButton.Pressed += OnPlayHandPressed;
 
         _discardButton.Pressed += OnDiscardPressed;
         SetupShop();
         SetupMenu();
+        SetupRunSummary();
         SetupDeckViewer();
         SetupPokerHands();
         DeckKind selected = _requestedDeck;
@@ -225,20 +225,23 @@ public partial class Game : CenterContainer
             }
             RecycleIfEmpty();
         }
-        ShowHand(true);
+        ShowHand();
     }
 
-    private void ShowHand(bool animateReward = false)
+    private void ShowHand()
     {
         if (_state == ChallengeState.Playing && ShowChameleonChoice()) return;
         bool won = _state is ChallengeState.ChallengeCleared or ChallengeState.Victory;
         bool lost = _state == ChallengeState.GameOver;
-        SetScreen(_state == ChallengeState.Playing || lost, won);
-        _defeat.Visible = lost;
-        _battle.FocusBehaviorRecursive = lost ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
+        SetScreen(_state == ChallengeState.Playing);
         if (won)
         {
-            ShowVictory(animateReward);
+            ShowVictory();
+            return;
+        }
+        if (lost)
+        {
+            ShowRunSummary(won: false);
             return;
         }
         if (_state is ChallengeState.Shopping or ChallengeState.Map) return;
@@ -247,7 +250,6 @@ public partial class Game : CenterContainer
             _hand.OrderByDescending(card => card.Rank)).ToList();
         var enemy = _challenge.Opponent;
         RenderBattle(enemy, enemy.Health - _damageDealt);
-        if (lost) ShowDefeat();
     }
 
     private void OnCardToggled(Card card, bool selected)

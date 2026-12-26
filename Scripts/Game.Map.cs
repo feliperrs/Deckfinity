@@ -115,8 +115,7 @@ public partial class Game
     {
         ClearShopSelection();
         _state = ChallengeState.Map;
-        _defeat.Hide();
-        SetScreen(false, false);
+        SetScreen(false);
         RenderMap(Campaign.WorldNumber(_challenge.ChoiceBattle));
         if (_challenge.PendingEvent != null) ShowPendingEvent();
         else _eventScreen.Hide();

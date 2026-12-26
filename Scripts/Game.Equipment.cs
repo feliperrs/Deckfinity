@@ -18,6 +18,7 @@ public partial class Game
         var playerReceiptId = EquipmentCatalog.StableId($"{_challenge.RunId:N}:{_challenge.Number}:player-xp");
         try
         {
+            bool recordChanged = false;
             EquipmentStore.Update(inventory =>
             {
                 bool equipmentChanged = inventory.TryAwardExperience(receiptId, _challenge.Equipment, experience);
@@ -32,11 +33,12 @@ public partial class Game
                 bool deckVictoryChanged = inventory.RecordDeckUnlockVictory(playerReceiptId, _challenge.RunId, _challenge.Opponent.Category, _challenge.Number == Campaign.BattleCount);
                 bool difficultyChanged = _challenge.Number == Campaign.BattleCount &&
                     inventory.TryRecordDifficultyCompletion(_challenge.RunId, _challenge.Difficulty);
-                bool recordChanged = _challenge.IsEndless && inventory.TryRecordEndlessVictory(
+                recordChanged = _challenge.IsEndless && inventory.TryRecordEndlessVictory(
                     _challenge.ActiveDeck.Kind, _challenge.Difficulty, _challenge.Number, _challenge.CampaignSeed.Value, _challenge.GeneratorVersion);
                 bool unlockChanged = inventory.RefreshDeckUnlocks();
                 return equipmentChanged || stonesChanged || deckChanged || cardsChanged || artifactsChanged || skillChanged || passiveChanged || playerChanged || deckVictoryChanged || difficultyChanged || recordChanged || unlockChanged;
             }, out var inventory);
+            if (recordChanged) _summaryRecordRun = _challenge.RunId;
             inventory.ExperienceClaims.TryGetValue(receiptId, out var equipmentReceipt);
             inventory.StoneExperienceClaims.TryGetValue(stoneReceiptId, out var stonesReceipt);
             inventory.DeckExperienceClaims.TryGetValue(deckReceiptId, out var deckReceipt);
@@ -123,7 +125,6 @@ public partial class Game
             return;
         if (_state == ChallengeState.Shopping && _challenge.CurrentShop.Opening != null) return;
         ClearShopSelection();
-        _payout?.Kill();
         EquipmentItem offer = _state == ChallengeState.Shopping
             ? EquipmentCatalog.ShopOffer(_challenge.RunId, _challenge.Number)
             : null;
@@ -147,6 +148,6 @@ public partial class Game
         if (_state == ChallengeState.Shopping)
             ShowShop();
         else
-            ShowVictory(false);
+            ShowVictory();
     }
 }

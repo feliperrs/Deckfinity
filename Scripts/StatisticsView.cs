@@ -7,6 +7,7 @@ using System.Linq;
 public partial class StatisticsView : VBoxContainer
 {
     public event Action Closed;
+    public Guid? InitialRunId { get; init; }
     private EquipmentInventory _profile;
     private OptionButton _mode, _deck, _difficulty, _result, _category;
     private LineEdit _search;
@@ -120,7 +121,18 @@ public partial class StatisticsView : VBoxContainer
         _difficulty.ItemSelected += _ => Refresh();
         _result.ItemSelected += _ => Refresh();
         _category.ItemSelected += _ => Refresh();
+        _history = InitialRunId.HasValue;
         Refresh();
+        if (InitialRunId is Guid id)
+        {
+            int index = _shownRuns.FindIndex(run => run.RunId == id);
+            if (index >= 0)
+            {
+                _list.Select(index);
+                _list.EnsureCurrentIsVisible();
+                ShowSelection(index);
+            }
+        }
     }
 
     private void ClearFilters()
