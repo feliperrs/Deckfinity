@@ -5,6 +5,8 @@ public partial class Game
 {
     private Control _battle, _cards;
     private Texture2D _enemies;
+    private Texture2D _defaultArena;
+    private TextureRect _arena;
     private static readonly System.Collections.Generic.Dictionary<string, Texture2D> EnemyPortraits = new();
     private ColorRect _health, _healthPreview;
     private TextureRect _enemyPortrait;
@@ -80,8 +82,8 @@ public partial class Game
     private void SetupBattle()
     {
         _battle = GetNode<Control>("Layout/Battle");
-        Place(new TextureRect { Texture = BattleTexture("Arena"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            MouseFilter = MouseFilterEnum.Ignore, Modulate = new Color("727f8d") }, "Arena", 0, 0, 960, 540);
+        _arena = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            MouseFilter = MouseFilterEnum.Ignore }, "Arena", 0, 0, 960, 540);
         Place(new ColorRect { Color = new Color("0a1224a8"), MouseFilter = MouseFilterEnum.Ignore }, "ArenaTint", 0, 0, 960, 540);
         Box("Header", 8, 6, 944, 38, "101a2a", "8d7652");
         Caption("BattleNumber", 16, 7, 468, 14, "", "e8c787");
@@ -249,7 +251,7 @@ public partial class Game
         SetCaption("Enemy", enemy.Name);
         _battle.GetNode<Label>("Enemy").TooltipText = enemy.Name;
         _enemyPortrait.Texture = EnemyPortrait(_challenge.Number);
-        _battle.GetNode<ColorRect>("ArenaTint").Color = BattleAtmosphere(enemy);
+        RenderBattleArena(enemy);
         _battle.GetNode<Control>("Trait").Show();
         _battle.GetNode<Control>("Passive").Show();
         SetCaption("Passive", enemy.Description);
@@ -295,9 +297,22 @@ public partial class Game
         label.MouseFilter = MouseFilterEnum.Stop;
     }
 
-    private Color BattleAtmosphere(Enemy enemy)
+    private void RenderBattleArena(Enemy enemy)
     {
         string biome = _challenge.WorldName(_challenge.WorldNumber);
+        var scenery = BattleScenery.Find(BattleScenery.BiomeKey(biome));
+        _arena.Texture = scenery ?? (_defaultArena ??= BattleTexture("Arena"));
+        _arena.Modulate = scenery != null ? Colors.White : new Color("727f8d");
+        _battle.GetNode<ColorRect>("ArenaTint").Color = scenery != null
+            ? (enemy.Category == "Boss" ? new Color("21133320") : new Color("0a122426"))
+            : BattleAtmosphere(enemy, biome);
+        var attackPanel = _battle.GetNode<Panel>("AttackZone");
+        if (attackPanel.GetThemeStylebox("panel") is StyleBoxFlat style)
+            style.BgColor = new Color(scenery != null ? "111d2e60" : "111d2eb8");
+    }
+
+    private static Color BattleAtmosphere(Enemy enemy, string biome)
+    {
         uint hue = 0;
         foreach (char letter in biome) hue = unchecked(hue * 31 + letter);
         var baseColor = Color.FromHsv((hue % 360) / 360f, 0.35f, 0.24f, 0.78f);

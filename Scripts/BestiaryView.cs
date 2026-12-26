@@ -134,7 +134,11 @@ public partial class BestiaryView : VBoxContainer
         _biome.Disabled = _page == Page.Passives;
         _passive.Disabled = _page != Page.Enemies;
         _list.Clear(); _visibleEnemies.Clear(); _visibleBiomes.Clear(); _visiblePassives.Clear();
-        _portrait.GetParent<PanelContainer>().Visible = _page == Page.Enemies;
+        bool biomes = _page == Page.Biomes;
+        var imagePanel = _portrait.GetParent<PanelContainer>();
+        imagePanel.Visible = _page != Page.Passives;
+        imagePanel.CustomMinimumSize = biomes ? new Vector2(224, 132) : new Vector2(112, 126);
+        _details.CustomMinimumSize = new Vector2(biomes ? 390 : 485, 300);
         _portrait.Texture = null;
         switch (_page)
         {
@@ -315,6 +319,8 @@ public partial class BestiaryView : VBoxContainer
     private void BiomeDetails(BestiaryBiomeProgress progress)
     {
         var biome = progress.Biome;
+        _portrait.Texture = BattleScenery.Find(biome.Name);
+        _portrait.Modulate = Colors.White;
         var record = _filtered.Biomes[biome.Name];
         var entries = biome.EnemyIds.Concat(progress.FoundModels).Distinct().Select(id => _all.Enemies[id]).Where(e => ModeMatches(e.Enemy)).ToArray();
         var lines = new List<string>

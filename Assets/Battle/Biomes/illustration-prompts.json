@@ -1,0 +1,61 @@
+[
+  {
+    "names": [
+      "Fallen Kingdom"
+    ],
+    "prompt": "Use case: stylized-concept. Environment-only 16:9 background painting for Deckfinity's Fallen Kingdom, the ruined throne hall belonging to the Skeleton King. The uploaded Skeleton King portrait is a STYLE and architectural lore reference only: paint the actual empty room, without its subject. Camera low at the entrance, looking down a broad dim stone aisle toward the far ruin, dark fantasy game environment, weathered Gothic ribbed arches and tall narrow purple stained glass, tattered burgundy banners along both sides, empty broken stone throne in the far distance, subdued amethyst light pooling through a fractured central rose window, restrained warm old gold accents, hand-painted textured stone and atmospheric depth. In the middle center of the composition show recognizable columns and the broken throne silhouette within roughly x 36–65% and y 35–62%, subdued mid-contrast there so it can be seen through a dim translucent game attack overlay. Dark broad low-detail floor across the bottom third where playing cards and buttons will be overlaid. No characters, skeleton, hovering elements, giant crown, words, UI, borders or glowing effects as bright as game text. Deep charcoal, muted violet and burgundy, elegant decayed royal atmosphere. Full-bleed pure environment painting."
+  },
+  {
+    "names": [
+      "Enchanted Forest",
+      "Cursed Swamp",
+      "Forgotten Ruins",
+      "Mystic Meadow"
+    ],
+    "prompt": "Create ONE landscape texture atlas, aspect 16:9, exactly 2 columns by 2 rows with four full-bleed independent wide 16:9 game backdrop paintings. Pixel-straight cuts exactly at the horizontal and vertical midlines, no gaps, no margins, no borders. Nothing crosses cells. Locations in row-major order: 1. Enchanted Forest — giant green trees framing golden clearing, roots across floor; 2. Cursed Swamp — teal mist, still green-black water, twisted cypress and a bank; 3. Forgotten Ruins — sandstone courtyard, broken columns and softly glowing blue runes; 4. Mystic Meadow — wide grassy clearing, pale blossoms and moss-covered standing stones in warm dusk. Match the provided Fallen Kingdom image ONLY for painterly muted dark-fantasy style, scene depth, visual density and framing; do not repeat the reference's throne or setting. Each panel is a distinct empty battle arena with a memorable landmark centered near mid-height, lower third broad dim low-detail ground for cards, dark atmospheric palettes that complement readable game UI. Keep edges ambient. No characters, text, typography, overlays, interface, logos, visual effects brighter than the gold labels of a game. Contained light sources, no white skies. Render in the highest available sharpness with clean center seams."
+  },
+  {
+    "names": [
+      "Sunken Village",
+      "Moonlit Woods",
+      "Old Mine",
+      "Arcane Citadel"
+    ],
+    "prompt": "Create ONE landscape texture atlas, aspect 16:9, exactly 2 columns by 2 rows with four full-bleed independent wide 16:9 game backdrop paintings. Pixel-straight cuts exactly at the horizontal and vertical midlines, no gaps, no margins, no borders. Nothing crosses cells. Locations in row-major order: 1. Sunken Village — half-submerged timber houses, rotted boardwalks, dead lanterns in fog; 2. Moonlit Woods — silver moon over a forest glade, long tree shadows over game floor; 3. Old Mine — underground mine gallery, abandoned rails receding past copper seams; 4. Arcane Citadel — indigo gothic magical hall, restrained blue-violet geometric spell circles in distant stonework. Match the provided Fallen Kingdom image ONLY for painterly muted dark-fantasy style, scene depth, visual density and framing; do not repeat the reference's throne or setting. Each panel is a distinct empty battle arena with a memorable landmark centered near mid-height, lower third broad dim low-detail ground for cards, dark atmospheric palettes that complement readable game UI. Keep edges ambient. No characters, text, typography, overlays, interface, logos, visual effects brighter than the gold labels of a game. Contained light sources, no white skies. Render in the highest available sharpness with clean center seams."
+  },
+  {
+    "names": [
+      "Frozen Fortress",
+      "Crystal Caverns",
+      "Ancient Desert",
+      "Thunder Peaks"
+    ],
+    "prompt": "Create ONE landscape texture atlas, aspect 16:9, exactly 2 columns by 2 rows with four full-bleed independent wide 16:9 game backdrop paintings. Pixel-straight cuts exactly at the horizontal and vertical midlines, no gaps, no margins, no borders. Nothing crosses cells. Locations in row-major order: 1. Frozen Fortress — frost-covered battlements, gate of black iron and drifting snow; 2. Crystal Caverns — wide dark cave with rich amethyst facets and subdued rainbow reflections; 3. Ancient Desert — half-buried sandstone temple and dunes in dusky amber light; 4. Thunder Peaks — high stone pass with storm clouds and one distant narrow lightning bolt. Match the provided Fallen Kingdom image ONLY for painterly muted dark-fantasy style, scene depth, visual density and framing; do not repeat the reference's throne or setting. Each panel is a distinct empty battle arena with a memorable landmark centered near mid-height, lower third broad dim low-detail ground for cards, dark atmospheric palettes that complement readable game UI. Keep edges ambient. No characters, text, typography, overlays, interface, logos, visual effects brighter than the gold labels of a game. Contained light sources, no white skies. Render in the highest available sharpness with clean center seams."
+  },
+  {
+    "names": [
+      "Haunted Library",
+      "Ember Wasteland",
+      "Sunken Temple",
+      "The Abyss"
+    ],
+    "prompt": "Create ONE landscape texture atlas, aspect 16:9, exactly 2 columns by 2 rows with four full-bleed independent wide 16:9 game backdrop paintings. Pixel-straight cuts exactly at the horizontal and vertical midlines, no gaps, no margins, no borders. Nothing crosses cells. Locations in row-major order: 1. Haunted Library — abandoned towering book stacks, a few hovering tomes, spectral candles; 2. Ember Wasteland — vast cracked ash desert, a few glowing coals in fissures under smoky sky; 3. Sunken Temple — submerged stone sanctuary, coral-fringed pillars and soft shafts of blue light; 4. The Abyss — lonely dark platform looking out into a violet chasm with floating rock fragments. Match the provided Fallen Kingdom image ONLY for painterly muted dark-fantasy style, scene depth, visual density and framing; do not repeat the reference's throne or setting. Each panel is a distinct empty battle arena with a memorable landmark centered near mid-height, lower third broad dim low-detail ground for cards, dark atmospheric palettes that complement readable game UI. Keep edges ambient. No characters, text, typography, overlays, interface, logos, visual effects brighter than the gold labels of a game. Contained light sources, no white skies. Render in the highest available sharpness with clean center seams."
+  },
+  {
+    "names": [
+      "Infernal Domain",
+      "Shadow Realm",
+      "Celestial Void",
+      "Crimson Realm"
+    ],
+    "prompt": "Create ONE landscape texture atlas, aspect 16:9, exactly 2 columns by 2 rows with four full-bleed independent wide 16:9 game backdrop paintings. Pixel-straight cuts exactly at the horizontal and vertical midlines, no gaps, no margins, no borders. Nothing crosses cells. Locations in row-major order: 1. Infernal Domain — gigantic basalt forge arches beside dark lava channels; 2. Shadow Realm — empty crooked gothic streets under indigo fog; 3. Celestial Void — floating terrace with old gold arches under a deep star field; 4. Crimson Realm — ash plain under a giant red moon with veils of reddish dust. Match the provided Fallen Kingdom image ONLY for painterly muted dark-fantasy style, scene depth, visual density and framing; do not repeat the reference's throne or setting. Each panel is a distinct empty battle arena with a memorable landmark centered near mid-height, lower third broad dim low-detail ground for cards, dark atmospheric palettes that complement readable game UI. Keep edges ambient. No characters, text, typography, overlays, interface, logos, visual effects brighter than the gold labels of a game. Contained light sources, no white skies. Render in the highest available sharpness with clean center seams."
+  },
+  {
+    "names": [
+      "Astral Ruins",
+      "Eternal Night",
+      "Chaos Nexus"
+    ],
+    "prompt": "Create ONE landscape texture atlas, aspect 16:9, exactly 2 columns by 2 rows with four full-bleed independent wide 16:9 game backdrop paintings. Pixel-straight cuts exactly at the horizontal and vertical midlines, no gaps, no margins, no borders. Nothing crosses cells. Locations in row-major order: 1. Astral Ruins — shattered observatory, orbital stone structures and constellations in pale blue; 2. Eternal Night — dormant old city in an eclipse with a few distant lanterns; 3. Chaos Nexus — broken paving suspended over void, fractured portals and restrained magenta fissures; 4. spare — quiet dim borderlands ruins, unused. Match the provided Fallen Kingdom image ONLY for painterly muted dark-fantasy style, scene depth, visual density and framing; do not repeat the reference's throne or setting. Each panel is a distinct empty battle arena with a memorable landmark centered near mid-height, lower third broad dim low-detail ground for cards, dark atmospheric palettes that complement readable game UI. Keep edges ambient. No characters, text, typography, overlays, interface, logos, visual effects brighter than the gold labels of a game. Contained light sources, no white skies. Render in the highest available sharpness with clean center seams."
+  }
+]
