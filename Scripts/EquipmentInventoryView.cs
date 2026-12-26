@@ -482,7 +482,7 @@ public partial class EquipmentInventoryView : Control
         {
             decimal change = to - from;
             if (change == 0) return;
-            string Format(decimal value) => percentage ? Percent(value) : value.ToString("0.##");
+            string Format(decimal value) => percentage ? $"{value * 100:0.####}%" : value.ToString("0.####");
             values.Add($"{label}  {Format(from)} → {Format(to)}");
         }
         Add(before.CardPoints, after.CardPoints, "points"); Add(before.HandBonus, after.HandBonus, "hand bonus");

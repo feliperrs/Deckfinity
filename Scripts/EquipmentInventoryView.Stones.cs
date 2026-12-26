@@ -6,7 +6,7 @@ using System.Linq;
 public partial class EquipmentInventoryView
 {
     private Control _stoneScreen;
-    private Button _stoneBack, _insertStone, _removeStone, _sellStone, _buyStone, _prestigeStone;
+    private Button _stoneBack, _removeStone, _sellStone, _buyStone, _prestigeStone;
     private readonly Button[] _socketButtons = new Button[3];
     private readonly List<Guid> _stoneEquipmentChoices = new();
     private readonly List<Guid> _visibleStones = new();
@@ -26,6 +26,7 @@ public partial class EquipmentInventoryView
     private void OpenStoneScreen()
     {
         if (_stoneScreen == null) SetupStoneScreen();
+        ResetStoneComparison();
         _stoneEquipmentId = SelectedItem?.Id ?? Guid.Empty;
         _socketIndex = 0;
         _gearContent.Hide();
@@ -69,39 +70,44 @@ public partial class EquipmentInventoryView
         PanelAt(631, 65, 317, 431, _stoneScreen);
         Text("Equipment", 24, 73, 275, 24, 18, "93e9dc", _stoneScreen);
         _stoneEquipment = Place(new OptionButton { FitToLongestItem = false, ClipText = true }, 24, 104, 274, 36, _stoneScreen);
+        _stoneEquipment.Name = "SocketEquipment";
         _stoneEquipment.AddThemeFontSizeOverride("font_size", 13);
         _stoneEquipment.ItemSelected += index =>
         {
             if (index < 0 || index >= _stoneEquipmentChoices.Count) return;
+            ResetStoneComparison();
             _stoneEquipmentId = _stoneEquipmentChoices[(int)index];
             _socketIndex = 0;
-            RenderStoneSockets();
-            RenderStoneDetails();
+            _stonePage = 0;
+            RefreshStoneScreen();
         };
         _stoneEquipmentInfo = Text("", 24, 151, 274, 46, 14, "e2edff", _stoneScreen);
         for (int i = 0; i < _socketButtons.Length; i++)
         {
             int socket = i;
             var button = ButtonAt("", 24, 203 + i * 58, 274, 46, _stoneScreen);
+            button.Name = $"Socket{i + 1}";
             button.Pressed += () =>
             {
+                if (_socketIndex != socket) ResetStoneComparison();
                 _socketIndex = socket;
                 RenderStoneSockets();
                 RenderStoneDetails();
             };
             _socketButtons[i] = button;
         }
-        Text("Insertion: 2 credits. Removal is free. One stone of each kind per equipment.",
-            24, 405, 274, 76, 13, "aebbc9", _stoneScreen);
-
         _stoneFilter = Place(new OptionButton { FitToLongestItem = false }, 331, 76, 137, 30, _stoneScreen);
         _stoneFilter.AddItem("All stone types");
         foreach (var kind in Enum.GetValues<StoneKind>()) _stoneFilter.AddItem(kind.ToString());
         void FilterStones() { _stonePage = 0; RefreshStoneScreen(); }
         _stoneFilter.ItemSelected += _ => FilterStones();
         _stoneState = Place(new OptionButton { FitToLongestItem = false }, 473, 76, 137, 30, _stoneScreen);
+        _stoneState.Name = "StoneLocationFilter";
         foreach (string state in new[] { "All locations", "Available", "Socketed" }) _stoneState.AddItem(state);
-        _stoneSearch = Place(new LineEdit { Name = "StoneSearch", PlaceholderText = "Search stones", ClearButtonEnabled = true }, 331, 110, 279, 30, _stoneScreen);
+        _stoneSearch = Place(new LineEdit { Name = "StoneSearch", PlaceholderText = "Search stones", ClearButtonEnabled = true }, 331, 110, 207, 30, _stoneScreen);
+        var more = ButtonAt("More", 544, 110, 66, 30, _stoneScreen);
+        more.ToggleMode = true;
+        more.TooltipText = "Show level, prestige and sort controls";
         _stoneLevel = Place(new OptionButton { FitToLongestItem = false }, 331, 144, 137, 29, _stoneScreen);
         _stonePrestigeFilter = Place(new OptionButton { FitToLongestItem = false }, 473, 144, 137, 29, _stoneScreen);
         ProgressionUi.AddLevelOptions(_stoneLevel);
@@ -114,8 +120,17 @@ public partial class EquipmentInventoryView
         _stoneLevel.ItemSelected += _ => FilterStones();
         _stonePrestigeFilter.ItemSelected += _ => FilterStones();
         _stoneSearch.TextChanged += _ => FilterStones();
-        _stoneList = BuildInventoryGrid(331, 213, 279, 247, _stoneScreen);
+        _stoneList = BuildInventoryGrid(331, 155, 279, 247, _stoneScreen);
         _stoneList.Name = "StoneTiles";
+        _stoneLevel.Hide();
+        _stonePrestigeFilter.Hide();
+        _stoneSort.Hide();
+        more.Toggled += expanded =>
+        {
+            _stoneLevel.Visible = _stonePrestigeFilter.Visible = _stoneSort.Visible = expanded;
+            _stoneList.Position = new Vector2(331, expanded ? 213 : 155);
+            more.Text = expanded ? "Less" : "More";
+        };
         _stonePrevious = ButtonAt("‹", 331, 465, 44, 24, _stoneScreen);
         _stoneNextPage = ButtonAt("›", 566, 465, 44, 24, _stoneScreen);
         _stonePrevious.Name = "StonePreviousPage";
@@ -141,9 +156,6 @@ public partial class EquipmentInventoryView
             detail.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             detail.MouseFilter = MouseFilterEnum.Pass;
         }
-        _insertStone = ButtonAt("Insert · 2 credits", 643, 312, 142, 34, _stoneScreen);
-        _insertStone.Pressed += () => Change(inventory => inventory.TrySocketStone(_stoneEquipmentId,
-            _socketIndex, _selectedStoneId), "Stone socketed.");
         _prestigeStone = ButtonAt("Prestige", 792, 312, 145, 34, _stoneScreen);
         _prestigeStone.Pressed += ConfirmStonePrestige;
         _removeStone = ButtonAt("Remove", 643, 353, 142, 34, _stoneScreen);
@@ -157,6 +169,7 @@ public partial class EquipmentInventoryView
         {
             if (StoneOffer != null) Change(inventory => inventory.TryPurchaseStone(StoneOffer), "Stone purchased.");
         };
+        SetupStoneComparison();
         _stoneMessage = Text("", 20, 506, DemoInventory == null ? 920 : 710, 28, 15, "ffda85", _stoneScreen);
         if (DemoInventory != null)
             ButtonAt("Test Stones (+200 XP)", 745, 501, 197, 34, _stoneScreen).Pressed += DemoStoneVictory;
@@ -188,7 +201,8 @@ public partial class EquipmentInventoryView
                 .ThenByDescending(item => item.Rarity).ThenBy(item => item.Kind).ThenBy(item => item.Id))
             {
                 _stoneEquipmentChoices.Add(item.Id);
-                _stoneEquipment.AddItem($"{EquipmentCatalog.Name(item)} Lv.{item.Level}");
+                string location = _inventory.SlotOf(item.Id) is EquipmentSlot slot ? EquipmentCatalog.SlotName(slot) : "Inventory";
+                _stoneEquipment.AddItem($"{EquipmentCatalog.Name(item)} · {location}");
             }
         if (!_stoneEquipmentChoices.Contains(_stoneEquipmentId))
         {
@@ -210,12 +224,15 @@ public partial class EquipmentInventoryView
                 ProgressionUi.PrestigeMatches(_stonePrestigeFilter.Selected, stone.Prestige) &&
                 stone.Kind.ToString().Contains(_stoneSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase) &&
                 (_stoneState.Selected == 0 || (_inventory.AttachmentOf(stone.Id) != null) == (_stoneState.Selected == 2)));
+            var equipment = _inventory.Find(_stoneEquipmentId);
             var ordered = _stoneSort.Selected switch
             {
                 1 => stones.OrderByDescending(stone => stone.Level).ThenByDescending(stone => stone.Prestige),
                 2 => stones.OrderByDescending(stone => stone.Prestige).ThenByDescending(stone => stone.Level),
                 3 => stones.OrderByDescending(StoneProgression.PotencyPercent),
-                _ => stones.OrderBy(stone => _inventory.AttachmentOf(stone.Id) != null).ThenBy(stone => stone.Kind)
+                _ => stones.OrderBy(stone => _inventory.AttachmentOf(stone.Id) != null)
+                    .ThenBy(stone => equipment != null && !StoneCatalog.Fits(stone.Kind, equipment.Kind))
+                    .ThenBy(stone => stone.Kind)
             };
             var entries = ordered.ThenBy(stone => stone.Id).ToArray();
             _visibleStones.AddRange(entries.Select(stone => stone.Id));
@@ -226,7 +243,12 @@ public partial class EquipmentInventoryView
                 bool socketed = _inventory.AttachmentOf(stone.Id) != null;
                 InventoryTile(_stoneList, group, $"◆ {stone.Kind}\nLv.{stone.Level} · P{ProgressionUi.Compact(stone.Prestige)}\n{(socketed ? "Socketed" : "Available")}",
                     $"{stone.Kind} · Lv.{stone.Level} · Prestige {stone.Prestige}\n{EquipmentCatalog.Describe(StoneCatalog.Stats(stone))}", StoneCatalog.Color(stone.Kind),
-                    stone.Id == _selectedStoneId, () => { _selectedStoneId = stone.Id; RenderStoneDetails(); }, stone.Experience, StoneProgression.RequiredExperience(stone.Level));
+                    stone.Id == _selectedStoneId, () =>
+                    {
+                        if (_selectedStoneId != stone.Id) ResetStoneComparison();
+                        _selectedStoneId = stone.Id;
+                        RenderStoneDetails();
+                    }, stone.Experience, StoneProgression.RequiredExperience(stone.Level));
             }
         }
         int stonePages = Math.Max(1, (_visibleStones.Count + InventoryPageSize - 1) / InventoryPageSize);
@@ -234,7 +256,8 @@ public partial class EquipmentInventoryView
         _stonePrevious.Disabled = _stonePage == 0;
         _stoneNextPage.Disabled = _stonePage >= stonePages - 1;
         if (_visibleStones.Count == 0) _stoneList.AddChild(new Label { Text = "No matching stones" });
-        if (!_visibleStones.Contains(_selectedStoneId)) _selectedStoneId = Guid.Empty;
+        if (!_visibleStones.Contains(_selectedStoneId) && _completedStonePlacement?.After.Id != _selectedStoneId)
+            _selectedStoneId = Guid.Empty;
         RenderStoneSockets();
         RenderStoneDetails();
     }
@@ -252,8 +275,8 @@ public partial class EquipmentInventoryView
         {
             var button = _socketButtons[i];
             var stone = sockets.FirstOrDefault(socket => socket.Index == i)?.Stone;
-            button.Text = i >= maximum ? $"Socket {i + 1} · Unavailable" :
-                i >= unlocked ? $"Socket {i + 1} · Requires Lv.{StoneCatalog.RequiredLevel(i)}" :
+            button.Visible = i < maximum;
+            button.Text = i >= unlocked ? $"Socket {i + 1} · Requires Lv.{StoneCatalog.RequiredLevel(i)}" :
                 $"Socket {i + 1} · {(stone == null ? "Empty" : $"{stone.Kind} Lv.{stone.Level} P{stone.Prestige}")}";
             button.Disabled = i >= unlocked;
             button.AddThemeColorOverride("font_color", new Color(stone == null ? "e2edff" : StoneCatalog.Color(stone.Kind)));
@@ -294,9 +317,6 @@ public partial class EquipmentInventoryView
             $"Socket {_socketIndex + 1} · {(occupant == null ? "Empty" : occupant.Stone.Kind.ToString())}";
         if (equipment != null && stone != null && !StoneCatalog.Fits(stone.Kind, equipment.Kind))
             _stoneTarget.Text += " · Incompatible";
-        _insertStone.Text = occupant == null ? "Insert · 2 credits" : "Replace · 2 credits";
-        _insertStone.Disabled = _inventory == null || !_inventory.CanSocketStone(_stoneEquipmentId, _socketIndex, _selectedStoneId);
-        _insertStone.TooltipText = "Requires an owned, unattached compatible stone, an unlocked socket, a unique stone type, and 2 Equipment Credits.";
         _removeStone.Disabled = occupant == null;
         _sellStone.Disabled = stone == null || attachment != null;
         _sellStone.TooltipText = attachment != null ? "Remove the stone before selling." : "Sell for 2 Equipment Credits.";
@@ -305,13 +325,6 @@ public partial class EquipmentInventoryView
         foreach (var detail in new[] { _stoneMeta, _stoneStats, _stoneNext, _stoneLocation, _stoneTarget })
             detail.TooltipText = detail.Text;
         if (stone != null) _stoneMeta.TooltipText = $"Level {stone.Level} · Prestige {stone.Prestige} · {StoneProgression.PotencyPercent(stone)}% potency";
-        if (stone != null && equipment != null && StoneCatalog.Fits(stone.Kind, equipment.Kind))
-        {
-            var before = occupant == null ? default : StoneCatalog.Stats(occupant.Stone, secondary, mastery);
-            var after = StoneCatalog.Stats(stone, secondary, mastery);
-            _stoneTarget.TooltipText += $"\nBefore: {EquipmentCatalog.Describe(before)}\nAfter: {EquipmentCatalog.Describe(after)}\nChange: {DescribeStatChange(before, after)}";
-            _stoneTarget.Text = $"Socket {_socketIndex + 1} · {(occupant == null ? "Empty" : occupant.Stone.Kind.ToString())}\n{DescribeStatChange(before, after)}";
-        }
         _stoneShop.Visible = StoneOffer != null;
         _buyStone.Visible = StoneOffer != null;
         if (StoneOffer != null)
@@ -322,6 +335,7 @@ public partial class EquipmentInventoryView
             _buyStone.Disabled = _inventory == null || purchased || _inventory.Stones.Count >= StoneCatalog.Capacity ||
                 _inventory.Credits < StoneCatalog.Price;
         }
+        RenderStoneComparison();
     }
 
     private void ConfirmStoneSale()
