@@ -66,7 +66,7 @@ public partial class Game
         Text("DefeatedBy", "Defeated by", 522, 222, 190, 15, "d7e5ff");
         Text("Name", "", 522, 245, 190, 20, "ffda8a");
         Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered },
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps },
             "Portrait", 539, 277, 156, 137, _defeat);
         ActionButton("MainMenu", "Main Menu", 248, 447, 216, 54, "234864", _defeat).Pressed += OnBackPressed;
         _retry = ActionButton("Retry", "Try Again", 476, 447, 236, 54, "ad343f", _defeat);

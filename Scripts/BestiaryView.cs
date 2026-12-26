@@ -83,7 +83,7 @@ public partial class BestiaryView : VBoxContainer
         panelStyle.SetCornerRadiusAll(8);
         imagePanel.AddThemeStyleboxOverride("panel", panelStyle);
         _portrait = new TextureRect { CustomMinimumSize = new Vector2(106, 122), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered };
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
         imagePanel.AddChild(_portrait);
         content.AddChild(imagePanel);
         _details = new RichTextLabel { CustomMinimumSize = new Vector2(485, 300), SizeFlagsHorizontal = SizeFlags.ExpandFill,
@@ -229,9 +229,7 @@ public partial class BestiaryView : VBoxContainer
     private void EnemyDetails(BestiaryProgress progress)
     {
         var enemy = progress.Enemy;
-        float width = _atlas.GetWidth() / (float)Campaign.PortraitCount;
-        _portrait.Texture = new AtlasTexture { Atlas = _atlas,
-            Region = new Rect2(enemy.Portrait * width, 0, width, _atlas.GetHeight()) };
+        _portrait.Texture = Game.EnemyPortrait(enemy.Name, enemy.Portrait, _atlas);
         _portrait.Modulate = progress.Discovery == BestiaryDiscovery.Undiscovered ? new Color("080d16") : Colors.White;
         if (progress.Discovery == BestiaryDiscovery.Undiscovered)
         {

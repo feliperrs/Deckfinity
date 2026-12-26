@@ -46,7 +46,7 @@ public partial class Game
         ShopText(sidebar, "UpNext", "NEXT OPPONENT", 0, 196, 216, 14, "8ddace");
         ShopText(sidebar, "Progress", "", 0, 212, 216, 13, "c3dfeb");
         _nextPortrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Nearest },
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps },
             "Portrait", 18, 235, 180, 105, sidebar);
         _opponentName = ShopText(sidebar, "Name", "", 0, 344, 216, 21);
         _shopStats = ShopText(sidebar, "Stats", "", 0, 376, 216, 14, "c3dfeb");

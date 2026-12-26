@@ -5,6 +5,7 @@ public partial class Game
 {
     private Control _battle, _cards;
     private Texture2D _enemies;
+    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> EnemyPortraits = new();
     private ColorRect _health, _healthPreview;
     private TextureRect _enemyPortrait;
     private Control _activeBlessing;
@@ -120,7 +121,8 @@ public partial class Game
         Caption("Enemy", 720, 56, 226, 18, "", "f3cf94");
         Caption("EnemyPhase", 720, 80, 226, 11, "", "edc6b3");
         _enemyPortrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore },
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            MouseFilter = MouseFilterEnum.Ignore },
             "EnemyPortrait", 760, 91, 146, 84);
         _activeBlessing = Place(new Control { Visible = false, MouseFilter = MouseFilterEnum.Stop },
             "ActiveBlessing", 881, 94, 60, 80);
@@ -199,11 +201,36 @@ public partial class Game
         _battle.GetNode<Label>("HP").TooltipText = $"{hp} / {enemy.Health} HP\nEstimated after attack: {after} HP";
     }
 
-    private AtlasTexture EnemyPortrait(int battleNumber)
+    internal static Texture2D EnemyPortrait(string modelName, int portrait, Texture2D atlas)
     {
-        float width = _enemies.GetWidth() / (float)Campaign.PortraitCount;
-        return new AtlasTexture { Atlas = _enemies,
-            Region = new Rect2(_challenge.EncounterAt(battleNumber).Portrait * width, 0, width, _enemies.GetHeight()) };
+        if (EnemyPortraits.TryGetValue(modelName, out var cached))
+            return cached;
+
+        if (modelName == "Skeleton King")
+            return EnemyPortraits[modelName] = BattleTexture("SkeletonKing", mipmaps: true);
+
+        using var stream = typeof(Game).Assembly.GetManifestResourceStream($"Deckfinity.Assets.Enemies.{modelName}.jpg");
+        if (stream != null)
+        {
+            var bytes = new byte[stream.Length];
+            stream.ReadExactly(bytes);
+            using var image = new Image();
+            if (image.LoadJpgFromBuffer(bytes) == Error.Ok)
+            {
+                image.GenerateMipmaps();
+                return EnemyPortraits[modelName] = ImageTexture.CreateFromImage(image);
+            }
+        }
+
+        float width = atlas.GetWidth() / (float)Campaign.PortraitCount;
+        return new AtlasTexture { Atlas = atlas,
+            Region = new Rect2(portrait * width, 0, width, atlas.GetHeight()) };
+    }
+
+    private Texture2D EnemyPortrait(int battleNumber)
+    {
+        var encounter = _challenge.EncounterAt(battleNumber);
+        return EnemyPortrait(encounter.Opponent.ModelName ?? encounter.Opponent.Name, encounter.Portrait, _enemies);
     }
 
     private void RenderBattle(Enemy enemy, System.Numerics.BigInteger remaining)
