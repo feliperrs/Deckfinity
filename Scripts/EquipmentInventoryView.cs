@@ -54,38 +54,26 @@ public partial class EquipmentInventoryView : Control
         _skillsButton.Pressed += OpenSkillScreen;
         _stonesButton = ButtonAt("Stones", 180, 69, 98, 27);
         _stonesButton.Pressed += OpenStoneScreen;
-        var mannequin = Place(new Control { MouseFilter = MouseFilterEnum.Ignore }, 116, 100, 70, 274);
-        mannequin.Draw += () =>
-        {
-            var color = new Color("536174");
-            var rim = new Color("ac9270");
-            mannequin.DrawCircle(new Vector2(35, 24), 16, color);
-            mannequin.DrawArc(new Vector2(35, 24), 16, 0, Mathf.Tau, 32, rim, 1.5f, true);
-            mannequin.DrawColoredPolygon(new Vector2[] { new(17, 46), new(53, 46), new(61, 79), new(50, 130), new(20, 130), new(9, 79) }, color);
-            mannequin.DrawLine(new Vector2(15, 53), new Vector2(4, 117), rim, 5, true);
-            mannequin.DrawLine(new Vector2(55, 53), new Vector2(66, 117), rim, 5, true);
-            mannequin.DrawLine(new Vector2(25, 132), new Vector2(19, 219), color, 14, true);
-            mannequin.DrawLine(new Vector2(45, 132), new Vector2(51, 219), color, 14, true);
-            mannequin.DrawLine(new Vector2(19, 219), new Vector2(10, 230), rim, 7, true);
-            mannequin.DrawLine(new Vector2(51, 219), new Vector2(60, 230), rim, 7, true);
-        };
+        AddLoadoutMannequin();
         var left = new[] { EquipmentSlot.Head, EquipmentSlot.LeftHand, EquipmentSlot.Chest, EquipmentSlot.LeftFoot, EquipmentSlot.MainWeapon };
         var right = new[] { EquipmentSlot.Eyewear, EquipmentSlot.RightHand, EquipmentSlot.Legs, EquipmentSlot.RightFoot, EquipmentSlot.OffHand };
         foreach (var side in new[] { left, right })
         for (int row = 0; row < side.Length; row++)
         {
             var slot = side[row];
-            var button = ButtonAt("", side == left ? 22 : 184, 102 + row * 54, 95, 49);
+            var button = ButtonAt("", side == left ? 22 : 194, 105 + row * 51, 85, 44);
+            button.Name = $"{slot}Slot";
             button.AddThemeFontSizeOverride("font_size", 10);
             button.Pressed += () => SelectSlot(slot);
             _slots[(int)slot] = button;
         }
-        Text("Total equipment bonuses", 24, 375, 254, 22, 14, "ffda85");
-        _totals = Text("", 24, 400, 254, 67, 12, "c0d8e7");
+        _weaponLoadout = Text("", 24, 375, 254, 22, 15, "ffda85");
+        _weaponLoadout.MouseFilter = MouseFilterEnum.Pass;
+        _weaponLoadout.TooltipText = "Off-hand weapons use half power. Shields use full power.";
+        _totals = Text("", 24, 407, 254, 65, 13, "c0d8e7");
         _totals.MouseFilter = MouseFilterEnum.Stop;
         _totals.MaxLinesVisible = 4;
         _totals.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        Text("Off-Hand: ½ weapon or full shield", 24, 475, 254, 16, 11, "aebbc9");
 
         _slotFilter = Place(new OptionButton(), 310, 76, 148, 32);
         _slotFilter.AddItem("All slots");
@@ -93,7 +81,10 @@ public partial class EquipmentInventoryView : Control
         _rarityFilter = Place(new OptionButton(), 463, 76, 148, 32);
         _rarityFilter.AddItem("All rarities");
         foreach (var rarity in Enum.GetValues<EquipmentRarity>()) _rarityFilter.AddItem(rarity.ToString());
-        _search = Place(new LineEdit { Name = "EquipmentSearch", PlaceholderText = "Search equipment", ClearButtonEnabled = true }, 310, 112, 301, 30);
+        _search = Place(new LineEdit { Name = "EquipmentSearch", PlaceholderText = "Search equipment", ClearButtonEnabled = true }, 310, 112, 223, 30);
+        var moreFilters = ButtonAt("More", 538, 112, 73, 30);
+        moreFilters.TooltipText = "Show level, prestige and sort controls";
+        moreFilters.ToggleMode = true;
         _levelFilter = Place(new OptionButton { FitToLongestItem = false }, 310, 146, 148, 29);
         _prestigeFilter = Place(new OptionButton { FitToLongestItem = false }, 463, 146, 148, 29);
         ProgressionUi.AddLevelOptions(_levelFilter);
@@ -108,8 +99,17 @@ public partial class EquipmentInventoryView : Control
         _prestigeFilter.ItemSelected += _ => Filter();
         _search.TextChanged += _ => Filter();
         _sort.ItemSelected += _ => Filter();
-        _list = BuildInventoryGrid(310, 214, 301, 246, _gearContent);
+        _list = BuildInventoryGrid(310, 155, 301, 246, _gearContent);
         _list.Name = "EquipmentTiles";
+        _levelFilter.Hide();
+        _prestigeFilter.Hide();
+        _sort.Hide();
+        moreFilters.Toggled += expanded =>
+        {
+            _levelFilter.Visible = _prestigeFilter.Visible = _sort.Visible = expanded;
+            _list.Position = new Vector2(310, expanded ? 214 : 155);
+            moreFilters.Text = expanded ? "Less" : "More";
+        };
         _equipmentPrevious = ButtonAt("‹", 310, 465, 44, 24);
         _equipmentNext = ButtonAt("›", 567, 465, 44, 24);
         _equipmentPrevious.Name = "EquipmentPreviousPage";
@@ -136,8 +136,8 @@ public partial class EquipmentInventoryView : Control
         }
         _equip = ButtonAt("Equip", 643, 306, 142, 35);
         _offHand = ButtonAt("Equip Off-Hand", 792, 306, 145, 35);
-        _equip.Pressed += () => EquipSelected(SelectedItem?.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon : _targetSlot);
-        _offHand.Pressed += () => EquipSelected(EquipmentSlot.OffHand);
+        _equip.Pressed += () => PreviewDestination(SelectedItem?.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon : _targetSlot);
+        _offHand.Pressed += () => PreviewDestination(EquipmentSlot.OffHand);
         _unequip = ButtonAt("Unequip", 643, 347, 142, 35);
         _unequip.Pressed += () =>
         {
@@ -156,6 +156,7 @@ public partial class EquipmentInventoryView : Control
         {
             if (Offer != null) Change(inventory => inventory.TryPurchase(Offer), "Equipment purchased.");
         };
+        SetupEquipmentComparison();
         _message = Text("", 20, 506, DemoInventory == null ? 920 : 710, 28, 15, "ffda85");
         if (DemoInventory != null)
             ButtonAt("Test Victory (+200 XP)", 745, 501, 197, 34).Pressed += DemoVictory;
@@ -282,6 +283,8 @@ public partial class EquipmentInventoryView : Control
 
     private void SelectSlot(EquipmentSlot slot)
     {
+        ResetEquipmentComparison();
+        _message.Text = "";
         _targetSlot = slot;
         _selectedId = _inventory?.At(slot)?.Id ?? Guid.Empty;
         _slotFilter.Select((int)slot + 1);
@@ -294,6 +297,11 @@ public partial class EquipmentInventoryView : Control
 
     private void SelectItem(Guid id)
     {
+        if (_selectedId != id)
+        {
+            ResetEquipmentComparison();
+            _message.Text = "";
+        }
         _selectedId = id;
         var item = SelectedItem;
         if (item == null) return;
@@ -301,15 +309,6 @@ public partial class EquipmentInventoryView : Control
             _targetSlot = item.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon :
                 item.Kind == EquipmentKind.Shield ? EquipmentSlot.OffHand : (EquipmentSlot)item.Kind;
         RenderDetails();
-    }
-
-    private void EquipSelected(EquipmentSlot slot)
-    {
-        if (Change(inventory => inventory.TryEquip(_selectedId, slot), $"Equipped to {EquipmentCatalog.SlotName(slot)}."))
-        {
-            _targetSlot = slot;
-            Refresh();
-        }
     }
 
     private void ConfirmSale()
@@ -358,14 +357,22 @@ public partial class EquipmentInventoryView : Control
         {
             var item = _inventory?.At(slot);
             var button = _slots[(int)slot];
-            button.Text = $"{EquipmentCatalog.SlotName(slot)}\n{(item == null ? "Empty" : $"{item.Rarity}\nLv.{item.Level} · P{ProgressionUi.Compact(item.Prestige)}")}";
+            button.Text = $"{EquipmentCatalog.SlotName(slot)}\n{(item == null ? "Empty" : item.Rarity.ToString())}";
             button.TooltipText = item == null ? "Empty · Select to filter inventory" : $"{EquipmentCatalog.Name(item)} · Level {item.Level} · Prestige {item.Prestige}\n" +
                 EquipmentCatalog.Describe(EquipmentCatalog.Stats(item, slot, _inventory.SocketsFor(item.Id)));
             button.AddThemeColorOverride("font_color", new Color(item == null ? "aebbc9" : EquipmentCatalog.Color(item.Rarity)));
-            ProgressionUi.Tile(button, item == null ? "596577" : EquipmentCatalog.Color(item.Rarity));
+            ProgressionUi.Tile(button, slot == _targetSlot ? "d4b174" : "465467");
         }
         var total = _inventory?.Snapshot().Stats ?? default;
-        _totals.Text = $"Points +{total.CardPoints:0.##} · Hand +{total.HandBonus:0.##}\nMult +{total.Multiplier:0.##} · Damage +{total.DamageBonus:P0}\nPlays +{total.Plays} · Discards +{total.Discards}\nResistance +{total.ShieldResistance:P0} · Hand size +{total.HandSize}";
+        _weaponLoadout.Text = _inventory?.At(EquipmentSlot.MainWeapon) != null
+            ? _inventory.At(EquipmentSlot.OffHand)?.Kind switch
+            {
+                EquipmentKind.Shield => "Weapon + Shield",
+                EquipmentKind.Weapon => "Dual weapons",
+                _ => "Weapon · Off-hand empty"
+            }
+            : "Main weapon empty";
+        _totals.Text = $"Damage bonus  {Percent(total.DamageBonus)}\nShield resistance  {Percent(total.ShieldResistance)}";
         _totals.TooltipText = EquipmentCatalog.Describe(total);
         _visibleItems.Clear();
         ClearGrid(_list);
@@ -392,11 +399,11 @@ public partial class EquipmentInventoryView : Control
             _equipmentPage = Math.Clamp(_equipmentPage, 0, pages - 1);
             foreach (var item in entries.Skip(_equipmentPage * InventoryPageSize).Take(InventoryPageSize))
             {
-                string badge = _inventory.SlotOf(item.Id) is EquipmentSlot slot ? $" [{EquipmentCatalog.SlotName(slot)}]" : "";
+                string location = _inventory.SlotOf(item.Id) is EquipmentSlot slot ? EquipmentCatalog.SlotName(slot) : "In inventory";
                 string socketCount = $"Stones {_inventory.SocketsFor(item.Id).Length}/{StoneCatalog.UnlockedSockets(item)}";
                 string kindName = EquipmentCatalog.Name(item)[(item.Rarity.ToString().Length + 1)..];
-                InventoryTile(_list, _itemGroup, $"{item.Rarity}\n{kindName}\nLv.{item.Level} · P{ProgressionUi.Compact(item.Prestige)}\n{socketCount}{(_inventory.SlotOf(item.Id).HasValue ? " · Equipped" : "")}",
-                    $"{EquipmentCatalog.Name(item)} · Lv.{item.Level} · Prestige {item.Prestige}{badge}\n{socketCount}", EquipmentCatalog.Color(item.Rarity), item.Id == _selectedId, () => SelectItem(item.Id),
+                InventoryTile(_list, _itemGroup, $"{item.Rarity}\n{kindName}\nLv.{item.Level} · P{ProgressionUi.Compact(item.Prestige)}\n{location}",
+                    $"{EquipmentCatalog.Name(item)} · Lv.{item.Level} · Prestige {item.Prestige}\n{location} · {socketCount}", EquipmentCatalog.Color(item.Rarity), item.Id == _selectedId, () => SelectItem(item.Id),
                     item.Experience, EquipmentProgression.RequiredExperience(item.Level));
             }
         }
@@ -435,35 +442,16 @@ public partial class EquipmentInventoryView : Control
             EquipmentCatalog.Describe(EquipmentCatalog.Stats(EquipmentProgression.Prestige(item), _targetSlot, sockets)) :
             $"Next level ({item.Level + 1})\n" +
             EquipmentCatalog.Describe(EquipmentCatalog.Stats(item with { Level = item.Level + 1, Experience = 0 }, _targetSlot, sockets));
-        var current = _inventory?.At(_targetSlot);
-        _comparison.Text = valid ? $"{EquipmentCatalog.SlotName(_targetSlot)} · {(current == null ? "Empty" : $"{EquipmentCatalog.Name(current)} Lv.{current.Level}")}" +
-            (current == null ? "" : $"\n{EquipmentCatalog.Describe(EquipmentCatalog.Stats(current, _targetSlot, _inventory.SocketsFor(current.Id)))}") : "";
+        _comparison.Text = !valid ? "" : _inventory.SlotOf(item.Id) is EquipmentSlot equippedSlot
+            ? $"Equipped · {EquipmentCatalog.SlotName(equippedSlot)}"
+            : $"Compatible slot · {EquipmentCatalog.SlotName(_targetSlot)}";
         _stats.TooltipText = _stats.Text;
         _nextStats.TooltipText = _nextStats.Text;
         _comparison.TooltipText = _comparison.Text;
-        if (valid)
-        {
-            var previous = current == null ? default : EquipmentCatalog.Stats(current, _targetSlot, _inventory.SocketsFor(current.Id));
-            var proposed = EquipmentCatalog.Stats(item, _targetSlot, sockets);
-            string difference = DescribeStatChange(previous, proposed);
-            _comparison.Text = $"{EquipmentCatalog.SlotName(_targetSlot)} · {difference}";
-            _comparison.TooltipText += $"\nAfter: {EquipmentCatalog.Describe(proposed)}\nChange: {difference}";
-            if (item.Kind == EquipmentKind.Weapon)
-            {
-                var main = _inventory.At(EquipmentSlot.MainWeapon);
-                var off = _inventory.At(EquipmentSlot.OffHand);
-                var mainBefore = main == null ? default : EquipmentCatalog.Stats(main, EquipmentSlot.MainWeapon, _inventory.SocketsFor(main.Id));
-                var offBefore = off == null ? default : EquipmentCatalog.Stats(off, EquipmentSlot.OffHand, _inventory.SocketsFor(off.Id));
-                string mainChange = DescribeStatChange(mainBefore, EquipmentCatalog.Stats(item, EquipmentSlot.MainWeapon, sockets));
-                string offChange = DescribeStatChange(offBefore, EquipmentCatalog.Stats(item, EquipmentSlot.OffHand, sockets));
-                _comparison.Text = $"Main: {mainChange}\nOff-Hand: {offChange}";
-                _comparison.TooltipText += $"\nMain Weapon: {mainChange}\nOff-Hand: {offChange}";
-            }
-        }
-        _equip.Text = valid && item.Kind == EquipmentKind.Weapon ? "Equip Main" : "Equip";
-        _equip.Disabled = !valid;
-        _offHand.Visible = valid && item.Kind == EquipmentKind.Weapon;
-        _offHand.Disabled = !valid;
+        _equip.Text = valid && item.Kind == EquipmentKind.Weapon ? "Compare Main" : "Compare";
+        _equip.Disabled = !valid || _inventory.SlotOf(item.Id) == (item.Kind == EquipmentKind.Weapon ? EquipmentSlot.MainWeapon : _targetSlot);
+        _offHand.Text = "Compare Off-Hand";
+        _offHand.Disabled = !valid || _inventory.SlotOf(item.Id) == EquipmentSlot.OffHand;
         _unequip.Disabled = !valid || !_inventory.SlotOf(_selectedId).HasValue;
         _sell.Disabled = !valid;
         _sell.Text = valid ? $"Sell · {EquipmentCatalog.Resale(item.Rarity)} credits" : "Sell";
@@ -484,6 +472,7 @@ public partial class EquipmentInventoryView : Control
             _buy.Disabled = _inventory == null || sold || _inventory.Items.Count >= EquipmentInventory.Capacity || _inventory.Credits < price;
             _buy.TooltipText = $"{EquipmentCatalog.Name(Offer)}\n{stats}\nPrice: {price} Equipment Credits";
         }
+        RenderEquipmentComparison(item);
     }
 
     private static string DescribeStatChange(EquipmentStats before, EquipmentStats after)
@@ -492,14 +481,16 @@ public partial class EquipmentInventoryView : Control
         void Add(decimal from, decimal to, string label, bool percentage = false)
         {
             decimal change = to - from;
-            if (change != 0) values.Add($"{(change > 0 ? "+" : "")}{(percentage ? change.ToString("P2") : change.ToString("0.##"))} {label}");
+            if (change == 0) return;
+            string Format(decimal value) => percentage ? Percent(value) : value.ToString("0.##");
+            values.Add($"{label}  {Format(from)} → {Format(to)}");
         }
         Add(before.CardPoints, after.CardPoints, "points"); Add(before.HandBonus, after.HandBonus, "hand bonus");
         Add(before.Multiplier, after.Multiplier, "mult"); Add(before.DiscardBonus, after.DiscardBonus, "discard bonus");
         Add(before.Plays, after.Plays, "plays"); Add(before.Discards, after.Discards, "discards");
         Add(before.HandSize, after.HandSize, "hand size"); Add(before.VictoryCoins, after.VictoryCoins, "coins");
         Add(before.DamageBonus, after.DamageBonus, "damage", true); Add(before.ShieldResistance, after.ShieldResistance, "resistance", true);
-        return values.Count == 0 ? "No attribute change" : string.Join(" · ", values);
+        return values.Count == 0 ? "No attribute change" : string.Join("\n", values);
     }
 
     private void DemoVictory()
