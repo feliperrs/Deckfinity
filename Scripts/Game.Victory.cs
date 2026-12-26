@@ -9,8 +9,8 @@ public partial class Game
     private ArtifactCardFace _wisdomArt;
     private Button _next, _victoryMenu, _victoryGear;
     private Button _experienceButton;
-    private AcceptDialog _experienceDialog;
-    private RichTextLabel _experienceDetails;
+    private AcceptDialog _experienceDialog, _coinDetailsDialog;
+    private RichTextLabel _experienceDetails, _coinDetails;
     private EquipmentExperienceReceipt _experienceReceipt;
     private StoneExperienceReceipt _stoneExperienceReceipt;
     private DeckExperienceReceipt _deckExperienceReceipt;
@@ -36,9 +36,9 @@ public partial class Game
         Place(new TextureRect
         {
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            Texture = _battle.GetNode<TextureRect>("Arena").Texture,
-            TextureFilter = TextureFilterEnum.Nearest,
-            Modulate = new Color("8793a9")
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Modulate = new Color("72657d")
         }, "Arena", 0, 0, 960, 540, _victory);
 
         var panel = Place(new Panel(), "Panel", 238, 31, 484, 478, _victory);
@@ -65,27 +65,28 @@ public partial class Game
         Text("Opponent", "", 105, 17, "93e9dc");
         Text("Progress", "", 125, 14, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
-        string[] keys = { "Base", "Plays", "Discards", "Artifacts", "Golden", "Blessing", "Equipment", "Deck", "ActiveSkill", "Greed", "Difficulty" };
-        for (int i = 0; i < keys.Length; i++)
-        {
-            int y = 148 + i * 12;
-            Text(keys[i], "", y, 12, "e2edff", HorizontalAlignment.Left);
-            Text(keys[i] + "Value", "", y, 12, "ffda80", HorizontalAlignment.Right);
-        }
-        var strip = Place(new Panel(), "TotalStrip", 262, 287, 436, 58, _victory);
+        var strip = Place(new Panel(), "TotalStrip", 262, 164, 436, 66, _victory);
         strip.AddThemeStyleboxOverride("panel", CardStyle("15394a"));
-        Text("TotalLabel", "Coins earned", 298, 23, "98f4d3", HorizontalAlignment.Left);
-        Text("Earned", "", 294, 28, "ffda80", HorizontalAlignment.Right);
-        Text("Balance", "", 347, 21, "fff2d2");
-        Text("Wisdom", "", 373, 13, "89d6ff");
-        Text("Gift", "", 389, 13, "ffda85");
-        Text("Loot", "", 405, 13, "93e9dc");
+        Text("TotalLabel", "Coins earned", 181, 19, "98f4d3", HorizontalAlignment.Left);
+        Text("Earned", "", 175, 29, "ffda80", HorizontalAlignment.Right);
+        Text("Balance", "", 238, 16, "fff2d2");
+        Text("Gift", "", 304, 14, "ffda85");
+        Text("Wisdom", "", 326, 14, "89d6ff");
+        Text("Loot", "", 348, 14, "93e9dc");
         var loot = _victory.GetNode<Label>("Loot");
         loot.ClipText = true;
         loot.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         loot.MouseFilter = MouseFilterEnum.Pass;
-        _experienceButton = ActionButton("Experience", "", 280, 425, 400, 23, "194764", _victory);
-        _experienceButton.AddThemeFontSizeOverride("font_size", 12);
+        var coins = ActionButton("CoinDetails", "Coin Breakdown", 280, 270, 400, 28, "194764", _victory);
+        coins.AddThemeFontSizeOverride("font_size", 14);
+        _coinDetailsDialog = new AcceptDialog { Title = "Coin Breakdown" };
+        _coinDetails = new RichTextLabel { CustomMinimumSize = new Vector2(430, 230), ScrollActive = true };
+        _coinDetailsDialog.AddChild(_coinDetails);
+        AddChild(_coinDetailsDialog);
+        coins.Pressed += () => _coinDetailsDialog.PopupCentered();
+        _experienceButton = ActionButton("Experience", "", 280, 380, 400, 44, "194764", _victory);
+        _experienceButton.ClipText = true;
+        _experienceButton.AddThemeFontSizeOverride("font_size", 14);
         _experienceButton.Pressed += ShowEquipmentExperience;
         _experienceDialog = new AcceptDialog { Title = "Victory Experience" };
         _experienceDetails = new RichTextLabel
@@ -114,6 +115,8 @@ public partial class Game
     private void ShowVictory(bool animate)
     {
         var reward = _challenge.Reward;
+        _victory.GetNode<TextureRect>("Arena").Texture =
+            BattleScenery.Find(BattleScenery.BiomeKey(_challenge.WorldName(_challenge.WorldNumber)));
         bool final = _state == ChallengeState.Victory;
         _next.Text = final ? "Play Again" : "Choose Path";
         _victoryMenu.Visible = final;
@@ -128,37 +131,18 @@ public partial class Game
         Set("Opponent", _challenge.PhoenixHeartUsed
             ? $"{_challenge.Opponent.Name}   ·   Phoenix Heart consumed"
             : $"Battle {_challenge.BattleDisplay}   ·   {_challenge.Opponent.Name} defeated");
-        Set("Base", "Base reward");
-        int playRate = _challenge.CalculateReward(_challenge.Number, 1, 0).PlaysBonus;
-        Set("Plays", $"Unused plays   ({_playsRemaining} × {playRate})");
-        Set("Discards", $"Unused discards   ({_discardsRemaining} × {RewardCalculator.CoinsPerUnusedDiscard})");
-        Set("Artifacts", "Artifact bonuses");
-        _victory.GetNode<Label>("Artifacts").Visible = reward.ArtifactBonus > 0;
-        _victory.GetNode<Label>("ArtifactsValue").Visible = reward.ArtifactBonus > 0;
-        Set("Golden", $"Golden held   ({reward.GoldenBonus / RewardCalculator.CoinsPerGoldenCard} × {RewardCalculator.CoinsPerGoldenCard})");
-        _victory.GetNode<Label>("Golden").Visible = reward.GoldenBonus > 0;
-        _victory.GetNode<Label>("GoldenValue").Visible = reward.GoldenBonus > 0;
-        Set("Blessing", _challenge.WorldBlessing.Info().Name);
-        _victory.GetNode<Label>("Blessing").Visible = reward.BlessingBonus > 0;
-        _victory.GetNode<Label>("BlessingValue").Visible = reward.BlessingBonus > 0;
-        Set("Equipment", "Equipment bonuses");
-        _victory.GetNode<Label>("Equipment").Visible = reward.EquipmentBonus > 0;
-        _victory.GetNode<Label>("EquipmentValue").Visible = reward.EquipmentBonus > 0;
-        Set("Deck", "Deck skill bonuses");
-        _victory.GetNode<Label>("Deck").Visible = reward.DeckBonus > 0;
-        _victory.GetNode<Label>("DeckValue").Visible = reward.DeckBonus > 0;
-        Set("ActiveSkill", "Player skill bonuses");
         int playerSkillCoins = ScoreMath.ClampCoins((long)reward.ActiveSkillBonus + reward.PassiveSkillBonus);
-        _victory.GetNode<Label>("ActiveSkill").Visible = playerSkillCoins > 0;
-        _victory.GetNode<Label>("ActiveSkillValue").Visible = playerSkillCoins > 0;
-        Set("Greed", "Greed   (×2)");
-        _victory.GetNode<Label>("Greed").Visible = reward.GreedBonus > 0;
-        _victory.GetNode<Label>("GreedValue").Visible = reward.GreedBonus > 0;
-        int campaignBonus = ScoreMath.ClampCoins((long)reward.DifficultyBonus + reward.EndlessBonus + reward.EventBonus);
-        Set("Difficulty", reward.EventBonus > 0 ? "Event / campaign bonuses" : _challenge.IsEndless ? "Difficulty / Endless bonuses" : $"Difficulty bonus (+{CampaignDifficulty.CoinPercent(_challenge.Difficulty)}%)");
-        _victory.GetNode<Label>("Difficulty").TooltipText = $"Event: +{reward.EventBonus} | Difficulty: +{reward.DifficultyBonus} | Endless: +{reward.EndlessBonus}";
-        _victory.GetNode<Label>("Difficulty").Visible = campaignBonus > 0;
-        _victory.GetNode<Label>("DifficultyValue").Visible = campaignBonus > 0;
+        var payout = new (string Category, int Coins)[]
+        {
+            ("Base reward", reward.BaseReward), ("Unused plays", reward.PlaysBonus),
+            ("Unused discards", reward.DiscardBonus), ("Golden cards", reward.GoldenBonus),
+            ("Artifacts", reward.ArtifactBonus), ("Blessing", reward.BlessingBonus),
+            ("Equipment", reward.EquipmentBonus), ("Deck skills", reward.DeckBonus),
+            ("Player skills", playerSkillCoins), ("Greed", reward.GreedBonus),
+            ("Event", reward.EventBonus), ("Difficulty", reward.DifficultyBonus), ("Endless", reward.EndlessBonus)
+        };
+        _coinDetails.Text = string.Join("\n", payout.Where(entry => entry.Coins > 0)
+            .Select(entry => $"{entry.Category}   +{entry.Coins}")) + $"\n\nTotal   +{reward.Total}";
         Set("Gift", reward.Legacy is Artifact legacy ? $"Divine Legacy  +1 {legacy.Info().Name}" :
             reward.Gift is Consumable gift ? $"{_challenge.WorldBlessing.Info().Name}  +1 {gift.DisplayName()}" : "");
         _legacyArt.Visible = reward.Legacy.HasValue || reward.Gift.HasValue;
@@ -201,31 +185,13 @@ public partial class Game
         }
 
         _payout?.Kill();
-        Count(animate ? 0 : reward.Total);
-        if (animate) _payout = CreateTween();
-        int subtotal = 0;
-        void Reveal(string name, int amount)
+        if (animate && !_reducedEffects && reward.Total > 0)
         {
-            var label = _victory.GetNode<Label>(name + "Value");
-            label.Text = $"+{amount}";
-            label.Modulate = animate ? Colors.Transparent : Colors.White;
-            if (!animate) return;
-            _payout.TweenProperty(label, "modulate", Colors.White, 0.12);
-            int next = ScoreMath.ClampCoins((long)subtotal + amount);
-            _payout.TweenMethod(Callable.From<float>(Count), (float)subtotal, (float)next, 0.28);
-            subtotal = next;
+            Count(0);
+            _payout = CreateTween().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            _payout.TweenMethod(Callable.From<float>(Count), 0f, (float)reward.Total, 0.55);
         }
-        Reveal("Base", reward.BaseReward);
-        Reveal("Plays", reward.PlaysBonus);
-        Reveal("Discards", reward.DiscardBonus);
-        if (reward.ArtifactBonus > 0) Reveal("Artifacts", reward.ArtifactBonus);
-        if (reward.GoldenBonus > 0) Reveal("Golden", reward.GoldenBonus);
-        if (reward.BlessingBonus > 0) Reveal("Blessing", reward.BlessingBonus);
-        if (reward.EquipmentBonus > 0) Reveal("Equipment", reward.EquipmentBonus);
-        if (reward.DeckBonus > 0) Reveal("Deck", reward.DeckBonus);
-        if (playerSkillCoins > 0) Reveal("ActiveSkill", playerSkillCoins);
-        if (reward.GreedBonus > 0) Reveal("Greed", reward.GreedBonus);
-        if (campaignBonus > 0) Reveal("Difficulty", campaignBonus);
+        else Count(reward.Total);
     }
 
     private bool EnsureEquipmentExperience()

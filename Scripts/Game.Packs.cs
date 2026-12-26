@@ -43,7 +43,8 @@ public partial class Game
             ShopText(button, "Details", "", 0, 93, 92, 10, "ffffff");
             var open = ActionButton($"Open{i}", "Open", 0, 153, 92, 27, "087759", shelf);
             open.Hide();
-            button.Pressed += () => SelectShelfCard(button, price, open);
+            button.Pressed += () => SelectShelfCard(button, price, open,
+                _challenge.PackPrice(_challenge.CurrentShop.Packs[index].Price));
             open.Pressed += () =>
             {
                 if (_state == ChallengeState.Shopping && _challenge.TryOpenPack(index))
@@ -56,8 +57,8 @@ public partial class Game
 
         _packScreen = new Control { Name = "PackOpening", Visible = false, CustomMinimumSize = new Vector2(960, 540) };
         GetNode<Control>("Layout").AddChild(_packScreen);
-        Place(new TextureRect { Texture = _battle.GetNode<TextureRect>("Arena").Texture,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Modulate = new Color("839bb3") },
+        Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Modulate = new Color("72657d"),
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore },
             "Arena", 0, 0, 960, 540, _packScreen);
         var panel = Place(new Panel(), "Panel", 12, 21, 936, 498, _packScreen);
         var frame = CardStyle("091729f4");
@@ -78,15 +79,18 @@ public partial class Game
                 VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 MouseFilter = MouseFilterEnum.Ignore }, "Effect", 10, 121, 146, 80, card);
             effect.AddThemeFontSizeOverride("font_size", 14);
+            var eligibility = ShopText(card, "Eligibility", "", -5, 234, 176, 12, "f8bcab");
+            eligibility.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            eligibility.MaxLinesVisible = 3;
             card.Pressed += () =>
             {
                 _challenge.TogglePick(index);
                 RefreshPicks();
             };
         }
-        _packStatus = ShopText(panel, "Status", "", 0, 362, 936, 16);
-        _skip = ActionButton("Skip", "Skip", 206, 400, 186, 48, "793444", panel);
-        _claim = ActionButton("Claim", "Take cards", 410, 400, 320, 48, "087759", panel);
+        _packStatus = ShopText(panel, "Status", "", 0, 389, 936, 15);
+        _skip = ActionButton("Skip", "Skip", 206, 412, 186, 41, "793444", panel);
+        _claim = ActionButton("Claim", "Take cards", 410, 412, 320, 41, "087759", panel);
         ShopText(panel, "Warning", "Skip discards remaining choices without a refund. Confirmed picks are kept.", 0, 462, 936, 13, "c8d9e4");
         _skip.Pressed += () => FinishPack(true);
         _claim.Pressed += () => FinishPack(false);
@@ -137,8 +141,10 @@ public partial class Game
             open.Disabled = reason != null;
             open.TooltipText = reason ?? "";
             button.Disabled = pack.Sold;
-            button.TooltipText = reason ?? (pack.Kind == PackKind.ForbiddenMagic
-                ? "Chosen effects apply on confirmation. No inventory slots required." : $"Open for {_challenge.PackPrice(pack.Price)} coins");
+            button.TooltipText = $"{pack.Tier} {pack.Category} Pack\n{_challenge.PackSize(pack)} cards · Take {pack.Picks}\n" +
+                (reason ?? (pack.Kind == PackKind.ForbiddenMagic
+                    ? "Chosen effects apply on confirmation. No inventory slots required."
+                    : $"Open for {_challenge.PackPrice(pack.Price)} coins"));
             price.Text = pack.Sold ? "Purchased" : $"{_challenge.PackPrice(pack.Price)} coins";
             button.GetNode<Label>("Symbol").Text = PackSymbol(pack.Kind);
             details.Text = $"{_challenge.PackSize(pack)} cards   ·   Take {pack.Picks}";
@@ -164,6 +170,9 @@ public partial class Game
         _packScreen.Show();
         var opening = _challenge.CurrentShop.Opening;
         var pack = _challenge.CurrentShop.Packs[opening.Slot];
+        int nextWorld = Campaign.WorldNumber(_challenge.Number + 1);
+        _packScreen.GetNode<TextureRect>("Arena").Texture =
+            BattleScenery.Find(BattleScenery.BiomeKey(_challenge.WorldName(nextWorld)));
         _packHeading.Text = $"{pack.Tier} {pack.Category} Pack";
         _packHint.Text = pack.Kind switch
         {
@@ -181,6 +190,9 @@ public partial class Game
             button.TooltipText = card.EssenceDetail();
             var block = card.Magic is ForbiddenMagic item ? _challenge.MagicBlock(item) : null;
             button.Disabled = block != null;
+            var eligibility = button.GetNode<Label>("Eligibility");
+            eligibility.Visible = block != null;
+            eligibility.Text = block == null ? "" : $"Blocked\n{block}";
             if (block != null) button.TooltipText = block;
             SetPlayingCardPreview(button, card.Playing, new Vector2(14, 15), 1.5f);
             ArtifactCardFace.SetPreview(button, card.Artifact, card.Artifact.HasValue ? _challenge.ProgressOf(card.Artifact.Value) : null, card.Finish, inset: 8);
@@ -211,7 +223,8 @@ public partial class Game
         if (pack.Kind == PackKind.ForbiddenMagic && opening.Claimed > 0 && _challenge.LastEssenceCast != null)
             _packHint.Text = $"{_challenge.LastEssenceCast}     ·     Choose your next card";
         RefreshPicks();
-        _choices[0].GrabFocus(hideFocus: true);
+        var firstAvailable = System.Array.Find(_choices, choice => choice.Visible && !choice.Disabled);
+        (firstAvailable ?? _skip).GrabFocus(hideFocus: true);
     }
 
     private void RefreshPicks()
@@ -226,10 +239,10 @@ public partial class Game
             float scale = count > 5 ? 0.84f : 1f;
             button.Scale = Vector2.One * scale;
             button.Position = new Vector2(468 - 83 * scale + (i - (count - 1) / 2f) * 181 * scale,
-                (picked ? 106 : 126) + 114 * (1 - scale));
+                (picked ? 88 : 96) + 114 * (1 - scale));
             TintCard(button, opening.Cards[i].Artifact?.Info().Color ?? PackColor(pack.Kind), picked);
         }
-        _claim.Disabled = opening.Selected.Count != 1;
+        _claim.Disabled = opening.Selected.Count != 1 || _choices[opening.Selected[0]].Disabled;
         _claim.Text = pack.Kind switch
         {
             PackKind.ForbiddenMagic => "Cast magic",
@@ -237,7 +250,23 @@ public partial class Game
             _ => "Take card"
         };
         var currency = _challenge.Coins == 1 ? "coin" : "coins";
-        _packStatus.Text = $"Pick {opening.Claimed + 1} of {pack.Picks + (opening.ExtraPick ? 1 : 0)}     ·     {_challenge.Coins} {currency} left";
+        string progress = $"Pick {opening.Claimed + 1} of {pack.Picks + (opening.ExtraPick ? 1 : 0)} · {_challenge.Coins} {currency} left";
+        if (opening.Selected.Count == 1)
+        {
+            var card = opening.Cards[opening.Selected[0]];
+            string name = card.Artifact?.Info().Name ?? card.Consumable?.DisplayName() ?? card.Magic?.DisplayName();
+            if (card.Playing is PlayingCard playing)
+                name = $"{RankLabel(playing.Rank)} of {playing.Suit}";
+            string destination = pack.Kind switch
+            {
+                PackKind.ForbiddenMagic => "Casts immediately",
+                PackKind.PlayingCard => "Adds to this run's deck",
+                PackKind.Artifact => $"Artifact slots · {_challenge.ArtifactSlots - _challenge.Artifacts.Count} free",
+                _ => $"Consumable slots · {_challenge.ConsumableSlots - _challenge.Consumables.Count} free"
+            };
+            _packStatus.Text = name == null ? $"{progress}    |    {destination}" : $"{progress}    |    {name} · {destination}";
+        }
+        else _packStatus.Text = progress;
     }
 
     private void FinishPack(bool skip)

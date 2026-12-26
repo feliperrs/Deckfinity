@@ -4,12 +4,14 @@ public partial class Game
 {
     private Control _shopScreen;
     private Button _nextBattle;
-    private TextureRect _nextPortrait;
+    private TextureRect _nextPortrait, _shopArena;
     private Label _balance, _opponentName, _shopStats;
     private Button _reroll;
     private readonly Control[] _offerSlots = new Control[Shop.SlotCount + 1];
     private Button _buyBlessing;
     private Label _blessingPrice;
+    private RichTextLabel _purchaseDetails;
+    private Label _purchaseBalance;
 
     private Panel ShopPanel(string name, int x, int y, int w, int h, string fill, string edge)
     {
@@ -36,22 +38,27 @@ public partial class Game
     private void SetupShop()
     {
         _shopScreen = GetNode<Control>("Layout/Shop");
-        Place(new TextureRect { Texture = _battle.GetNode<TextureRect>("Arena").Texture,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize }, "Arena", 214, 0, 746, 540, _shopScreen);
+        _shopArena = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Modulate = new Color("72657d"),
+            MouseFilter = MouseFilterEnum.Ignore }, "Arena", 214, 0, 746, 540, _shopScreen);
         var sidebar = ShopPanel("Sidebar", 0, 0, 216, 540, "0b1529", "e9b658");
-        ShopText(sidebar, "Brand", "D E C K F I N I T Y", 0, 21, 216, 14, "8ddace");
-        ShopText(sidebar, "Title", "SHOP", 0, 35, 216, 42, "ffda85");
-        var wallet = ShopPanel("Wallet", 15, 108, 186, 60, "182c40", "37546a");
+        ShopText(sidebar, "Title", "SHOP", 0, 21, 216, 37, "ffda85");
+        var wallet = ShopPanel("Wallet", 15, 81, 186, 54, "182c40", "37546a");
         _balance = ShopText(wallet, "Balance", "", 0, 12, 186, 24, "ffda85");
-        ShopText(sidebar, "UpNext", "NEXT OPPONENT", 0, 196, 216, 14, "8ddace");
-        ShopText(sidebar, "Progress", "", 0, 212, 216, 13, "c3dfeb");
+        ShopText(sidebar, "UpNext", "NEXT OPPONENT", 0, 169, 216, 14, "8ddace");
+        ShopText(sidebar, "Progress", "", 0, 190, 216, 13, "c3dfeb");
         _nextPortrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.LinearWithMipmaps },
-            "Portrait", 18, 235, 180, 105, sidebar);
-        _opponentName = ShopText(sidebar, "Name", "", 0, 344, 216, 21);
-        _shopStats = ShopText(sidebar, "Stats", "", 0, 376, 216, 14, "c3dfeb");
-        var gear = ActionButton("Equipment", "Equipment", 16, 470, 74, 46, "194764", sidebar);
+            "Portrait", 18, 216, 180, 103, sidebar);
+        _opponentName = ShopText(sidebar, "Name", "", 8, 321, 200, 19);
+        _opponentName.ClipText = true;
+        _shopStats = ShopText(sidebar, "Stats", "", 14, 347, 188, 13, "c3dfeb");
+        _shopStats.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _shopStats.MaxLinesVisible = 4;
+        var gear = ActionButton("Equipment", "Gear", 16, 470, 74, 46, "194764", sidebar);
+        gear.TooltipText = "Equipment";
         gear.AddThemeFontSizeOverride("font_size", 12);
+        gear.ClipText = true;
         gear.Pressed += OpenEquipment;
         var skills = ActionButton("ActiveSkills", "Skills", 94, 470, 50, 46, "294268", sidebar);
         skills.AddThemeFontSizeOverride("font_size", 12);
@@ -63,16 +70,26 @@ public partial class Game
 
         SetupArtifacts();
         SetupConsumables();
-        ShopText(_shopScreen, "DeckSize", "", 0, 170, 216, 14, "ffda85");
+        ShopText(_shopScreen, "DeckSize", "", 0, 140, 216, 13, "ffda85");
 
-        _nextBattle = ActionButton("NextBattle", "Next Battle", 235, 167, 176, 65, "087759", _shopScreen);
+        _nextBattle = ActionButton("NextBattle", "Next Battle", 16, 419, 184, 38, "087759", sidebar);
+        _nextBattle.ClipText = true;
+        _nextBattle.AddThemeFontSizeOverride("font_size", 15);
         _nextBattle.Pressed += OnResetPressed;
-        _reroll = ActionButton("Reroll", "", 235, 247, 176, 46, "115367", _shopScreen);
+        var inspector = ShopPanel("PurchasePanel", 235, 150, 176, 184, "0b192cf5", "c79552");
+        ShopText(inspector, "Title", "PURCHASE DETAILS", 0, 7, 176, 13, "ffda85");
+        _purchaseDetails = Place(new RichTextLabel { ScrollActive = true, MouseFilter = MouseFilterEnum.Pass },
+            "Selection", 10, 28, 156, 91, inspector);
+        _purchaseDetails.AddThemeFontSizeOverride("normal_font_size", 13);
+        _purchaseBalance = ShopText(inspector, "ProjectedBalance", "", 8, 122, 160, 12, "9be5bd");
+        _purchaseBalance.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _purchaseBalance.MaxLinesVisible = 2;
+        _reroll = ActionButton("Reroll", "", 8, 150, 160, 28, "115367", inspector);
+        _reroll.AddThemeFontSizeOverride("font_size", 13);
         _reroll.Pressed += () =>
         {
             if (_state == ChallengeState.Shopping && _challenge.TryReroll()) ShowShop();
         };
-        ShopText(_shopScreen, "RerollHint", "Individual cards only", 235, 298, 176, 13, "bdd6df");
 
         var singles = ShopPanel("Singles", 429, 150, 512, 184, "0b192cf5", "416782");
         for (int i = 0; i < _offerSlots.Length; i++)
@@ -90,7 +107,8 @@ public partial class Game
         effect.Size = new Vector2(137, 74);
         var buy = ActionButton("Purchase", "Buy", 16, 152, 92, 27, "115367", blessing);
         buy.Hide();
-        _buyBlessing.Pressed += () => SelectShelfCard(_buyBlessing, _blessingPrice, buy);
+        _buyBlessing.Pressed += () => SelectShelfCard(_buyBlessing, _blessingPrice, buy,
+            _challenge.ShopPrice(_challenge.WorldBlessing.Info().Price));
         buy.Pressed += () =>
         {
             if (_state == ChallengeState.Shopping && _challenge.TryBuyBlessing()) ShowShop();
@@ -146,7 +164,10 @@ public partial class Game
         EnableShopSelection(face, () =>
         {
             var offer = _challenge.CurrentShop.Offers[index];
-            if (!offer.Sold) ToggleShopCard(face, offer.Consumable.HasValue ? [buy, apply] : [buy]);
+            if (offer.Sold) return;
+            ToggleShopCard(face, offer.Consumable.HasValue ? [buy, apply] : [buy]);
+            if (_selectedShopCard != null)
+                ShowPurchaseDetails(face.GetMeta("shop_details").AsString(), face.GetMeta("shop_price").AsInt32(), buy);
         });
         void Purchase(bool immediate)
         {
@@ -271,6 +292,7 @@ public partial class Game
                 apply.TooltipText += $"\nBalance after purchase and use: {ScoreMath.ClampCoins((long)_challenge.Coins - price + _challenge.CoinGain(item, purchasing: true) + _challenge.MerchantCoins())} coins";
         }
         string essence = offer.EssenceName();
+        face.SetMeta("shop_price", price);
         var priceLabel = slot.GetNode<Label>("Price");
         priceLabel.Text = offer.Sold ? "Acquired" : $"{price} coins" + (essence == "" ? "" : $" · {essence}");
         priceLabel.AddThemeFontSizeOverride("font_size", compact && essence != "" ? 13 : 15);
@@ -292,9 +314,14 @@ public partial class Game
         description.Text = offer.Consumable is Consumable star && !star.IsSpell()
             ? effect.Split('\n')[0]
             : effect.Replace("\n", " ");
+        var rarityInfo = CardRarityCatalog.Info(offer);
+        string details = $"{offer.Artifact?.Info().Name ?? name}\n{effect}";
+        if (essence != "") details += "\n" + offer.EssenceDetail();
+        if (rarityInfo != null) details += $"\n{rarityInfo.Rarity}";
+        face.SetMeta("shop_details", details);
         face.TooltipText = $"{name}\n{effect}";
-        if (CardRarityCatalog.Info(offer) is CardRarityInfo rarity)
-            face.TooltipText += "\n" + CardRarityCatalog.Label(rarity);
+        if (rarityInfo != null)
+            face.TooltipText += "\n" + CardRarityCatalog.Label(rarityInfo);
         if (offer.Magic is ForbiddenMagic forbidden && !offer.Sold && _challenge.MagicBlock(forbidden) is string magicBlock)
             face.TooltipText += "\n" + magicBlock;
         if (_challenge.ArtifactStatus(offer.Artifact, offer.Sold ? 0 : price) is string status)
@@ -320,21 +347,25 @@ public partial class Game
         RefreshPacks();
         RefreshArtifacts();
         RefreshConsumables();
-        _shopScreen.GetNode<Label>("RerollHint").Text = _challenge.LastPurchaseFree ? "Free purchase!" : "Individual cards only";
+        _purchaseDetails.Text = _challenge.LastPurchaseFree ? "The last purchase was free." : "Select a card or pack to see its details.";
         _balance.Text = $"{_challenge.Coins} coins";
         _shopScreen.GetNode<Label>("DeckSize").Text = $"Deck   {_challenge.DeckSize} cards";
         var next = _challenge.NextOpponent;
         int nextBattle = _challenge.Number + 1;
+        _shopArena.Texture = BattleScenery.Find(BattleScenery.BiomeKey(_challenge.WorldName(Campaign.WorldNumber(nextBattle))));
         _shopScreen.GetNode<Label>("Sidebar/Progress").Text =
             $"{_challenge.WorldDisplay(Campaign.WorldNumber(nextBattle))} · Battle {Campaign.BattleInWorld(nextBattle)}/{Campaign.BattlesPerWorld} · {next.Category}";
-        _nextBattle.Text = _challenge.IsWorldBoss ? "Next World" : "Next Battle";
+        _nextBattle.Text = $"Fight {next.Name}";
+        _nextBattle.TooltipText = _nextBattle.Text;
         _opponentName.Text = next.Name;
         _nextPortrait.Texture = EnemyPortrait(nextBattle);
         _nextPortrait.TooltipText = $"{next.Name} · {next.Health} HP\n{next.Description}";
-        _shopStats.Text = $"{_challenge.PlaysAgainst(next)} plays   ·   {next.DiscardLimit(_challenge.DiscardsAgainst(next))} discards\n{_challenge.HandLimit} cards in hand";
+        _shopStats.Text = $"{EndlessCampaign.DisplayNumber(next.Health)} HP\n{next.Description}";
+        _shopStats.TooltipText = $"{_challenge.PlaysAgainst(next)} plays · {next.DiscardLimit(_challenge.DiscardsAgainst(next))} discards · {_challenge.HandLimit} cards in hand";
+        _shopStats.MouseFilter = MouseFilterEnum.Stop;
         if (_challenge.MagicBonus != 0 || _challenge.MagicMultiplier != 0)
-            _shopStats.Text += $"\n+{_challenge.MagicBonus} bonus   ·   +{_challenge.MagicMultiplier} mult";
-        if (_challenge.LastEssenceCast != null) _shopStats.Text += $"\n{_challenge.LastEssenceCast}";
+            _shopStats.TooltipText += $"\n+{_challenge.MagicBonus} bonus · +{_challenge.MagicMultiplier} mult";
+        if (_challenge.LastEssenceCast != null) _shopStats.TooltipText += $"\n{_challenge.LastEssenceCast}";
         _reroll.Text = $"Reroll  ·  {_challenge.EffectiveRerollPrice} coins";
         _reroll.Disabled = _challenge.Coins < _challenge.EffectiveRerollPrice;
         _reroll.TooltipText = _reroll.Disabled ? "Not enough coins" :

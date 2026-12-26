@@ -21,6 +21,8 @@ public partial class Game
         foreach (var action in _shopActions) action.Hide();
         _selectedShopCard = null;
         _shopActions = [];
+        _purchaseDetails.Text = "Select a card or pack to see its details.";
+        _purchaseBalance.Text = "";
     }
 
     private void ToggleShopCard(Control card, params Button[] actions)
@@ -36,7 +38,7 @@ public partial class Game
         foreach (var action in actions) action.Show();
     }
 
-    private void SelectShelfCard(Button card, Label price, Button action)
+    private void SelectShelfCard(Button card, Label price, Button action, int cost)
     {
         ToggleShopCard(card, action);
         if (_selectedShopCard == null) return;
@@ -44,11 +46,29 @@ public partial class Game
         price.GetParent().GetNode<Label>("Title").Hide();
         price.Position += Vector2.Up * 22;
         card.Position = _restPosition + Vector2.Up * 22;
+        ShowPurchaseDetails(card.TooltipText, cost, action);
+    }
+
+    private void ShowPurchaseDetails(string description, int cost, Button action)
+    {
+        _purchaseDetails.Text = action.Disabled && !description.Contains(action.TooltipText)
+            ? $"{description}\n{action.TooltipText}"
+            : description;
+        _purchaseDetails.ScrollToLine(0);
+        if (action.Disabled)
+        {
+            _purchaseBalance.Text = "Purchase unavailable";
+            _purchaseBalance.TooltipText = action.TooltipText;
+            return;
+        }
+        _purchaseBalance.Text = $"After paying {cost}: {_challenge.Coins - cost} coins";
+        _purchaseBalance.TooltipText = "Balance before any rebates or immediate card effects.";
     }
 
     private void DismissOutsideShopCard()
     {
         if (_selectedShopCard == null || _selectedShopCard.GetGlobalRect().HasPoint(_selectedShopCard.GetGlobalMousePosition())) return;
+        if (_purchaseDetails.GetGlobalRect().HasPoint(_purchaseDetails.GetGlobalMousePosition())) return;
         foreach (var action in _shopActions)
             if (action.GetGlobalRect().HasPoint(action.GetGlobalMousePosition())) return;
         ClearShopSelection();
