@@ -274,11 +274,15 @@ public partial class ArtifactProgressionView : VBoxContainer
             MagicCardFamily.Spell => "7ba3ea", MagicCardFamily.Constellation => "6ac8a3",
             MagicCardFamily.Blessing => "cbb889", _ => "bc617c"
         };
-        string permanent = (card with { Level = 1 }).BonusDisplay(includeUnit: false);
+        int nextMilestone = (card.Level / 5 + 1) * 5;
+        string milestone = card.Level == MagicCardProgress.MaxLevel
+            ? "Prestige available"
+            : $"Lv.{nextMilestone} · {(card with { Level = nextMilestone }).BonusDisplay()}";
         string preview = $"{identity.Name} · Prestige {card.Prestige} → {next.Prestige}\n" +
-            $"Level 100 → 1 · XP resets to 0\n{card.BonusDisplay()} → {next.BonusDisplay()}";
+            $"Level 100 → 1 · XP resets to 0\n{card.BonusDisplay()} → {next.BonusDisplay()}\n" +
+            $"Current permanent bonus: {(card with { Level = 1 }).BonusDisplay()}";
         AddCard(identity.Name, effect, color, card.Level, card.Experience, card.Prestige,
-            card.BonusDisplay(), $"Permanent {permanent} · Next {next.BonusDisplay(includeUnit: false)}",
+            card.BonusDisplay(), milestone,
             MagicCardProgress.RequiredExperience(card.Level), face =>
             {
                 switch (identity.Family)

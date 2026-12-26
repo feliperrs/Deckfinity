@@ -23,7 +23,9 @@ public sealed partial class EquipmentInventory
         return true;
     }
 
-    public bool SaveRunStatistics(RunStatistics run)
+    public bool SaveRunStatistics(RunStatistics run) => SaveRunStatistics(run, null);
+
+    internal bool SaveRunStatistics(RunStatistics run, List<MagicMasteryGain> gains)
     {
         if (run == null) return false;
         Statistics.Runs.TryGetValue(run.RunId, out var previous);
@@ -41,6 +43,13 @@ public sealed partial class EquipmentInventory
             int index = MagicCardLevels.FindIndex(card => card.Identity == identity);
             var current = index < 0 ? new MagicCardProgress(identity) : MagicCardLevels[index];
             var next = current.Gain(xp);
+            if (gains != null && next != current)
+            {
+                int appliedExperience = next.Experience - current.Experience;
+                for (int level = current.Level; level < next.Level; level++)
+                    appliedExperience += MagicCardProgress.RequiredExperience(level);
+                gains.Add(new MagicMasteryGain(current, next, appliedExperience));
+            }
             if (index < 0) MagicCardLevels.Add(next);
             else MagicCardLevels[index] = next;
             Statistics.Career.Add(identity.Category, identity.StatId, "Mastery XP granted", xp);

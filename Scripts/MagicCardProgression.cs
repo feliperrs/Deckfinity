@@ -6,6 +6,8 @@ using System.Text.Json.Serialization;
 
 public enum MagicCardFamily { Spell, Constellation, Blessing, ForbiddenMagic }
 
+internal sealed record MagicMasteryGain(MagicCardProgress Before, MagicCardProgress After, int AppliedExperience);
+
 public readonly record struct MagicCardIdentity(MagicCardFamily Family, int Id)
 {
     public static MagicCardIdentity Of(Consumable item) => new(item.IsSpell() ? MagicCardFamily.Spell : MagicCardFamily.Constellation, (int)item);
