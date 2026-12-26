@@ -21,6 +21,7 @@ public partial class ActiveSkillsView : VBoxContainer
         AddThemeConstantOverride("separation", 10);
         var heading = new Label { Text = "Active Skills", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 32);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         AddChild(_summary);

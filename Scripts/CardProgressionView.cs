@@ -25,6 +25,7 @@ public partial class CardProgressionView : VBoxContainer
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = "Card Progression", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 30);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         AddChild(new Label { Text = "Victory XP: scoring cards 100% · other played cards 50% · discarded cards 0%",
             HorizontalAlignment = HorizontalAlignment.Center });

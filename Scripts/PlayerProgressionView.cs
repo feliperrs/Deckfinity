@@ -20,6 +20,7 @@ public partial class PlayerProgressionView : VBoxContainer
         AddThemeConstantOverride("separation", 12);
         var heading = new Label { Text = "Player Progression", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 32);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         _identity = Line(24);
         _bar = new ProgressBar { CustomMinimumSize = new Vector2(0, 24), ShowPercentage = false };

@@ -25,6 +25,7 @@ public partial class DeckSkillsView : VBoxContainer
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = Demo ? "Deck Skills Demo (Test)" : "Deck Skills", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 28);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         if (AllowDeckSelection)
         {

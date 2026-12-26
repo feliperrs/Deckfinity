@@ -25,7 +25,6 @@ public partial class Game
 
         HighlightBattleArtifacts(new System.Collections.Generic.HashSet<int>());
         SetCaption("Selection", preview.Combination);
-        SetCaption("AttackZoneTitle", "Resolving attack");
         SetCaption("Breakdown", "Scoring cards");
         SetScoreComponent("CardPoints", 0);
         SetScoreComponent("HandBonus", 0);
@@ -131,7 +130,7 @@ public partial class Game
             beat += 0.43f;
         }
 
-        if (AnimateResolvedPassive(timeline, enemy, preview, hit, beat))
+        if (AnimateResolvedPassive(timeline, preview, hit, beat))
         {
             beat += 0.46f;
         }
@@ -150,7 +149,6 @@ public partial class Game
             SetCaption("Damage", EndlessCampaign.DisplayNumber(damage));
             _battle.GetNode<Label>("Damage").TooltipText = $"Actual damage: {damage}";
             SetCaption("DamageState", damage >= hp ? "FINISHING HIT" : "Damage dealt");
-            SetCaption("AttackZoneTitle", damage >= hp ? "Finishing hit" : "Attack resolved");
             UpdateBattleCoins(ScoreMath.ClampCoins((long)_challenge.Coins + effects.Coins - effects.PactCost));
         })).SetDelay(impact);
         FloatText(timeline, $"-{EndlessCampaign.DisplayNumber(damage)}", 833, 141, 30, "ff8275", impact, 0.58);

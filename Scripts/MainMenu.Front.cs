@@ -25,6 +25,7 @@ public partial class MainMenu
         var title = GetNode<Label>("Layout/Title");
         PlaceFront(title, 24, 44, 342, 72);
         title.AddThemeFontSizeOverride("font_size", 56);
+        title.AddThemeFontOverride("font", UiTypography.Display);
         title.AddThemeColorOverride("font_color", new Color("f4d4a0"));
         title.HorizontalAlignment = HorizontalAlignment.Left;
         var resume = GetNode<Button>("Layout/ContinueButton");
@@ -101,7 +102,8 @@ public partial class MainMenu
         var surface = new Panel { Size = _modeSelection.CustomMinimumSize, MouseFilter = MouseFilterEnum.Ignore };
         surface.AddThemeStyleboxOverride("panel", FrontStyle("111724", "6d5b50"));
         _modeSelection.AddChild(surface);
-        ModeLabel("Choose Campaign Mode", 30, 18, 860, 55, 34, "f4d4a0");
+        ModeLabel("Choose Campaign Mode", 30, 18, 860, 55, 34, "f4d4a0")
+            .AddThemeFontOverride("font", UiTypography.Display);
         var modes = new[]
         {
             (CampaignMode.Classic, "Fallen Kingdom", "Twelve battles across three fixed worlds with branching routes."),
@@ -135,13 +137,14 @@ public partial class MainMenu
         _modeSelection.AddChild(back);
     }
 
-    private void ModeLabel(string text, int x, int y, int width, int height, int fontSize, string color)
+    private Label ModeLabel(string text, int x, int y, int width, int height, int fontSize, string color)
     {
         var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size", fontSize);
         label.AddThemeColorOverride("font_color", new Color(color));
         PlaceFront(label, x, y, width, height);
         _modeSelection.AddChild(label);
+        return label;
     }
 
     private static void PlaceFront(Control control, int x, int y, int width, int height)

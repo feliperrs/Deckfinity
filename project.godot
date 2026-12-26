@@ -3,12 +3,16 @@ config_version=5
 [application]
 
 config/name="Deckfinity"
-config/version="0.0.136"
+config/version="0.0.137"
 run/main_scene="res://Scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.08, 0.08, 0.08, 1)
 run/max_fps=60
+
+[autoload]
+
+InterfaceTheme="*res://Scripts/InterfaceTheme.cs"
 
 [display]
 

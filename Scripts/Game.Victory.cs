@@ -62,6 +62,7 @@ public partial class Game
         }
 
         Text("Heading", "", 49, 36, "ffdc87");
+        _victory.GetNode<Label>("Heading").AddThemeFontOverride("font", UiTypography.Display);
         Text("Opponent", "", 105, 17, "93e9dc");
         Text("Progress", "", 125, 14, "93e9dc");
         Place(new ColorRect { Color = new Color("35506a") }, "Divider", 280, 145, 400, 2, _victory);
@@ -70,6 +71,8 @@ public partial class Game
         Text("TotalLabel", "Coins earned", 181, 19, "98f4d3", HorizontalAlignment.Left);
         Text("Earned", "", 175, 29, "ffda80", HorizontalAlignment.Right);
         Text("Balance", "", 238, 16, "fff2d2");
+        _victory.GetNode<Label>("Earned").AddThemeFontOverride("font", UiTypography.Numbers);
+        _victory.GetNode<Label>("Balance").AddThemeFontOverride("font", UiTypography.Numbers);
         Text("Gift", "", 304, 14, "ffda85");
         Text("Wisdom", "", 326, 14, "89d6ff");
         Text("Loot", "", 348, 14, "93e9dc");

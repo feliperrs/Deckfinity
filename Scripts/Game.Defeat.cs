@@ -38,7 +38,7 @@ public partial class Game
 
         Text("Title", "GAME OVER", 228, 23, 504, 44, "ff625e");
         var title = _defeat.GetNode<Label>("Title");
-        title.AddThemeFontOverride("font", _indexFont);
+        title.AddThemeFontOverride("font", UiTypography.Display);
         title.AddThemeColorOverride("font_shadow_color", new Color("040914"));
         title.AddThemeConstantOverride("shadow_offset_y", 4);
         Text("Reason", "", 228, 87, 504, 16, "f3d6c3");

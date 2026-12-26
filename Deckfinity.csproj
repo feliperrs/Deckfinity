@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Remove="Tools/CardRaritySimulation/**/*.cs" />
     <EmbeddedResource Include="Assets/Battle/*.png" />
+    <EmbeddedResource Include="Assets/Typography/*/*.ttf" LogicalName="Deckfinity.Assets.Typography.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Battle/Biomes/*.jpg" LogicalName="Deckfinity.Assets.Biomes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Battle/Enemies/*.jpg" LogicalName="Deckfinity.Assets.Enemies.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/Artifacts/*.jpg" LogicalName="Deckfinity.Assets.Artifacts.%(Filename)%(Extension)" />

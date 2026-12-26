@@ -21,7 +21,8 @@ public partial class MainMenu
         _deckSelection.Show();
 
         AddDeckPanel("111724", "6d5b50", 0, 0, 920, 500);
-        DeckLabel(_deckSelection, "Choose Deck", 26, 15, 525, 44, 34, "f4d4a0");
+        DeckLabel(_deckSelection, "Choose Deck", 26, 15, 525, 44, 34, "f4d4a0")
+            .AddThemeFontOverride("font", UiTypography.Display);
         DeckLabel(_deckSelection, $"{_selectedMode} Campaign", 28, 60, 520, 24, 16, "bbcce5");
         AddDeckPanel("171e2c", "48556e", 24, 94, 543, 347);
         AddDeckPanel("1b2434", "626481", 579, 94, 317, 347);

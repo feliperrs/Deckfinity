@@ -16,7 +16,7 @@ internal static class ProgressionUi
 
     internal static Theme Theme()
     {
-        var theme = new Theme { DefaultFontSize = 15 };
+        var theme = new Theme { DefaultFontSize = 15, DefaultFont = UiTypography.Interface.DefaultFont };
         foreach (string type in new[] { "Button", "OptionButton" })
         {
             theme.SetStylebox("normal", type, Panel("243449", "776953"));

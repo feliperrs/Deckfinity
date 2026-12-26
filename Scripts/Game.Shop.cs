@@ -42,9 +42,11 @@ public partial class Game
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Modulate = new Color("72657d"),
             MouseFilter = MouseFilterEnum.Ignore }, "Arena", 214, 0, 746, 540, _shopScreen);
         var sidebar = ShopPanel("Sidebar", 0, 0, 216, 540, "0b1529", "e9b658");
-        ShopText(sidebar, "Title", "SHOP", 0, 21, 216, 37, "ffda85");
+        ShopText(sidebar, "Title", "Shop", 0, 21, 216, 37, "ffda85")
+            .AddThemeFontOverride("font", UiTypography.Display);
         var wallet = ShopPanel("Wallet", 15, 81, 186, 54, "182c40", "37546a");
         _balance = ShopText(wallet, "Balance", "", 0, 12, 186, 24, "ffda85");
+        _balance.AddThemeFontOverride("font", UiTypography.Numbers);
         ShopText(sidebar, "UpNext", "NEXT OPPONENT", 0, 169, 216, 14, "8ddace");
         ShopText(sidebar, "Progress", "", 0, 190, 216, 13, "c3dfeb");
         _nextPortrait = Place(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,

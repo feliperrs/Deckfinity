@@ -38,6 +38,7 @@ public partial class Game
         style.BorderColor = new Color("a4e6c5");
         panel.AddThemeStyleboxOverride("panel", style);
         _eventTitle = ShopText(panel, "Title", "", 24, 16, 548, 32, "ffda85");
+        _eventTitle.AddThemeFontOverride("font", UiTypography.Display);
         _eventTitle.HorizontalAlignment = HorizontalAlignment.Left;
         _eventContext = ShopText(panel, "Context", "", 25, 61, 548, 14, "94cdd8");
         _eventContext.HorizontalAlignment = HorizontalAlignment.Left;

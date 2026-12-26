@@ -79,6 +79,7 @@ public partial class Game
         ActionButton("Menu", "Menu", 120, 470, 82, 46, "194764", sidebar).Pressed += OpenMenu;
 
         _mapHeading = ShopText(_mapScreen, "Heading", "", 220, 15, 740, 28, "ffda85");
+        _mapHeading.AddThemeFontOverride("font", UiTypography.Display);
         _mapHint = ShopText(_mapScreen, "Hint", "", 220, 505, 740, 15, "e2edff");
         for (int from = 0; from < Campaign.NodesPerWorld; from++)
             for (int to = from + 1; to < Campaign.NodesPerWorld; to++)

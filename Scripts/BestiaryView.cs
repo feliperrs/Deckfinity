@@ -30,6 +30,7 @@ public partial class BestiaryView : VBoxContainer
         AddThemeConstantOverride("separation", 5);
         var title = new Label { Text = "Bestiary", HorizontalAlignment = HorizontalAlignment.Center };
         title.AddThemeFontSizeOverride("font_size", 28);
+        title.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(title);
         try
         {

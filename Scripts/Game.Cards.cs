@@ -196,7 +196,7 @@ public partial class Game
 
             button.RotationDegrees = tilt * 8;
             button.Arrange(new Vector2((_cards.Size.X - 92) / 2 + gap * offset,
-                3 + tilt * tilt * 9), scale, _scoring.Contains(_hand[i]), _selectedCards.Count > PlayCardLimit);
+                3 + tilt * tilt * 9), scale, _scoring.Contains(_hand[i]));
         }
     }
 

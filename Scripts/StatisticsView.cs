@@ -32,6 +32,7 @@ public partial class StatisticsView : VBoxContainer
         AddThemeConstantOverride("separation", 5);
         var heading = new Label { Text = "Statistics & Run History", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 26);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         try { _profile = EquipmentStore.Load(); }
         catch (Exception error)

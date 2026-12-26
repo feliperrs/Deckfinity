@@ -42,16 +42,14 @@ public partial class Game
         return adjustments.Count > 0 ? string.Join(" · ", adjustments) : null;
     }
 
-    private bool AnimateResolvedPassive(Tween timeline, Enemy enemy, ScorePreview preview, EnemyHit hit, float beat)
+    private bool AnimateResolvedPassive(Tween timeline, ScorePreview preview, EnemyHit hit, float beat)
     {
         string adjustment = PassiveAdjustment(preview, hit);
         if (adjustment == null) return false;
-        string passive = BestiaryCatalog.PassiveName(enemy.Ability);
         if (!_reducedEffects)
             PulseBattlePanel(timeline, "Trait", new Color("df9dff"), beat);
         timeline.TweenCallback(Callable.From(() =>
         {
-            SetCaption("AttackZoneTitle", passive);
             SetCaption("PassiveForecast", adjustment);
             SetScoreComponent("Multiplier", preview.Multiplier, "×");
         })).SetDelay(beat);
@@ -62,8 +60,6 @@ public partial class Game
     {
         string phase = EnemyPhase(enemy, after);
         if (after <= 0 || phase == EnemyPhase(enemy, before)) return;
-        timeline.TweenCallback(Callable.From(() =>
-            SetCaption("AttackZoneTitle", phase))).SetDelay(beat);
         if (!_reducedEffects)
             PulseBattlePanel(timeline, "EnemyPanel", new Color("df9dff"), beat);
     }

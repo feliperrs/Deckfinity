@@ -25,6 +25,7 @@ public partial class ArtifactProgressionView : VBoxContainer
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = "Artifact Progression", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 30);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         var filters = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         AddChild(filters);

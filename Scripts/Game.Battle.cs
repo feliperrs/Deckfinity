@@ -154,7 +154,6 @@ public partial class Game
         _battle.GetNode<Label>("BattleEffects").MouseFilter = MouseFilterEnum.Stop;
         _battle.GetNode<Label>("Gear").MouseFilter = MouseFilterEnum.Stop;
         Box("AttackZone", 236, 198, 470, 122, "111d2eb8", "5e6375");
-        Caption("AttackZoneTitle", 242, 201, 458, 11, "", "c2cbd7");
         _cards = Place(new Control { MouseFilter = MouseFilterEnum.Ignore }, "Hand", 236, 334, 604, 128);
         LoadCardArt();
         SetupDeckPile();
@@ -175,6 +174,9 @@ public partial class Game
         _sortSuit.Pressed += () => SortBattleHand(true);
         _clearSelection.Pressed += ClearBattleSelection;
         SetupActiveSkillButtons();
+        _battle.GetNode<Label>("Enemy").AddThemeFontOverride("font", UiTypography.Display);
+        foreach (string key in new[] { "Damage", "HP", "Coins", "PlayCount", "DiscardCount", "CardPoints", "HandBonus", "Multiplier" })
+            _battle.GetNode<Label>(key).AddThemeFontOverride("font", UiTypography.Numbers);
     }
 
     private void SetCaption(string name, string text) => _battle.GetNode<Label>(name).Text = text;
@@ -296,7 +298,6 @@ public partial class Game
         _battle.GetNode<Control>("Trait").Show();
         _battle.GetNode<Control>("Passive").Show();
         SetCaption("Passive", enemy.Description);
-        SetCaption("AttackZoneTitle", "");
         _battle.GetNode<Label>("Passive").TooltipText = enemy.Description;
         _battle.GetNode<Label>("Passive").MouseFilter = MouseFilterEnum.Stop;
         RefreshBattleEffects();

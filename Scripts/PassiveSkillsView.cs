@@ -20,6 +20,7 @@ public partial class PassiveSkillsView : VBoxContainer
         AddThemeConstantOverride("separation", 8);
         var heading = new Label { Text = "Passive Skills", HorizontalAlignment = HorizontalAlignment.Center };
         heading.AddThemeFontSizeOverride("font_size", 30);
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         AddChild(heading);
         _summary = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         AddChild(_summary);

@@ -66,6 +66,7 @@ public partial class Game
         frame.BorderColor = new Color("e9b658");
         panel.AddThemeStyleboxOverride("panel", frame);
         _packHeading = ShopText(panel, "Title", "", 0, 19, 936, 29, "ffda85");
+        _packHeading.AddThemeFontOverride("font", UiTypography.Display);
         _packHint = ShopText(panel, "Hint", "", 0, 66, 936, 16, "97ebdd");
         for (int i = 0; i < _choices.Length; i++)
         {

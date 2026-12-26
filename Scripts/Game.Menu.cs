@@ -16,6 +16,7 @@ public partial class Game
     {
         _layout = GetNode<VBoxContainer>("Layout");
         _menu = GetNode<VBoxContainer>("GameMenu");
+        _menu.GetNode<Label>("Heading").AddThemeFontOverride("font", UiTypography.Display);
         _menu.GetNode<Button>("Resume").Pressed += ResumeRun;
         _menu.GetNode<Button>("Settings").Pressed += () => ShowMenuPage("Settings");
         _menu.GetNode<Button>("Save").Pressed += SaveAndExit;

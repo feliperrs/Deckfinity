@@ -104,7 +104,9 @@ public partial class ArtifactCollection : Control
         paper.SetContentMarginAll(6);
         _description.AddThemeStyleboxOverride("normal", paper);
         _footer = Caption(_tip, "Footer", 4, 105, 238, 30, 14, "86e3d4");
-        Caption(this, "Heading", 10, 103, 178, 36, 21, "ffda85").Text = "Collection";
+        var heading = Caption(this, "Heading", 10, 103, 178, 36, 21, "ffda85");
+        heading.Text = "Collection";
+        heading.AddThemeFontOverride("font", UiTypography.Display);
         var tabs = new ButtonGroup();
         foreach (var section in Enum.GetValues<AlbumSection>())
         {
